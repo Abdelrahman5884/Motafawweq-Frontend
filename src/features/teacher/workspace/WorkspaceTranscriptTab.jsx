@@ -1,8 +1,5 @@
 import React, { useState } from 'react';
 import {
-  Search,
-  Copy,
-  Check,
   Edit3,
   Plus,
   Save,
@@ -10,8 +7,6 @@ import {
   Trash2,
   Loader2,
   AlertCircle,
-  FileText,
-  BookOpen,
   Sparkles,
   Globe,
   RefreshCw,
@@ -46,7 +41,6 @@ const STAGE_TEXT = {
 export const WorkspaceTranscriptTab = ({
   lesson,
   lang,
-  isRtl,
   onJumpToTimestamp,
   onGetCurrentTime,
   onSyncTranscript,
@@ -56,16 +50,7 @@ export const WorkspaceTranscriptTab = ({
   isGeneratingExplanation = false,
 }) => {
   const isAr = lang === 'ar';
-  const [searchQuery, setSearchQuery] = useState('');
-  const [copied, setCopied] = useState(false);
   const [selectedLanguage, setSelectedLanguage] = useState('auto');
-  const hasExplanation = Boolean(
-    lesson.aiExplanation &&
-      (lesson.aiExplanation.overviewAr ||
-        lesson.aiExplanation.overviewEn ||
-        (Array.isArray(lesson.aiExplanation.sections) && lesson.aiExplanation.sections.length > 0))
-  );
-  const [viewMode, setViewMode] = useState(hasExplanation ? 'explanation' : 'transcript');
 
   const [isEditing, setIsEditing] = useState(false);
   const [drafts, setDrafts] = useState([]);
@@ -147,25 +132,6 @@ export const WorkspaceTranscriptTab = ({
     }
   };
 
-  const handleCopyAll = () => {
-    if (!segments.length) return;
-    const fullText = segments
-      .map((seg) => `[${seg.timestamp || '00:00'}] ${seg.textAr || seg.text || ''}`)
-      .join('\n\n');
-    navigator.clipboard?.writeText(fullText);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  };
-
-  const filteredSegments = segments.filter((seg) => {
-    const q = searchQuery.trim().toLowerCase();
-    if (!q) return true;
-    return (
-      (seg.textAr || seg.text || '').toLowerCase().includes(q) ||
-      (seg.speaker || '').toLowerCase().includes(q)
-    );
-  });
-
   const detectedLangName = sttJob?.detectedLanguage
     ? isAr
       ? sttJob.detectedLanguageNameAr || sttJob.detectedLanguage.toUpperCase()
@@ -200,7 +166,7 @@ export const WorkspaceTranscriptTab = ({
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
           <h3 style={{ fontSize: '16px', fontWeight: '800', color: 'var(--text-primary)', margin: 0 }}>
-            {isAr ? `التفريغ النصي للحصة (${segments.length})` : `Lesson Transcript (${segments.length})`}
+            {isAr ? 'الشرح الذكي للحصة (AI Tutor)' : 'AI Tutor Lesson Explanation'}
           </h3>
 
           {detectedLangName && sttJob?.status === 'completed' && (
@@ -227,60 +193,6 @@ export const WorkspaceTranscriptTab = ({
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-          {!isEditing && segments.length > 0 && (
-            <>
-              <div style={{ position: 'relative' }}>
-                <Search
-                  size={14}
-                  color="var(--text-tertiary)"
-                  style={{
-                    position: 'absolute',
-                    top: '50%',
-                    transform: 'translateY(-50%)',
-                    [isRtl ? 'right' : 'left']: '10px',
-                    pointerEvents: 'none',
-                  }}
-                />
-                <input
-                  type="text"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder={isAr ? 'ابحث في النص...' : 'Search transcript...'}
-                  style={{
-                    padding: isRtl ? '7px 32px 7px 12px' : '7px 12px 7px 32px',
-                    borderRadius: 'var(--radius-md)',
-                    border: '1px solid var(--border-subtle)',
-                    backgroundColor: 'var(--bg-subtle)',
-                    color: 'var(--text-primary)',
-                    fontSize: '12.5px',
-                    fontFamily: 'inherit',
-                  }}
-                />
-              </div>
-
-              <button
-                type="button"
-                onClick={handleCopyAll}
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '6px',
-                  padding: '7px 12px',
-                  borderRadius: 'var(--radius-md)',
-                  border: '1px solid var(--border-subtle)',
-                  backgroundColor: 'var(--bg-subtle)',
-                  color: 'var(--text-primary)',
-                  fontSize: '12.5px',
-                  fontWeight: '700',
-                  cursor: 'pointer',
-                }}
-              >
-                {copied ? <Check size={14} color="#10B981" /> : <Copy size={14} />}
-                <span>{copied ? (isAr ? 'تم النسخ' : 'Copied') : isAr ? 'نسخ الكل' : 'Copy All'}</span>
-              </button>
-            </>
-          )}
-
           {!isEditing ? (
             <button
               type="button"
@@ -486,65 +398,6 @@ export const WorkspaceTranscriptTab = ({
               </span>
             </button>
           </div>
-        </div>
-      )}
-
-      {/* Mode Toggle: AI Tutor Explanation vs Proofread Full Transcript */}
-      {!isEditing && (
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '8px',
-            flexWrap: 'wrap',
-            marginBottom: '16px',
-          }}
-        >
-          <button
-            type="button"
-            onClick={() => setViewMode('explanation')}
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '7px',
-              padding: '8px 15px',
-              borderRadius: 'var(--radius-md)',
-              border: '1px solid ' + (viewMode === 'explanation' ? 'var(--primary)' : 'var(--border-subtle)'),
-              backgroundColor: viewMode === 'explanation' ? 'var(--primary)' : 'var(--bg-subtle)',
-              color: viewMode === 'explanation' ? '#FFFFFF' : 'var(--text-primary)',
-              fontSize: '12.5px',
-              fontWeight: '800',
-              cursor: 'pointer',
-            }}
-          >
-            <BookOpen size={14} />
-            <span>{isAr ? 'الشرح الذكي للحصة للطالب' : 'AI Tutor Lesson Explanation'}</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setViewMode('transcript')}
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '7px',
-              padding: '8px 15px',
-              borderRadius: 'var(--radius-md)',
-              border: '1px solid ' + (viewMode === 'transcript' ? 'var(--primary)' : 'var(--border-subtle)'),
-              backgroundColor: viewMode === 'transcript' ? 'var(--primary)' : 'var(--bg-subtle)',
-              color: viewMode === 'transcript' ? '#FFFFFF' : 'var(--text-primary)',
-              fontSize: '12.5px',
-              fontWeight: '800',
-              cursor: 'pointer',
-            }}
-          >
-            <FileText size={14} />
-            <span>
-              {isAr
-                ? `النص الكامل المفرّغ (${segments.length})`
-                : `Full Proofread Transcript (${segments.length})`}
-            </span>
-          </button>
         </div>
       )}
 
@@ -758,7 +611,7 @@ export const WorkspaceTranscriptTab = ({
             ))
           )}
         </div>
-      ) : viewMode === 'explanation' ? (
+      ) : (
         <LectureExplanationPanel
           explanation={lesson.aiExplanation}
           lang={lang}
@@ -767,84 +620,6 @@ export const WorkspaceTranscriptTab = ({
           isGenerating={isAiRunning}
           canGenerate={segments.length > 0 || hasMedia}
         />
-      ) : segments.length === 0 ? (
-        <div
-          style={{
-            padding: '36px 20px',
-            borderRadius: 'var(--radius-lg)',
-            backgroundColor: 'var(--bg-subtle)',
-            textAlign: 'center',
-            color: 'var(--text-secondary)',
-            fontSize: '13.5px',
-          }}
-        >
-          <FileText size={26} color="var(--primary)" style={{ margin: '0 auto 10px', display: 'block', opacity: 0.7 }} />
-          <div>
-            {hasMedia
-              ? isAr
-                ? 'لا يوجد تفريغ نصي لهذه الحصة حتى الآن. اضغط «تفريغ الحصة بالـ AI الآن» لتوليده تلقائياً، أو اكتبه يدوياً.'
-                : 'No transcript yet. Click "Transcribe with AI" to generate it automatically, or write manually.'
-              : isAr
-                ? 'لا يوجد تفريغ نصي لهذه الحصة حتى الآن. يمكنك كتابته وتوقيته يدوياً من زر «كتابة يدوياً».'
-                : 'No transcript yet. Click "Write Manually" to create timestamped study notes.'}
-          </div>
-        </div>
-      ) : filteredSegments.length === 0 ? (
-        <div style={{ padding: '24px', textAlign: 'center', color: 'var(--text-muted)', fontSize: '13px' }}>
-          {isAr ? 'لا توجد فقرات مطابقة لكلمة البحث.' : 'No matching transcript segments.'}
-        </div>
-      ) : (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-          {filteredSegments.map((seg, idx) => (
-            <div
-              key={seg.id || idx}
-              onClick={() => onJumpToTimestamp(seg.startSeconds || 0)}
-              style={{
-                display: 'flex',
-                alignItems: 'flex-start',
-                gap: '12px',
-                padding: '12px 14px',
-                borderRadius: 'var(--radius-md)',
-                backgroundColor: 'var(--bg-subtle)',
-                cursor: 'pointer',
-              }}
-            >
-              <span
-                style={{
-                  fontFamily: 'var(--font-mono)',
-                  fontSize: '11.5px',
-                  fontWeight: '700',
-                  color: 'var(--primary)',
-                  backgroundColor: 'var(--primary-surface)',
-                  padding: '3px 8px',
-                  borderRadius: '6px',
-                  flexShrink: 0,
-                }}
-              >
-                {seg.timestamp || '00:00'}
-              </span>
-              <div style={{ flex: 1, minWidth: 0 }}>
-                {seg.speaker && (
-                  <div style={{ fontSize: '11.5px', fontWeight: '800', color: 'var(--text-secondary)', marginBottom: '2px' }}>
-                    {seg.speaker}
-                  </div>
-                )}
-                <p
-                  dir="auto"
-                  style={{
-                    margin: 0,
-                    fontSize: '13.5px',
-                    lineHeight: 1.7,
-                    color: 'var(--text-primary)',
-                    whiteSpace: 'pre-wrap',
-                  }}
-                >
-                  {seg.textAr || seg.text}
-                </p>
-              </div>
-            </div>
-          ))}
-        </div>
       )}
     </div>
   );

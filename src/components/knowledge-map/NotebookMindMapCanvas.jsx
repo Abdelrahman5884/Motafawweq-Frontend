@@ -59,7 +59,12 @@ export const NotebookMindMapCanvas = ({
   // Mobile search drawer / toggle
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedNode, setSelectedNode] = useState(null);
+  const [selectedNodeState, setSelectedNodeState] = useState({ source: null, node: null });
+  const selectedNode = selectedNodeState.source === treeData ? selectedNodeState.node : null;
+  const setSelectedNode = useCallback(
+    (node) => setSelectedNodeState({ source: treeData, node }),
+    [treeData]
+  );
 
   // PNG Export state & toast
   const [isExportingPng, setIsExportingPng] = useState(false);
@@ -68,17 +73,16 @@ export const NotebookMindMapCanvas = ({
   // Touch tracking for pinch-to-zoom & mobile panning
   const touchStartRef = useRef({ x: 0, y: 0, dist: 0 });
 
-  // Set of node IDs that are expanded (expand rich multi-level branches up to depth 2, or ALL when <= 36 nodes)
-  const [expandedNodeIds, setExpandedNodeIds] = useState(() => {
+  const computeDefaultExpanded = useCallback((root) => {
     const defaultExpanded = new Set();
-    if (!treeData) return defaultExpanded;
+    if (!root) return defaultExpanded;
 
     let totalNodes = 0;
     const countNodes = (n) => {
       totalNodes += 1;
       if (Array.isArray(n.children)) n.children.forEach(countNodes);
     };
-    countNodes(treeData);
+    countNodes(root);
 
     const maxDefaultDepth = totalNodes <= 36 ? 6 : 2;
     const collect = (n, depth) => {
@@ -89,9 +93,49 @@ export const NotebookMindMapCanvas = ({
         }
       }
     };
-    collect(treeData, 0);
+    collect(root, 0);
     return defaultExpanded;
-  });
+  }, []);
+
+  // Set of node IDs that are expanded (expand rich multi-level branches up to depth 2, or ALL when <= 36 nodes)
+  const defaultExpandedIds = useMemo(() => computeDefaultExpanded(treeData), [treeData, computeDefaultExpanded]);
+  const [expandedState, setExpandedState] = useState(() => ({
+    source: treeData,
+    ids: defaultExpandedIds,
+  }));
+  const expandedNodeIds = expandedState.source === treeData ? expandedState.ids : defaultExpandedIds;
+  const setExpandedNodeIds = useCallback(
+    (updater) => {
+      setExpandedState((prev) => {
+        const current = prev.source === treeData ? prev.ids : defaultExpandedIds;
+        const nextIds = typeof updater === 'function' ? updater(current) : updater;
+        return { source: treeData, ids: nextIds };
+      });
+    },
+    [treeData, defaultExpandedIds]
+  );
+
+  // Hide redundant "00:00" clock badges on image/document mind maps where there is no audio/video timeline
+  const hasRealTimeline = useMemo(() => {
+    if (!treeData) return false;
+    let foundNonZero = false;
+    const scan = (n) => {
+      if (!n || foundNonZero) return;
+      const secs = Number(n.startSeconds ?? n.seconds ?? 0);
+      if (Number.isFinite(secs) && secs > 0) {
+        foundNonZero = true;
+        return;
+      }
+      const ts = String(n.timestamp || '').trim();
+      if (ts && ts !== '00:00' && ts !== '0:00' && ts !== '00:00:00') {
+        foundNonZero = true;
+        return;
+      }
+      if (Array.isArray(n.children)) n.children.forEach(scan);
+    };
+    scan(treeData);
+    return foundNonZero;
+  }, [treeData]);
 
   // Dynamic Card sizing (room for full 2-line Arabic branch titles without truncation)
   const getCardWidth = useCallback((depth) => {
@@ -232,14 +276,15 @@ export const NotebookMindMapCanvas = ({
     const rect = containerRef.current.getBoundingClientRect();
     const cWidth = rect.width || window.innerWidth;
     const cHeight = rect.height || (isMobile ? 520 : 640);
+    if (cWidth < 40 || cHeight < 40) return;
     const isMob = cWidth < 768;
 
-    const padX = isMob ? 16 : 36;
-    const padTop = isMob ? 68 : 76;   // Clear top floating toolbar
-    const padBottom = isMob ? 20 : 28;
+    const padX = isMob ? 24 : 48;
+    const padTop = isMob ? 72 : 80;   // Clear top floating toolbar
+    const padBottom = isMob ? 24 : 32;
 
-    const availW = Math.max(100, cWidth - padX * 2);
-    const availH = Math.max(100, cHeight - padTop - padBottom);
+    const availW = Math.max(120, cWidth - padX * 2);
+    const availH = Math.max(120, cHeight - padTop - padBottom);
 
     let targetZoom;
     if (customZoom !== null) {
@@ -248,18 +293,24 @@ export const NotebookMindMapCanvas = ({
       const scaleX = availW / treeBounds.width;
       const scaleY = availH / treeBounds.height;
       const optimalScale = Math.min(scaleX, scaleY);
-      targetZoom = isMob 
-        ? Math.min(0.92, Math.max(0.36, optimalScale))
-        : Math.min(1.05, Math.max(0.42, optimalScale));
+      targetZoom = isMob
+        ? Math.min(0.92, Math.max(0.22, optimalScale))
+        : Math.min(1.0, Math.max(0.24, optimalScale));
     }
 
+    const scaledW = treeBounds.width * targetZoom;
     const contentCenterX = (treeBounds.minX + treeBounds.maxX) / 2;
     const contentCenterY = (treeBounds.minY + treeBounds.maxY) / 2;
 
     const screenCenterX = cWidth / 2;
     const screenCenterY = padTop + (availH / 2);
 
-    const targetPanX = screenCenterX - (contentCenterX * targetZoom);
+    // Never clip the root node off the left viewport border even on ultra-deep trees
+    let targetPanX = screenCenterX - (contentCenterX * targetZoom);
+    const leftEdgeScreenX = treeBounds.minX * targetZoom + targetPanX;
+    if (scaledW > availW || leftEdgeScreenX < padX) {
+      targetPanX = padX - (treeBounds.minX * targetZoom);
+    }
     const targetPanY = screenCenterY - (contentCenterY * targetZoom);
 
     if (animate) {
@@ -276,8 +327,24 @@ export const NotebookMindMapCanvas = ({
     const timer = setTimeout(() => {
       fitToView(null, !isFirstRender.current);
       isFirstRender.current = false;
-    }, 120);
+    }, 100);
     return () => clearTimeout(timer);
+  }, [fitToView]);
+
+  // Re-fit automatically whenever container dimensions settle or resize (tabs, sidebars, fullscreen)
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return undefined;
+    let rafId = null;
+    const observer = new ResizeObserver(() => {
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(() => fitToView(null, false));
+    });
+    observer.observe(el);
+    return () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      observer.disconnect();
+    };
   }, [fitToView]);
 
   // Recenter when fullscreen changes
@@ -969,7 +1036,7 @@ export const NotebookMindMapCanvas = ({
                 }}>
                   {lang === 'ar' ? (node.labelAr || node.label) : (node.labelEn || node.label || node.labelAr)}
                 </div>
-                {node.timestamp && (
+                {hasRealTimeline && node.timestamp && (
                   <div style={{
                     fontSize: '9.5px',
                     color: isRoot ? '#A5B4FC' : '#38BDF8',
@@ -1049,7 +1116,7 @@ export const NotebookMindMapCanvas = ({
               }}>
                 {selectedNode.depth === 0 ? (lang === 'ar' ? 'المفهوم الجذري' : 'Root Concept') : (lang === 'ar' ? `مستوى ${selectedNode.depth}` : `Level ${selectedNode.depth}`)}
               </span>
-              {selectedNode.timestamp && (
+              {hasRealTimeline && selectedNode.timestamp && (
                 <span style={{ fontSize: '11px', color: '#94A3B8', fontFamily: 'var(--font-mono)' }}>
                   {selectedNode.timestamp}
                 </span>
@@ -1143,7 +1210,7 @@ export const NotebookMindMapCanvas = ({
             </div>
           )}
 
-          {selectedNode.timestamp && onJumpToTimestamp && (
+          {hasRealTimeline && selectedNode.timestamp && onJumpToTimestamp && (
             <button
               onClick={() => {
                 const rawSecs = selectedNode.startSeconds ?? selectedNode.seconds;

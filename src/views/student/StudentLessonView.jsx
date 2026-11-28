@@ -3,7 +3,6 @@ import { useNavigate } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext';
 import {
   FileText,
-  AlignLeft,
   Map,
   Folder,
   HelpCircle,
@@ -98,8 +97,6 @@ export const StudentLessonView = () => {
     notebookMindMap,
     graphNodes,
     graphEdges,
-    transcriptSearch,
-    setTranscriptSearch,
     transcriptSegments,
     aiExplanation,
     notes,
@@ -178,12 +175,12 @@ export const StudentLessonView = () => {
   const tabs = useMemo(
     () => [
       { id: 'notes', label: isAr ? 'ملاحظات الدرس' : 'Lesson Notes', icon: FileText, count: notes.length },
-      { id: 'transcript', label: isAr ? 'الشرح ونص الحصة' : 'Explanation & Transcript', icon: AlignLeft, count: transcriptSegments.length },
+      { id: 'transcript', label: isAr ? 'الشرح الذكي للحصة' : 'AI Lesson Explanation', icon: BookOpen, count: (aiExplanation?.sections || []).length },
       { id: 'roadmap', label: isAr ? 'خريطة الحصة' : 'Lesson Map', icon: Map, count: (lesson.chapters || []).length || graphNodes.length },
       { id: 'materials', label: isAr ? 'الملفات' : 'Files', icon: Folder, count: materialsCount },
       { id: 'questions', label: isAr ? 'الأسئلة' : 'Questions', icon: HelpCircle, count: questionsBadgeCount },
     ],
-    [isAr, notes.length, transcriptSegments.length, lesson.chapters, graphNodes.length, materialsCount, questionsBadgeCount]
+    [isAr, notes.length, aiExplanation, lesson.chapters, graphNodes.length, materialsCount, questionsBadgeCount]
   );
 
   const toggleLandscape = async () => {
@@ -323,13 +320,8 @@ export const StudentLessonView = () => {
       case 'transcript':
         return (
           <LessonTranscriptTab
-            transcriptSegments={transcriptSegments}
             aiExplanation={aiExplanation}
-            transcriptSearch={transcriptSearch}
-            setTranscriptSearch={setTranscriptSearch}
-            currentTime={currentTime}
             seekTo={seekTo}
-            fmt={fmt}
             lang={lang}
           />
         );

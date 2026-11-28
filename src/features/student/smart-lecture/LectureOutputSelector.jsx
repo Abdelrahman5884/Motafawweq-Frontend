@@ -1,5 +1,5 @@
 import React from 'react';
-import { Brain, FileText, Layers, Sparkles, Check } from 'lucide-react';
+import { Brain, BookOpen, Layers, Sparkles, Check } from 'lucide-react';
 
 export const LectureOutputSelector = ({
   selectedOutputs,
@@ -20,11 +20,11 @@ export const LectureOutputSelector = ({
     },
     {
       id: 'transcript',
-      labelAr: 'التفريغ الصوتي والشرح الذكي للحصة',
-      labelEn: 'Full Transcript & AI Tutor Explanation',
-      descAr: 'تفريغ مصحّح بدقة عربية عالية + شرح تفصيلي للطالب مع أمثلة ومصطلحات',
-      descEn: 'Proofread Arabic transcript + detailed section-by-section AI tutor explanation',
-      icon: FileText
+      labelAr: 'الشرح الذكي للمحاضرة (AI Tutor)',
+      labelEn: 'AI Tutor Lecture Explanation',
+      descAr: 'شرح تفصيلي مبسّط للطالب محور بمحور مع أمثلة ومصطلحات ونقاط امتحان',
+      descEn: 'Detailed section-by-section AI tutor explanation with examples & exam tips',
+      icon: BookOpen
     },
     {
       id: 'topics',

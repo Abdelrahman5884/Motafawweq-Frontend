@@ -7,7 +7,7 @@ import { NotebookMindMapCanvas } from '../../components/knowledge-map/NotebookMi
 import {
   Sparkles,
   Brain,
-  FileText,
+  BookOpen,
   Layers,
   CheckCircle2,
   FolderCheck,
@@ -106,7 +106,6 @@ export const StudentSmartLectureView = () => {
   const [errorMessage, setErrorMessage] = useState('');
 
   const stageTimeoutRef = useRef(null);
-  const [searchTranscript, setSearchTranscript] = useState('');
 
   const [activeSeconds, setActiveSeconds] = useState(0);
   const [seekNonce, setSeekNonce] = useState(0);
@@ -157,7 +156,7 @@ export const StudentSmartLectureView = () => {
 
   const tabLabels = {
     map: { ar: 'الخريطة الذهنية التفاعلية', en: 'Mind Map' },
-    transcript: { ar: 'التفريغ النصي الذكي', en: 'Smart Transcript' },
+    transcript: { ar: 'الشرح الذكي للمحاضرة', en: 'AI Lecture Explanation' },
     topics: { ar: 'الفصول والموضوعات', en: 'Chapters & Topics' },
     attachments: { ar: 'الصور والمرفقات', en: 'Images & Attachments' },
     quiz: { ar: 'كويز المحاضرة', en: 'Lecture Quiz' },
@@ -306,7 +305,14 @@ export const StudentSmartLectureView = () => {
         if (!dup) merged.push(file);
       }
       if (!lectureTitle && merged.length > 0) {
-        setLectureTitle(merged[0].name.replace(/\.[^/.]+$/, ''));
+        const stem = merged[0].name.replace(/\.[^/.]+$/, '').trim();
+        const isGenericCameraName =
+          /^(?:photo|img|image|screenshot|whatsapp[\s_-]*image|pxl|dsc|dcim|scan|cam|vid|video|audio|voice|recording|media|file|doc)[\s_-]*[\d_-]*$/i.test(
+            stem
+          ) || /^[\d_\-\s.]+$/.test(stem);
+        if (stem && !isGenericCameraName) {
+          setLectureTitle(stem);
+        }
       }
       return merged;
     });
@@ -585,14 +591,6 @@ export const StudentSmartLectureView = () => {
     setIsPlaying(true);
   };
 
-  const filteredTranscript = lesson.transcript.filter((t) => {
-    const q = searchTranscript.trim().toLowerCase();
-    if (!q) return true;
-    const textAr = String(t.textAr || '').toLowerCase();
-    const textEn = String(t.text || '').toLowerCase();
-    return textAr.includes(q) || textEn.includes(q);
-  });
-
   const quizCount = lesson.quizQuestions.length || generatedLecture?.questionsCount || 0;
 
   const availableTabs = [
@@ -603,9 +601,9 @@ export const StudentSmartLectureView = () => {
       ? [
           {
             id: 'transcript',
-            labelAr: `الشرح والنص الكامل (${lesson.transcript.length})`,
-            labelEn: `Explanation & Transcript (${lesson.transcript.length})`,
-            icon: FileText,
+            labelAr: 'الشرح الذكي للمحاضرة',
+            labelEn: 'AI Lecture Explanation',
+            icon: BookOpen,
           },
         ]
       : []),
@@ -845,14 +843,10 @@ export const StudentSmartLectureView = () => {
             {activeTab === 'transcript' && selectedOutputs.includes('transcript') && (
               <LectureTranscriptTab
                 key={`${generatedLecture?.id || 'tr'}-${Boolean(lesson.aiExplanation)}`}
-                searchTranscript={searchTranscript}
-                setSearchTranscript={setSearchTranscript}
-                filteredTranscript={filteredTranscript}
                 totalTranscriptCount={lesson.transcript.length}
                 aiExplanation={lesson.aiExplanation}
                 onGenerateExplanation={handleGenerateExplanation}
                 isGeneratingExplanation={isGeneratingExplanation}
-                activeSeconds={activeSeconds}
                 lang={lang}
                 onJumpToTime={handleJumpToTime}
               />

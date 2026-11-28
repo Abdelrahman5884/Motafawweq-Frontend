@@ -32,10 +32,10 @@ export const LectureAiStagesProgress = ({
     {
       id: 'transcript',
       key: 'transcript',
-      titleAr: 'التفريغ الصوتي وتصحيح العربية والشرح الذكي',
-      titleEn: 'Speech-to-Text, Arabic Proofreading & AI Explanation',
-      descAr: 'تحويل الصوت + تصحيح الأخطاء اللغوية + شرح المحاضرة بالكامل للطالب',
-      descEn: 'Transcribing audio, proofreading Arabic & generating tutor explanation',
+      titleAr: 'تحليل المحتوى وتوليد الشرح الذكي للمحاضرة',
+      titleEn: 'Content Analysis & AI Tutor Explanation',
+      descAr: 'فهم محتوى المحاضرة والصور وكتابة شرح تفصيلي مبسّط للطالب',
+      descEn: 'Understanding lecture & visuals and writing detailed tutor explanation',
       icon: FileText,
       targetId: 'transcript'
     },

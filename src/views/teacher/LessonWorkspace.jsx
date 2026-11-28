@@ -6,7 +6,6 @@ import { useSetBreadcrumbs } from '../../context/BreadcrumbContext';
 import { teacherApi } from '../../services/teacherApi';
 import { MAX_STORAGE_FILE_SIZE_BYTES } from '../../services/storageService';
 import {
-  FileText,
   Share2,
   Clock,
   BookOpen,
@@ -1084,7 +1083,7 @@ export const LessonWorkspace = () => {
                 >
                   {[
                     { id: 'media', icon: Headphones, labelAr: 'الوسائط والمرفقات والفصول', labelEn: 'Media, Chapters & Files', requiresPro: false },
-                    { id: 'transcript', icon: FileText, labelAr: `الشرح والتفريغ النصي (${currentLesson.transcript?.length || 0})`, labelEn: `Explanation & Transcript (${currentLesson.transcript?.length || 0})`, requiresPro: true },
+                    { id: 'transcript', icon: BookOpen, labelAr: 'الشرح الذكي للحصة', labelEn: 'AI Lesson Explanation', requiresPro: true },
                     { id: 'graph', icon: Share2, labelAr: 'خريطة المفاهيم', labelEn: 'Mind Map', requiresPro: true },
                   ].map((tab) => {
                     const Icon = tab.icon;
