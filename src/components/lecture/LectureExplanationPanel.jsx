@@ -143,8 +143,8 @@ export const LectureExplanationPanel = ({
           }}
         >
           {isAr
-            ? 'يقوم محرك Qwen3-4B بتصحيح أخطاء التفريغ العربي وشرح الحصة بالكامل للطالب محور بمحور مع الأمثلة والمصطلحات ونقاط الامتحان.'
-            : 'Our Qwen3-4B tutor proofreads the Arabic transcript and writes a complete, section-by-section explanation with examples, key terms, and exam tips.'}
+            ? 'يقوم محرك متفوق الذكي (Google Gemini NotebookLM) بتصحيح أخطاء التفريغ العربي وشرح الحصة بالكامل للطالب محور بمحور مع الأمثلة والمصطلحات ونقاط الامتحان.'
+            : 'Motafawweq AI (Google Gemini NotebookLM Engine) proofreads the Arabic transcript and writes a complete, section-by-section explanation with examples, key terms, and exam tips.'}
         </p>
 
         {onGenerateExplanation && (

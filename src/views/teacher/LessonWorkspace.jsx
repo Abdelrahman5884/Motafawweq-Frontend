@@ -363,8 +363,8 @@ export const LessonWorkspace = () => {
       }
       showToast(
         isAr
-          ? 'بدأ تصحيح النص العربي وتوليد الشرح الذكي الكامل للحصة (Qwen3-4B)...'
-          : 'Arabic proofreading & AI Tutor explanation started (Qwen3-4B)...'
+          ? 'بدأ تصحيح النص العربي وتوليد الشرح الذكي الكامل للحصة (NotebookLM AI)...'
+          : 'Arabic proofreading & AI Tutor explanation started (NotebookLM AI)...'
       );
     } catch (err) {
       showToast(

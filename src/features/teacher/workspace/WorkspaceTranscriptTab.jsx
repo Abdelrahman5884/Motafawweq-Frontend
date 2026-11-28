@@ -36,9 +36,9 @@ const STAGE_TEXT = {
   extracting_audio: { ar: 'جاري استخراج الصوت وعزل الضوضاء...', en: 'Extracting & cleaning audio...' },
   loading_model: { ar: 'جاري تجهيز محرك الذكاء الاصطناعي...', en: 'Loading AI speech engine...' },
   detecting_language: { ar: 'جاري التعرف على لغة الصوت تلقائياً...', en: 'Auto-detecting language...' },
-  transcribing: { ar: 'جاري التفريغ الصوتي فائق الدقة (QwenCleo-ASR)...', en: 'Transcribing audio (QwenCleo-ASR)...' },
+  transcribing: { ar: 'جاري التفريغ الصوتي فائق الدقة (Google Gemini / QwenCleo)...', en: 'Transcribing audio (Google Gemini / QwenCleo)...' },
   post_processing: { ar: 'جاري تنسيق الفقرات والتوقيتات...', en: 'Formatting paragraphs...' },
-  loading_llm: { ar: 'جاري تجهيز محرك Qwen3-4B لتصحيح العربية وشرح الحصة...', en: 'Loading Qwen3-4B Arabic proofreader & tutor...' },
+  loading_llm: { ar: 'جاري تجهيز محرك الشرح الذكي (NotebookLM AI)...', en: 'Preparing NotebookLM AI Tutor...' },
   polishing_transcript: { ar: 'جاري تصحيح أخطاء التفريغ العربي وضبط المصطلحات العلمية...', en: 'Proofreading Arabic transcript & terminology...' },
   generating_explanation: { ar: 'جاري كتابة الشرح الذكي الكامل للحصة للطالب...', en: 'Generating full AI tutor lecture explanation...' },
 };
@@ -404,8 +404,8 @@ export const WorkspaceTranscriptTab = ({
             <div>
               <div style={{ fontSize: '13px', fontWeight: '800', color: 'var(--text-primary)' }}>
                 {isAr
-                  ? 'التفريغ الصوتي وتصحيح العربية والشرح الذكي (QwenCleo-ASR + Qwen3-4B)'
-                  : 'AI Speech-to-Text, Arabic Proofreading & Tutor Explanation (QwenCleo-ASR + Qwen3-4B)'}
+                  ? 'التفريغ الصوتي والشرح الذكي للحصة (Google Gemini NotebookLM + Local Fallback)'
+                  : 'AI Speech-to-Text & Tutor Explanation (Google Gemini NotebookLM + Local Fallback)'}
               </div>
               <div style={{ fontSize: '11.5px', color: 'var(--text-secondary)', marginTop: '2px' }}>
                 {hasMedia

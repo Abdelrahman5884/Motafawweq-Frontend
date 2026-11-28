@@ -96,8 +96,8 @@ export const LectureTranscriptTab = ({
           }}
         >
           {isAr
-            ? 'مدعوم بمحرك QwenCleo-ASR + تصحيح وشرح Qwen3-4B'
-            : 'Powered by QwenCleo-ASR + Qwen3-4B Proofread & Tutor'}
+            ? 'مدعوم بمحرك NotebookLM الذكي (Google Gemini + Local Fallback)'
+            : 'Powered by NotebookLM-Grade AI (Google Gemini + Local Fallback)'}
         </span>
       </div>
 
