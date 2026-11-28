@@ -4,6 +4,7 @@ import {
   User,
   Target,
   Palette,
+  Bell,
   Shield,
   RotateCcw,
   Sparkles,
@@ -22,6 +23,7 @@ import {
   ProfileSettingsSection,
   StudyGoalsPrivacySection,
   PreferencesSettingsSection,
+  NotificationsSettingsSection,
   SecuritySettingsSection,
   buildFormStateFromProfile,
   getTracksForGrade,
@@ -30,7 +32,7 @@ import {
   PLAYBACK_SPEED_STORAGE_KEY,
 } from '../../features/student/settings';
 
-const VALID_TABS = ['profile', 'study', 'preferences', 'security'];
+const VALID_TABS = ['profile', 'study', 'preferences', 'notifications', 'security'];
 
 export const StudentSettingsView = () => {
   const { currentUser, syncUserProfile } = useAuth();
@@ -277,6 +279,7 @@ export const StudentSettingsView = () => {
       { id: 'profile', label: isAr ? 'الملف الشخصي والبيانات' : 'Profile & Info', icon: <User size={15} /> },
       { id: 'study', label: isAr ? 'أهداف المذاكرة والخصوصية' : 'Study Goals & Privacy', icon: <Target size={15} /> },
       { id: 'preferences', label: isAr ? 'المظهر واللغة والمشغل' : 'Theme, Language & Player', icon: <Palette size={15} /> },
+      { id: 'notifications', label: isAr ? 'الإشعارات والتنبيهات' : 'Notifications', icon: <Bell size={15} /> },
       { id: 'security', label: isAr ? 'الأمان وكلمة المرور' : 'Security & Sessions', icon: <Shield size={15} /> },
     ],
     [isAr]
@@ -304,7 +307,7 @@ export const StudentSettingsView = () => {
               : 'Manage your academic profile, study goals, leaderboard privacy, appearance, and security.'
           }
           action={
-            activeTab !== 'security' && (
+            activeTab !== 'security' && activeTab !== 'notifications' && (
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                 {dirty && (
                   <SButton
@@ -390,7 +393,7 @@ export const StudentSettingsView = () => {
         )}
 
         {/* ── تنبيه التعديلات غير المحفوظة ── */}
-        {dirty && activeTab !== 'security' && (
+        {dirty && activeTab !== 'security' && activeTab !== 'notifications' && (
           <div
             style={{
               display: 'flex',
@@ -470,7 +473,7 @@ export const StudentSettingsView = () => {
 
         {/* ── محتوى التبويب النشط ── */}
         <div style={{ marginTop: '4px' }}>
-          {loadingProfile && activeTab !== 'security' ? (
+          {loadingProfile && activeTab !== 'security' && activeTab !== 'notifications' ? (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
               <SSkeleton height={150} radius={14} />
               <SSkeleton height={210} radius={14} />
@@ -508,6 +511,8 @@ export const StudentSettingsView = () => {
                   lang={lang}
                 />
               )}
+
+              {activeTab === 'notifications' && <NotificationsSettingsSection lang={lang} />}
 
               {activeTab === 'security' && <SecuritySettingsSection lang={lang} />}
             </>

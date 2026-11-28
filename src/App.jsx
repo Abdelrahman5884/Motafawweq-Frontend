@@ -4,6 +4,7 @@ import { ThemeProvider } from './context/ThemeContext';
 import { LanguageProvider, useLanguage } from './context/LanguageContext';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { StudentActivityProvider } from './context/StudentActivityContext';
+import { StudentNotificationsProvider } from './context/StudentNotificationsContext';
 import { BreadcrumbProvider } from './context/BreadcrumbContext';
 import { DialogProvider } from './context/DialogContext';
 
@@ -61,6 +62,7 @@ import { StudentCertificatesView } from './views/student/StudentCertificatesView
 import { StudentBillingView } from './views/student/StudentBillingView';
 import { WeakAreasHub } from './views/student/WeakAreasHub';
 import { StudentSettingsView } from './views/student/StudentSettingsView';
+import { StudentNotificationsView } from './views/student/StudentNotificationsView';
 import { StudentGroupsView } from './views/student/StudentGroupsView';
 import { StudentSubscriptionGate } from './components/student/StudentSubscriptionGate';
 
@@ -382,6 +384,7 @@ export default function App() {
       <LanguageProvider>
         <AuthProvider>
           <StudentActivityProvider>
+            <StudentNotificationsProvider>
             <GroupsProvider>
             <CenterProvider>
               <BrowserRouter>
@@ -442,6 +445,7 @@ export default function App() {
                     <Route path="/student/certificates" element={<StudentSubscriptionGate feature="certificates"><StudentCertificatesView /></StudentSubscriptionGate>} />
                     <Route path="/student/billing" element={<StudentBillingView />} />
                     <Route path="/student/weak-areas" element={<StudentSubscriptionGate feature="weak-areas"><WeakAreasHub /></StudentSubscriptionGate>} />
+                    <Route path="/student/notifications" element={<StudentNotificationsView />} />
                     <Route path="/student/settings" element={<StudentSettingsView />} />
 
                     {/* Parent Portal Route */}
@@ -480,6 +484,7 @@ export default function App() {
             </BrowserRouter>
           </CenterProvider>
             </GroupsProvider>
+            </StudentNotificationsProvider>
           </StudentActivityProvider>
         </AuthProvider>
       </LanguageProvider>

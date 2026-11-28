@@ -283,4 +283,28 @@ export const studentApi = {
     heartbeat: (data, opts = {}) =>
       apiPost('/student/activity/heartbeat', data, opts),
   },
+
+  // Student Notifications Engine (20 selected event types, cached badge, preferences)
+  notifications: {
+    list: ({ category = 'all', unreadOnly = false, page = 1, perPage = 20 } = {}) => {
+      const qs = new URLSearchParams();
+      if (category && category !== 'all') qs.set('category', String(category));
+      if (unreadOnly) qs.set('unread_only', '1');
+      if (page > 1) qs.set('page', String(page));
+      if (perPage) qs.set('per_page', String(perPage));
+      const suffix = qs.toString() ? `?${qs.toString()}` : '';
+      return apiGet(`/student/notifications${suffix}`);
+    },
+    unreadCount: () => apiGet('/student/notifications/unread-count'),
+    markRead: (uuid) => apiPatch(`/student/notifications/${encodeURIComponent(uuid)}/read`),
+    markAllRead: (category = null) =>
+      apiPost(
+        '/student/notifications/read-all',
+        category && category !== 'all' ? { category } : {}
+      ),
+    delete: (uuid) => apiDelete(`/student/notifications/${encodeURIComponent(uuid)}`),
+    clearRead: () => apiDelete('/student/notifications/clear-read'),
+    getPreferences: () => apiGet('/student/notifications/preferences'),
+    updatePreferences: (preferences) => apiPut('/student/notifications/preferences', preferences),
+  },
 };

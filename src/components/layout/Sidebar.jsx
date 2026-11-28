@@ -2,6 +2,7 @@ import React from 'react';
 import { useLocation, Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useStudentActivity } from '../../context/StudentActivityContext';
+import { useStudentNotifications } from '../../hooks/useStudentNotifications';
 import { useLanguage } from '../../context/LanguageContext';
 import { useTheme } from '../../context/ThemeContext';
 import { Avatar } from '../common/Avatar';
@@ -37,6 +38,7 @@ import {
   Settings,
   Target,
   Megaphone,
+  Bell,
   Lock
 } from 'lucide-react';
 import {
@@ -56,6 +58,7 @@ export const Sidebar = ({ mobileSidebarOpen, onClose, isCollapsed, onToggleColla
   const { currentRole, currentUser, studentPlanTier, teacherPlanTier, centerPlanTier } = useAuth();
   const activeCenterPlan = CENTER_PLANS[normalizeCenterPlanTier(centerPlanTier)] || CENTER_PLANS.free;
   const { streakDays: liveStreakDays, hydrated: activityHydrated } = useStudentActivity();
+  const { unreadCount: unreadNotificationsCount } = useStudentNotifications();
   const { lang, isRtl } = useLanguage();
   const { isDark } = useTheme();
   const sidebarStreakDays = activityHydrated
@@ -164,6 +167,13 @@ export const Sidebar = ({ mobileSidebarOpen, onClose, isCollapsed, onToggleColla
               { id: 'gamification', path: '/student/gamification', label: lang === 'ar' ? 'الإنجازات والجوائز' : 'Achievements', icon: Medal, featureKey: 'gamification' },
               { id: 'certificates', path: '/student/certificates', label: lang === 'ar' ? 'الشهادات المعتمدة' : 'Certificates', icon: Award, featureKey: 'certificates' },
               { id: 'billing', path: '/student/billing', label: lang === 'ar' ? 'الاشتراك والباقات' : 'Subscription', icon: CreditCard },
+              {
+                id: 'student-notifications',
+                path: '/student/notifications',
+                label: lang === 'ar' ? 'الإشعارات' : 'Notifications',
+                icon: Bell,
+                badge: unreadNotificationsCount > 0 ? (unreadNotificationsCount > 99 ? '99+' : String(unreadNotificationsCount)) : null
+              },
               { id: 'student-settings', path: '/student/settings', label: lang === 'ar' ? 'الإعدادات والملف الشخصي' : 'Settings', icon: Settings },
             ]
           }

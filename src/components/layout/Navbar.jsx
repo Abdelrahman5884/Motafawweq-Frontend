@@ -23,6 +23,7 @@ import {
 } from 'lucide-react';
 import { Breadcrumbs } from './Breadcrumbs';
 import { Avatar } from '../common/Avatar';
+import { StudentNotificationBell } from '../student/StudentNotificationBell';
 
 export const Navbar = ({ mobileSidebarOpen, setMobileSidebarOpen, isFullPage, hasSidebar }) => {
   const navigate = useNavigate();
@@ -83,6 +84,7 @@ export const Navbar = ({ mobileSidebarOpen, setMobileSidebarOpen, isFullPage, ha
     if (currentPath.startsWith('/student/groups') || currentPath.startsWith('/student/classes')) return lang === 'ar' ? 'مجموعاتي الدراسية' : 'My Cohorts';
     if (currentPath.startsWith('/student/certificates')) return lang === 'ar' ? 'الشهادات المعتمدة' : 'Certificates';
     if (currentPath.startsWith('/student/billing')) return lang === 'ar' ? 'الاشتراك والباقات' : 'Subscription';
+    if (currentPath.startsWith('/student/notifications')) return lang === 'ar' ? 'الإشعارات والتنبيهات' : 'Notifications';
     if (currentPath.startsWith('/student/settings')) return lang === 'ar' ? 'إعدادات الحساب والملف' : 'Account Settings';
     if (currentPath.startsWith('/teacher/dashboard')) return lang === 'ar' ? 'لوحة المعلم' : 'Teacher Dashboard';
     if (currentPath.startsWith('/teacher/studio')) return lang === 'ar' ? 'استوديو التسجيل' : 'Recording Studio';
@@ -363,6 +365,9 @@ export const Navbar = ({ mobileSidebarOpen, setMobileSidebarOpen, isFullPage, ha
           >
             <Search size={16} />
           </button>
+
+          {/* Student Real-Time Notification Bell (Desktop & Mobile) */}
+          {isAuthenticated && currentRole === 'student' && <StudentNotificationBell />}
 
           {/* Language Switcher (AR / EN) */}
           <button

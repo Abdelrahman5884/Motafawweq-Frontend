@@ -206,6 +206,12 @@ export const ROUTE_HIERARCHY = {
     parent: '/student/dashboard',
     role: 'student'
   },
+  '/student/notifications': {
+    titleAr: 'مركز الإشعارات والتنبيهات',
+    titleEn: 'Notifications Center',
+    parent: '/student/dashboard',
+    role: 'student'
+  },
   '/student/settings': {
     titleAr: 'إعدادات الحساب والملف الشخصي',
     titleEn: 'Account Settings',
