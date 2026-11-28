@@ -11,10 +11,12 @@ import {
   Loader2,
   AlertCircle,
   FileText,
+  BookOpen,
   Sparkles,
   Globe,
   RefreshCw,
 } from 'lucide-react';
+import { LectureExplanationPanel } from '../../../components/lecture/LectureExplanationPanel';
 import { formatSecondsToTimestamp, parseTimestampToSeconds } from './workspaceUtils';
 
 const LANGUAGE_OPTIONS = [
@@ -34,8 +36,11 @@ const STAGE_TEXT = {
   extracting_audio: { ar: 'جاري استخراج الصوت وعزل الضوضاء...', en: 'Extracting & cleaning audio...' },
   loading_model: { ar: 'جاري تجهيز محرك الذكاء الاصطناعي...', en: 'Loading AI speech engine...' },
   detecting_language: { ar: 'جاري التعرف على لغة الصوت تلقائياً...', en: 'Auto-detecting language...' },
-  transcribing: { ar: 'جاري التفريغ النصي الذكي...', en: 'Transcribing audio...' },
+  transcribing: { ar: 'جاري التفريغ الصوتي فائق الدقة (QwenCleo-ASR)...', en: 'Transcribing audio (QwenCleo-ASR)...' },
   post_processing: { ar: 'جاري تنسيق الفقرات والتوقيتات...', en: 'Formatting paragraphs...' },
+  loading_llm: { ar: 'جاري تجهيز محرك Qwen3-4B لتصحيح العربية وشرح الحصة...', en: 'Loading Qwen3-4B Arabic proofreader & tutor...' },
+  polishing_transcript: { ar: 'جاري تصحيح أخطاء التفريغ العربي وضبط المصطلحات العلمية...', en: 'Proofreading Arabic transcript & terminology...' },
+  generating_explanation: { ar: 'جاري كتابة الشرح الذكي الكامل للحصة للطالب...', en: 'Generating full AI tutor lecture explanation...' },
 };
 
 export const WorkspaceTranscriptTab = ({
@@ -46,12 +51,21 @@ export const WorkspaceTranscriptTab = ({
   onGetCurrentTime,
   onSyncTranscript,
   onStartAiTranscription,
+  onGenerateExplanation,
   isStartingAi = false,
+  isGeneratingExplanation = false,
 }) => {
   const isAr = lang === 'ar';
   const [searchQuery, setSearchQuery] = useState('');
   const [copied, setCopied] = useState(false);
   const [selectedLanguage, setSelectedLanguage] = useState('auto');
+  const hasExplanation = Boolean(
+    lesson.aiExplanation &&
+      (lesson.aiExplanation.overviewAr ||
+        lesson.aiExplanation.overviewEn ||
+        (Array.isArray(lesson.aiExplanation.sections) && lesson.aiExplanation.sections.length > 0))
+  );
+  const [viewMode, setViewMode] = useState(hasExplanation ? 'explanation' : 'transcript');
 
   const [isEditing, setIsEditing] = useState(false);
   const [drafts, setDrafts] = useState([]);
@@ -60,8 +74,16 @@ export const WorkspaceTranscriptTab = ({
 
   const segments = lesson.transcript || [];
   const sttJob = lesson.aiSttJob || null;
-  const isAiRunning =
-    isStartingAi || sttJob?.status === 'queued' || sttJob?.status === 'processing';
+  const analysisJob = lesson.aiAnalysisJob || null;
+  const isSttActive = sttJob?.status === 'queued' || sttJob?.status === 'processing';
+  const isAnalysisExplainActive =
+    (analysisJob?.status === 'queued' || analysisJob?.status === 'processing') &&
+    (analysisJob?.tasks?.includes('explanation') ||
+      analysisJob?.tasks?.includes('polish_transcript') ||
+      analysisJob?.stage === 'polishing_transcript' ||
+      analysisJob?.stage === 'generating_explanation');
+  const activeJob = isSttActive ? sttJob : isAnalysisExplainActive ? analysisJob : sttJob;
+  const isAiRunning = isStartingAi || isGeneratingExplanation || isSttActive || isAnalysisExplainActive;
   const hasMedia = Boolean(lesson.mediaStreamUrl || lesson.embedUrl || lesson.videoUrl);
 
   const openEditor = () => {
@@ -382,17 +404,17 @@ export const WorkspaceTranscriptTab = ({
             <div>
               <div style={{ fontSize: '13px', fontWeight: '800', color: 'var(--text-primary)' }}>
                 {isAr
-                  ? 'التفريغ النصي الذكي (QwenCleo-ASR + Whisper large-v3)'
-                  : 'AI Speech-to-Text (QwenCleo-ASR + Whisper large-v3)'}
+                  ? 'التفريغ الصوتي وتصحيح العربية والشرح الذكي (QwenCleo-ASR + Qwen3-4B)'
+                  : 'AI Speech-to-Text, Arabic Proofreading & Tutor Explanation (QwenCleo-ASR + Qwen3-4B)'}
               </div>
               <div style={{ fontSize: '11.5px', color: 'var(--text-secondary)', marginTop: '2px' }}>
                 {hasMedia
                   ? isAr
-                    ? 'دقة فائقة في العربية واللهجة المصرية مع الحفاظ على الكلمات والمصطلحات الإنجليزية داخل الكلام، بالإضافة لدعم جميع اللغات الأخرى.'
-                    : 'High-accuracy Egyptian Arabic + English code-switching & 99+ languages with accurate timestamps.'
+                    ? 'تفريغ عالي الدقة في العربية واللهجة المصرية + تصحيح لغوي ذكي + شرح تفصيلي كامل للحصة للطالب محور بمحور.'
+                    : 'High-accuracy Arabic/Egyptian STT + LLM Arabic proofreading + complete section-by-section AI tutor explanation.'
                   : isAr
-                    ? 'ارفع ملف صوت/فيديو أو رابط يوتيوب للحصة لتفعيل التفريغ التلقائي.'
-                    : 'Upload audio/video or attach a video link to enable AI transcription.'}
+                    ? 'ارفع ملف صوت/فيديو أو رابط يوتيوب للحصة لتفعيل التفريغ والشرح الذكي تلقائياً.'
+                    : 'Upload audio/video or attach a video link to enable AI transcription & explanation.'}
               </div>
             </div>
           </div>
@@ -452,18 +474,77 @@ export const WorkspaceTranscriptTab = ({
               <span>
                 {isAiRunning
                   ? isAr
-                    ? `جاري التفريغ (${sttJob?.progress || 10}%)...`
-                    : `Transcribing (${sttJob?.progress || 10}%)...`
+                    ? `جاري المعالجة (${activeJob?.progress || 10}%)...`
+                    : `Processing (${activeJob?.progress || 10}%)...`
                   : segments.length > 0
                     ? isAr
-                      ? 'إعادة التفريغ بالـ AI'
-                      : 'Re-Transcribe with AI'
+                      ? 'إعادة التفريغ والشرح بالـ AI'
+                      : 'Re-Transcribe & Explain'
                     : isAr
-                      ? 'تفريغ الحصة بالـ AI الآن'
-                      : 'Transcribe with AI'}
+                      ? 'تفريغ وشرح الحصة بالـ AI الآن'
+                      : 'Transcribe & Explain with AI'}
               </span>
             </button>
           </div>
+        </div>
+      )}
+
+      {/* Mode Toggle: AI Tutor Explanation vs Proofread Full Transcript */}
+      {!isEditing && (
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '8px',
+            flexWrap: 'wrap',
+            marginBottom: '16px',
+          }}
+        >
+          <button
+            type="button"
+            onClick={() => setViewMode('explanation')}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '7px',
+              padding: '8px 15px',
+              borderRadius: 'var(--radius-md)',
+              border: '1px solid ' + (viewMode === 'explanation' ? 'var(--primary)' : 'var(--border-subtle)'),
+              backgroundColor: viewMode === 'explanation' ? 'var(--primary)' : 'var(--bg-subtle)',
+              color: viewMode === 'explanation' ? '#FFFFFF' : 'var(--text-primary)',
+              fontSize: '12.5px',
+              fontWeight: '800',
+              cursor: 'pointer',
+            }}
+          >
+            <BookOpen size={14} />
+            <span>{isAr ? 'الشرح الذكي للحصة للطالب' : 'AI Tutor Lesson Explanation'}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setViewMode('transcript')}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '7px',
+              padding: '8px 15px',
+              borderRadius: 'var(--radius-md)',
+              border: '1px solid ' + (viewMode === 'transcript' ? 'var(--primary)' : 'var(--border-subtle)'),
+              backgroundColor: viewMode === 'transcript' ? 'var(--primary)' : 'var(--bg-subtle)',
+              color: viewMode === 'transcript' ? '#FFFFFF' : 'var(--text-primary)',
+              fontSize: '12.5px',
+              fontWeight: '800',
+              cursor: 'pointer',
+            }}
+          >
+            <FileText size={14} />
+            <span>
+              {isAr
+                ? `النص الكامل المفرّغ (${segments.length})`
+                : `Full Proofread Transcript (${segments.length})`}
+            </span>
+          </button>
         </div>
       )}
 
@@ -492,8 +573,8 @@ export const WorkspaceTranscriptTab = ({
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', color: 'var(--primary)' }}>
               <Loader2 size={15} className="lw-spin" />
               <span>
-                {STAGE_TEXT[sttJob?.stage]?.[isAr ? 'ar' : 'en'] ||
-                  (isAr ? 'جاري التفريغ النصي الذكي...' : 'Transcribing lecture audio...')}
+                {STAGE_TEXT[activeJob?.stage]?.[isAr ? 'ar' : 'en'] ||
+                  (isAr ? 'جاري التفريغ النصي والشرح الذكي...' : 'Processing AI transcription & explanation...')}
               </span>
               {detectedLangName && (
                 <span style={{ color: 'var(--text-secondary)', fontWeight: '700' }}>
@@ -502,7 +583,7 @@ export const WorkspaceTranscriptTab = ({
               )}
             </span>
             <span style={{ fontFamily: 'var(--font-mono)', color: 'var(--primary)' }}>
-              {Math.max(5, Math.min(99, Number(sttJob?.progress || 8)))}%
+              {Math.max(5, Math.min(99, Number(activeJob?.progress || 8)))}%
             </span>
           </div>
           <div
@@ -516,7 +597,7 @@ export const WorkspaceTranscriptTab = ({
           >
             <div
               style={{
-                width: `${Math.max(5, Math.min(99, Number(sttJob?.progress || 8)))}%`,
+                width: `${Math.max(5, Math.min(99, Number(activeJob?.progress || 8)))}%`,
                 height: '100%',
                 background: 'linear-gradient(90deg, #1588C7 0%, #38BDF8 55%, #10B981 100%)',
                 transition: 'width 0.35s ease',
@@ -677,6 +758,15 @@ export const WorkspaceTranscriptTab = ({
             ))
           )}
         </div>
+      ) : viewMode === 'explanation' ? (
+        <LectureExplanationPanel
+          explanation={lesson.aiExplanation}
+          lang={lang}
+          onJumpToTime={onJumpToTimestamp}
+          onGenerateExplanation={onGenerateExplanation ? () => onGenerateExplanation(lesson.id) : null}
+          isGenerating={isAiRunning}
+          canGenerate={segments.length > 0 || hasMedia}
+        />
       ) : segments.length === 0 ? (
         <div
           style={{

@@ -45,6 +45,7 @@ export const useLesson = (lang) => {
   const [lessonStatuses, setLessonStatuses] = useState({});
 
   const [liveTranscript, setLiveTranscript] = useState([]);
+  const [liveAiExplanation, setLiveAiExplanation] = useState(null);
   const [liveNotebookMindMap, setLiveNotebookMindMap] = useState(null);
   const [liveGraphNodes, setLiveGraphNodes] = useState([]);
   const [liveGraphEdges, setLiveGraphEdges] = useState([]);
@@ -261,6 +262,7 @@ export const useLesson = (lang) => {
           : []
       );
 
+      setLiveAiExplanation(ld.aiExplanation || null);
       setLiveNotebookMindMap(ld.notebookMindMap || null);
 
       if (ld.conceptGraph && Array.isArray(ld.conceptGraph.nodes)) {
@@ -1184,6 +1186,7 @@ export const useLesson = (lang) => {
     transcriptSearch,
     setTranscriptSearch,
     transcriptSegments: liveTranscript,
+    aiExplanation: liveAiExplanation,
     notes,
     noteInput,
     setNoteInput,

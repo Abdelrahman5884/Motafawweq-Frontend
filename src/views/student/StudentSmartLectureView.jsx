@@ -46,6 +46,10 @@ function computeStageIndex(lectureData, selectedOutputs) {
   }
 
   if (phase === 'analysis') {
+    if (stage === 'polishing_transcript' || stage === 'generating_explanation') {
+      const idx = activeStages.indexOf('transcript');
+      if (idx >= 0) return idx;
+    }
     if (stage === 'generating_chapters') {
       const idx = activeStages.indexOf('topics');
       if (idx >= 0) return idx;
@@ -97,6 +101,7 @@ export const StudentSmartLectureView = () => {
   const [overallProgress, setOverallProgress] = useState(0);
   const [currentStageIndex, setCurrentStageIndex] = useState(0);
   const [isRegeneratingQuiz, setIsRegeneratingQuiz] = useState(false);
+  const [isGeneratingExplanation, setIsGeneratingExplanation] = useState(false);
   const [isAddingAttachments, setIsAddingAttachments] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
 
@@ -142,6 +147,7 @@ export const StudentSmartLectureView = () => {
     unit: generatedLecture?.subjectAr || '',
     durationFmt: generatedLecture?.duration || '00:00',
     transcript: Array.isArray(generatedLecture?.transcript) ? generatedLecture.transcript : [],
+    aiExplanation: generatedLecture?.aiExplanation || null,
     chapters: Array.isArray(generatedLecture?.topics) ? generatedLecture.topics : [],
     notebookMindMap: generatedLecture?.mindmap || null,
     quizQuestions: Array.isArray(generatedLecture?.quizQuestions) ? generatedLecture.quizQuestions : [],
@@ -500,6 +506,24 @@ export const StudentSmartLectureView = () => {
     }
   };
 
+  const handleGenerateExplanation = async () => {
+    if (!generatedLecture?.id || isGeneratingExplanation) return;
+    setIsGeneratingExplanation(true);
+    setErrorMessage('');
+    try {
+      const res = await studentApi.convertedLectures.generateExplanation(generatedLecture.id, { polishTranscript: true });
+      if (res?.data) setGeneratedLecture(res.data);
+      const finalData = await pollUntilComplete(generatedLecture.id, selectedOutputs);
+      if (finalData?.overallStatus === 'failed') {
+        setErrorMessage(finalData.error || (isAr ? 'تعذر توليد الشرح الذكي وتصحيح النص.' : 'Failed to generate AI explanation.'));
+      }
+    } catch (err) {
+      setErrorMessage(err?.message || (isAr ? 'تعذر توليد الشرح الذكي وتصحيح النص.' : 'Failed to generate AI explanation.'));
+    } finally {
+      setIsGeneratingExplanation(false);
+    }
+  };
+
   const handleGenerate = () => {
     if (uploadStatus === 'processing' || uploadStatus === 'uploading') return;
     setErrorMessage('');
@@ -579,8 +603,8 @@ export const StudentSmartLectureView = () => {
       ? [
           {
             id: 'transcript',
-            labelAr: `النص المفرغ والبحث (${lesson.transcript.length})`,
-            labelEn: `Transcript (${lesson.transcript.length})`,
+            labelAr: `الشرح والنص الكامل (${lesson.transcript.length})`,
+            labelEn: `Explanation & Transcript (${lesson.transcript.length})`,
             icon: FileText,
           },
         ]
@@ -820,9 +844,14 @@ export const StudentSmartLectureView = () => {
 
             {activeTab === 'transcript' && selectedOutputs.includes('transcript') && (
               <LectureTranscriptTab
+                key={`${generatedLecture?.id || 'tr'}-${Boolean(lesson.aiExplanation)}`}
                 searchTranscript={searchTranscript}
                 setSearchTranscript={setSearchTranscript}
                 filteredTranscript={filteredTranscript}
+                totalTranscriptCount={lesson.transcript.length}
+                aiExplanation={lesson.aiExplanation}
+                onGenerateExplanation={handleGenerateExplanation}
+                isGeneratingExplanation={isGeneratingExplanation}
                 activeSeconds={activeSeconds}
                 lang={lang}
                 onJumpToTime={handleJumpToTime}

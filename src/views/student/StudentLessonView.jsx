@@ -101,6 +101,7 @@ export const StudentLessonView = () => {
     transcriptSearch,
     setTranscriptSearch,
     transcriptSegments,
+    aiExplanation,
     notes,
     noteInput,
     setNoteInput,
@@ -177,7 +178,7 @@ export const StudentLessonView = () => {
   const tabs = useMemo(
     () => [
       { id: 'notes', label: isAr ? 'ملاحظات الدرس' : 'Lesson Notes', icon: FileText, count: notes.length },
-      { id: 'transcript', label: isAr ? 'نص الحصة' : 'Transcript', icon: AlignLeft, count: transcriptSegments.length },
+      { id: 'transcript', label: isAr ? 'الشرح ونص الحصة' : 'Explanation & Transcript', icon: AlignLeft, count: transcriptSegments.length },
       { id: 'roadmap', label: isAr ? 'خريطة الحصة' : 'Lesson Map', icon: Map, count: (lesson.chapters || []).length || graphNodes.length },
       { id: 'materials', label: isAr ? 'الملفات' : 'Files', icon: Folder, count: materialsCount },
       { id: 'questions', label: isAr ? 'الأسئلة' : 'Questions', icon: HelpCircle, count: questionsBadgeCount },
@@ -323,6 +324,7 @@ export const StudentLessonView = () => {
         return (
           <LessonTranscriptTab
             transcriptSegments={transcriptSegments}
+            aiExplanation={aiExplanation}
             transcriptSearch={transcriptSearch}
             setTranscriptSearch={setTranscriptSearch}
             currentTime={currentTime}

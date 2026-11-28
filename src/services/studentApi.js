@@ -214,6 +214,8 @@ export const studentApi = {
     retry: (uuid) => apiPost(`/student/converted-lectures/${uuid}/retry`, {}),
     generateQuiz: (uuid, { quizCount = 5 } = {}) =>
       apiPost(`/student/converted-lectures/${uuid}/quiz`, { quiz_count: quizCount }),
+    generateExplanation: (uuid, { polishTranscript = true } = {}) =>
+      apiPost(`/student/converted-lectures/${uuid}/explain`, { polish_transcript: Boolean(polishTranscript) }),
     create: (formDataOrPayload) =>
       apiRequest('/student/converted-lectures', {
         method: 'POST',

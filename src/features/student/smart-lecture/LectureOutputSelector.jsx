@@ -20,10 +20,10 @@ export const LectureOutputSelector = ({
     },
     {
       id: 'transcript',
-      labelAr: 'التفريغ الصوتي والنص الكامل',
-      labelEn: 'Full Audio Transcript',
-      descAr: 'تفريغ دقيق بالثواني وقابل للبحث',
-      descEn: 'Timestamped searchable text',
+      labelAr: 'التفريغ الصوتي والشرح الذكي للحصة',
+      labelEn: 'Full Transcript & AI Tutor Explanation',
+      descAr: 'تفريغ مصحّح بدقة عربية عالية + شرح تفصيلي للطالب مع أمثلة ومصطلحات',
+      descEn: 'Proofread Arabic transcript + detailed section-by-section AI tutor explanation',
       icon: FileText
     },
     {

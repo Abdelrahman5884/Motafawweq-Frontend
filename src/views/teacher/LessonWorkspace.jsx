@@ -62,6 +62,7 @@ export const LessonWorkspace = () => {
     ['media', 'transcript', 'graph'].includes(requestedTab) ? requestedTab : 'media'
   );
   const [startingSttLessonId, setStartingSttLessonId] = useState('');
+  const [startingExplanationLessonId, setStartingExplanationLessonId] = useState('');
   const [startingChaptersLessonId, setStartingChaptersLessonId] = useState('');
   const [startingMindMapLessonId, setStartingMindMapLessonId] = useState('');
   const sttPollTimerRef = useRef(null);
@@ -296,21 +297,34 @@ export const LessonWorkspace = () => {
   const handleStartAiTranscription = async (lessonId, { language = 'auto', force = true } = {}) => {
     setStartingSttLessonId(lessonId);
     try {
-      const res = await teacherApi.workspace.startTranscription(lessonId, { language, force });
-      const job = res?.data?.job || null;
-      if (job) {
-        setLessonsList((prev) =>
-          prev.map((l) => (l.id === lessonId ? { ...l, aiSttJob: job } : l))
-        );
-      }
-      if (job?.status === 'completed') {
+      const res = await teacherApi.workspace.startTranscription(lessonId, {
+        language,
+        force,
+        withExplanation: true,
+      });
+      const data = res?.data || {};
+      const sttJob = data.sttJob || data.job || null;
+      const analysisJob = data.analysisJob || null;
+      setLessonsList((prev) =>
+        prev.map((l) =>
+          l.id === lessonId
+            ? {
+                ...l,
+                aiSttJob: sttJob ?? l.aiSttJob,
+                aiAnalysisJob: analysisJob ?? l.aiAnalysisJob,
+                aiExplanation: data.aiExplanation ?? l.aiExplanation,
+              }
+            : l
+        )
+      );
+      if (data.overallStatus === 'completed' || (sttJob?.status === 'completed' && !analysisJob)) {
         await refreshSingleLesson(lessonId);
-        showToast(isAr ? 'اكتمل التفريغ النصي الذكي بنجاح!' : 'AI transcript generated successfully!');
+        showToast(isAr ? 'اكتمل التفريغ النصي والشرح الذكي بنجاح!' : 'AI transcript & explanation ready!');
       } else {
         showToast(
           isAr
-            ? 'بدأ التفريغ النصي الذكي بواسطة محرك متفوق للذكاء الاصطناعي...'
-            : 'Motafawweq AI transcription started...'
+            ? 'بدأ التفريغ الصوتي وتصحيح العربية وتوليد الشرح الذكي للحصة...'
+            : 'Motafawweq AI transcription, proofreading & explanation started...'
         );
       }
     } catch (err) {
@@ -322,6 +336,44 @@ export const LessonWorkspace = () => {
       throw err;
     } finally {
       setStartingSttLessonId('');
+    }
+  };
+
+  const handleGenerateAiExplanation = async (lessonId) => {
+    setStartingExplanationLessonId(lessonId);
+    try {
+      const res = await teacherApi.workspace.generateExplanation(lessonId, {
+        force: true,
+        polishTranscript: true,
+      });
+      const data = res?.data;
+      if (data) {
+        setLessonsList((prev) =>
+          prev.map((l) =>
+            l.id === lessonId
+              ? {
+                  ...l,
+                  aiSttJob: data.sttJob ?? l.aiSttJob,
+                  aiAnalysisJob: data.analysisJob ?? l.aiAnalysisJob,
+                  aiExplanation: data.aiExplanation ?? l.aiExplanation,
+                }
+              : l
+          )
+        );
+      }
+      showToast(
+        isAr
+          ? 'بدأ تصحيح النص العربي وتوليد الشرح الذكي الكامل للحصة (Qwen3-4B)...'
+          : 'Arabic proofreading & AI Tutor explanation started (Qwen3-4B)...'
+      );
+    } catch (err) {
+      showToast(
+        err?.message ||
+          (isAr ? 'تعذر بدء توليد الشرح الذكي.' : 'Failed to start AI explanation.'),
+        'error'
+      );
+    } finally {
+      setStartingExplanationLessonId('');
     }
   };
 
@@ -432,6 +484,7 @@ export const LessonWorkspace = () => {
                   aiSttJob: data.sttJob ?? data.job ?? l.aiSttJob,
                   aiAnalysisJob: data.analysisJob ?? l.aiAnalysisJob,
                   transcript: Array.isArray(data.transcript) ? data.transcript : l.transcript,
+                  aiExplanation: data.aiExplanation ?? l.aiExplanation,
                   chapters: Array.isArray(data.chapters) ? data.chapters : l.chapters,
                   notebookMindMap: data.notebookMindMap ?? l.notebookMindMap,
                   durationSeconds: data.durationSeconds || l.durationSeconds,
@@ -461,6 +514,12 @@ export const LessonWorkspace = () => {
               isAr
                 ? `تمت فهرسة فصول الحصة بنجاح (${data.chaptersCount || 0} فصول)!`
                 : `Lesson chapters indexed (${data.chaptersCount || 0} chapters)!`
+            );
+          } else if (completedTasks.includes('explanation')) {
+            showToast(
+              isAr
+                ? 'تم تصحيح النص العربي وتوليد الشرح الذكي الكامل للحصة بنجاح!'
+                : 'Arabic transcript proofread & AI Tutor explanation ready!'
             );
           } else {
             showToast(
@@ -1025,7 +1084,7 @@ export const LessonWorkspace = () => {
                 >
                   {[
                     { id: 'media', icon: Headphones, labelAr: 'الوسائط والمرفقات والفصول', labelEn: 'Media, Chapters & Files', requiresPro: false },
-                    { id: 'transcript', icon: FileText, labelAr: `التفريغ النصي (${currentLesson.transcript?.length || 0})`, labelEn: `Transcript (${currentLesson.transcript?.length || 0})`, requiresPro: true },
+                    { id: 'transcript', icon: FileText, labelAr: `الشرح والتفريغ النصي (${currentLesson.transcript?.length || 0})`, labelEn: `Explanation & Transcript (${currentLesson.transcript?.length || 0})`, requiresPro: true },
                     { id: 'graph', icon: Share2, labelAr: 'خريطة المفاهيم', labelEn: 'Mind Map', requiresPro: true },
                   ].map((tab) => {
                     const Icon = tab.icon;
@@ -1100,7 +1159,7 @@ export const LessonWorkspace = () => {
               {activeSection === 'transcript' && (
                 <TeacherSubscriptionGate feature="ai_transcript" inline>
                   <WorkspaceTranscriptTab
-                    key={currentLesson.id}
+                    key={`${currentLesson.id}-${Boolean(currentLesson.aiExplanation)}`}
                     lesson={currentLesson}
                     lang={lang}
                     isRtl={isRtl}
@@ -1108,7 +1167,9 @@ export const LessonWorkspace = () => {
                     onGetCurrentTime={getCurrentPlayerTime}
                     onSyncTranscript={handleSyncTranscript}
                     onStartAiTranscription={handleStartAiTranscription}
+                    onGenerateExplanation={handleGenerateAiExplanation}
                     isStartingAi={startingSttLessonId === currentLesson.id}
+                    isGeneratingExplanation={startingExplanationLessonId === currentLesson.id}
                   />
                 </TeacherSubscriptionGate>
               )}

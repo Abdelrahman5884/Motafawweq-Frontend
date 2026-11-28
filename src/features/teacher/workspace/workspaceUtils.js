@@ -26,6 +26,7 @@ export function mapLesson(l) {
     aiFeatures: l.aiFeatures || { speechToText: false, conceptGraph: false, chapterIndexing: false },
     chapters: Array.isArray(l.chapters) ? l.chapters : [],
     transcript: Array.isArray(l.transcript) ? l.transcript : [],
+    aiExplanation: l.aiExplanation || null,
     aiSttJob: l.aiSttJob || null,
     aiAnalysisJob: l.aiAnalysisJob || null,
     notebookMindMap: l.notebookMindMap || null,

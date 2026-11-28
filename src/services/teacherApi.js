@@ -174,10 +174,11 @@ export const teacherApi = {
       apiPut(`/teacher/workspace/lessons/${uuid}/concept-graph`, { tree_data: treeData }),
     getAiStatus: (uuid) =>
       apiGet(`/teacher/workspace/lessons/${uuid}/ai/status`),
-    startTranscription: (uuid, { language = 'auto', force = false } = {}) =>
+    startTranscription: (uuid, { language = 'auto', force = false, withExplanation = true } = {}) =>
       apiPost(`/teacher/workspace/lessons/${uuid}/ai/transcribe`, {
         language,
         force: Boolean(force),
+        with_explanation: Boolean(withExplanation),
       }),
     startAiPipeline: (uuid, { features = null, language = 'auto', force = false } = {}) =>
       apiPost(`/teacher/workspace/lessons/${uuid}/ai/process`, {
@@ -192,6 +193,11 @@ export const teacherApi = {
     generateConceptGraph: (uuid, { force = true } = {}) =>
       apiPost(`/teacher/workspace/lessons/${uuid}/ai/concept-graph`, {
         force: Boolean(force),
+      }),
+    generateExplanation: (uuid, { force = true, polishTranscript = true } = {}) =>
+      apiPost(`/teacher/workspace/lessons/${uuid}/ai/explain`, {
+        force: Boolean(force),
+        polish_transcript: Boolean(polishTranscript),
       }),
   },
 
