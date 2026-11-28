@@ -9,6 +9,8 @@ import {
   ArrowRight,
   Inbox,
   RefreshCw,
+  Volume2,
+  VolumeX,
 } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { useStudentNotifications } from '../../hooks/useStudentNotifications';
@@ -29,6 +31,8 @@ export const StudentNotificationBell = () => {
     recentItems,
     loadingRecent,
     recentError,
+    soundEnabled,
+    toggleSound,
     loadRecent,
     markRead,
     markAllRead,
@@ -278,6 +282,43 @@ export const StudentNotificationBell = () => {
                     <span>{isAr ? 'قراءة الكل' : 'Read all'}</span>
                   </button>
                 )}
+
+                <button
+                  type="button"
+                  onClick={() => toggleSound()}
+                  title={
+                    soundEnabled
+                      ? isAr
+                        ? 'كتم صوت الإشعارات'
+                        : 'Mute notification sound'
+                      : isAr
+                      ? 'تفعيل صوت الإشعارات'
+                      : 'Enable notification sound'
+                  }
+                  aria-label={
+                    soundEnabled
+                      ? isAr
+                        ? 'كتم صوت الإشعارات'
+                        : 'Mute notification sound'
+                      : isAr
+                      ? 'تفعيل صوت الإشعارات'
+                      : 'Enable notification sound'
+                  }
+                  style={{
+                    width: '30px',
+                    height: '30px',
+                    borderRadius: '8px',
+                    border: '1px solid var(--border-subtle)',
+                    backgroundColor: soundEnabled ? 'var(--primary-surface)' : 'transparent',
+                    color: soundEnabled ? 'var(--primary)' : 'var(--text-muted)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    cursor: 'pointer',
+                  }}
+                >
+                  {soundEnabled ? <Volume2 size={14} /> : <VolumeX size={14} />}
+                </button>
 
                 <button
                   type="button"

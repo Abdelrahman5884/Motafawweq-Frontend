@@ -9,6 +9,12 @@ import { useAuth } from './AuthContext';
 import { studentApi } from '../services/studentApi';
 import { DEFAULT_NOTIFICATION_PREFERENCES } from '../constants/studentNotificationsMeta';
 import { StudentNotificationsContext } from '../hooks/useStudentNotifications';
+import {
+  primeNotificationAudio,
+  playNotificationChime,
+  getSavedNotificationSoundEnabled,
+  setSavedNotificationSoundEnabled,
+} from '../utils/notificationSound';
 
 const POLL_INTERVAL_MS = 45000;
 
@@ -17,6 +23,7 @@ export const StudentNotificationsProvider = ({ children }) => {
   const isStudent = Boolean(isAuthenticated && currentRole === 'student');
   const studentSessionKey = isStudent ? String(currentUser?.id || currentUser?.email || 'student') : '';
 
+  const [soundEnabled, setSoundEnabled] = useState(() => getSavedNotificationSoundEnabled());
   const [state, setState] = useState({
     sessionKey: '',
     unreadCount: 0,
@@ -31,16 +38,37 @@ export const StudentNotificationsProvider = ({ children }) => {
   const mountedRef = useRef(true);
   const inFlightCountRef = useRef(false);
   const sessionKeyRef = useRef(studentSessionKey);
+  const soundEnabledRef = useRef(soundEnabled);
+  const baselineUnreadRef = useRef({ sessionKey: '', count: null });
 
   useEffect(() => {
     sessionKeyRef.current = studentSessionKey;
   }, [studentSessionKey]);
 
   useEffect(() => {
+    soundEnabledRef.current = soundEnabled;
+  }, [soundEnabled]);
+
+  useEffect(() => {
     mountedRef.current = true;
     return () => {
       mountedRef.current = false;
     };
+  }, []);
+
+  const toggleSound = useCallback((forcedValue = null) => {
+    setSoundEnabled((prev) => {
+      const next = typeof forcedValue === 'boolean' ? forcedValue : !prev;
+      setSavedNotificationSoundEnabled(next);
+      if (next) {
+        playNotificationChime('normal', { bypassCooldown: true });
+      }
+      return next;
+    });
+  }, []);
+
+  const playTestSound = useCallback((variant = 'normal') => {
+    return playNotificationChime(variant, { bypassCooldown: true });
   }, []);
 
   const refreshUnreadCount = useCallback(async () => {
@@ -51,11 +79,21 @@ export const StudentNotificationsProvider = ({ children }) => {
     try {
       const res = await studentApi.notifications.unreadCount();
       if (!mountedRef.current || sessionKeyRef.current !== activeKey) return;
-      const nextCount = Number(res?.data?.unreadCount ?? 0);
+      const rawCount = Number(res?.data?.unreadCount ?? 0);
+      const nextCount = Number.isFinite(rawCount) ? Math.max(0, rawCount) : 0;
+      const hasUrgent = Boolean(res?.data?.hasUrgentUnread);
+
+      const prevBaseline = baselineUnreadRef.current;
+      const isSameSession = prevBaseline.sessionKey === activeKey && prevBaseline.count !== null;
+      if (isSameSession && nextCount > prevBaseline.count && soundEnabledRef.current) {
+        playNotificationChime(hasUrgent ? 'urgent' : 'normal');
+      }
+      baselineUnreadRef.current = { sessionKey: activeKey, count: nextCount };
+
       setState((prev) => ({
         ...prev,
         sessionKey: activeKey,
-        unreadCount: Number.isFinite(nextCount) ? Math.max(0, nextCount) : 0,
+        unreadCount: nextCount,
       }));
     } catch {
       // Fail-silent on background polling so transient network drops never disturb the student
@@ -85,11 +123,15 @@ export const StudentNotificationsProvider = ({ children }) => {
       if (!mountedRef.current || sessionKeyRef.current !== activeKey) return null;
 
       const payload = res?.data || {};
+      const nextUnread = Number(payload.unreadCount ?? 0);
+      if (Number.isFinite(nextUnread)) {
+        baselineUnreadRef.current = { sessionKey: activeKey, count: Math.max(0, nextUnread) };
+      }
       setState((prev) => ({
         ...prev,
         sessionKey: activeKey,
         recentItems: Array.isArray(payload.items) ? payload.items : [],
-        unreadCount: Number(payload.unreadCount ?? prev.unreadCount ?? 0),
+        unreadCount: Number.isFinite(nextUnread) ? Math.max(0, nextUnread) : prev.unreadCount,
         unreadByCategory: payload.unreadByCategory || {},
         preferences: payload.preferences
           ? { ...DEFAULT_NOTIFICATION_PREFERENCES, ...payload.preferences, system: true }
@@ -140,6 +182,7 @@ export const StudentNotificationsProvider = ({ children }) => {
       const res = await studentApi.notifications.markRead(uuid);
       if (!mountedRef.current || sessionKeyRef.current !== activeKey) return true;
       if (typeof res?.data?.unreadCount === 'number') {
+        baselineUnreadRef.current = { sessionKey: activeKey, count: Math.max(0, res.data.unreadCount) };
         setState((prev) => ({ ...prev, unreadCount: res.data.unreadCount }));
       }
       return true;
@@ -182,6 +225,7 @@ export const StudentNotificationsProvider = ({ children }) => {
       const res = await studentApi.notifications.markAllRead(targetCat);
       if (!mountedRef.current || sessionKeyRef.current !== activeKey) return true;
       if (typeof res?.data?.unreadCount === 'number') {
+        baselineUnreadRef.current = { sessionKey: activeKey, count: Math.max(0, res.data.unreadCount) };
         setState((prev) => ({ ...prev, unreadCount: res.data.unreadCount }));
       }
       return true;
@@ -218,6 +262,7 @@ export const StudentNotificationsProvider = ({ children }) => {
       const res = await studentApi.notifications.delete(uuid);
       if (!mountedRef.current || sessionKeyRef.current !== activeKey) return true;
       if (typeof res?.data?.unreadCount === 'number') {
+        baselineUnreadRef.current = { sessionKey: activeKey, count: Math.max(0, res.data.unreadCount) };
         setState((prev) => ({ ...prev, unreadCount: res.data.unreadCount }));
       }
       return true;
@@ -323,6 +368,9 @@ export const StudentNotificationsProvider = ({ children }) => {
   const syncUnreadMeta = useCallback((unreadCount, unreadByCategory) => {
     const activeKey = sessionKeyRef.current;
     if (!activeKey) return;
+    if (typeof unreadCount === 'number' && Number.isFinite(unreadCount)) {
+      baselineUnreadRef.current = { sessionKey: activeKey, count: Math.max(0, unreadCount) };
+    }
     setState((prev) => ({
       ...prev,
       sessionKey: activeKey,
@@ -334,6 +382,8 @@ export const StudentNotificationsProvider = ({ children }) => {
   // Visibility-aware polling lifecycle for authenticated students only
   useEffect(() => {
     if (!studentSessionKey) return undefined;
+
+    primeNotificationAudio();
 
     const initialTimer = window.setTimeout(() => {
       if (document.visibilityState === 'visible') {
@@ -381,6 +431,9 @@ export const StudentNotificationsProvider = ({ children }) => {
       recentError: isCurrentSession ? state.recentError : null,
       preferences: isCurrentSession ? state.preferences : DEFAULT_NOTIFICATION_PREFERENCES,
       preferencesLoaded: isCurrentSession ? state.preferencesLoaded : false,
+      soundEnabled,
+      toggleSound,
+      playTestSound,
       refreshUnreadCount,
       loadRecent,
       markRead,
@@ -395,6 +448,9 @@ export const StudentNotificationsProvider = ({ children }) => {
       studentSessionKey,
       isCurrentSession,
       state,
+      soundEnabled,
+      toggleSound,
+      playTestSound,
       refreshUnreadCount,
       loadRecent,
       markRead,

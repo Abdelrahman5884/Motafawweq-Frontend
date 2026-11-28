@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { Bell, Lock, CheckCircle2, AlertCircle } from 'lucide-react';
+import { Bell, Lock, CheckCircle2, AlertCircle, Volume2, VolumeX, Play } from 'lucide-react';
 import { useStudentNotifications } from '../../../hooks/useStudentNotifications';
 import { NOTIFICATION_CATEGORIES } from '../../../constants/studentNotificationsMeta';
-import { SCard, SSkeleton } from '../../../components/student/ui';
+import { SCard, SButton, SSkeleton } from '../../../components/student/ui';
 
 const PREFERENCE_CATEGORIES = NOTIFICATION_CATEGORIES.filter((cat) => cat.key !== 'all');
 
@@ -11,6 +11,9 @@ export const NotificationsSettingsSection = ({ lang = 'ar' }) => {
   const {
     preferences,
     preferencesLoaded,
+    soundEnabled,
+    toggleSound,
+    playTestSound,
     loadPreferences,
     updatePreferences,
   } = useStudentNotifications();
@@ -78,6 +81,100 @@ export const NotificationsSettingsSection = ({ lang = 'ar' }) => {
           <span>{statusNote.text}</span>
         </div>
       )}
+
+      {/* Notification Sound Card */}
+      <SCard padding={18}>
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: '14px',
+            flexWrap: 'wrap',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 }}>
+            <div
+              style={{
+                width: '40px',
+                height: '40px',
+                borderRadius: '11px',
+                backgroundColor: soundEnabled ? 'var(--primary-surface)' : 'var(--bg-subtle)',
+                color: soundEnabled ? 'var(--primary)' : 'var(--text-muted)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                flexShrink: 0,
+              }}
+            >
+              {soundEnabled ? <Volume2 size={19} /> : <VolumeX size={19} />}
+            </div>
+            <div>
+              <h3
+                style={{
+                  margin: 0,
+                  fontSize: '15px',
+                  fontWeight: '800',
+                  color: 'var(--text-primary)',
+                  fontFamily: 'var(--font-arabic)',
+                }}
+              >
+                {isAr ? 'صوت التنبيهات والإشعارات' : 'Notification Alert Sound'}
+              </h3>
+              <p style={{ margin: '2px 0 0', fontSize: '12.5px', color: 'var(--text-secondary)' }}>
+                {isAr
+                  ? 'تشغيل نغمة هادئة عند وصول إشعار جديد ونغمة مميزة للتنبيهات العاجلة.'
+                  : 'Play a soft chime when new notifications arrive and a distinct alert for urgent notices.'}
+              </p>
+            </div>
+          </div>
+
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+            <SButton
+              variant="ghost"
+              size="sm"
+              icon={<Play size={13} />}
+              onClick={() => playTestSound('normal')}
+            >
+              {isAr ? 'تجربة الصوت' : 'Test Chime'}
+            </SButton>
+
+            <button
+              type="button"
+              role="switch"
+              aria-checked={soundEnabled}
+              aria-label={isAr ? 'تفعيل صوت الإشعارات' : 'Enable notification sound'}
+              onClick={() => toggleSound()}
+              style={{
+                position: 'relative',
+                width: '44px',
+                height: '24px',
+                borderRadius: '999px',
+                border: 'none',
+                backgroundColor: soundEnabled ? 'var(--primary)' : 'var(--border-medium)',
+                cursor: 'pointer',
+                flexShrink: 0,
+                transition: 'background-color 0.18s ease',
+                padding: 0,
+              }}
+            >
+              <span
+                style={{
+                  position: 'absolute',
+                  top: '3px',
+                  left: soundEnabled ? '23px' : '3px',
+                  width: '18px',
+                  height: '18px',
+                  borderRadius: '50%',
+                  backgroundColor: '#FFFFFF',
+                  boxShadow: '0 1px 3px rgba(0,0,0,0.2)',
+                  transition: 'left 0.18s ease',
+                }}
+              />
+            </button>
+          </div>
+        </div>
+      </SCard>
 
       <SCard padding={20}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '16px' }}>
