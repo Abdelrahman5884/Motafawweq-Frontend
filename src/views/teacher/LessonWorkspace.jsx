@@ -293,7 +293,7 @@ export const LessonWorkspace = () => {
     showToast(isAr ? 'تم حفظ التفريغ النصي بنجاح.' : 'Transcript saved.');
   };
 
-  const handleStartAiTranscription = async (lessonId, { language = 'auto', force = true } = {}) => {
+  const handleStartAiTranscription = async (lessonId, { language = 'mix', force = true } = {}) => {
     setStartingSttLessonId(lessonId);
     try {
       const res = await teacherApi.workspace.startTranscription(lessonId, {
@@ -338,12 +338,16 @@ export const LessonWorkspace = () => {
     }
   };
 
-  const handleGenerateAiExplanation = async (lessonId) => {
+  const handleGenerateAiExplanation = async (lessonId, languageMode = null) => {
     setStartingExplanationLessonId(lessonId);
     try {
+      const existingLesson = lessonsList.find((l) => l.id === lessonId);
+      const hasExistingExplanation = Boolean(existingLesson?.aiExplanation?.sections?.length);
+      const chosenMode = ['ar', 'mix', 'en'].includes(languageMode) ? languageMode : null;
       const res = await teacherApi.workspace.generateExplanation(lessonId, {
         force: true,
-        polishTranscript: true,
+        polishTranscript: !hasExistingExplanation,
+        ...(chosenMode ? { languageMode: chosenMode } : {}),
       });
       const data = res?.data;
       if (data) {
@@ -360,10 +364,11 @@ export const LessonWorkspace = () => {
           )
         );
       }
+      const modeLabelAr = chosenMode === 'ar' ? 'بالعربية الخالصة' : chosenMode === 'en' ? 'بالإنجليزية الخالصة' : 'بنفس لغة المصدر';
       showToast(
         isAr
-          ? 'بدأ تصحيح النص العربي وتوليد الشرح الذكي الكامل للحصة (NotebookLM AI)...'
-          : 'Arabic proofreading & AI Tutor explanation started (NotebookLM AI)...'
+          ? `بدأ توليد الشرح الذكي الكامل للحصة (${modeLabelAr})...`
+          : 'AI Tutor explanation generation started (NotebookLM AI)...'
       );
     } catch (err) {
       showToast(

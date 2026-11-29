@@ -773,7 +773,7 @@ export const LectureRecorderUploader = ({
               fontWeight: '600',
               marginBottom: '2px',
             }}>
-              {isRtl ? 'لغة الشرح' : 'Spoken Language'}
+              {isRtl ? 'لغة الشرح الذكي' : 'Explanation Language'}
             </label>
             <select
               value={language}
@@ -791,11 +791,15 @@ export const LectureRecorderUploader = ({
                 cursor: 'pointer',
               }}
             >
-              <option value="auto">{isRtl ? 'تلقائي — أي لغة (موصى به)' : 'Auto — Any Language'}</option>
-              <option value="ar">{isRtl ? 'العربية (مصرية + فصحى)' : 'Arabic (Egyptian / MSA)'}</option>
-              <option value="en">{isRtl ? 'الإنجليزية (English)' : 'English'}</option>
-              <option value="fr">{isRtl ? 'الفرنسية (Français)' : 'French'}</option>
-              <option value="de">{isRtl ? 'الألمانية (Deutsch)' : 'German'}</option>
+              <option value="mix">
+                {isRtl ? 'ميكس — كما في المصدر (لا يترجم الإنجليزي)' : 'Mixed — Match Source Language (Recommended)'}
+              </option>
+              <option value="ar">
+                {isRtl ? 'عربي بالكامل (كل الشرح بالعربية فقط)' : 'Pure Arabic (100% Arabic Only)'}
+              </option>
+              <option value="en">
+                {isRtl ? 'إنجليزي بالكامل (All English)' : 'Pure English (100% English Only)'}
+              </option>
             </select>
           </div>
         </div>

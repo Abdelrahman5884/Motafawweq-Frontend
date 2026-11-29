@@ -15,14 +15,11 @@ import { LectureExplanationPanel } from '../../../components/lecture/LectureExpl
 import { formatSecondsToTimestamp, parseTimestampToSeconds } from './workspaceUtils';
 
 const LANGUAGE_OPTIONS = [
-  { value: 'auto', labelAr: 'تلقائي — عربي/مصري + إنجليزي أو أي لغة (موصى به)', labelEn: 'Auto-detect (Arabic/Egyptian + English / Any)' },
-  { value: 'ar', labelAr: 'العربية / اللهجة المصرية (+ كلمات إنجليزي)', labelEn: 'Arabic / Egyptian Dialect (+ English Terms)' },
-  { value: 'en', labelAr: 'الإنجليزية (English)', labelEn: 'English' },
+  { value: 'mix', labelAr: 'ميكس — كما في المصدر (لا يترجم الإنجليزي — موصى به)', labelEn: 'Mixed — Match Source Language (Recommended)' },
+  { value: 'ar', labelAr: 'عربي بالكامل (كل الشرح بالعربية فقط)', labelEn: 'Pure Arabic (100% Arabic Only)' },
+  { value: 'en', labelAr: 'إنجليزي بالكامل (100% English)', labelEn: 'Pure English (100% English Only)' },
   { value: 'fr', labelAr: 'الفرنسية (Français)', labelEn: 'French' },
   { value: 'de', labelAr: 'الألمانية (Deutsch)', labelEn: 'German' },
-  { value: 'es', labelAr: 'الإسبانية (Español)', labelEn: 'Spanish' },
-  { value: 'it', labelAr: 'الإيطالية (Italiano)', labelEn: 'Italian' },
-  { value: 'tr', labelAr: 'التركية (Türkçe)', labelEn: 'Turkish' },
 ];
 
 const STAGE_TEXT = {
@@ -50,7 +47,7 @@ export const WorkspaceTranscriptTab = ({
   isGeneratingExplanation = false,
 }) => {
   const isAr = lang === 'ar';
-  const [selectedLanguage, setSelectedLanguage] = useState('auto');
+  const [selectedLanguage, setSelectedLanguage] = useState('mix');
 
   const [isEditing, setIsEditing] = useState(false);
   const [drafts, setDrafts] = useState([]);
@@ -613,10 +610,16 @@ export const WorkspaceTranscriptTab = ({
         </div>
       ) : (
         <LectureExplanationPanel
+          key={lesson.aiExplanation?.languageMode || 'none'}
           explanation={lesson.aiExplanation}
           lang={lang}
+          selectedLanguageMode={selectedLanguage}
           onJumpToTime={onJumpToTimestamp}
-          onGenerateExplanation={onGenerateExplanation ? () => onGenerateExplanation(lesson.id) : null}
+          onGenerateExplanation={
+            onGenerateExplanation
+              ? (targetMode) => onGenerateExplanation(lesson.id, targetMode || selectedLanguage)
+              : null
+          }
           isGenerating={isAiRunning}
           canGenerate={segments.length > 0 || hasMedia}
         />

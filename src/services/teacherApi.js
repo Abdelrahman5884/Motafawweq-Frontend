@@ -208,10 +208,11 @@ export const teacherApi = {
         force: Boolean(force),
         with_explanation: Boolean(withExplanation),
       }),
-    startAiPipeline: (uuid, { features = null, language = 'auto', force = false } = {}) =>
+    startAiPipeline: (uuid, { features = null, language = 'mix', explanationLanguage = null, force = false } = {}) =>
       apiPost(`/teacher/workspace/lessons/${uuid}/ai/process`, {
         ...(features ? { features } : {}),
         language,
+        ...(explanationLanguage ? { explanation_language: explanationLanguage } : {}),
         force: Boolean(force),
       }),
     generateChapters: (uuid, { force = true } = {}) =>
@@ -222,10 +223,11 @@ export const teacherApi = {
       apiPost(`/teacher/workspace/lessons/${uuid}/ai/concept-graph`, {
         force: Boolean(force),
       }),
-    generateExplanation: (uuid, { force = true, polishTranscript = true } = {}) =>
+    generateExplanation: (uuid, { force = true, polishTranscript = true, languageMode = null } = {}) =>
       apiPost(`/teacher/workspace/lessons/${uuid}/ai/explain`, {
         force: Boolean(force),
         polish_transcript: Boolean(polishTranscript),
+        ...(languageMode ? { language_mode: languageMode } : {}),
       }),
   },
 

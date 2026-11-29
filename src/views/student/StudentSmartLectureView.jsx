@@ -93,7 +93,7 @@ export const StudentSmartLectureView = () => {
   const [embedUrl, setEmbedUrl] = useState('');
   const [accessibleLessons, setAccessibleLessons] = useState([]);
   const [selectedLessonId, setSelectedLessonId] = useState('');
-  const [language, setLanguage] = useState('auto');
+  const [language, setLanguage] = useState('mix');
 
   const [lectureTitle, setLectureTitle] = useState('');
   const [uploadStatus, setUploadStatus] = useState('idle'); // 'idle' | 'uploading' | 'processing' | 'done' | 'failed'
@@ -367,22 +367,28 @@ export const StudentSmartLectureView = () => {
           if (pickedLesson?.subjectAr) body.append('subject_ar', pickedLesson.subjectAr);
           if (pickedLesson?.gradeAr) body.append('grade_ar', pickedLesson.gradeAr);
         }
-        if (language && language !== 'auto') body.append('language', language);
+        const resolvedMode = ['ar', 'mix', 'en'].includes(language) ? language : 'mix';
+        body.append('language', resolvedMode);
+        body.append('explanation_language', resolvedMode);
         targetOutputs.forEach((out) => body.append('outputs[]', out));
       } else if (embedUrl.trim()) {
+        const resolvedMode = ['ar', 'mix', 'en'].includes(language) ? language : 'mix';
         body = {
           title_ar: lectureTitle.trim() || 'محاضرة من رابط فيديو',
           embed_url: embedUrl.trim(),
-          language: language || 'auto',
+          language: resolvedMode,
+          explanation_language: resolvedMode,
           outputs: targetOutputs,
         };
       } else if (selectedLessonId) {
+        const resolvedMode = ['ar', 'mix', 'en'].includes(language) ? language : 'mix';
         body = {
           title_ar: lectureTitle.trim() || pickedLesson?.titleAr || 'محاضرة من حصصي',
           subject_ar: pickedLesson?.subjectAr || null,
           grade_ar: pickedLesson?.gradeAr || null,
           lesson_uuid: selectedLessonId,
-          language: language || 'auto',
+          language: resolvedMode,
+          explanation_language: resolvedMode,
           outputs: targetOutputs,
         };
       } else {
@@ -499,7 +505,15 @@ export const StudentSmartLectureView = () => {
     setIsRegeneratingQuiz(true);
     setErrorMessage('');
     try {
-      const res = await studentApi.convertedLectures.generateQuiz(generatedLecture.id, { quizCount: 5 });
+      const quizLangMode = ['ar', 'mix', 'en'].includes(generatedLecture?.aiExplanation?.languageMode)
+        ? generatedLecture.aiExplanation.languageMode
+        : ['ar', 'mix', 'en'].includes(language)
+          ? language
+          : 'mix';
+      const res = await studentApi.convertedLectures.generateQuiz(generatedLecture.id, {
+        quizCount: 5,
+        languageMode: quizLangMode,
+      });
       if (res?.data) setGeneratedLecture(res.data);
       const finalData = await pollUntilComplete(generatedLecture.id, selectedOutputs);
       if (finalData?.overallStatus === 'failed') {
@@ -512,12 +526,22 @@ export const StudentSmartLectureView = () => {
     }
   };
 
-  const handleGenerateExplanation = async () => {
+  const handleGenerateExplanation = async (targetMode = null) => {
     if (!generatedLecture?.id || isGeneratingExplanation) return;
+    const chosenMode = ['ar', 'mix', 'en'].includes(targetMode)
+      ? targetMode
+      : ['ar', 'mix', 'en'].includes(language)
+        ? language
+        : 'mix';
+    setLanguage(chosenMode);
     setIsGeneratingExplanation(true);
     setErrorMessage('');
     try {
-      const res = await studentApi.convertedLectures.generateExplanation(generatedLecture.id, { polishTranscript: true });
+      const hasExistingExplanation = Boolean(generatedLecture?.aiExplanation?.sections?.length);
+      const res = await studentApi.convertedLectures.generateExplanation(generatedLecture.id, {
+        polishTranscript: !hasExistingExplanation,
+        languageMode: chosenMode,
+      });
       if (res?.data) setGeneratedLecture(res.data);
       const finalData = await pollUntilComplete(generatedLecture.id, selectedOutputs);
       if (finalData?.overallStatus === 'failed') {
@@ -842,9 +866,10 @@ export const StudentSmartLectureView = () => {
 
             {activeTab === 'transcript' && selectedOutputs.includes('transcript') && (
               <LectureTranscriptTab
-                key={`${generatedLecture?.id || 'tr'}-${Boolean(lesson.aiExplanation)}`}
+                key={`${generatedLecture?.id || 'tr'}-${Boolean(lesson.aiExplanation)}-${lesson.aiExplanation?.languageMode || ''}`}
                 totalTranscriptCount={lesson.transcript.length}
                 aiExplanation={lesson.aiExplanation}
+                selectedLanguageMode={language}
                 onGenerateExplanation={handleGenerateExplanation}
                 isGeneratingExplanation={isGeneratingExplanation}
                 lang={lang}

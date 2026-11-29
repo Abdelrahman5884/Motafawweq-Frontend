@@ -212,10 +212,16 @@ export const studentApi = {
     get: (uuid) => apiGet(`/student/converted-lectures/${uuid}`),
     status: (uuid) => apiGet(`/student/converted-lectures/${uuid}/status`),
     retry: (uuid) => apiPost(`/student/converted-lectures/${uuid}/retry`, {}),
-    generateQuiz: (uuid, { quizCount = 5 } = {}) =>
-      apiPost(`/student/converted-lectures/${uuid}/quiz`, { quiz_count: quizCount }),
-    generateExplanation: (uuid, { polishTranscript = true } = {}) =>
-      apiPost(`/student/converted-lectures/${uuid}/explain`, { polish_transcript: Boolean(polishTranscript) }),
+    generateQuiz: (uuid, { quizCount = 5, languageMode = null } = {}) =>
+      apiPost(`/student/converted-lectures/${uuid}/quiz`, {
+        quiz_count: quizCount,
+        ...(languageMode ? { language_mode: languageMode } : {}),
+      }),
+    generateExplanation: (uuid, { polishTranscript = true, languageMode = null } = {}) =>
+      apiPost(`/student/converted-lectures/${uuid}/explain`, {
+        polish_transcript: Boolean(polishTranscript),
+        ...(languageMode ? { language_mode: languageMode } : {}),
+      }),
     create: (formDataOrPayload) =>
       apiRequest('/student/converted-lectures', {
         method: 'POST',

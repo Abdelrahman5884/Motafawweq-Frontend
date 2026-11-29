@@ -12,87 +12,243 @@ import {
   RefreshCw,
   Loader2,
   Layers,
+  Languages,
 } from 'lucide-react';
 
+const EXPLANATION_MODES = [
+  {
+    id: 'ar',
+    labelAr: 'عربي بالكامل',
+    labelEn: 'Pure Arabic',
+    hintAr: 'كل الشرح والمصطلحات باللغة العربية فقط بدون إنجليزي',
+    hintEn: '100% Arabic explanation & terms only',
+  },
+  {
+    id: 'mix',
+    labelAr: 'ميكس (كما بالمصدر)',
+    labelEn: 'Mixed (Source)',
+    hintAr: 'نفس خليط اللغات من المصدر بالضبط بدون ترجمة الإنجليزي',
+    hintEn: 'Preserves exact source language mix verbatim',
+  },
+  {
+    id: 'en',
+    labelAr: 'English بالكامل',
+    labelEn: 'Pure English',
+    hintAr: 'كل الشرح والمصطلحات باللغة الإنجليزية فقط',
+    hintEn: '100% English explanation & terms only',
+  },
+];
+
+const normalizeMode = (value) => {
+  const clean = String(value || '').trim().toLowerCase();
+  if (clean === 'ar' || clean === 'en' || clean === 'mix') return clean;
+  return 'mix';
+};
+
 /**
- * Shared Bilingual AI Private-Tutor Lecture Explanation Panel.
- * Renders section-by-section detailed explanations with clickable timestamps,
- * key takeaways, illustrative examples/analogies, key terms glossary, and exam tips.
+ * Shared AI Private-Tutor Lecture Explanation Panel with 3-mode language control:
+ * - 'ar'  : 100% Pure Arabic (RTL, no English term badges)
+ * - 'mix' : Exact source language mix (keeps English subject matter/examples verbatim)
+ * - 'en'  : 100% Pure English (LTR, English headings & content even in Arabic UI)
  */
 export const LectureExplanationPanel = ({
   explanation = null,
   lang = 'ar',
+  selectedLanguageMode = null,
   onJumpToTime = null,
   onGenerateExplanation = null,
   isGenerating = false,
   canGenerate = false,
 }) => {
-  const isAr = lang === 'ar';
+  const uiIsAr = lang === 'ar';
   const [copied, setCopied] = useState(false);
+  const [draftMode, setDraftMode] = useState(() => normalizeMode(selectedLanguageMode || explanation?.languageMode || 'mix'));
+  const [pendingMode, setPendingMode] = useState(null);
 
   const hasContent =
     explanation &&
     (Boolean(explanation.overviewAr || explanation.overviewEn) ||
       (Array.isArray(explanation.sections) && explanation.sections.length > 0));
 
+  const serverMode = ['ar', 'mix', 'en'].includes(explanation?.languageMode)
+    ? explanation.languageMode
+    : null;
+  const activeMode = serverMode || normalizeMode(selectedLanguageMode || draftMode);
+  const isPureEn = activeMode === 'en';
+  const isPureAr = activeMode === 'ar';
+  const isMix = activeMode === 'mix';
+
+  // In Pure English mode, render English headings & LTR layout even if the website UI is Arabic.
+  // In Pure Arabic or Mix mode, render Arabic/source-mix content cleanly.
+  const isContentAr = isPureEn ? false : (isPureAr ? true : uiIsAr);
+  const useArContentField = !isPureEn;
+  const contentDir = isPureEn ? 'ltr' : (isPureAr ? 'rtl' : 'auto');
+  const contentFont = isPureEn ? 'var(--font-sans, system-ui, sans-serif)' : 'var(--font-arabic)';
+
   const sections = Array.isArray(explanation?.sections) ? explanation.sections : [];
   const keyTerms = Array.isArray(explanation?.keyTerms) ? explanation.keyTerms : [];
-  const examTips = isAr
-    ? Array.isArray(explanation?.examTipsAr)
+  const examTips = useArContentField
+    ? Array.isArray(explanation?.examTipsAr) && explanation.examTipsAr.length > 0
       ? explanation.examTipsAr
-      : []
+      : Array.isArray(explanation?.examTipsEn)
+        ? explanation.examTipsEn
+        : []
     : Array.isArray(explanation?.examTipsEn) && explanation.examTipsEn.length > 0
       ? explanation.examTipsEn
       : Array.isArray(explanation?.examTipsAr)
         ? explanation.examTipsAr
         : [];
 
+  const handleSelectMode = (targetMode) => {
+    const cleanTarget = normalizeMode(targetMode);
+    if (!hasContent) {
+      setDraftMode(cleanTarget);
+      return;
+    }
+    if (!onGenerateExplanation || !canGenerate || isGenerating) return;
+    if (cleanTarget === activeMode) return;
+    setPendingMode(cleanTarget);
+    onGenerateExplanation(cleanTarget);
+  };
+
   const handleCopyExplanation = () => {
     if (!hasContent) return;
     const lines = [];
-    const overview = isAr ? explanation.overviewAr : explanation.overviewEn || explanation.overviewAr;
+    const overview = useArContentField
+      ? explanation.overviewAr || explanation.overviewEn
+      : explanation.overviewEn || explanation.overviewAr;
     if (overview) lines.push(overview);
 
     sections.forEach((sec, i) => {
-      const title = isAr ? sec.titleAr : sec.titleEn || sec.titleAr;
-      const body = isAr ? sec.explanationAr : sec.explanationEn || sec.explanationAr;
+      const title = useArContentField ? sec.titleAr || sec.titleEn : sec.titleEn || sec.titleAr;
+      const body = useArContentField ? sec.explanationAr || sec.explanationEn : sec.explanationEn || sec.explanationAr;
       lines.push(`\n${i + 1}. ${title} [${sec.timestamp || '00:00'}]\n${body}`);
-      const pts = isAr ? sec.keyPointsAr : sec.keyPointsEn || sec.keyPointsAr;
+      const pts = useArContentField
+        ? (Array.isArray(sec.keyPointsAr) && sec.keyPointsAr.length > 0 ? sec.keyPointsAr : sec.keyPointsEn)
+        : (Array.isArray(sec.keyPointsEn) && sec.keyPointsEn.length > 0 ? sec.keyPointsEn : sec.keyPointsAr);
       if (Array.isArray(pts) && pts.length > 0) {
         pts.forEach((p) => lines.push(`  • ${p}`));
       }
-      const ex = isAr ? sec.exampleOrAnalogyAr : sec.exampleOrAnalogyEn || sec.exampleOrAnalogyAr;
+      const ex = useArContentField
+        ? sec.exampleOrAnalogyAr || sec.exampleOrAnalogyEn
+        : sec.exampleOrAnalogyEn || sec.exampleOrAnalogyAr;
       if (ex) lines.push(`  💡 ${ex}`);
     });
 
     if (keyTerms.length > 0) {
-      lines.push(isAr ? '\nأهم المصطلحات والقوانين:' : '\nKey Terms & Laws:');
+      lines.push(isContentAr ? '\nأهم المصطلحات والقوانين:' : '\nKey Terms & Laws:');
       keyTerms.forEach((t) => {
-        const term = isAr
-          ? t.termEn
-            ? `${t.termAr} (${t.termEn})`
-            : t.termAr
+        const showEnBadge = isMix && t.termEn && t.termEn.toLowerCase() !== String(t.termAr || '').toLowerCase();
+        const term = useArContentField
+          ? (showEnBadge ? `${t.termAr} (${t.termEn})` : t.termAr || t.termEn)
           : t.termEn || t.termAr;
-        const meaning = isAr ? t.meaningAr : t.meaningEn || t.meaningAr;
+        const meaning = useArContentField ? t.meaningAr || t.meaningEn : t.meaningEn || t.meaningAr;
         lines.push(`  - ${term}: ${meaning}`);
       });
     }
 
     if (examTips.length > 0) {
-      lines.push(isAr ? '\nنقاط هامة للامتحان:' : '\nExam Tips:');
+      lines.push(isContentAr ? '\nنقاط هامة للامتحان:' : '\nExam Tips:');
       examTips.forEach((tip) => lines.push(`  ★ ${tip}`));
     }
 
-    const takeaway = isAr
-      ? explanation.takeawaySummaryAr
+    const takeaway = useArContentField
+      ? explanation.takeawaySummaryAr || explanation.takeawaySummaryEn
       : explanation.takeawaySummaryEn || explanation.takeawaySummaryAr;
     if (takeaway) {
-      lines.push(`\n${isAr ? 'الخلاصة:' : 'Summary:'} ${takeaway}`);
+      lines.push(`\n${isContentAr ? 'الخلاصة:' : 'Summary:'} ${takeaway}`);
     }
 
     navigator.clipboard?.writeText(lines.join('\n').trim());
     setCopied(true);
     setTimeout(() => setCopied(false), 2200);
+  };
+
+  const renderModeSwitcher = (currentMode, interactive) => {
+    if (!interactive) {
+      const activeMeta = EXPLANATION_MODES.find((m) => m.id === currentMode) || EXPLANATION_MODES[1];
+      return (
+        <span
+          title={uiIsAr ? activeMeta.hintAr : activeMeta.hintEn}
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '5px',
+            padding: '4px 10px',
+            borderRadius: '999px',
+            backgroundColor: 'var(--bg-surface)',
+            border: '1px solid var(--border-subtle)',
+            color: 'var(--text-secondary)',
+            fontSize: '11.5px',
+            fontWeight: '700',
+            fontFamily: 'var(--font-arabic)',
+          }}
+        >
+          <Languages size={12} color="var(--primary)" />
+          <span>{uiIsAr ? activeMeta.labelAr : activeMeta.labelEn}</span>
+        </span>
+      );
+    }
+
+    return (
+      <div
+        role="group"
+        aria-label={uiIsAr ? 'لغة الشرح' : 'Explanation Language Mode'}
+        style={{
+          display: 'inline-flex',
+          alignItems: 'center',
+          gap: '4px',
+          padding: '3px',
+          borderRadius: '11px',
+          backgroundColor: 'var(--bg-surface)',
+          border: '1px solid var(--border-subtle)',
+          flexWrap: 'wrap',
+        }}
+      >
+        <span
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            paddingInline: '6px',
+            color: 'var(--text-secondary)',
+          }}
+          title={uiIsAr ? 'اختر لغة الشرح' : 'Choose explanation language'}
+        >
+          <Languages size={13} />
+        </span>
+        {EXPLANATION_MODES.map((m) => {
+          const isSelected = currentMode === m.id;
+          const isLoadingThis = isGenerating && pendingMode === m.id;
+          return (
+            <button
+              key={m.id}
+              type="button"
+              disabled={isGenerating}
+              title={uiIsAr ? m.hintAr : m.hintEn}
+              onClick={() => handleSelectMode(m.id)}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '5px',
+                padding: '5px 10px',
+                borderRadius: '8px',
+                border: 'none',
+                backgroundColor: isSelected ? 'var(--primary)' : 'transparent',
+                color: isSelected ? '#FFFFFF' : 'var(--text-secondary)',
+                fontSize: '11.5px',
+                fontWeight: isSelected ? '800' : '700',
+                cursor: isGenerating ? 'wait' : isSelected ? 'default' : 'pointer',
+                fontFamily: m.id === 'en' ? 'var(--font-sans, system-ui, sans-serif)' : 'var(--font-arabic)',
+                transition: 'all 0.15s ease',
+              }}
+            >
+              {isLoadingThis && <Loader2 size={11} className="lw-spin spin" />}
+              <span>{uiIsAr ? m.labelAr : m.labelEn}</span>
+            </button>
+          );
+        })}
+      </div>
+    );
   };
 
   if (!hasContent) {
@@ -130,11 +286,11 @@ export const LectureExplanationPanel = ({
             fontFamily: 'var(--font-arabic)',
           }}
         >
-          {isAr ? 'الشرح الذكي للحصة لم يُولَّد بعد' : 'AI Tutor Explanation Not Generated Yet'}
+          {uiIsAr ? 'الشرح الذكي للحصة لم يُولَّد بعد' : 'AI Tutor Explanation Not Generated Yet'}
         </h4>
         <p
           style={{
-            margin: '0 auto 16px auto',
+            margin: '0 auto 14px auto',
             maxWidth: '480px',
             fontSize: '13px',
             lineHeight: 1.65,
@@ -142,56 +298,64 @@ export const LectureExplanationPanel = ({
             fontFamily: 'var(--font-arabic)',
           }}
         >
-          {isAr
-            ? 'يقوم محرك متفوق الذكي (Google Gemini NotebookLM) بتصحيح أخطاء التفريغ العربي وشرح الحصة بالكامل للطالب محور بمحور مع الأمثلة والمصطلحات ونقاط الامتحان.'
-            : 'Motafawweq AI (Google Gemini NotebookLM Engine) proofreads the Arabic transcript and writes a complete, section-by-section explanation with examples, key terms, and exam tips.'}
+          {uiIsAr
+            ? 'اختر لغة الشرح المطلوبة (عربي بالكامل، ميكس كما بالمصدر بدون ترجمة الإنجليزي، أو إنجليزي بالكامل) وسيقوم محرك متفوق بشرح الحصة محور بمحور.'
+            : 'Choose your preferred explanation mode (Pure Arabic, Authentic Source Mix, or Pure English) and Motafawweq AI will teach the lecture section by section.'}
         </p>
 
         {onGenerateExplanation && (
-          <button
-            type="button"
-            disabled={isGenerating || !canGenerate}
-            onClick={onGenerateExplanation}
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '8px',
-              padding: '10px 20px',
-              borderRadius: '12px',
-              border: 'none',
-              backgroundColor: 'var(--primary)',
-              color: '#FFFFFF',
-              fontSize: '13px',
-              fontWeight: '800',
-              cursor: isGenerating || !canGenerate ? 'not-allowed' : 'pointer',
-              opacity: isGenerating || !canGenerate ? 0.65 : 1,
-              fontFamily: 'var(--font-arabic)',
-              boxShadow: '0 4px 14px rgba(21, 136, 199, 0.28)',
-            }}
-          >
-            {isGenerating ? <Loader2 size={15} className="lw-spin spin" /> : <Sparkles size={15} />}
-            <span>
-              {isGenerating
-                ? isAr
-                  ? 'جاري تصحيح النص وكتابة الشرح الذكي...'
-                  : 'Proofreading & Generating Explanation...'
-                : isAr
-                  ? 'توليد الشرح الذكي وتصحيح النص الآن'
-                  : 'Generate AI Explanation & Proofread'}
-            </span>
-          </button>
+          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '12px' }}>
+            {renderModeSwitcher(draftMode, true)}
+            <button
+              type="button"
+              disabled={isGenerating || !canGenerate}
+              onClick={() => {
+                setPendingMode(draftMode);
+                onGenerateExplanation(draftMode);
+              }}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '8px',
+                padding: '10px 20px',
+                borderRadius: '12px',
+                border: 'none',
+                backgroundColor: 'var(--primary)',
+                color: '#FFFFFF',
+                fontSize: '13px',
+                fontWeight: '800',
+                cursor: isGenerating || !canGenerate ? 'not-allowed' : 'pointer',
+                opacity: isGenerating || !canGenerate ? 0.65 : 1,
+                fontFamily: 'var(--font-arabic)',
+                boxShadow: '0 4px 14px rgba(21, 136, 199, 0.28)',
+              }}
+            >
+              {isGenerating ? <Loader2 size={15} className="lw-spin spin" /> : <Sparkles size={15} />}
+              <span>
+                {isGenerating
+                  ? uiIsAr
+                    ? 'جاري تجهيز الشرح الذكي...'
+                    : 'Generating AI Explanation...'
+                  : uiIsAr
+                    ? 'توليد الشرح الذكي الآن'
+                    : 'Generate AI Explanation'}
+              </span>
+            </button>
+          </div>
         )}
       </div>
     );
   }
 
-  const overviewText = isAr ? explanation.overviewAr : explanation.overviewEn || explanation.overviewAr;
-  const takeawayText = isAr
-    ? explanation.takeawaySummaryAr
+  const overviewText = useArContentField
+    ? explanation.overviewAr || explanation.overviewEn
+    : explanation.overviewEn || explanation.overviewAr;
+  const takeawayText = useArContentField
+    ? explanation.takeawaySummaryAr || explanation.takeawaySummaryEn
     : explanation.takeawaySummaryEn || explanation.takeawaySummaryAr;
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+    <div dir={contentDir} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
       {/* Hero Overview Card */}
       <div
         style={{
@@ -209,7 +373,7 @@ export const LectureExplanationPanel = ({
             justifyContent: 'space-between',
             flexWrap: 'wrap',
             gap: '10px',
-            marginBottom: '10px',
+            marginBottom: '12px',
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '9px' }}>
@@ -235,26 +399,28 @@ export const LectureExplanationPanel = ({
                   fontSize: '14.5px',
                   fontWeight: '800',
                   color: 'var(--text-primary)',
-                  fontFamily: 'var(--font-arabic)',
+                  fontFamily: contentFont,
                 }}
               >
-                {isAr ? 'الشرح الذكي الكامل للحصة (بأسلوب المعلم الخصوصي)' : 'Complete AI Private-Tutor Explanation'}
+                {isContentAr ? 'الشرح الذكي الكامل للحصة (بأسلوب المعلم الخصوصي)' : 'Complete AI Private-Tutor Explanation'}
               </h4>
               <div
                 style={{
                   fontSize: '11.5px',
                   color: 'var(--text-secondary)',
-                  fontFamily: 'var(--font-arabic)',
+                  fontFamily: contentFont,
                 }}
               >
-                {isAr
+                {isContentAr
                   ? `${sections.length} محاور شرح مفصلة • اضغط على أي توقيت للانتقال مباشرة في الشرح`
                   : `${sections.length} detailed study sections • Click any timestamp to jump in media`}
               </div>
             </div>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+          <div dir={uiIsAr ? 'rtl' : 'ltr'} style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+            {renderModeSwitcher(activeMode, Boolean(onGenerateExplanation && canGenerate))}
+
             <button
               type="button"
               onClick={handleCopyExplanation}
@@ -274,14 +440,17 @@ export const LectureExplanationPanel = ({
               }}
             >
               {copied ? <Check size={13} color="#10B981" /> : <Copy size={13} />}
-              <span>{copied ? (isAr ? 'تم نسخ الشرح' : 'Copied') : isAr ? 'نسخ الشرح' : 'Copy'}</span>
+              <span>{copied ? (uiIsAr ? 'تم نسخ الشرح' : 'Copied') : uiIsAr ? 'نسخ الشرح' : 'Copy'}</span>
             </button>
 
             {onGenerateExplanation && canGenerate && (
               <button
                 type="button"
                 disabled={isGenerating}
-                onClick={onGenerateExplanation}
+                onClick={() => {
+                  setPendingMode(activeMode);
+                  onGenerateExplanation(activeMode);
+                }}
                 style={{
                   display: 'inline-flex',
                   alignItems: 'center',
@@ -300,12 +469,12 @@ export const LectureExplanationPanel = ({
                 {isGenerating ? <Loader2 size={13} className="lw-spin spin" /> : <RefreshCw size={13} />}
                 <span>
                   {isGenerating
-                    ? isAr
+                    ? uiIsAr
                       ? 'جاري التحديث...'
                       : 'Refreshing...'
-                    : isAr
-                      ? 'تحديث الشرح وتصحيح النص'
-                      : 'Refresh Explanation'}
+                    : uiIsAr
+                      ? 'تحديث الشرح'
+                      : 'Refresh'}
                 </span>
               </button>
             )}
@@ -314,14 +483,14 @@ export const LectureExplanationPanel = ({
 
         {overviewText && (
           <p
-            dir="auto"
+            dir={contentDir}
             style={{
               margin: 0,
               fontSize: '13.8px',
               lineHeight: 1.75,
               color: 'var(--text-primary)',
               fontWeight: '600',
-              fontFamily: 'var(--font-arabic)',
+              fontFamily: contentFont,
             }}
           >
             {overviewText}
@@ -333,19 +502,21 @@ export const LectureExplanationPanel = ({
       {sections.length > 0 && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
           {sections.map((sec, idx) => {
-            const title = isAr ? sec.titleAr : sec.titleEn || sec.titleAr;
-            const body = isAr ? sec.explanationAr : sec.explanationEn || sec.explanationAr;
-            const keyPoints = isAr
-              ? Array.isArray(sec.keyPointsAr)
+            const title = useArContentField ? sec.titleAr || sec.titleEn : sec.titleEn || sec.titleAr;
+            const body = useArContentField ? sec.explanationAr || sec.explanationEn : sec.explanationEn || sec.explanationAr;
+            const keyPoints = useArContentField
+              ? Array.isArray(sec.keyPointsAr) && sec.keyPointsAr.length > 0
                 ? sec.keyPointsAr
-                : []
+                : Array.isArray(sec.keyPointsEn)
+                  ? sec.keyPointsEn
+                  : []
               : Array.isArray(sec.keyPointsEn) && sec.keyPointsEn.length > 0
                 ? sec.keyPointsEn
                 : Array.isArray(sec.keyPointsAr)
                   ? sec.keyPointsAr
                   : [];
-            const example = isAr
-              ? sec.exampleOrAnalogyAr
+            const example = useArContentField
+              ? sec.exampleOrAnalogyAr || sec.exampleOrAnalogyEn
               : sec.exampleOrAnalogyEn || sec.exampleOrAnalogyAr;
 
             return (
@@ -388,13 +559,13 @@ export const LectureExplanationPanel = ({
                       {idx + 1}
                     </span>
                     <h5
-                      dir="auto"
+                      dir={contentDir}
                       style={{
                         margin: 0,
                         fontSize: '14.5px',
                         fontWeight: '800',
                         color: 'var(--text-primary)',
-                        fontFamily: 'var(--font-arabic)',
+                        fontFamily: contentFont,
                       }}
                     >
                       {title}
@@ -428,13 +599,13 @@ export const LectureExplanationPanel = ({
                 </div>
 
                 <p
-                  dir="auto"
+                  dir={contentDir}
                   style={{
                     margin: '0 0 12px 0',
                     fontSize: '13.8px',
                     lineHeight: 1.85,
                     color: 'var(--text-primary)',
-                    fontFamily: 'var(--font-arabic)',
+                    fontFamily: contentFont,
                     whiteSpace: 'pre-wrap',
                   }}
                 >
@@ -462,16 +633,16 @@ export const LectureExplanationPanel = ({
                         alignItems: 'center',
                         gap: '6px',
                         marginBottom: '2px',
-                        fontFamily: 'var(--font-arabic)',
+                        fontFamily: contentFont,
                       }}
                     >
                       <Layers size={12} color="var(--primary)" />
-                      <span>{isAr ? 'أهم النقاط الأساسية:' : 'Key Points:'}</span>
+                      <span>{isContentAr ? 'أهم النقاط الأساسية:' : 'Key Points:'}</span>
                     </div>
                     {keyPoints.map((pt, pIdx) => (
                       <div
                         key={pIdx}
-                        dir="auto"
+                        dir={contentDir}
                         style={{
                           display: 'flex',
                           alignItems: 'flex-start',
@@ -479,7 +650,7 @@ export const LectureExplanationPanel = ({
                           fontSize: '13px',
                           lineHeight: 1.65,
                           color: 'var(--text-primary)',
-                          fontFamily: 'var(--font-arabic)',
+                          fontFamily: contentFont,
                         }}
                       >
                         <CheckCircle2
@@ -495,7 +666,7 @@ export const LectureExplanationPanel = ({
 
                 {example && (
                   <div
-                    dir="auto"
+                    dir={contentDir}
                     style={{
                       display: 'flex',
                       alignItems: 'flex-start',
@@ -507,7 +678,7 @@ export const LectureExplanationPanel = ({
                       fontSize: '13px',
                       lineHeight: 1.7,
                       color: 'var(--text-primary)',
-                      fontFamily: 'var(--font-arabic)',
+                      fontFamily: contentFont,
                     }}
                   >
                     <Lightbulb
@@ -517,7 +688,7 @@ export const LectureExplanationPanel = ({
                     />
                     <div>
                       <strong style={{ color: '#B45309', marginInlineEnd: '6px' }}>
-                        {isAr ? 'مثال / توضيح:' : 'Example / Note:'}
+                        {isContentAr ? 'مثال / توضيح:' : 'Example / Note:'}
                       </strong>
                       <span>{example}</span>
                     </div>
@@ -548,11 +719,11 @@ export const LectureExplanationPanel = ({
               fontSize: '14px',
               fontWeight: '800',
               color: 'var(--text-primary)',
-              fontFamily: 'var(--font-arabic)',
+              fontFamily: contentFont,
             }}
           >
             <Bookmark size={16} color="var(--primary)" />
-            <span>{isAr ? 'أهم المصطلحات والقوانين في الحصة' : 'Key Terms & Laws Glossary'}</span>
+            <span>{isContentAr ? 'أهم المصطلحات والقوانين في الحصة' : 'Key Terms & Laws Glossary'}</span>
           </div>
 
           <div
@@ -562,55 +733,62 @@ export const LectureExplanationPanel = ({
               gap: '10px',
             }}
           >
-            {keyTerms.map((term, idx) => (
-              <div
-                key={idx}
-                style={{
-                  padding: '11px 13px',
-                  borderRadius: '11px',
-                  backgroundColor: 'var(--bg-subtle)',
-                  border: '1px solid var(--border-subtle)',
-                }}
-              >
+            {keyTerms.map((term, idx) => {
+              const showEnBadge =
+                isMix &&
+                term.termEn &&
+                term.termEn.toLowerCase() !== String(term.termAr || '').toLowerCase();
+
+              return (
                 <div
-                  dir="auto"
+                  key={idx}
                   style={{
-                    fontSize: '13px',
-                    fontWeight: '800',
-                    color: 'var(--primary)',
-                    marginBottom: '4px',
-                    fontFamily: 'var(--font-arabic)',
+                    padding: '11px 13px',
+                    borderRadius: '11px',
+                    backgroundColor: 'var(--bg-subtle)',
+                    border: '1px solid var(--border-subtle)',
                   }}
                 >
-                  {isAr ? term.termAr : term.termEn || term.termAr}
-                  {isAr && term.termEn && term.termEn !== term.termAr && (
-                    <span
-                      dir="ltr"
-                      style={{
-                        display: 'inline-block',
-                        marginInlineStart: '6px',
-                        fontSize: '11.5px',
-                        fontWeight: '700',
-                        color: 'var(--text-secondary)',
-                      }}
-                    >
-                      ({term.termEn})
-                    </span>
-                  )}
+                  <div
+                    dir={contentDir}
+                    style={{
+                      fontSize: '13px',
+                      fontWeight: '800',
+                      color: 'var(--primary)',
+                      marginBottom: '4px',
+                      fontFamily: contentFont,
+                    }}
+                  >
+                    {useArContentField ? term.termAr || term.termEn : term.termEn || term.termAr}
+                    {showEnBadge && (
+                      <span
+                        dir="ltr"
+                        style={{
+                          display: 'inline-block',
+                          marginInlineStart: '6px',
+                          fontSize: '11.5px',
+                          fontWeight: '700',
+                          color: 'var(--text-secondary)',
+                        }}
+                      >
+                        ({term.termEn})
+                      </span>
+                    )}
+                  </div>
+                  <div
+                    dir={contentDir}
+                    style={{
+                      fontSize: '12.5px',
+                      lineHeight: 1.6,
+                      color: 'var(--text-primary)',
+                      fontFamily: contentFont,
+                    }}
+                  >
+                    {useArContentField ? term.meaningAr || term.meaningEn : term.meaningEn || term.meaningAr}
+                  </div>
                 </div>
-                <div
-                  dir="auto"
-                  style={{
-                    fontSize: '12.5px',
-                    lineHeight: 1.6,
-                    color: 'var(--text-primary)',
-                    fontFamily: 'var(--font-arabic)',
-                  }}
-                >
-                  {isAr ? term.meaningAr : term.meaningEn || term.meaningAr}
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       )}
@@ -642,11 +820,11 @@ export const LectureExplanationPanel = ({
                   fontSize: '13.5px',
                   fontWeight: '800',
                   color: '#6D28D9',
-                  fontFamily: 'var(--font-arabic)',
+                  fontFamily: contentFont,
                 }}
               >
                 <Award size={16} />
-                <span>{isAr ? 'نقاط هامة للامتحان' : 'Important Exam Tips'}</span>
+                <span>{isContentAr ? 'نقاط هامة للامتحان' : 'Important Exam Tips'}</span>
               </div>
               <ul
                 style={{
@@ -658,11 +836,11 @@ export const LectureExplanationPanel = ({
                   fontSize: '12.8px',
                   lineHeight: 1.65,
                   color: 'var(--text-primary)',
-                  fontFamily: 'var(--font-arabic)',
+                  fontFamily: contentFont,
                 }}
               >
                 {examTips.map((tip, idx) => (
-                  <li key={idx} dir="auto">
+                  <li key={idx} dir={contentDir}>
                     {tip}
                   </li>
                 ))}
@@ -688,20 +866,20 @@ export const LectureExplanationPanel = ({
                   fontSize: '13.5px',
                   fontWeight: '800',
                   color: '#047857',
-                  fontFamily: 'var(--font-arabic)',
+                  fontFamily: contentFont,
                 }}
               >
                 <Sparkles size={15} />
-                <span>{isAr ? 'الخلاصة للمراجعة السريعة' : 'Quick Revision Takeaway'}</span>
+                <span>{isContentAr ? 'الخلاصة للمراجعة السريعة' : 'Quick Revision Takeaway'}</span>
               </div>
               <p
-                dir="auto"
+                dir={contentDir}
                 style={{
                   margin: 0,
                   fontSize: '13px',
                   lineHeight: 1.75,
                   color: 'var(--text-primary)',
-                  fontFamily: 'var(--font-arabic)',
+                  fontFamily: contentFont,
                 }}
               >
                 {takeawayText}
