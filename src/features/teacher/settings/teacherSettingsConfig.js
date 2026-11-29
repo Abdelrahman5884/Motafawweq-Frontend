@@ -1,4 +1,4 @@
-export const TEACHER_SETTINGS_TABS = ['profile', 'stages', 'payouts', 'preferences', 'security'];
+export const TEACHER_SETTINGS_TABS = ['profile', 'stages', 'payouts', 'notifications', 'preferences', 'security'];
 
 export const DEFAULT_STAGES_CATALOG = [
   {

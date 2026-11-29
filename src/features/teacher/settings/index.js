@@ -9,4 +9,5 @@ export {
 export { TeacherProfileSection } from './TeacherProfileSection';
 export { TeacherStagesSection } from './TeacherStagesSection';
 export { TeacherPayoutsSection } from './TeacherPayoutsSection';
+export { TeacherNotificationsSection } from './TeacherNotificationsSection';
 export { TeacherPreferencesSection } from './TeacherPreferencesSection';

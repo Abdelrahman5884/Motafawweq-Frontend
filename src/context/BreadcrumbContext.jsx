@@ -84,6 +84,12 @@ export const ROUTE_HIERARCHY = {
     parent: '/teacher/dashboard',
     role: 'teacher'
   },
+  '/teacher/notifications': {
+    titleAr: 'مركز الإشعارات',
+    titleEn: 'Notifications',
+    parent: '/teacher/dashboard',
+    role: 'teacher'
+  },
   '/teacher/settings': {
     titleAr: 'إعدادات المعلم',
     titleEn: 'Teacher Settings',

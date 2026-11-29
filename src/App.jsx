@@ -5,6 +5,7 @@ import { LanguageProvider, useLanguage } from './context/LanguageContext';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { StudentActivityProvider } from './context/StudentActivityContext';
 import { StudentNotificationsProvider } from './context/StudentNotificationsContext';
+import { TeacherNotificationsProvider } from './context/TeacherNotificationsContext';
 import { BreadcrumbProvider } from './context/BreadcrumbContext';
 import { DialogProvider } from './context/DialogContext';
 
@@ -34,6 +35,7 @@ import { TeacherHomeworkView } from './views/teacher/TeacherHomeworkView';
 import { TeacherLeagueView } from './views/teacher/TeacherLeagueView';
 import { TeacherCertificatesView } from './views/teacher/TeacherCertificatesView';
 import { TeacherSettingsView } from './views/teacher/TeacherSettingsView';
+import { TeacherNotificationsView } from './views/teacher/TeacherNotificationsView';
 import { TeacherBillingView } from './views/teacher/TeacherBillingView';
 import { RecordingStudio } from './views/teacher/RecordingStudio';
 import { LessonWorkspace } from './views/teacher/LessonWorkspace';
@@ -385,6 +387,7 @@ export default function App() {
         <AuthProvider>
           <StudentActivityProvider>
             <StudentNotificationsProvider>
+            <TeacherNotificationsProvider>
             <GroupsProvider>
             <CenterProvider>
               <BrowserRouter>
@@ -414,6 +417,7 @@ export default function App() {
                     <Route path="/teacher/league" element={<TeacherSubscriptionGate feature="leagues"><TeacherLeagueView /></TeacherSubscriptionGate>} />
                     <Route path="/teacher/analytics" element={<Navigate to="/teacher/dashboard" replace />} />
                     <Route path="/teacher/certificates" element={<TeacherSubscriptionGate feature="certificates"><TeacherCertificatesView /></TeacherSubscriptionGate>} />
+                    <Route path="/teacher/notifications" element={<TeacherNotificationsView />} />
                     <Route path="/teacher/settings" element={<TeacherSettingsView />} />
                     <Route path="/teacher/studio" element={<RecordingStudio />} />
                     <Route path="/teacher/workspace" element={<LessonWorkspace />} />
@@ -484,6 +488,7 @@ export default function App() {
             </BrowserRouter>
           </CenterProvider>
             </GroupsProvider>
+            </TeacherNotificationsProvider>
             </StudentNotificationsProvider>
           </StudentActivityProvider>
         </AuthProvider>

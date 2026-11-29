@@ -4,6 +4,7 @@ import {
   User,
   GraduationCap,
   CreditCard,
+  Bell,
   Palette,
   Shield,
   Save,
@@ -31,6 +32,7 @@ import {
   TeacherProfileSection,
   TeacherStagesSection,
   TeacherPayoutsSection,
+  TeacherNotificationsSection,
   TeacherPreferencesSection,
 } from '../../features/teacher/settings';
 
@@ -367,6 +369,7 @@ export const TeacherSettingsView = () => {
         icon: CreditCard,
         locked: !canAccessFinancials,
       },
+      { id: 'notifications', labelAr: 'الإشعارات', labelEn: 'Notifications', icon: Bell },
       { id: 'preferences', labelAr: 'المظهر واللغة', labelEn: 'Theme & Language', icon: Palette },
       { id: 'security', labelAr: 'الأمان والجلسات', labelEn: 'Security & Sessions', icon: Shield },
     ],
@@ -642,6 +645,10 @@ export const TeacherSettingsView = () => {
                     lang={lang}
                   />
                 </TeacherSubscriptionGate>
+              )}
+
+              {activeTab === 'notifications' && (
+                <TeacherNotificationsSection lang={lang} />
               )}
 
               {activeTab === 'preferences' && (

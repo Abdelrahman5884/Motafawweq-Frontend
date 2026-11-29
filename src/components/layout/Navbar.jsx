@@ -24,6 +24,7 @@ import {
 import { Breadcrumbs } from './Breadcrumbs';
 import { Avatar } from '../common/Avatar';
 import { StudentNotificationBell } from '../student/StudentNotificationBell';
+import { TeacherNotificationBell } from '../teacher/TeacherNotificationBell';
 
 export const Navbar = ({ mobileSidebarOpen, setMobileSidebarOpen, isFullPage, hasSidebar }) => {
   const navigate = useNavigate();
@@ -93,6 +94,7 @@ export const Navbar = ({ mobileSidebarOpen, setMobileSidebarOpen, isFullPage, ha
     if (currentPath.startsWith('/teacher/classes')) return lang === 'ar' ? 'المجموعات والقاعات' : 'Classes';
     if (currentPath.startsWith('/teacher/students')) return lang === 'ar' ? 'سجل الطلاب' : 'Student Roster';
     if (currentPath.startsWith('/teacher/financials')) return lang === 'ar' ? 'الأرباح والمحفظة' : 'Financials';
+    if (currentPath.startsWith('/teacher/notifications')) return lang === 'ar' ? 'الإشعارات والتنبيهات' : 'Notifications';
     if (currentPath.startsWith('/parent')) return lang === 'ar' ? 'بوابة ولي الأمر' : 'Parent Portal';
     if (currentPath.startsWith('/center')) return lang === 'ar' ? 'لوحة السنتر' : 'Center Dashboard';
     if (currentPath.startsWith('/admin')) return lang === 'ar' ? 'إدارة المنصة' : 'Platform Admin';
@@ -366,8 +368,9 @@ export const Navbar = ({ mobileSidebarOpen, setMobileSidebarOpen, isFullPage, ha
             <Search size={16} />
           </button>
 
-          {/* Student Real-Time Notification Bell (Desktop & Mobile) */}
+          {/* Student & Teacher Real-Time Notification Bells (Desktop & Mobile) */}
           {isAuthenticated && currentRole === 'student' && <StudentNotificationBell />}
+          {isAuthenticated && currentRole === 'teacher' && <TeacherNotificationBell />}
 
           {/* Language Switcher (AR / EN) */}
           <button

@@ -3,6 +3,7 @@ import { useLocation, Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useStudentActivity } from '../../context/StudentActivityContext';
 import { useStudentNotifications } from '../../hooks/useStudentNotifications';
+import { useTeacherNotifications } from '../../hooks/useTeacherNotifications';
 import { useLanguage } from '../../context/LanguageContext';
 import { useTheme } from '../../context/ThemeContext';
 import { Avatar } from '../common/Avatar';
@@ -59,6 +60,7 @@ export const Sidebar = ({ mobileSidebarOpen, onClose, isCollapsed, onToggleColla
   const activeCenterPlan = CENTER_PLANS[normalizeCenterPlanTier(centerPlanTier)] || CENTER_PLANS.free;
   const { streakDays: liveStreakDays, hydrated: activityHydrated } = useStudentActivity();
   const { unreadCount: unreadNotificationsCount } = useStudentNotifications();
+  const { unreadCount: unreadTeacherNotificationsCount } = useTeacherNotifications();
   const { lang, isRtl } = useLanguage();
   const { isDark } = useTheme();
   const sidebarStreakDays = activityHydrated
@@ -140,6 +142,15 @@ export const Sidebar = ({ mobileSidebarOpen, onClose, isCollapsed, onToggleColla
               { id: 'teacher-schedule', path: '/teacher/schedule', label: lang === 'ar' ? 'جدول المواعيد والقاعات' : 'Weekly Schedule', icon: Calendar, featureKey: 'schedule' },
               { id: 'financials', path: '/teacher/financials', label: lang === 'ar' ? 'الأرباح والمحفظة' : 'Earnings & Payouts', icon: DollarSign, featureKey: 'financials' },
               { id: 'teacher-billing', path: '/teacher/billing', label: lang === 'ar' ? 'الاشتراكات وباقات المعلم' : 'Plans & Billing', icon: CreditCard },
+              {
+                id: 'teacher-notifications',
+                path: '/teacher/notifications',
+                label: lang === 'ar' ? 'الإشعارات' : 'Notifications',
+                icon: Bell,
+                badge: unreadTeacherNotificationsCount > 0
+                  ? (unreadTeacherNotificationsCount > 99 ? '99+' : String(unreadTeacherNotificationsCount))
+                  : null
+              },
               { id: 'teacher-settings', path: '/teacher/settings', label: lang === 'ar' ? 'إعدادات المعلم' : 'Teacher Settings', icon: Settings },
             ]
           }

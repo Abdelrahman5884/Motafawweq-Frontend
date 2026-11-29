@@ -4,7 +4,7 @@
  * with cooldown throttling and two pleasant harmonic tones ('normal' & 'urgent').
  */
 
-const SOUND_PREF_STORAGE_KEY = 'motafawweq_student_notif_sound';
+const DEFAULT_SOUND_PREF_KEY = 'motafawweq_student_notif_sound';
 const MIN_PLAY_COOLDOWN_MS = 2500;
 
 let sharedAudioCtx = null;
@@ -62,10 +62,10 @@ export function primeNotificationAudio() {
   window.addEventListener('keydown', tryResumeContext, { capture: true, passive: true });
 }
 
-export function getSavedNotificationSoundEnabled() {
+export function getSavedNotificationSoundEnabled(storageKey = DEFAULT_SOUND_PREF_KEY) {
   if (typeof window === 'undefined') return true;
   try {
-    const raw = window.localStorage.getItem(SOUND_PREF_STORAGE_KEY);
+    const raw = window.localStorage.getItem(storageKey);
     if (raw === null) return true;
     return raw !== '0' && raw !== 'false';
   } catch {
@@ -73,10 +73,10 @@ export function getSavedNotificationSoundEnabled() {
   }
 }
 
-export function setSavedNotificationSoundEnabled(enabled) {
+export function setSavedNotificationSoundEnabled(enabled, storageKey = DEFAULT_SOUND_PREF_KEY) {
   if (typeof window === 'undefined') return;
   try {
-    window.localStorage.setItem(SOUND_PREF_STORAGE_KEY, enabled ? '1' : '0');
+    window.localStorage.setItem(storageKey, enabled ? '1' : '0');
   } catch {
     // Ignore storage quota / private-mode restrictions
   }

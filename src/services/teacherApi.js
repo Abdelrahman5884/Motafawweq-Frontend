@@ -9,6 +9,27 @@ import { API_BASE_URL } from '../constants';
 import storageService from './storageService';
 
 export const teacherApi = {
+  // ─── Teacher Notifications Center ────────────────────────────────────────────
+  notifications: {
+    list: ({ category = 'all', unreadOnly = false, page = 1, perPage = 20 } = {}) => {
+      const params = new URLSearchParams();
+      if (category && category !== 'all') params.set('category', category);
+      if (unreadOnly) params.set('unread_only', 'true');
+      if (page > 1) params.set('page', String(page));
+      if (perPage) params.set('per_page', String(perPage));
+      const qs = params.toString();
+      return apiGet(`/teacher/notifications${qs ? `?${qs}` : ''}`);
+    },
+    unreadCount: () => apiGet('/teacher/notifications/unread-count'),
+    markRead: (uuid) => apiPatch(`/teacher/notifications/${encodeURIComponent(uuid)}/read`),
+    markAllRead: (category = null) =>
+      apiPatch('/teacher/notifications/read-all', category && category !== 'all' ? { category } : {}),
+    delete: (uuid) => apiDelete(`/teacher/notifications/${encodeURIComponent(uuid)}`),
+    clearRead: () => apiDelete('/teacher/notifications/clear-read'),
+    getPreferences: () => apiGet('/teacher/notifications/preferences'),
+    updatePreferences: (preferences) => apiPut('/teacher/notifications/preferences', preferences),
+  },
+
   // ─── Stage 1 & 2: Settings, Profile & Preferences ────────────────────────────
   settings: {
     get: () => apiGet('/teacher/settings'),
