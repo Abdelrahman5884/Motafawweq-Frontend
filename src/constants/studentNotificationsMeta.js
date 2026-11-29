@@ -13,7 +13,7 @@ import {
   Trophy,
   CreditCard,
   ShieldAlert,
-  Sparkles,
+  BookmarkCheck,
   Award,
   Flame,
   Megaphone,
@@ -38,8 +38,8 @@ export const NOTIFICATION_CATEGORIES = [
     key: 'all',
     labelAr: 'الكل',
     labelEn: 'All',
-    descAr: 'جميع إشعاراتك وتنبيهاتك',
-    descEn: 'All notifications and alerts',
+    descAr: 'جميع إشعاراتك الدراسية',
+    descEn: 'All study notifications',
     icon: Bell,
     color: 'var(--primary)',
     softBg: 'var(--primary-surface)',
@@ -49,88 +49,88 @@ export const NOTIFICATION_CATEGORIES = [
     key: 'groups',
     labelAr: 'المجموعات والإعلانات',
     labelEn: 'Groups & Notices',
-    descAr: 'دعوات المجموعات، قبول أو رفض طلبات الانضمام، وإعلانات المعلمين',
-    descEn: 'Group invitations, enrollment updates, and teacher announcements',
+    descAr: 'دعوات المجموعات، حالة طلبات الانضمام، وإعلانات المعلمين',
+    descEn: 'Group invitations, join updates, and teacher announcements',
     icon: Users,
     color: '#0284C7',
-    softBg: 'rgba(2, 132, 199, 0.12)',
+    softBg: 'rgba(2, 132, 199, 0.11)',
     mutable: true,
   },
   {
     key: 'lessons',
-    labelAr: 'الحصص والذكاء الاصطناعي',
-    labelEn: 'Lessons & AI',
-    descAr: 'نشر حصص جديدة وجاهزية تحويل المحاضرات الذكية بالـ AI',
-    descEn: 'New published lessons and AI Smart Lecture completion alerts',
+    labelAr: 'الحصص والمحاضرات',
+    labelEn: 'Lessons & Lectures',
+    descAr: 'الحصص الجديدة المضافة لمقرراتك وتجهيز شروحات محاضراتك',
+    descEn: 'Newly published course lessons and prepared lecture notes',
     icon: BookOpen,
     color: '#7C3AED',
-    softBg: 'rgba(124, 58, 237, 0.12)',
+    softBg: 'rgba(124, 58, 237, 0.11)',
     mutable: true,
   },
   {
     key: 'exams',
     labelAr: 'الامتحانات والنتائج',
     labelEn: 'Exams & Results',
-    descAr: 'نشر الامتحانات، إعلان النتائج وتصحيح المقالي، وتذكيرات قرب الإغلاق',
-    descEn: 'Published exams, graded results, and upcoming deadline reminders',
+    descAr: 'الامتحانات الجديدة، الدرجات المعتمدة، وتذكيرات مواعيد الإغلاق',
+    descEn: 'Published exams, released grades, and closing reminders',
     icon: ClipboardList,
     color: '#EA580C',
-    softBg: 'rgba(234, 88, 12, 0.12)',
+    softBg: 'rgba(234, 88, 12, 0.11)',
     mutable: true,
   },
   {
     key: 'homeworks',
-    labelAr: 'الواجبات المنزلية',
+    labelAr: 'الواجبات',
     labelEn: 'Homeworks',
-    descAr: 'الواجبات الجديدة، تصحيح وتسليمات الواجبات، وتذكيرات مواعيد التسليم',
-    descEn: 'New assignments, graded feedback, and due-date reminders',
+    descAr: 'الواجبات الجديدة، التقييم والملاحظات، ومواعيد التسليم',
+    descEn: 'New assignments, teacher feedback, and due dates',
     icon: FileText,
     color: '#0D9488',
-    softBg: 'rgba(13, 148, 136, 0.12)',
+    softBg: 'rgba(13, 148, 136, 0.11)',
     mutable: true,
   },
   {
     key: 'schedule',
     labelAr: 'الحضور والجدول',
-    labelEn: 'Schedule & Attendance',
-    descAr: 'تنبيهات الغياب والتأخير وتعديلات مواعيد أو قاعات المجموعات',
-    descEn: 'Absence/late alerts and timetable or hall changes',
+    labelEn: 'Attendance & Schedule',
+    descAr: 'إشعارات الحضور والغياب وتعديلات مواعيد أو قاعات المجموعات',
+    descEn: 'Attendance updates and group timetable or hall changes',
     icon: CalendarClock,
     color: '#D97706',
-    softBg: 'rgba(217, 119, 6, 0.12)',
+    softBg: 'rgba(217, 119, 6, 0.11)',
     mutable: true,
   },
   {
     key: 'gamification',
     labelAr: 'الدوريات والشهادات',
-    labelEn: 'Leagues & Honors',
-    descAr: 'نقاط البونص وتتويج الدوريات، الشهادات المعتمدة، الاستريك، ولوحة الشرف',
-    descEn: 'Bonus XP, league crowning, certificates, streak reminders, and Honor Roll',
+    labelEn: 'Leagues & Certificates',
+    descAr: 'نقاط الدوريات، الترتيب النهائي، الشهادات المعتمدة، ولوحة الشرف',
+    descEn: 'League points, standings, verified certificates, and Honor Roll',
     icon: Trophy,
     color: '#16A34A',
-    softBg: 'rgba(22, 163, 74, 0.12)',
+    softBg: 'rgba(22, 163, 74, 0.11)',
     mutable: true,
   },
   {
     key: 'billing',
-    labelAr: 'الاشتراكات والباقات',
+    labelAr: 'الاشتراكات',
     labelEn: 'Subscriptions',
-    descAr: 'الموافقة أو الرفض على طلبات الترقية وتنبيهات قرب انتهاء الباقة',
-    descEn: 'Subscription request reviews and renewal reminders',
+    descAr: 'حالة طلبات الاشتراك ومواعيد تجديد الباقة',
+    descEn: 'Subscription updates and renewal notices',
     icon: CreditCard,
     color: '#2563EB',
-    softBg: 'rgba(37, 99, 235, 0.12)',
+    softBg: 'rgba(37, 99, 235, 0.11)',
     mutable: true,
   },
   {
     key: 'system',
     labelAr: 'الأمان والحساب',
-    labelEn: 'Security & Account',
-    descAr: 'تنبيهات تسجيل الدخول من جهاز جديد وتغيير كلمة المرور (مفعّلة دائماً لحمايتك)',
-    descEn: 'New-device sign-in and password change alerts (always active for safety)',
+    labelEn: 'Account & Security',
+    descAr: 'تنبيهات الدخول من جهاز جديد وتغيير كلمة المرور لحماية حسابك',
+    descEn: 'New-device logins and password updates to protect your account',
     icon: ShieldAlert,
     color: '#DC2626',
-    softBg: 'rgba(220, 38, 38, 0.12)',
+    softBg: 'rgba(220, 38, 38, 0.11)',
     mutable: false,
   },
 ];
@@ -144,7 +144,7 @@ const TYPE_ICON_OVERRIDES = {
   group_enrollment_status: UserCheck,
   group_announcement: Megaphone,
   new_lesson: BookOpen,
-  smart_lecture_ready: Sparkles,
+  smart_lecture_ready: BookmarkCheck,
   exam_published: ClipboardList,
   exam_result_ready: Award,
   exam_deadline_reminder: AlertTriangle,
@@ -162,6 +162,13 @@ const TYPE_ICON_OVERRIDES = {
   security_alert: ShieldAlert,
 };
 
+const EMOJI_RE = /\p{Extended_Pictographic}|\uFE0E|\uFE0F|\u200D|\u20E3/gu;
+
+export function cleanNotificationText(text) {
+  if (!text) return '';
+  return String(text).replace(EMOJI_RE, '').replace(/\s{2,}/g, ' ').trim();
+}
+
 export function getNotificationVisual(notification) {
   const category = CATEGORY_MAP[notification?.category] || CATEGORY_MAP.all;
   const IconComponent = TYPE_ICON_OVERRIDES[notification?.type] || category.icon || Bell;
@@ -169,11 +176,44 @@ export function getNotificationVisual(notification) {
 
   return {
     Icon: IconComponent,
+    icon: IconComponent,
     color: isUrgent && notification?.category === 'system' ? '#DC2626' : category.color,
-    softBg: isUrgent && notification?.category === 'system' ? 'rgba(220, 38, 38, 0.12)' : category.softBg,
+    softBg: isUrgent && notification?.category === 'system' ? 'rgba(220, 38, 38, 0.11)' : category.softBg,
     categoryLabelAr: category.labelAr,
     categoryLabelEn: category.labelEn,
   };
+}
+
+export function groupNotificationsByDate(items, lang = 'ar') {
+  const isAr = lang === 'ar';
+  const now = new Date();
+  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  const startOfYesterday = startOfToday - 86400000;
+  const startOfWeek = startOfToday - 6 * 86400000;
+
+  const bucketDefs = [
+    { key: 'today', label: isAr ? 'اليوم' : 'Today', items: [] },
+    { key: 'yesterday', label: isAr ? 'أمس' : 'Yesterday', items: [] },
+    { key: 'week', label: isAr ? 'هذا الأسبوع' : 'This Week', items: [] },
+    { key: 'earlier', label: isAr ? 'سابقاً' : 'Earlier', items: [] },
+  ];
+
+  (items || []).forEach((item) => {
+    const ts = item?.createdAt ? new Date(item.createdAt).getTime() : 0;
+    if (!ts || Number.isNaN(ts)) {
+      bucketDefs[3].items.push(item);
+    } else if (ts >= startOfToday) {
+      bucketDefs[0].items.push(item);
+    } else if (ts >= startOfYesterday) {
+      bucketDefs[1].items.push(item);
+    } else if (ts >= startOfWeek) {
+      bucketDefs[2].items.push(item);
+    } else {
+      bucketDefs[3].items.push(item);
+    }
+  });
+
+  return bucketDefs.filter((b) => b.items.length > 0);
 }
 
 export function formatRelativeTime(isoString, lang = 'ar') {

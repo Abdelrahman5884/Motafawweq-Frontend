@@ -8,7 +8,7 @@ import { useTeacherNotifications } from '../../hooks/useTeacherNotifications';
 import { useCenterNotifications } from '../../hooks/useCenterNotifications';
 import { useAdminNotifications } from '../../hooks/useAdminNotifications';
 import { useParentNotifications } from '../../hooks/useParentNotifications';
-import { getNotificationVisual } from '../../constants/studentNotificationsMeta';
+import { getNotificationVisual, cleanNotificationText } from '../../constants/studentNotificationsMeta';
 import { getTeacherNotificationVisual } from '../../constants/teacherNotificationsMeta';
 import { getCenterNotificationVisual } from '../../constants/centerNotificationsMeta';
 import { getAdminNotificationVisual } from '../../constants/adminNotificationsMeta';
@@ -96,8 +96,10 @@ export const LiveNotificationToasts = () => {
     >
       {toasts.map((item) => {
         const visual = resolveVisual(item);
-        const Icon = visual.icon;
+        const Icon = visual.icon || visual.Icon;
         const isUrgent = item.priority === 'urgent';
+        const displayTitle = cleanNotificationText(isAr ? item.titleAr : item.titleEn || item.titleAr);
+        const displayBody = cleanNotificationText(isAr ? item.bodyAr : item.bodyEn || item.bodyAr);
 
         return (
           <div
@@ -203,7 +205,7 @@ export const LiveNotificationToasts = () => {
                   whiteSpace: 'nowrap',
                 }}
               >
-                {isAr ? item.titleAr : item.titleEn || item.titleAr}
+                {displayTitle}
               </div>
 
               <p
@@ -218,7 +220,7 @@ export const LiveNotificationToasts = () => {
                   overflow: 'hidden',
                 }}
               >
-                {isAr ? item.bodyAr : item.bodyEn || item.bodyAr}
+                {displayBody}
               </p>
             </div>
           </div>

@@ -206,8 +206,8 @@ export const NotificationsSettingsSection = ({ lang = 'ar' }) => {
             </h3>
             <p style={{ margin: '2px 0 0', fontSize: '12.5px', color: 'var(--text-secondary)' }}>
               {isAr
-                ? 'تحكم في أنواع الإشعارات التي ترغب باستلامها — تُحفظ التعديلات تلقائياً.'
-                : 'Choose which notification categories you want to receive — changes save instantly.'}
+                ? 'اختر الأقسام التي ترغب باستلام إشعاراتها، ويتم حفظ تفضيلاتك تلقائياً.'
+                : 'Choose which notification sections you want to receive. Changes save automatically.'}
             </p>
           </div>
         </div>

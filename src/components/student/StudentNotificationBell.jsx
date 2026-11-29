@@ -17,6 +17,7 @@ import { useStudentNotifications } from '../../hooks/useStudentNotifications';
 import {
   getNotificationVisual,
   formatRelativeTime,
+  cleanNotificationText,
 } from '../../constants/studentNotificationsMeta';
 
 export const StudentNotificationBell = () => {
@@ -515,8 +516,8 @@ export const StudentNotificationBell = () => {
               visibleItems.map((item) => {
                 const visual = getNotificationVisual(item);
                 const IconComp = visual.Icon;
-                const title = isAr ? item.titleAr : item.titleEn || item.titleAr;
-                const body = isAr ? item.bodyAr : item.bodyEn || item.bodyAr;
+                const title = cleanNotificationText(isAr ? item.titleAr : item.titleEn || item.titleAr);
+                const body = cleanNotificationText(isAr ? item.bodyAr : item.bodyEn || item.bodyAr);
                 const isUrgent = item.priority === 'urgent';
 
                 return (

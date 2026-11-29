@@ -65,7 +65,7 @@ export const DashboardKpis = ({
                 {fullMarkCount}
               </div>
               <div className="executive-kpi-sub" style={{ marginTop: '3px' }}>
-                {lang === 'ar' ? 'فول مارك (100%)' : 'Full Mark (100%)'}
+                {lang === 'ar' ? 'الدرجة النهائية' : 'Full Mark'}
               </div>
             </div>
           </div>

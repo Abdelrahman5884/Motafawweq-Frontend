@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Bell,
@@ -7,19 +7,46 @@ import {
   Settings,
   RefreshCw,
   Check,
-  ExternalLink,
-  Filter,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   Inbox,
+  Volume2,
+  VolumeX,
+  X,
 } from 'lucide-react';
 import { studentApi } from '../../services/studentApi';
 import { useLanguage } from '../../context/LanguageContext';
 import { useStudentNotifications } from '../../hooks/useStudentNotifications';
 import {
   NOTIFICATION_CATEGORIES,
+  CATEGORY_MAP,
   getNotificationVisual,
   formatRelativeTime,
+  cleanNotificationText,
+  groupNotificationsByDate,
 } from '../../constants/studentNotificationsMeta';
-import { SPage, SPageHeader, SCard, SButton, SSkeleton } from '../../components/student/ui';
+import { SPage, SButton, SSkeleton } from '../../components/student/ui';
+import './StudentNotificationsView.css';
+
+const PER_PAGE = 10;
+
+function buildPageNumbers(current, last) {
+  if (last <= 7) {
+    return Array.from({ length: last }, (_, idx) => idx + 1);
+  }
+  const pages = [1];
+  const start = Math.max(2, current - 1);
+  const end = Math.min(last - 1, current + 1);
+
+  if (start > 2) pages.push('ellipsis-start');
+  for (let p = start; p <= end; p += 1) {
+    pages.push(p);
+  }
+  if (end < last - 1) pages.push('ellipsis-end');
+  pages.push(last);
+  return pages;
+}
 
 export const StudentNotificationsView = () => {
   const navigate = useNavigate();
@@ -29,6 +56,8 @@ export const StudentNotificationsView = () => {
   const {
     isLiveConnected,
     liveRevision,
+    soundEnabled,
+    toggleSound,
     markRead: contextMarkRead,
     markAllRead: contextMarkAllRead,
     deleteNotification: contextDelete,
@@ -38,39 +67,51 @@ export const StudentNotificationsView = () => {
 
   const [activeCategory, setActiveCategory] = useState('all');
   const [unreadOnly, setUnreadOnly] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [dropdownOpen, setDropdownOpen] = useState(false);
+
   const [items, setItems] = useState([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [unreadByCategory, setUnreadByCategory] = useState({});
   const [pagination, setPagination] = useState({
     currentPage: 1,
     lastPage: 1,
+    perPage: PER_PAGE,
     total: 0,
     hasMore: false,
   });
   const [reloadNonce, setReloadNonce] = useState(0);
   const [loading, setLoading] = useState(true);
-  const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState(null);
   const [busyAction, setBusyAction] = useState(false);
 
   const reqSeqRef = useRef(0);
+  const dropdownRef = useRef(null);
+  const feedTopRef = useRef(null);
 
   const applyListResponse = useCallback(
-    (data, { page = 1, append = false } = {}) => {
+    (data, requestedPage = 1) => {
       const nextItems = Array.isArray(data?.items) ? data.items : [];
-      setItems((prev) => (append ? [...prev, ...nextItems] : nextItems));
+      const nextPagination = data?.pagination || {
+        currentPage: requestedPage,
+        lastPage: 1,
+        perPage: PER_PAGE,
+        total: nextItems.length,
+        hasMore: false,
+      };
+
+      // If current page became empty after deletions/reads, step cleanly to the last valid page
+      if (nextItems.length === 0 && requestedPage > 1 && nextPagination.lastPage < requestedPage) {
+        setCurrentPage(Math.max(1, nextPagination.lastPage));
+        return;
+      }
+
+      setItems(nextItems);
       const nextUnread = Number(data?.unreadCount ?? 0);
       const nextByCat = data?.unreadByCategory || {};
       setUnreadCount(nextUnread);
       setUnreadByCategory(nextByCat);
-      setPagination(
-        data?.pagination || {
-          currentPage: page,
-          lastPage: page,
-          total: nextItems.length,
-          hasMore: false,
-        }
-      );
+      setPagination(nextPagination);
       syncUnreadMeta(nextUnread, nextByCat);
       setError(null);
     },
@@ -85,12 +126,12 @@ export const StudentNotificationsView = () => {
       .list({
         category: activeCategory,
         unreadOnly,
-        page: 1,
-        perPage: 20,
+        page: currentPage,
+        perPage: PER_PAGE,
       })
       .then((res) => {
         if (cancelled || seq !== reqSeqRef.current) return;
-        applyListResponse(res?.data || {}, { page: 1, append: false });
+        applyListResponse(res?.data || {}, currentPage);
       })
       .catch((err) => {
         if (cancelled || seq !== reqSeqRef.current) return;
@@ -105,53 +146,65 @@ export const StudentNotificationsView = () => {
     return () => {
       cancelled = true;
     };
-  }, [activeCategory, unreadOnly, reloadNonce, liveRevision, applyListResponse]);
+  }, [activeCategory, unreadOnly, currentPage, reloadNonce, liveRevision, applyListResponse]);
+
+  // Close category dropdown on outside click or Escape
+  useEffect(() => {
+    if (!dropdownOpen) return undefined;
+
+    const onPointerDown = (e) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
+        setDropdownOpen(false);
+      }
+    };
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setDropdownOpen(false);
+      }
+    };
+
+    document.addEventListener('mousedown', onPointerDown);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', onPointerDown);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [dropdownOpen]);
 
   const handleSelectCategory = useCallback((catKey) => {
+    setDropdownOpen(false);
     setActiveCategory((prev) => {
       if (prev === catKey) return prev;
       setLoading(true);
       setError(null);
+      setCurrentPage(1);
       return catKey;
     });
   }, []);
 
-  const handleToggleUnreadOnly = useCallback(() => {
+  const handleSetReadScope = useCallback((onlyUnread) => {
+    setUnreadOnly((prev) => {
+      if (prev === onlyUnread) return prev;
+      setLoading(true);
+      setError(null);
+      setCurrentPage(1);
+      return onlyUnread;
+    });
+  }, []);
+
+  const handleGoToPage = useCallback((nextPage) => {
+    if (nextPage === currentPage || nextPage < 1 || nextPage > pagination.lastPage) return;
     setLoading(true);
     setError(null);
-    setUnreadOnly((prev) => !prev);
-  }, []);
+    setCurrentPage(nextPage);
+    feedTopRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, [currentPage, pagination.lastPage]);
 
   const handleReload = useCallback(() => {
     setLoading(true);
     setError(null);
     setReloadNonce((n) => n + 1);
   }, []);
-
-  const handleLoadMore = useCallback(async () => {
-    if (loadingMore || !pagination.hasMore) return;
-    const nextPage = pagination.currentPage + 1;
-    const seq = ++reqSeqRef.current;
-    setLoadingMore(true);
-
-    try {
-      const res = await studentApi.notifications.list({
-        category: activeCategory,
-        unreadOnly,
-        page: nextPage,
-        perPage: 20,
-      });
-      if (seq !== reqSeqRef.current) return;
-      applyListResponse(res?.data || {}, { page: nextPage, append: true });
-    } catch (err) {
-      if (seq !== reqSeqRef.current) return;
-      setError(err?.message || 'FETCH_ERROR');
-    } finally {
-      if (seq === reqSeqRef.current) {
-        setLoadingMore(false);
-      }
-    }
-  }, [activeCategory, unreadOnly, pagination, loadingMore, applyListResponse]);
 
   const handleOpenItem = async (item) => {
     if (!item.isRead) {
@@ -195,7 +248,12 @@ export const StudentNotificationsView = () => {
 
   const handleDeleteSingle = async (e, item) => {
     e.stopPropagation();
-    setItems((prev) => prev.filter((row) => row.id !== item.id));
+    const remainingOnPage = items.filter((row) => row.id !== item.id);
+    setItems(remainingOnPage);
+    setPagination((prev) => ({
+      ...prev,
+      total: Math.max(0, Number(prev.total || 0) - 1),
+    }));
     if (!item.isRead) {
       setUnreadCount((prev) => Math.max(0, prev - 1));
       setUnreadByCategory((prev) => ({
@@ -204,6 +262,12 @@ export const StudentNotificationsView = () => {
       }));
     }
     await contextDelete(item.id);
+    if (remainingOnPage.length === 0 && currentPage > 1) {
+      setLoading(true);
+      setCurrentPage((p) => Math.max(1, p - 1));
+    } else if (pagination.lastPage > currentPage) {
+      setReloadNonce((n) => n + 1);
+    }
   };
 
   const handleMarkAllRead = async () => {
@@ -211,6 +275,7 @@ export const StudentNotificationsView = () => {
     setBusyAction(true);
     try {
       await contextMarkAllRead(activeCategory);
+      setCurrentPage(1);
       handleReload();
     } finally {
       setBusyAction(false);
@@ -222,500 +287,469 @@ export const StudentNotificationsView = () => {
     setBusyAction(true);
     try {
       await contextClearRead();
+      setCurrentPage(1);
       handleReload();
     } finally {
       setBusyAction(false);
     }
   };
 
+  const dateGroups = useMemo(() => groupNotificationsByDate(items, lang), [items, lang]);
+  const activeCatMeta = CATEGORY_MAP[activeCategory] || CATEGORY_MAP.all;
+  const ActiveCatIcon = activeCatMeta.icon;
   const hasReadItems = items.some((item) => item.isRead);
 
+  const pageNumbers = useMemo(
+    () => buildPageNumbers(pagination.currentPage || 1, pagination.lastPage || 1),
+    [pagination.currentPage, pagination.lastPage]
+  );
+
+  const rangeStart = pagination.total === 0 ? 0 : (pagination.currentPage - 1) * (pagination.perPage || PER_PAGE) + 1;
+  const rangeEnd = Math.min(pagination.total, rangeStart + items.length - 1);
+
   return (
-    <SPage maxWidth={1020}>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
-        <SPageHeader
-          title={isAr ? 'مركز الإشعارات والتنبيهات' : 'Notifications Center'}
-          subtitle={
-            isAr
-              ? 'تابع جميع تنبيهات مجموعاتك، حصصك، امتحاناتك، واجباتك، ودورياتك في مكان واحد.'
-              : 'Track all alerts for your cohorts, lessons, exams, homeworks, leagues, and security.'
-          }
-          action={
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-              {isLiveConnected && (
-                <span
-                  style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '6px',
-                    fontSize: '12px',
-                    fontWeight: '800',
-                    padding: '6px 11px',
-                    borderRadius: '999px',
-                    backgroundColor: 'rgba(16, 185, 129, 0.14)',
-                    color: '#059669',
-                  }}
-                >
-                  <span
-                    style={{
-                      width: '7px',
-                      height: '7px',
-                      borderRadius: '50%',
-                      backgroundColor: '#10B981',
-                    }}
-                  />
-                  {isAr ? 'متصل مباشر' : 'Live Sync'}
-                </span>
-              )}
-
-              {unreadCount > 0 && (
-                <SButton
-                  variant="primary"
-                  size="sm"
-                  icon={<CheckCheck size={15} />}
-                  onClick={handleMarkAllRead}
-                  disabled={busyAction}
-                >
-                  {isAr ? 'تحديد الكل كمقروء' : 'Mark All Read'}
-                </SButton>
-              )}
-
-              {hasReadItems && (
-                <SButton
-                  variant="ghost"
-                  size="sm"
-                  icon={<Trash2 size={15} />}
-                  onClick={handleClearRead}
-                  disabled={busyAction}
-                >
-                  {isAr ? 'مسح المقروء' : 'Clear Read'}
-                </SButton>
-              )}
-
-              <SButton
-                variant="ghost"
-                size="sm"
-                icon={<Settings size={15} />}
-                onClick={() => navigate('/student/settings?tab=notifications')}
-              >
-                {isAr ? 'التفضيلات' : 'Preferences'}
-              </SButton>
+    <SPage maxWidth={960}>
+      <div className="sn-shell" ref={feedTopRef}>
+        {/* Editorial Hero Header */}
+        <header className="sn-hero">
+          <div className="sn-hero-lead">
+            <div className="sn-hero-icon" aria-hidden="true">
+              <Bell size={22} strokeWidth={2.1} />
             </div>
-          }
-        />
-
-        {/* Category Filter Strip + Unread-only toggle */}
-        <SCard padding={14}>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                gap: '10px',
-                flexWrap: 'wrap',
-              }}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <Filter size={15} color="var(--primary)" />
-                <span
-                  style={{
-                    fontSize: '13px',
-                    fontWeight: '700',
-                    color: 'var(--text-primary)',
-                    fontFamily: 'var(--font-arabic)',
-                  }}
-                >
-                  {isAr ? 'تصفية حسب التصنيف' : 'Filter by Category'}
-                </span>
+            <div>
+              <div className="sn-hero-title-row">
+                <h1 className="sn-hero-title">{isAr ? 'الإشعارات' : 'Notifications'}</h1>
                 {unreadCount > 0 && (
-                  <span
-                    style={{
-                      fontSize: '11.5px',
-                      fontWeight: '800',
-                      padding: '2px 9px',
-                      borderRadius: '999px',
-                      backgroundColor: 'var(--primary-surface)',
-                      color: 'var(--primary)',
-                    }}
-                  >
+                  <span className="sn-unread-pill">
                     {isAr ? `${unreadCount} غير مقروء` : `${unreadCount} unread`}
                   </span>
                 )}
+                {isLiveConnected && (
+                  <span className="sn-live-chip">
+                    <span className="sn-live-dot" aria-hidden="true" />
+                    {isAr ? 'تحديث مباشر' : 'Live'}
+                  </span>
+                )}
               </div>
-
-              <button
-                type="button"
-                onClick={handleToggleUnreadOnly}
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '6px',
-                  padding: '6px 12px',
-                  borderRadius: '999px',
-                  border: unreadOnly
-                    ? '1.5px solid var(--primary)'
-                    : '1px solid var(--border-medium)',
-                  backgroundColor: unreadOnly ? 'var(--primary-surface)' : 'var(--bg-subtle)',
-                  color: unreadOnly ? 'var(--primary)' : 'var(--text-secondary)',
-                  fontSize: '12px',
-                  fontWeight: '700',
-                  cursor: 'pointer',
-                  fontFamily: 'var(--font-arabic)',
-                }}
-              >
-                <Bell size={13} />
-                <span>{isAr ? 'غير المقروء فقط' : 'Unread Only'}</span>
-              </button>
-            </div>
-
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '7px',
-                flexWrap: 'wrap',
-              }}
-            >
-              {NOTIFICATION_CATEGORIES.map((cat) => {
-                const CatIcon = cat.icon;
-                const active = activeCategory === cat.key;
-                const catUnread =
-                  cat.key === 'all' ? unreadCount : Number(unreadByCategory[cat.key] || 0);
-
-                return (
-                  <button
-                    key={cat.key}
-                    type="button"
-                    onClick={() => handleSelectCategory(cat.key)}
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '6px',
-                      padding: '7px 12px',
-                      borderRadius: '10px',
-                      border: active
-                        ? '1.5px solid var(--primary)'
-                        : '1px solid var(--border-subtle)',
-                      backgroundColor: active ? 'var(--primary-surface)' : 'var(--bg-subtle)',
-                      color: active ? 'var(--primary)' : 'var(--text-secondary)',
-                      fontSize: '12.5px',
-                      fontWeight: active ? '800' : '600',
-                      cursor: 'pointer',
-                      transition: 'all 0.15s ease',
-                      fontFamily: 'var(--font-arabic)',
-                    }}
-                  >
-                    <CatIcon size={14} />
-                    <span>{isAr ? cat.labelAr : cat.labelEn}</span>
-                    {catUnread > 0 && (
-                      <span
-                        style={{
-                          minWidth: '18px',
-                          height: '18px',
-                          padding: '0 5px',
-                          borderRadius: '999px',
-                          backgroundColor: active ? 'var(--primary)' : 'rgba(220, 38, 38, 0.14)',
-                          color: active ? '#FFFFFF' : '#DC2626',
-                          fontSize: '10.5px',
-                          fontWeight: '800',
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                        }}
-                      >
-                        {catUnread > 99 ? '99+' : catUnread}
-                      </span>
-                    )}
-                  </button>
-                );
-              })}
+              <p className="sn-hero-subtitle">
+                {isAr
+                  ? 'كل مستجدات مجموعاتك، حصصك، اختباراتك، وشهاداتك مرتبة حسب التوقيت.'
+                  : 'All updates from your groups, lessons, exams, and certificates in one timeline.'}
+              </p>
             </div>
           </div>
-        </SCard>
 
-        {/* Notifications Feed */}
-        {loading ? (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-            {[1, 2, 3, 4].map((n) => (
-              <SSkeleton key={n} height={88} radius={14} />
-            ))}
-          </div>
-        ) : error ? (
-          <SCard padding={32} style={{ textAlign: 'center' }}>
-            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '12px' }}>
-              <span style={{ fontSize: '14px', fontWeight: '600', color: 'var(--text-secondary)' }}>
-                {isAr ? 'تعذر تحميل الإشعارات حالياً.' : 'Failed to load notifications.'}
-              </span>
+          <div className="sn-hero-actions">
+            {unreadCount > 0 && (
               <SButton
                 variant="primary"
                 size="sm"
-                icon={<RefreshCw size={14} />}
-                onClick={handleReload}
+                icon={<CheckCheck size={15} />}
+                onClick={handleMarkAllRead}
+                disabled={busyAction}
               >
-                {isAr ? 'إعادة المحاولة' : 'Retry'}
+                {isAr ? 'تحديد الكل كمقروء' : 'Mark All Read'}
               </SButton>
-            </div>
-          </SCard>
-        ) : items.length === 0 ? (
-          <SCard padding={44} style={{ textAlign: 'center' }}>
-            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '10px' }}>
-              <div
-                style={{
-                  width: '54px',
-                  height: '54px',
-                  borderRadius: '16px',
-                  backgroundColor: 'var(--bg-subtle)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  color: 'var(--text-muted)',
-                }}
-              >
-                <Inbox size={26} />
-              </div>
-              <div style={{ fontSize: '16px', fontWeight: '800', color: 'var(--text-primary)' }}>
-                {unreadOnly
+            )}
+
+            <button
+              type="button"
+              className={`sn-icon-btn ${soundEnabled ? 'active' : ''}`}
+              onClick={() => toggleSound()}
+              title={
+                soundEnabled
                   ? isAr
-                    ? 'رائع! لا توجد إشعارات غير مقروءة هنا'
-                    : 'All caught up — no unread notifications'
+                    ? 'إيقاف صوت الإشعارات'
+                    : 'Mute alert sound'
                   : isAr
-                  ? 'لا توجد إشعارات في هذا التصنيف حالياً'
-                  : 'No notifications in this category yet'}
-              </div>
-              <p style={{ margin: 0, fontSize: '13px', color: 'var(--text-secondary)', maxWidth: '420px' }}>
-                {isAr
-                  ? 'ستصلك التنبيهات تلقائياً عند نشر حصة جديدة، امتحان، واجب، تصحيح درجة، أو تحديث لجدولك.'
-                  : 'Notifications will arrive here automatically whenever lessons, exams, homeworks, grades, or schedule updates occur.'}
-              </p>
-            </div>
-          </SCard>
-        ) : (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-            {items.map((item) => {
-              const visual = getNotificationVisual(item);
-              const IconComp = visual.Icon;
-              const title = isAr ? item.titleAr : item.titleEn || item.titleAr;
-              const body = isAr ? item.bodyAr : item.bodyEn || item.bodyAr;
-              const categoryLabel = isAr ? visual.categoryLabelAr : visual.categoryLabelEn;
-              const isUrgent = item.priority === 'urgent';
+                    ? 'تفعيل صوت الإشعارات'
+                    : 'Enable alert sound'
+              }
+              aria-label={isAr ? 'التحكم في صوت الإشعارات' : 'Toggle notification sound'}
+            >
+              {soundEnabled ? <Volume2 size={16} /> : <VolumeX size={16} />}
+            </button>
 
-              return (
-                <div
-                  key={item.id}
-                  role="button"
-                  tabIndex={0}
-                  onClick={() => handleOpenItem(item)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault();
-                      handleOpenItem(item);
-                    }
-                  }}
-                  style={{
-                    backgroundColor: 'var(--bg-surface)',
-                    border: item.isRead
-                      ? '1px solid var(--border-subtle)'
-                      : '1.5px solid var(--primary-light)',
-                    [isRtl ? 'borderRight' : 'borderLeft']: !item.isRead
-                      ? `4px solid ${isUrgent ? '#DC2626' : 'var(--primary)'}`
-                      : undefined,
-                    borderRadius: '14px',
-                    padding: '15px 18px',
-                    display: 'flex',
-                    alignItems: 'flex-start',
-                    gap: '14px',
-                    cursor: 'pointer',
-                    transition: 'box-shadow 0.15s ease, border-color 0.15s ease',
-                  }}
+            <button
+              type="button"
+              className="sn-icon-btn"
+              onClick={() => navigate('/student/settings?tab=notifications')}
+              title={isAr ? 'إعدادات الإشعارات' : 'Notification settings'}
+              aria-label={isAr ? 'إعدادات الإشعارات' : 'Notification settings'}
+            >
+              <Settings size={16} />
+            </button>
+          </div>
+        </header>
+
+        {/* Sleek Single-Line Command Dock with Roll-Down Category Picker */}
+        <div className="sn-toolbar">
+          <div className="sn-segmented" role="tablist" aria-label={isAr ? 'حالة القراءة' : 'Read state'}>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={!unreadOnly}
+              className={`sn-seg-btn ${!unreadOnly ? 'active' : ''}`}
+              onClick={() => handleSetReadScope(false)}
+            >
+              <span>{isAr ? 'الكل' : 'All'}</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={unreadOnly}
+              className={`sn-seg-btn ${unreadOnly ? 'active' : ''}`}
+              onClick={() => handleSetReadScope(true)}
+            >
+              <span>{isAr ? 'غير المقروء' : 'Unread'}</span>
+              {unreadCount > 0 && (
+                <span className="sn-seg-count">{unreadCount > 99 ? '99+' : unreadCount}</span>
+              )}
+            </button>
+          </div>
+
+          <div className="sn-toolbar-end">
+            {activeCategory !== 'all' && (
+              <button
+                type="button"
+                className="sn-reset-chip"
+                onClick={() => handleSelectCategory('all')}
+              >
+                <X size={13} />
+                <span>{isAr ? 'عرض الكل' : 'Show all'}</span>
+              </button>
+            )}
+
+            {/* Custom Roll-Down Category Selector */}
+            <div className="sn-dropdown-wrap" ref={dropdownRef}>
+              <button
+                type="button"
+                aria-haspopup="listbox"
+                aria-expanded={dropdownOpen}
+                className={`sn-dropdown-trigger ${dropdownOpen ? 'open' : ''} ${
+                  activeCategory !== 'all' ? 'filtered' : ''
+                }`}
+                onClick={() => setDropdownOpen((o) => !o)}
+              >
+                <span
+                  className="sn-dropdown-dot"
+                  style={{ backgroundColor: activeCatMeta.softBg, color: activeCatMeta.color }}
                 >
-                  {/* Icon */}
-                  <div
-                    style={{
-                      width: '42px',
-                      height: '42px',
-                      borderRadius: '12px',
-                      backgroundColor: visual.softBg,
-                      color: visual.color,
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      flexShrink: 0,
-                    }}
-                  >
-                    <IconComp size={20} />
-                  </div>
-
-                  {/* Body */}
-                  <div style={{ flex: 1, minWidth: 0 }}>
-                    <div
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        gap: '10px',
-                        flexWrap: 'wrap',
-                        marginBottom: '4px',
-                      }}
-                    >
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                        <span
-                          style={{
-                            fontSize: '14.5px',
-                            fontWeight: item.isRead ? '700' : '800',
-                            color: 'var(--text-primary)',
-                            fontFamily: 'var(--font-arabic)',
-                          }}
-                        >
-                          {title}
-                        </span>
-                        {isUrgent && (
-                          <span
-                            style={{
-                              fontSize: '10.5px',
-                              fontWeight: '800',
-                              padding: '2px 7px',
-                              borderRadius: '999px',
-                              backgroundColor: 'rgba(220, 38, 38, 0.14)',
-                              color: '#DC2626',
-                            }}
-                          >
-                            {isAr ? 'عاجل' : 'Urgent'}
-                          </span>
-                        )}
-                        <span
-                          style={{
-                            fontSize: '11px',
-                            fontWeight: '700',
-                            padding: '2px 8px',
-                            borderRadius: '999px',
-                            backgroundColor: visual.softBg,
-                            color: visual.color,
-                          }}
-                        >
-                          {categoryLabel}
-                        </span>
-                      </div>
-
-                      <span style={{ fontSize: '12px', color: 'var(--text-muted)', fontWeight: '600' }}>
-                        {formatRelativeTime(item.createdAt, lang)}
-                      </span>
-                    </div>
-
-                    <p
-                      style={{
-                        margin: 0,
-                        fontSize: '13.5px',
-                        color: 'var(--text-secondary)',
-                        lineHeight: 1.55,
-                      }}
-                    >
-                      {body}
-                    </p>
-
-                    <div
-                      style={{
-                        marginTop: '10px',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        gap: '10px',
-                        flexWrap: 'wrap',
-                      }}
-                    >
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '12px', color: 'var(--text-muted)' }}>
-                        {item.actorName && (
-                          <span style={{ fontWeight: '600' }}>
-                            {isAr ? `بواسطة: ${item.actorName}` : `By: ${item.actorName}`}
-                          </span>
-                        )}
-                        {item.actionUrl && (
-                          <span
-                            style={{
-                              display: 'inline-flex',
-                              alignItems: 'center',
-                              gap: '4px',
-                              color: 'var(--primary)',
-                              fontWeight: '700',
-                            }}
-                          >
-                            <ExternalLink size={12} />
-                            <span>{isAr ? 'فتح التفاصيل' : 'Open'}</span>
-                          </span>
-                        )}
-                      </div>
-
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                        {!item.isRead && (
-                          <button
-                            type="button"
-                            onClick={(e) => handleMarkSingleRead(e, item)}
-                            title={isAr ? 'تحديد كمقروء' : 'Mark as read'}
-                            style={{
-                              display: 'inline-flex',
-                              alignItems: 'center',
-                              gap: '4px',
-                              padding: '4px 9px',
-                              borderRadius: '8px',
-                              border: '1px solid var(--border-subtle)',
-                              backgroundColor: 'var(--bg-subtle)',
-                              color: 'var(--primary)',
-                              fontSize: '11.5px',
-                              fontWeight: '700',
-                              cursor: 'pointer',
-                              fontFamily: 'var(--font-arabic)',
-                            }}
-                          >
-                            <Check size={13} />
-                            <span>{isAr ? 'مقروء' : 'Read'}</span>
-                          </button>
-                        )}
-                        <button
-                          type="button"
-                          onClick={(e) => handleDeleteSingle(e, item)}
-                          title={isAr ? 'حذف الإشعار' : 'Delete'}
-                          aria-label={isAr ? 'حذف الإشعار' : 'Delete'}
-                          style={{
-                            width: '30px',
-                            height: '30px',
-                            borderRadius: '8px',
-                            border: '1px solid var(--border-subtle)',
-                            backgroundColor: 'transparent',
-                            color: 'var(--text-muted)',
-                            display: 'inline-flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            cursor: 'pointer',
-                          }}
-                        >
-                          <Trash2 size={14} />
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-
-            {pagination.hasMore && (
-              <div style={{ display: 'flex', justifyContent: 'center', marginTop: '8px' }}>
-                <SButton
-                  variant="ghost"
-                  size="sm"
-                  disabled={loadingMore}
-                  onClick={handleLoadMore}
-                >
-                  {loadingMore
+                  <ActiveCatIcon size={14} />
+                </span>
+                <span>
+                  {activeCategory === 'all'
                     ? isAr
-                      ? 'جاري التحميل...'
-                      : 'Loading...'
+                      ? 'القسم: الكل'
+                      : 'Section: All'
                     : isAr
-                    ? 'عرض المزيد من الإشعارات'
-                    : 'Load More Notifications'}
-                </SButton>
-              </div>
+                      ? activeCatMeta.labelAr
+                      : activeCatMeta.labelEn}
+                </span>
+                <ChevronDown size={15} className="sn-dropdown-chevron" />
+              </button>
+
+              {dropdownOpen && (
+                <div
+                  className="sn-dropdown-menu"
+                  role="listbox"
+                  aria-label={isAr ? 'اختر قسم الإشعارات' : 'Select notification section'}
+                >
+                  {NOTIFICATION_CATEGORIES.map((cat) => {
+                    const CatIcon = cat.icon;
+                    const isSelected = activeCategory === cat.key;
+                    const catUnread =
+                      cat.key === 'all' ? unreadCount : Number(unreadByCategory[cat.key] || 0);
+
+                    return (
+                      <button
+                        key={cat.key}
+                        type="button"
+                        role="option"
+                        aria-selected={isSelected}
+                        className={`sn-dropdown-item ${isSelected ? 'selected' : ''}`}
+                        onClick={() => handleSelectCategory(cat.key)}
+                      >
+                        <span
+                          className="sn-dropdown-item-icon"
+                          style={{ backgroundColor: cat.softBg, color: cat.color }}
+                        >
+                          <CatIcon size={15} />
+                        </span>
+                        <span className="sn-dropdown-item-copy">
+                          <span className="sn-dropdown-item-label">
+                            {isAr ? cat.labelAr : cat.labelEn}
+                          </span>
+                          <span className="sn-dropdown-item-desc">
+                            {isAr ? cat.descAr : cat.descEn}
+                          </span>
+                        </span>
+                        {catUnread > 0 && (
+                          <span className="sn-dropdown-badge">
+                            {catUnread > 99 ? '99+' : catUnread}
+                          </span>
+                        )}
+                        {isSelected && <Check size={15} color="var(--primary)" />}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+
+            {hasReadItems && (
+              <button
+                type="button"
+                className="sn-clear-btn"
+                onClick={handleClearRead}
+                disabled={busyAction}
+                title={isAr ? 'حذف الإشعارات المقروءة' : 'Clear read notifications'}
+              >
+                <Trash2 size={14} />
+                <span>{isAr ? 'مسح المقروء' : 'Clear Read'}</span>
+              </button>
             )}
           </div>
+        </div>
+
+        {/* Notifications Content */}
+        {loading ? (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+            {[1, 2, 3, 4, 5].map((n) => (
+              <SSkeleton key={n} height={86} radius={16} />
+            ))}
+          </div>
+        ) : error ? (
+          <div className="sn-state-card">
+            <div className="sn-state-icon">
+              <RefreshCw size={22} />
+            </div>
+            <h2 className="sn-state-title">
+              {isAr ? 'تعذر تحميل الإشعارات حالياً' : 'Unable to load notifications'}
+            </h2>
+            <p className="sn-state-desc">
+              {isAr
+                ? 'تحقق من اتصالك بالإنترنت ثم حاول مرة أخرى.'
+                : 'Please check your connection and try again.'}
+            </p>
+            <SButton
+              variant="primary"
+              size="sm"
+              icon={<RefreshCw size={14} />}
+              onClick={handleReload}
+            >
+              {isAr ? 'إعادة المحاولة' : 'Retry'}
+            </SButton>
+          </div>
+        ) : items.length === 0 ? (
+          <div className="sn-state-card">
+            <div className="sn-state-icon">
+              <Inbox size={24} />
+            </div>
+            <h2 className="sn-state-title">
+              {unreadOnly
+                ? isAr
+                  ? 'لا توجد إشعارات غير مقروءة'
+                  : 'No unread notifications'
+                : activeCategory !== 'all'
+                  ? isAr
+                    ? `لا توجد إشعارات في قسم ${activeCatMeta.labelAr}`
+                    : `No notifications in ${activeCatMeta.labelEn}`
+                  : isAr
+                    ? 'صندوق الإشعارات فارغ حالياً'
+                    : 'Your inbox is currently empty'}
+            </h2>
+            <p className="sn-state-desc">
+              {isAr
+                ? 'ستظهر هنا فور وصول أي حصة جديدة أو امتحان أو واجب أو تحديث من معلميك.'
+                : 'New lessons, exams, homework grades, and updates from your teachers will show up here.'}
+            </p>
+            {(unreadOnly || activeCategory !== 'all') && (
+              <SButton
+                variant="ghost"
+                size="sm"
+                onClick={() => {
+                  setLoading(true);
+                  setUnreadOnly(false);
+                  setActiveCategory('all');
+                  setCurrentPage(1);
+                }}
+              >
+                {isAr ? 'عرض جميع الإشعارات' : 'View All Notifications'}
+              </SButton>
+            )}
+          </div>
+        ) : (
+          <>
+            <div className="sn-groups">
+              {dateGroups.map((group) => (
+                <section key={group.key} className="sn-date-group" aria-label={group.label}>
+                  <div className="sn-date-heading">
+                    <span className="sn-date-label">{group.label}</span>
+                    <span className="sn-date-line" aria-hidden="true" />
+                  </div>
+
+                  <div className="sn-group-panel">
+                    {group.items.map((item) => {
+                      const visual = getNotificationVisual(item);
+                      const IconComp = visual.Icon;
+                      const title = cleanNotificationText(isAr ? item.titleAr : item.titleEn || item.titleAr);
+                      const body = cleanNotificationText(isAr ? item.bodyAr : item.bodyEn || item.bodyAr);
+                      const categoryLabel = isAr ? visual.categoryLabelAr : visual.categoryLabelEn;
+                      const isUrgent = item.priority === 'urgent';
+
+                      return (
+                        <div
+                          key={item.id}
+                          role="button"
+                          tabIndex={0}
+                          className={`sn-row ${!item.isRead ? 'unread' : ''}`}
+                          onClick={() => handleOpenItem(item)}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === ' ') {
+                              e.preventDefault();
+                              handleOpenItem(item);
+                            }
+                          }}
+                        >
+                          {!item.isRead && (
+                            <span
+                              className={`sn-unread-bar ${isUrgent ? 'urgent' : ''}`}
+                              aria-hidden="true"
+                            />
+                          )}
+
+                          <div
+                            className="sn-row-icon"
+                            style={{ backgroundColor: visual.softBg, color: visual.color }}
+                          >
+                            <IconComp size={19} />
+                          </div>
+
+                          <div className="sn-row-content">
+                            <div className="sn-row-top">
+                              <div className="sn-row-title-group">
+                                <span className="sn-row-title">{title}</span>
+                                {isUrgent && (
+                                  <span className="sn-urgent-tag">
+                                    {isAr ? 'عاجل' : 'Urgent'}
+                                  </span>
+                                )}
+                                <span
+                                  className="sn-cat-tag"
+                                  style={{ backgroundColor: visual.softBg, color: visual.color }}
+                                >
+                                  {categoryLabel}
+                                </span>
+                              </div>
+                              <span className="sn-row-time">
+                                {formatRelativeTime(item.createdAt, lang)}
+                              </span>
+                            </div>
+
+                            <p className="sn-row-body">{body}</p>
+
+                            <div className="sn-row-foot">
+                              <div className="sn-row-meta">
+                                {item.actorName && (
+                                  <span className="sn-actor-chip">{item.actorName}</span>
+                                )}
+                                {item.actionUrl && (
+                                  <span className="sn-open-link">
+                                    <span>{isAr ? 'عرض التفاصيل' : 'View details'}</span>
+                                    {isRtl ? <ChevronLeft size={14} /> : <ChevronRight size={14} />}
+                                  </span>
+                                )}
+                              </div>
+
+                              <div className="sn-row-actions">
+                                {!item.isRead && (
+                                  <button
+                                    type="button"
+                                    className="sn-mini-btn"
+                                    onClick={(e) => handleMarkSingleRead(e, item)}
+                                    title={isAr ? 'تحديد كمقروء' : 'Mark as read'}
+                                  >
+                                    <Check size={13} />
+                                    <span>{isAr ? 'كمقروء' : 'Read'}</span>
+                                  </button>
+                                )}
+                                <button
+                                  type="button"
+                                  className="sn-mini-del"
+                                  onClick={(e) => handleDeleteSingle(e, item)}
+                                  title={isAr ? 'حذف الإشعار' : 'Delete notification'}
+                                  aria-label={isAr ? 'حذف الإشعار' : 'Delete notification'}
+                                >
+                                  <Trash2 size={14} />
+                                </button>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </section>
+              ))}
+            </div>
+
+            {/* Numbered Pagination Footer */}
+            {pagination.total > 0 && (
+              <nav
+                className="sn-pagination"
+                aria-label={isAr ? 'التنقل بين صفحات الإشعارات' : 'Notifications pagination'}
+              >
+                <span className="sn-page-info">
+                  {isAr
+                    ? `عرض ${rangeStart} – ${rangeEnd} من أصل ${pagination.total} إشعار`
+                    : `Showing ${rangeStart}–${rangeEnd} of ${pagination.total} notifications`}
+                </span>
+
+                {pagination.lastPage > 1 && (
+                  <div className="sn-page-controls">
+                    <button
+                      type="button"
+                      className="sn-page-nav"
+                      disabled={pagination.currentPage <= 1}
+                      onClick={() => handleGoToPage(pagination.currentPage - 1)}
+                    >
+                      {isRtl ? <ChevronRight size={15} /> : <ChevronLeft size={15} />}
+                      <span>{isAr ? 'السابق' : 'Previous'}</span>
+                    </button>
+
+                    {pageNumbers.map((entry) =>
+                      typeof entry === 'string' ? (
+                        <span key={entry} className="sn-page-ellipsis" aria-hidden="true">
+                          ...
+                        </span>
+                      ) : (
+                        <button
+                          key={entry}
+                          type="button"
+                          className={`sn-page-num ${entry === pagination.currentPage ? 'active' : ''}`}
+                          aria-current={entry === pagination.currentPage ? 'page' : undefined}
+                          onClick={() => handleGoToPage(entry)}
+                        >
+                          {entry}
+                        </button>
+                      )
+                    )}
+
+                    <button
+                      type="button"
+                      className="sn-page-nav"
+                      disabled={pagination.currentPage >= pagination.lastPage}
+                      onClick={() => handleGoToPage(pagination.currentPage + 1)}
+                    >
+                      <span>{isAr ? 'التالي' : 'Next'}</span>
+                      {isRtl ? <ChevronLeft size={15} /> : <ChevronRight size={15} />}
+                    </button>
+                  </div>
+                )}
+              </nav>
+            )}
+          </>
         )}
       </div>
     </SPage>
