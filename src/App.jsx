@@ -8,6 +8,7 @@ import { StudentNotificationsProvider } from './context/StudentNotificationsCont
 import { TeacherNotificationsProvider } from './context/TeacherNotificationsContext';
 import { CenterNotificationsProvider } from './context/CenterNotificationsContext';
 import { AdminNotificationsProvider } from './context/AdminNotificationsContext';
+import { ParentNotificationsProvider } from './context/ParentNotificationsContext';
 import { BreadcrumbProvider } from './context/BreadcrumbContext';
 import { DialogProvider } from './context/DialogContext';
 
@@ -74,6 +75,7 @@ import { StudentSubscriptionGate } from './components/student/StudentSubscriptio
 
 // Parent Views
 import { ParentDashboard } from './views/parent/ParentDashboard';
+import { ParentNotificationsView } from './views/parent/ParentNotificationsView';
 
 import { CenterDashboard } from './views/center/CenterDashboard';
 import { CenterHallsView } from './views/center/CenterHallsView';
@@ -402,6 +404,7 @@ export default function App() {
             <TeacherNotificationsProvider>
             <CenterNotificationsProvider>
             <AdminNotificationsProvider>
+            <ParentNotificationsProvider>
             <GroupsProvider>
             <CenterProvider>
               <BrowserRouter>
@@ -469,6 +472,7 @@ export default function App() {
                     {/* Parent Portal Route */}
                     <Route path="/parent" element={<Navigate to="/parent/dashboard" replace />} />
                     <Route path="/parent/dashboard" element={<ParentDashboard />} />
+                    <Route path="/parent/notifications" element={<ParentNotificationsView />} />
 
                     {/* Center Portal Routes */}
                     <Route path="/center" element={<Navigate to="/center/dashboard" replace />} />
@@ -511,6 +515,7 @@ export default function App() {
             </BrowserRouter>
           </CenterProvider>
             </GroupsProvider>
+            </ParentNotificationsProvider>
             </AdminNotificationsProvider>
             </CenterNotificationsProvider>
             </TeacherNotificationsProvider>

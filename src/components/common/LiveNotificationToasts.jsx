@@ -7,14 +7,16 @@ import { useStudentNotifications } from '../../hooks/useStudentNotifications';
 import { useTeacherNotifications } from '../../hooks/useTeacherNotifications';
 import { useCenterNotifications } from '../../hooks/useCenterNotifications';
 import { useAdminNotifications } from '../../hooks/useAdminNotifications';
+import { useParentNotifications } from '../../hooks/useParentNotifications';
 import { getNotificationVisual } from '../../constants/studentNotificationsMeta';
 import { getTeacherNotificationVisual } from '../../constants/teacherNotificationsMeta';
 import { getCenterNotificationVisual } from '../../constants/centerNotificationsMeta';
 import { getAdminNotificationVisual } from '../../constants/adminNotificationsMeta';
+import { getParentNotificationVisual } from '../../constants/parentNotificationsMeta';
 
 /**
  * Global Realtime Floating Toast Notification Stack.
- * Automatically renders instant push notifications for the active Student, Teacher, Center, or Super Admin session.
+ * Automatically renders instant push notifications for the active Student, Teacher, Center, Parent, or Super Admin session.
  */
 export const LiveNotificationToasts = () => {
   const navigate = useNavigate();
@@ -26,6 +28,7 @@ export const LiveNotificationToasts = () => {
   const teacher = useTeacherNotifications();
   const center = useCenterNotifications();
   const admin = useAdminNotifications();
+  const parent = useParentNotifications();
 
   if (!isAuthenticated) return null;
 
@@ -45,6 +48,10 @@ export const LiveNotificationToasts = () => {
     active = center;
     resolveVisual = getCenterNotificationVisual;
     fallbackUrl = '/center/notifications';
+  } else if (currentRole === 'parent' && parent.isEnabled) {
+    active = parent;
+    resolveVisual = getParentNotificationVisual;
+    fallbackUrl = '/parent/notifications';
   } else if (currentRole === 'admin' && isVerifiedAdmin && admin.isEnabled) {
     active = admin;
     resolveVisual = getAdminNotificationVisual;

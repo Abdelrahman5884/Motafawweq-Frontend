@@ -4,7 +4,7 @@
  * Bearer authentication, Idempotency-Key headers, and formula-safe CSV export.
  */
 
-import { apiGet, apiPost, apiPut, apiDelete, tokenStorage, ApiError } from './api';
+import { apiGet, apiPost, apiPut, apiPatch, apiDelete, tokenStorage, ApiError } from './api';
 import { API_BASE_URL } from '../constants';
 
 const buildQuery = (params = {}) => {
@@ -87,6 +87,37 @@ export const parentApi = {
 
   getSettings: () => apiGet('/parent/settings'),
   updateSettings: (payload) => apiPut('/parent/settings', payload),
+
+  notifications: {
+    list: ({ category = 'all', studentId = null, unreadOnly = false, page = 1, perPage = 20 } = {}) =>
+      apiGet(
+        `/parent/notifications${buildQuery({
+          category: category && category !== 'all' ? category : undefined,
+          student_id: studentId ? Number(studentId) : undefined,
+          unread_only: unreadOnly ? 'true' : undefined,
+          page,
+          per_page: perPage,
+        })}`
+      ),
+    unreadCount: () => apiGet('/parent/notifications/unread-count'),
+    live: ({ afterId = 0, rev = 0 } = {}) =>
+      apiGet(
+        `/parent/notifications/live${buildQuery({
+          after_id: afterId > 0 ? afterId : 0,
+          rev: rev > 0 ? rev : 0,
+        })}`
+      ),
+    markRead: (uuid) => apiPatch(`/parent/notifications/${uuid}/read`, {}),
+    markAllRead: ({ category = null, studentId = null } = {}) =>
+      apiPost('/parent/notifications/read-all', {
+        ...(category && category !== 'all' ? { category } : {}),
+        ...(studentId ? { student_id: Number(studentId) } : {}),
+      }),
+    delete: (uuid) => apiDelete(`/parent/notifications/${uuid}`),
+    clearRead: () => apiDelete('/parent/notifications/clear-read'),
+    getPreferences: () => apiGet('/parent/notifications/preferences'),
+    updatePreferences: (payload) => apiPut('/parent/notifications/preferences', payload),
+  },
 };
 
 export default parentApi;

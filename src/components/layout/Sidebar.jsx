@@ -6,6 +6,7 @@ import { useStudentNotifications } from '../../hooks/useStudentNotifications';
 import { useTeacherNotifications } from '../../hooks/useTeacherNotifications';
 import { useCenterNotifications } from '../../hooks/useCenterNotifications';
 import { useAdminNotifications } from '../../hooks/useAdminNotifications';
+import { useParentNotifications } from '../../hooks/useParentNotifications';
 import { useLanguage } from '../../context/LanguageContext';
 import { useTheme } from '../../context/ThemeContext';
 import { Avatar } from '../common/Avatar';
@@ -65,6 +66,7 @@ export const Sidebar = ({ mobileSidebarOpen, onClose, isCollapsed, onToggleColla
   const { unreadCount: unreadTeacherNotificationsCount } = useTeacherNotifications();
   const { unreadCount: unreadCenterNotificationsCount } = useCenterNotifications();
   const { unreadCount: unreadAdminNotificationsCount } = useAdminNotifications();
+  const { unreadCount: unreadParentNotificationsCount } = useParentNotifications();
   const { lang, isRtl } = useLanguage();
   const { isDark } = useTheme();
   const sidebarStreakDays = activityHydrated
@@ -201,6 +203,15 @@ export const Sidebar = ({ mobileSidebarOpen, onClose, isCollapsed, onToggleColla
           { id: 'parent-exams', path: '/parent/dashboard?tab=exams', label: lang === 'ar' ? 'الدرجات والامتحانات' : 'Exam Scorecards', icon: Award },
           { id: 'parent-homework', path: '/parent/dashboard?tab=homework', label: lang === 'ar' ? 'الواجبات والتسليمات' : 'Homework Tracker', icon: FileText },
           { id: 'parent-financials', path: '/parent/dashboard?tab=financials', label: lang === 'ar' ? 'المصروفات والاشتراكات' : 'Tuition & Fees', icon: CreditCard },
+          {
+            id: 'parent-notifications',
+            path: '/parent/notifications',
+            label: lang === 'ar' ? 'الإشعارات والتنبيهات' : 'Notifications',
+            icon: Bell,
+            badge: unreadParentNotificationsCount > 0
+              ? (unreadParentNotificationsCount > 99 ? '99+' : String(unreadParentNotificationsCount))
+              : null
+          },
           { id: 'parent-settings', path: '/parent/dashboard?tab=settings', label: lang === 'ar' ? 'الإعدادات والملف الشخصي' : 'Settings', icon: Settings },
         ];
       case 'center':

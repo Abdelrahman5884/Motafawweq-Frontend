@@ -27,6 +27,7 @@ import { StudentNotificationBell } from '../student/StudentNotificationBell';
 import { TeacherNotificationBell } from '../teacher/TeacherNotificationBell';
 import { CenterNotificationBell } from '../center/CenterNotificationBell';
 import { AdminNotificationBell } from '../admin/AdminNotificationBell';
+import { ParentNotificationBell } from '../parent/ParentNotificationBell';
 
 export const Navbar = ({ mobileSidebarOpen, setMobileSidebarOpen, isFullPage, hasSidebar }) => {
   const navigate = useNavigate();
@@ -97,6 +98,7 @@ export const Navbar = ({ mobileSidebarOpen, setMobileSidebarOpen, isFullPage, ha
     if (currentPath.startsWith('/teacher/students')) return lang === 'ar' ? 'سجل الطلاب' : 'Student Roster';
     if (currentPath.startsWith('/teacher/financials')) return lang === 'ar' ? 'الأرباح والمحفظة' : 'Financials';
     if (currentPath.startsWith('/teacher/notifications')) return lang === 'ar' ? 'الإشعارات والتنبيهات' : 'Notifications';
+    if (currentPath.startsWith('/parent/notifications')) return lang === 'ar' ? 'إشعارات ولي الأمر' : 'Parent Notifications';
     if (currentPath.startsWith('/parent')) return lang === 'ar' ? 'بوابة ولي الأمر' : 'Parent Portal';
     if (currentPath.startsWith('/center/notifications')) return lang === 'ar' ? 'إشعارات السنتر' : 'Center Notifications';
     if (currentPath.startsWith('/center')) return lang === 'ar' ? 'لوحة السنتر' : 'Center Dashboard';
@@ -372,10 +374,11 @@ export const Navbar = ({ mobileSidebarOpen, setMobileSidebarOpen, isFullPage, ha
             <Search size={16} />
           </button>
 
-          {/* Student, Teacher, Center & Super Admin Real-Time Notification Bells (Desktop & Mobile) */}
+          {/* Student, Teacher, Center, Parent & Super Admin Real-Time Notification Bells */}
           {isAuthenticated && currentRole === 'student' && <StudentNotificationBell />}
           {isAuthenticated && currentRole === 'teacher' && <TeacherNotificationBell />}
           {isAuthenticated && currentRole === 'center' && <CenterNotificationBell />}
+          {isAuthenticated && currentRole === 'parent' && <ParentNotificationBell />}
           {isAuthenticated && isVerifiedAdmin && currentRole === 'admin' && <AdminNotificationBell />}
 
           {/* Language Switcher (AR / EN) */}

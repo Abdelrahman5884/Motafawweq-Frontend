@@ -13,7 +13,12 @@ import {
   EyeOff,
   CheckCircle2,
   AlertCircle,
+  Volume2,
+  VolumeX,
+  Play,
 } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { useParentNotifications } from '../../hooks/useParentNotifications';
 import { InfoTooltip } from '../../components/common/InfoTooltip';
 import { ParentAvatar } from './ParentAvatar';
 import { ParentEmptyState } from './ParentEmptyState';
@@ -73,6 +78,8 @@ export const ParentSettingsTab = ({
   onLoadMoreInquiries,
   onOpenContactModal,
 }) => {
+  const { soundEnabled, toggleSound, playTestSound } = useParentNotifications();
+
   // Password change state
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
@@ -244,14 +251,95 @@ export const ParentSettingsTab = ({
         padding: '24px',
         boxShadow: 'var(--shadow-sm)',
       }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '14px' }}>
-          <Bell size={18} color="var(--primary)" />
-          <h3 style={{ fontSize: '16.5px', fontWeight: '800', color: 'var(--text-primary)', margin: 0 }}>
-            {lang === 'ar' ? 'تفضيلات الإشعارات' : 'Notification Preferences'}
-          </h3>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap', marginBottom: '14px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <Bell size={18} color="var(--primary)" />
+            <h3 style={{ fontSize: '16.5px', fontWeight: '800', color: 'var(--text-primary)', margin: 0 }}>
+              {lang === 'ar' ? 'تفضيلات الإشعارات والصوت' : 'Notification & Sound Preferences'}
+            </h3>
+          </div>
+          <Link
+            to="/parent/notifications"
+            style={{
+              fontSize: '12.5px',
+              fontWeight: '800',
+              color: 'var(--primary)',
+              textDecoration: 'none',
+            }}
+          >
+            {lang === 'ar' ? 'فتح مركز الإشعارات ←' : 'Open Notifications Center →'}
+          </Link>
         </div>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: '12px',
+              flexWrap: 'wrap',
+              padding: '14px 16px',
+              borderRadius: 'var(--radius-lg)',
+              backgroundColor: 'var(--bg-app)',
+              border: '1px solid var(--border-subtle)',
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+              {soundEnabled ? <Volume2 size={18} color="var(--primary)" /> : <VolumeX size={18} color="var(--text-muted)" />}
+              <span style={{ fontSize: '13.5px', fontWeight: '700', color: 'var(--text-primary)' }}>
+                {lang === 'ar' ? 'تشغيل صوت الإشعارات الفورية' : 'Enable live notification sounds'}
+              </span>
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+              <button
+                type="button"
+                onClick={() => playTestSound('normal')}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '4px',
+                  padding: '6px 10px',
+                  borderRadius: 'var(--radius-md)',
+                  border: '1px solid var(--border-subtle)',
+                  backgroundColor: 'var(--bg-surface)',
+                  color: 'var(--text-secondary)',
+                  fontSize: '12px',
+                  fontWeight: '700',
+                  cursor: 'pointer',
+                }}
+              >
+                <Play size={12} />
+                <span>{lang === 'ar' ? 'تجربة العادي' : 'Test Normal'}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => playTestSound('urgent')}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '4px',
+                  padding: '6px 10px',
+                  borderRadius: 'var(--radius-md)',
+                  border: '1px solid var(--border-subtle)',
+                  backgroundColor: 'var(--bg-surface)',
+                  color: 'var(--text-secondary)',
+                  fontSize: '12px',
+                  fontWeight: '700',
+                  cursor: 'pointer',
+                }}
+              >
+                <Play size={12} />
+                <span>{lang === 'ar' ? 'تجربة العاجل' : 'Test Urgent'}</span>
+              </button>
+              <input
+                type="checkbox"
+                checked={soundEnabled}
+                onChange={(e) => toggleSound(e.target.checked)}
+                style={{ width: '18px', height: '18px', cursor: 'pointer', accentColor: 'var(--primary)' }}
+              />
+            </div>
+          </div>
           {[
             {
               field: 'notify_tuition_renewal',

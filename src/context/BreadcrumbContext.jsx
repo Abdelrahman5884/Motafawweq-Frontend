@@ -232,6 +232,12 @@ export const ROUTE_HIERARCHY = {
     isRoot: true,
     role: 'parent'
   },
+  '/parent/notifications': {
+    titleAr: 'إشعارات ولي الأمر',
+    titleEn: 'Parent Notifications',
+    parent: '/parent/dashboard',
+    role: 'parent'
+  },
 
   // ── CENTER ROUTES ──
   '/center/dashboard': {
