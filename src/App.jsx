@@ -6,6 +6,7 @@ import { AuthProvider, useAuth } from './context/AuthContext';
 import { StudentActivityProvider } from './context/StudentActivityContext';
 import { StudentNotificationsProvider } from './context/StudentNotificationsContext';
 import { TeacherNotificationsProvider } from './context/TeacherNotificationsContext';
+import { CenterNotificationsProvider } from './context/CenterNotificationsContext';
 import { BreadcrumbProvider } from './context/BreadcrumbContext';
 import { DialogProvider } from './context/DialogContext';
 
@@ -13,6 +14,7 @@ import { DialogProvider } from './context/DialogContext';
 import { Navbar } from './components/layout/Navbar';
 import { Sidebar } from './components/layout/Sidebar';
 import { SearchModal } from './components/search/SearchModal';
+import { LiveNotificationToasts } from './components/common/LiveNotificationToasts';
 
 // Auth Views
 import { LoginPage } from './views/auth/LoginPage';
@@ -78,6 +80,7 @@ import { CenterFinancialsView } from './views/center/CenterFinancialsView';
 import { CenterOperationsView } from './views/center/CenterOperationsView';
 import { CenterBillingView } from './views/center/CenterBillingView';
 import { CenterSettingsView } from './views/center/CenterSettingsView';
+import { CenterNotificationsView } from './views/center/CenterNotificationsView';
 import { CenterGroupsView } from './views/center/CenterGroupsView';
 import { CenterProvider } from './context/CenterContext';
 
@@ -376,6 +379,9 @@ function AppShell({ children }) {
 
       {/* Global Universal Search (Ctrl+K) */}
       <SearchModal />
+
+      {/* Global Realtime Floating Notification Toasts (Student, Teacher & Center) */}
+      <LiveNotificationToasts />
     </div>
   );
 }
@@ -388,6 +394,7 @@ export default function App() {
           <StudentActivityProvider>
             <StudentNotificationsProvider>
             <TeacherNotificationsProvider>
+            <CenterNotificationsProvider>
             <GroupsProvider>
             <CenterProvider>
               <BrowserRouter>
@@ -466,6 +473,7 @@ export default function App() {
                     <Route path="/center/financials" element={<Navigate to="/center/operations" replace />} />
                     <Route path="/center/operations" element={<CenterOperationsView />} />
                     <Route path="/center/billing" element={<CenterBillingView />} />
+                    <Route path="/center/notifications" element={<CenterNotificationsView />} />
                     <Route path="/center/settings" element={<CenterSettingsView />} />
 
                     {/* Admin Portal Route (Strictly guarded by verified server admin session) */}
@@ -488,6 +496,7 @@ export default function App() {
             </BrowserRouter>
           </CenterProvider>
             </GroupsProvider>
+            </CenterNotificationsProvider>
             </TeacherNotificationsProvider>
             </StudentNotificationsProvider>
           </StudentActivityProvider>

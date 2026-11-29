@@ -5,4 +5,5 @@ export {
   isCenterFormDirty,
 } from './centerSettingsConfig';
 export { CenterProfileSection } from './CenterProfileSection';
+export { CenterNotificationsSection } from './CenterNotificationsSection';
 export { CenterPreferencesSection } from './CenterPreferencesSection';

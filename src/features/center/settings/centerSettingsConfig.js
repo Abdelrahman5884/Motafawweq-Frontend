@@ -1,4 +1,4 @@
-export const CENTER_SETTINGS_TABS = ['profile', 'preferences', 'security'];
+export const CENTER_SETTINGS_TABS = ['profile', 'notifications', 'preferences', 'security'];
 
 export const CENTER_PLANS = {
   free: {

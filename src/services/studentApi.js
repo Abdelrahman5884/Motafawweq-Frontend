@@ -296,6 +296,13 @@ export const studentApi = {
       return apiGet(`/student/notifications${suffix}`);
     },
     unreadCount: () => apiGet('/student/notifications/unread-count'),
+    live: ({ afterId = 0, rev = 0 } = {}) => {
+      const qs = new URLSearchParams();
+      if (afterId > 0) qs.set('after_id', String(afterId));
+      if (rev > 0) qs.set('rev', String(rev));
+      const suffix = qs.toString() ? `?${qs.toString()}` : '';
+      return apiGet(`/student/notifications/live${suffix}`);
+    },
     markRead: (uuid) => apiPatch(`/student/notifications/${encodeURIComponent(uuid)}/read`),
     markAllRead: (category = null) =>
       apiPost(

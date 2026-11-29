@@ -29,6 +29,8 @@ export const TeacherNotificationsView = () => {
   const isAr = lang === 'ar';
 
   const {
+    isLiveConnected,
+    liveRevision,
     soundEnabled,
     toggleSound,
     markRead: contextMarkRead,
@@ -107,7 +109,7 @@ export const TeacherNotificationsView = () => {
     return () => {
       cancelled = true;
     };
-  }, [activeCategory, unreadOnly, reloadNonce, applyListResponse]);
+  }, [activeCategory, unreadOnly, reloadNonce, liveRevision, applyListResponse]);
 
   const handleSelectCategory = useCallback((catKey) => {
     setActiveCategory((prev) => {
@@ -254,6 +256,32 @@ export const TeacherNotificationsView = () => {
           }
           action={
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+              {isLiveConnected && (
+                <span
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                    fontSize: '12px',
+                    fontWeight: '800',
+                    padding: '6px 11px',
+                    borderRadius: '999px',
+                    backgroundColor: 'rgba(16, 185, 129, 0.14)',
+                    color: '#059669',
+                  }}
+                >
+                  <span
+                    style={{
+                      width: '7px',
+                      height: '7px',
+                      borderRadius: '50%',
+                      backgroundColor: '#10B981',
+                    }}
+                  />
+                  {isAr ? 'متصل مباشر' : 'Live Sync'}
+                </span>
+              )}
+
               <SButton
                 variant="ghost"
                 size="sm"

@@ -21,6 +21,13 @@ export const teacherApi = {
       return apiGet(`/teacher/notifications${qs ? `?${qs}` : ''}`);
     },
     unreadCount: () => apiGet('/teacher/notifications/unread-count'),
+    live: ({ afterId = 0, rev = 0 } = {}) => {
+      const params = new URLSearchParams();
+      if (afterId > 0) params.set('after_id', String(afterId));
+      if (rev > 0) params.set('rev', String(rev));
+      const qs = params.toString();
+      return apiGet(`/teacher/notifications/live${qs ? `?${qs}` : ''}`);
+    },
     markRead: (uuid) => apiPatch(`/teacher/notifications/${encodeURIComponent(uuid)}/read`),
     markAllRead: (category = null) =>
       apiPatch('/teacher/notifications/read-all', category && category !== 'all' ? { category } : {}),

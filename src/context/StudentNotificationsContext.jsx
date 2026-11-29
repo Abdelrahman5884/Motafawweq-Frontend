@@ -15,8 +15,20 @@ import {
   getSavedNotificationSoundEnabled,
   setSavedNotificationSoundEnabled,
 } from '../utils/notificationSound';
+import {
+  createNotificationLiveChannel,
+  broadcastNotificationEvent,
+} from '../utils/realtimeNotifications';
 
-const POLL_INTERVAL_MS = 45000;
+const MAX_VISIBLE_TOASTS = 3;
+
+function prependUniqueItems(existing, incoming, maxItems = 25) {
+  if (!Array.isArray(incoming) || incoming.length === 0) return existing;
+  const incomingOrdered = [...incoming].reverse();
+  const seen = new Set(incomingOrdered.map((item) => item.id));
+  const merged = [...incomingOrdered, ...existing.filter((item) => !seen.has(item.id))];
+  return merged.slice(0, maxItems);
+}
 
 export const StudentNotificationsProvider = ({ children }) => {
   const { isAuthenticated, currentRole, currentUser } = useAuth();
@@ -26,9 +38,12 @@ export const StudentNotificationsProvider = ({ children }) => {
   const [soundEnabled, setSoundEnabled] = useState(() => getSavedNotificationSoundEnabled());
   const [state, setState] = useState({
     sessionKey: '',
+    isLiveConnected: false,
+    liveRevision: 0,
     unreadCount: 0,
     unreadByCategory: {},
     recentItems: [],
+    liveToasts: [],
     loadingRecent: false,
     recentError: null,
     preferences: DEFAULT_NOTIFICATION_PREFERENCES,
@@ -36,10 +51,10 @@ export const StudentNotificationsProvider = ({ children }) => {
   });
 
   const mountedRef = useRef(true);
-  const inFlightCountRef = useRef(false);
   const sessionKeyRef = useRef(studentSessionKey);
   const soundEnabledRef = useRef(soundEnabled);
-  const baselineUnreadRef = useRef({ sessionKey: '', count: null });
+  const channelRef = useRef(null);
+  const toastTimersRef = useRef(new Map());
 
   useEffect(() => {
     sessionKeyRef.current = studentSessionKey;
@@ -51,9 +66,56 @@ export const StudentNotificationsProvider = ({ children }) => {
 
   useEffect(() => {
     mountedRef.current = true;
+    const timers = toastTimersRef.current;
     return () => {
       mountedRef.current = false;
+      timers.forEach((id) => window.clearTimeout(id));
+      timers.clear();
     };
+  }, []);
+
+  const dismissToast = useCallback((uuid) => {
+    if (!uuid) return;
+    const timer = toastTimersRef.current.get(uuid);
+    if (timer) {
+      window.clearTimeout(timer);
+      toastTimersRef.current.delete(uuid);
+    }
+    setState((prev) => ({
+      ...prev,
+      liveToasts: prev.liveToasts.filter((t) => t.id !== uuid),
+    }));
+  }, []);
+
+  const enqueueToasts = useCallback((incomingItems, activeKey) => {
+    if (!Array.isArray(incomingItems) || incomingItems.length === 0) return;
+
+    const latestSlice = incomingItems.slice(-MAX_VISIBLE_TOASTS);
+    setState((prev) => {
+      const existingIds = new Set(prev.liveToasts.map((t) => t.id));
+      const additions = latestSlice.filter((item) => item?.id && !existingIds.has(item.id));
+      if (additions.length === 0) return prev;
+      return {
+        ...prev,
+        sessionKey: activeKey,
+        liveToasts: [...additions.reverse(), ...prev.liveToasts].slice(0, MAX_VISIBLE_TOASTS),
+      };
+    });
+
+    latestSlice.forEach((item) => {
+      if (!item?.id || toastTimersRef.current.has(item.id)) return;
+      const ttl = item.priority === 'urgent' ? 9000 : 6500;
+      const timerId = window.setTimeout(() => {
+        toastTimersRef.current.delete(item.id);
+        if (mountedRef.current) {
+          setState((prev) => ({
+            ...prev,
+            liveToasts: prev.liveToasts.filter((t) => t.id !== item.id),
+          }));
+        }
+      }, ttl);
+      toastTimersRef.current.set(item.id, timerId);
+    });
   }, []);
 
   const toggleSound = useCallback((forcedValue = null) => {
@@ -72,33 +134,19 @@ export const StudentNotificationsProvider = ({ children }) => {
   }, []);
 
   const refreshUnreadCount = useCallback(async () => {
+    if (channelRef.current) {
+      channelRef.current.triggerNow();
+      return;
+    }
     const activeKey = sessionKeyRef.current;
-    if (!activeKey || inFlightCountRef.current) return;
-
-    inFlightCountRef.current = true;
+    if (!activeKey) return;
     try {
       const res = await studentApi.notifications.unreadCount();
       if (!mountedRef.current || sessionKeyRef.current !== activeKey) return;
-      const rawCount = Number(res?.data?.unreadCount ?? 0);
-      const nextCount = Number.isFinite(rawCount) ? Math.max(0, rawCount) : 0;
-      const hasUrgent = Boolean(res?.data?.hasUrgentUnread);
-
-      const prevBaseline = baselineUnreadRef.current;
-      const isSameSession = prevBaseline.sessionKey === activeKey && prevBaseline.count !== null;
-      if (isSameSession && nextCount > prevBaseline.count && soundEnabledRef.current) {
-        playNotificationChime(hasUrgent ? 'urgent' : 'normal');
-      }
-      baselineUnreadRef.current = { sessionKey: activeKey, count: nextCount };
-
-      setState((prev) => ({
-        ...prev,
-        sessionKey: activeKey,
-        unreadCount: nextCount,
-      }));
+      const nextCount = Math.max(0, Number(res?.data?.unreadCount ?? 0) || 0);
+      setState((prev) => ({ ...prev, sessionKey: activeKey, unreadCount: nextCount }));
     } catch {
-      // Fail-silent on background polling so transient network drops never disturb the student
-    } finally {
-      inFlightCountRef.current = false;
+      // Fail-silent on background polling
     }
   }, []);
 
@@ -123,14 +171,15 @@ export const StudentNotificationsProvider = ({ children }) => {
       if (!mountedRef.current || sessionKeyRef.current !== activeKey) return null;
 
       const payload = res?.data || {};
+      const items = Array.isArray(payload.items) ? payload.items : [];
       const nextUnread = Number(payload.unreadCount ?? 0);
-      if (Number.isFinite(nextUnread)) {
-        baselineUnreadRef.current = { sessionKey: activeKey, count: Math.max(0, nextUnread) };
-      }
+      const maxSeq = items.reduce((m, it) => Math.max(m, Number(it?.seqId || 0)), 0);
+      if (maxSeq > 0) channelRef.current?.bumpCursor(maxSeq, null);
+
       setState((prev) => ({
         ...prev,
         sessionKey: activeKey,
-        recentItems: Array.isArray(payload.items) ? payload.items : [],
+        recentItems: items,
         unreadCount: Number.isFinite(nextUnread) ? Math.max(0, nextUnread) : prev.unreadCount,
         unreadByCategory: payload.unreadByCategory || {},
         preferences: payload.preferences
@@ -157,6 +206,8 @@ export const StudentNotificationsProvider = ({ children }) => {
     const activeKey = sessionKeyRef.current;
     if (!activeKey || !uuid) return false;
 
+    dismissToast(uuid);
+
     let snapshot = null;
     setState((prev) => {
       snapshot = prev;
@@ -181,10 +232,11 @@ export const StudentNotificationsProvider = ({ children }) => {
     try {
       const res = await studentApi.notifications.markRead(uuid);
       if (!mountedRef.current || sessionKeyRef.current !== activeKey) return true;
-      if (typeof res?.data?.unreadCount === 'number') {
-        baselineUnreadRef.current = { sessionKey: activeKey, count: Math.max(0, res.data.unreadCount) };
-        setState((prev) => ({ ...prev, unreadCount: res.data.unreadCount }));
+      const nextCount = typeof res?.data?.unreadCount === 'number' ? res.data.unreadCount : null;
+      if (nextCount !== null) {
+        setState((prev) => ({ ...prev, unreadCount: nextCount }));
       }
+      broadcastNotificationEvent('student', activeKey, { kind: 'mark_read', uuid, unreadCount: nextCount });
       return true;
     } catch {
       if (mountedRef.current && sessionKeyRef.current === activeKey && snapshot) {
@@ -192,7 +244,7 @@ export const StudentNotificationsProvider = ({ children }) => {
       }
       return false;
     }
-  }, []);
+  }, [dismissToast]);
 
   const markAllRead = useCallback(async (category = null) => {
     const activeKey = sessionKeyRef.current;
@@ -202,9 +254,7 @@ export const StudentNotificationsProvider = ({ children }) => {
     let snapshot = null;
     setState((prev) => {
       snapshot = prev;
-      const nextByCat = targetCat
-        ? { ...prev.unreadByCategory, [targetCat]: 0 }
-        : {};
+      const nextByCat = targetCat ? { ...prev.unreadByCategory, [targetCat]: 0 } : {};
       const nextUnread = targetCat
         ? Object.values(nextByCat).reduce((sum, v) => sum + Number(v || 0), 0)
         : 0;
@@ -213,6 +263,7 @@ export const StudentNotificationsProvider = ({ children }) => {
         ...prev,
         unreadCount: nextUnread,
         unreadByCategory: nextByCat,
+        liveToasts: targetCat ? prev.liveToasts.filter((t) => t.category !== targetCat) : [],
         recentItems: prev.recentItems.map((item) =>
           !targetCat || item.category === targetCat
             ? { ...item, isRead: true, readAt: item.readAt || new Date().toISOString() }
@@ -224,10 +275,9 @@ export const StudentNotificationsProvider = ({ children }) => {
     try {
       const res = await studentApi.notifications.markAllRead(targetCat);
       if (!mountedRef.current || sessionKeyRef.current !== activeKey) return true;
-      if (typeof res?.data?.unreadCount === 'number') {
-        baselineUnreadRef.current = { sessionKey: activeKey, count: Math.max(0, res.data.unreadCount) };
-        setState((prev) => ({ ...prev, unreadCount: res.data.unreadCount }));
-      }
+      const nextCount = typeof res?.data?.unreadCount === 'number' ? res.data.unreadCount : 0;
+      setState((prev) => ({ ...prev, unreadCount: nextCount }));
+      broadcastNotificationEvent('student', activeKey, { kind: 'mark_all_read', category: targetCat, unreadCount: nextCount });
       return true;
     } catch {
       if (mountedRef.current && sessionKeyRef.current === activeKey && snapshot) {
@@ -240,6 +290,8 @@ export const StudentNotificationsProvider = ({ children }) => {
   const deleteNotification = useCallback(async (uuid) => {
     const activeKey = sessionKeyRef.current;
     if (!activeKey || !uuid) return false;
+
+    dismissToast(uuid);
 
     let snapshot = null;
     setState((prev) => {
@@ -261,10 +313,11 @@ export const StudentNotificationsProvider = ({ children }) => {
     try {
       const res = await studentApi.notifications.delete(uuid);
       if (!mountedRef.current || sessionKeyRef.current !== activeKey) return true;
-      if (typeof res?.data?.unreadCount === 'number') {
-        baselineUnreadRef.current = { sessionKey: activeKey, count: Math.max(0, res.data.unreadCount) };
-        setState((prev) => ({ ...prev, unreadCount: res.data.unreadCount }));
+      const nextCount = typeof res?.data?.unreadCount === 'number' ? res.data.unreadCount : null;
+      if (nextCount !== null) {
+        setState((prev) => ({ ...prev, unreadCount: nextCount }));
       }
+      broadcastNotificationEvent('student', activeKey, { kind: 'delete', uuid, unreadCount: nextCount });
       return true;
     } catch {
       if (mountedRef.current && sessionKeyRef.current === activeKey && snapshot) {
@@ -272,7 +325,7 @@ export const StudentNotificationsProvider = ({ children }) => {
       }
       return false;
     }
-  }, []);
+  }, [dismissToast]);
 
   const clearRead = useCallback(async () => {
     const activeKey = sessionKeyRef.current;
@@ -288,11 +341,8 @@ export const StudentNotificationsProvider = ({ children }) => {
     });
 
     try {
-      const res = await studentApi.notifications.clearRead();
-      if (!mountedRef.current || sessionKeyRef.current !== activeKey) return true;
-      if (typeof res?.data?.unreadCount === 'number') {
-        setState((prev) => ({ ...prev, unreadCount: res.data.unreadCount }));
-      }
+      await studentApi.notifications.clearRead();
+      broadcastNotificationEvent('student', activeKey, { kind: 'clear_read' });
       return true;
     } catch {
       if (mountedRef.current && sessionKeyRef.current === activeKey && snapshot) {
@@ -308,132 +358,205 @@ export const StudentNotificationsProvider = ({ children }) => {
 
     try {
       const res = await studentApi.notifications.getPreferences();
-      const prefs = {
+      if (!mountedRef.current || sessionKeyRef.current !== activeKey) {
+        return DEFAULT_NOTIFICATION_PREFERENCES;
+      }
+      const nextPrefs = {
         ...DEFAULT_NOTIFICATION_PREFERENCES,
         ...(res?.data?.preferences || {}),
         system: true,
       };
-      if (mountedRef.current && sessionKeyRef.current === activeKey) {
-        setState((prev) => ({
-          ...prev,
-          sessionKey: activeKey,
-          preferences: prefs,
-          preferencesLoaded: true,
-        }));
-      }
-      return prefs;
+      setState((prev) => ({
+        ...prev,
+        sessionKey: activeKey,
+        preferences: nextPrefs,
+        preferencesLoaded: true,
+      }));
+      return nextPrefs;
     } catch {
       return DEFAULT_NOTIFICATION_PREFERENCES;
     }
   }, []);
 
-  const updatePreferences = useCallback(async (partialPrefs) => {
+  const updatePreferences = useCallback(async (patch) => {
     const activeKey = sessionKeyRef.current;
-    if (!activeKey) return null;
+    if (!activeKey || !patch || typeof patch !== 'object') {
+      return DEFAULT_NOTIFICATION_PREFERENCES;
+    }
 
-    let previousPrefs = null;
-    const sanitized = { ...partialPrefs, system: true };
-
+    let snapshot = null;
     setState((prev) => {
-      previousPrefs = prev.preferences;
+      snapshot = prev;
       return {
         ...prev,
-        preferences: { ...prev.preferences, ...sanitized, system: true },
+        sessionKey: activeKey,
+        preferences: {
+          ...prev.preferences,
+          ...patch,
+          system: true,
+        },
+        preferencesLoaded: true,
       };
     });
 
     try {
-      const res = await studentApi.notifications.updatePreferences(sanitized);
-      const confirmed = {
+      const res = await studentApi.notifications.updatePreferences(patch);
+      if (!mountedRef.current || sessionKeyRef.current !== activeKey) {
+        return DEFAULT_NOTIFICATION_PREFERENCES;
+      }
+      const persisted = {
         ...DEFAULT_NOTIFICATION_PREFERENCES,
-        ...(res?.data?.preferences || sanitized),
+        ...(res?.data?.preferences || {}),
         system: true,
       };
-      if (mountedRef.current && sessionKeyRef.current === activeKey) {
-        setState((prev) => ({
-          ...prev,
-          preferences: confirmed,
-          preferencesLoaded: true,
-        }));
-      }
-      return confirmed;
+      setState((prev) => ({
+        ...prev,
+        sessionKey: activeKey,
+        preferences: persisted,
+        preferencesLoaded: true,
+      }));
+      return persisted;
     } catch (err) {
-      if (mountedRef.current && sessionKeyRef.current === activeKey && previousPrefs) {
-        setState((prev) => ({ ...prev, preferences: previousPrefs }));
+      if (mountedRef.current && sessionKeyRef.current === activeKey && snapshot) {
+        setState(snapshot);
       }
       throw err;
     }
   }, []);
 
-  const syncUnreadMeta = useCallback((unreadCount, unreadByCategory) => {
+  const syncUnreadMeta = useCallback((nextUnreadCount, nextUnreadByCategory = null) => {
     const activeKey = sessionKeyRef.current;
     if (!activeKey) return;
-    if (typeof unreadCount === 'number' && Number.isFinite(unreadCount)) {
-      baselineUnreadRef.current = { sessionKey: activeKey, count: Math.max(0, unreadCount) };
-    }
     setState((prev) => ({
       ...prev,
       sessionKey: activeKey,
-      unreadCount: typeof unreadCount === 'number' ? Math.max(0, unreadCount) : prev.unreadCount,
-      unreadByCategory: unreadByCategory || prev.unreadByCategory,
+      unreadCount: typeof nextUnreadCount === 'number' ? Math.max(0, nextUnreadCount) : prev.unreadCount,
+      unreadByCategory:
+        nextUnreadByCategory && typeof nextUnreadByCategory === 'object'
+          ? nextUnreadByCategory
+          : prev.unreadByCategory,
     }));
   }, []);
 
-  // Visibility-aware polling lifecycle for authenticated students only
+  // Realtime Live Delta Engine + Cross-Tab BroadcastChannel Sync
   useEffect(() => {
-    if (!studentSessionKey) return undefined;
+    if (!studentSessionKey) {
+      channelRef.current = null;
+      return undefined;
+    }
 
     primeNotificationAudio();
 
-    const initialTimer = window.setTimeout(() => {
-      if (document.visibilityState === 'visible') {
-        refreshUnreadCount();
-      }
-    }, 350);
+    const channel = createNotificationLiveChannel({
+      role: 'student',
+      sessionKey: studentSessionKey,
+      fetchLive: ({ afterId, rev }) => studentApi.notifications.live({ afterId, rev }),
+      onDelta: (delta) => {
+        if (!mountedRef.current || sessionKeyRef.current !== studentSessionKey) return;
 
-    const intervalId = window.setInterval(() => {
-      if (document.visibilityState === 'visible') {
-        refreshUnreadCount();
-      }
-    }, POLL_INTERVAL_MS);
+        const hasNewItems = !delta.isInitial && Array.isArray(delta.items) && delta.items.length > 0;
+        if (hasNewItems) {
+          if (soundEnabledRef.current) {
+            const anyUrgent = delta.items.some((item) => item?.priority === 'urgent') || delta.hasUrgentUnread;
+            playNotificationChime(anyUrgent ? 'urgent' : 'normal');
+          }
+          enqueueToasts(delta.items, studentSessionKey);
+        }
 
-    const handleVisibility = () => {
-      if (document.visibilityState === 'visible') {
-        refreshUnreadCount();
-      }
-    };
+        setState((prev) => {
+          const nextByCat = { ...prev.unreadByCategory };
+          if (hasNewItems) {
+            delta.items.forEach((item) => {
+              if (item?.category && !item.isRead) {
+                nextByCat[item.category] = Number(nextByCat[item.category] || 0) + 1;
+              }
+            });
+          }
+          return {
+            ...prev,
+            sessionKey: studentSessionKey,
+            isLiveConnected: true,
+            liveRevision: hasNewItems || delta.changed ? prev.liveRevision + 1 : prev.liveRevision,
+            unreadCount: delta.unreadCount,
+            unreadByCategory: hasNewItems ? nextByCat : prev.unreadByCategory,
+            recentItems: hasNewItems ? prependUniqueItems(prev.recentItems, delta.items) : prev.recentItems,
+          };
+        });
+      },
+      onCrossTabEvent: (msg) => {
+        if (!mountedRef.current || sessionKeyRef.current !== studentSessionKey) return;
+        if (msg.kind === 'live_delta') {
+          const incoming = Array.isArray(msg.items) ? msg.items : [];
+          setState((prev) => ({
+            ...prev,
+            sessionKey: studentSessionKey,
+            isLiveConnected: true,
+            liveRevision: prev.liveRevision + 1,
+            unreadCount: typeof msg.unreadCount === 'number' ? msg.unreadCount : prev.unreadCount,
+            recentItems: incoming.length > 0 ? prependUniqueItems(prev.recentItems, incoming) : prev.recentItems,
+          }));
+        } else if (msg.kind === 'mark_read') {
+          setState((prev) => ({
+            ...prev,
+            unreadCount: typeof msg.unreadCount === 'number' ? msg.unreadCount : prev.unreadCount,
+            recentItems: prev.recentItems.map((item) =>
+              item.id === msg.uuid ? { ...item, isRead: true } : item
+            ),
+            liveToasts: prev.liveToasts.filter((t) => t.id !== msg.uuid),
+          }));
+        } else if (msg.kind === 'mark_all_read') {
+          setState((prev) => ({
+            ...prev,
+            unreadCount: typeof msg.unreadCount === 'number' ? msg.unreadCount : 0,
+            liveToasts: msg.category ? prev.liveToasts.filter((t) => t.category !== msg.category) : [],
+            recentItems: prev.recentItems.map((item) =>
+              !msg.category || item.category === msg.category ? { ...item, isRead: true } : item
+            ),
+          }));
+        } else if (msg.kind === 'delete') {
+          setState((prev) => ({
+            ...prev,
+            unreadCount: typeof msg.unreadCount === 'number' ? msg.unreadCount : prev.unreadCount,
+            recentItems: prev.recentItems.filter((item) => item.id !== msg.uuid),
+            liveToasts: prev.liveToasts.filter((t) => t.id !== msg.uuid),
+          }));
+        } else if (msg.kind === 'clear_read') {
+          setState((prev) => ({
+            ...prev,
+            recentItems: prev.recentItems.filter((item) => !item.isRead),
+          }));
+        }
+      },
+    });
 
-    const handleFocus = () => {
-      refreshUnreadCount();
-    };
-
-    document.addEventListener('visibilitychange', handleVisibility);
-    window.addEventListener('focus', handleFocus);
-
+    channelRef.current = channel;
     return () => {
-      window.clearTimeout(initialTimer);
-      window.clearInterval(intervalId);
-      document.removeEventListener('visibilitychange', handleVisibility);
-      window.removeEventListener('focus', handleFocus);
+      channel.stop();
+      if (channelRef.current === channel) {
+        channelRef.current = null;
+      }
     };
-  }, [studentSessionKey, refreshUnreadCount]);
+  }, [studentSessionKey, enqueueToasts]);
 
-  // Render-derived session isolation (guarantees zero stale cross-account badge flashes)
-  const isCurrentSession = Boolean(studentSessionKey && state.sessionKey === studentSessionKey);
+  const isSessionAligned = Boolean(studentSessionKey) && state.sessionKey === studentSessionKey;
 
   const value = useMemo(
     () => ({
-      isEnabled: Boolean(studentSessionKey),
-      unreadCount: isCurrentSession ? state.unreadCount : 0,
-      unreadByCategory: isCurrentSession ? state.unreadByCategory : {},
-      recentItems: isCurrentSession ? state.recentItems : [],
-      loadingRecent: isCurrentSession ? state.loadingRecent : false,
-      recentError: isCurrentSession ? state.recentError : null,
-      preferences: isCurrentSession ? state.preferences : DEFAULT_NOTIFICATION_PREFERENCES,
-      preferencesLoaded: isCurrentSession ? state.preferencesLoaded : false,
+      isEnabled: isStudent,
+      isLiveConnected: isSessionAligned ? state.isLiveConnected : false,
+      liveRevision: isSessionAligned ? state.liveRevision : 0,
+      unreadCount: isSessionAligned ? state.unreadCount : 0,
+      unreadByCategory: isSessionAligned ? state.unreadByCategory : {},
+      recentItems: isSessionAligned ? state.recentItems : [],
+      liveToasts: isSessionAligned ? state.liveToasts : [],
+      loadingRecent: isSessionAligned ? state.loadingRecent : false,
+      recentError: isSessionAligned ? state.recentError : null,
+      preferences: isSessionAligned ? state.preferences : DEFAULT_NOTIFICATION_PREFERENCES,
+      preferencesLoaded: isSessionAligned ? state.preferencesLoaded : false,
       soundEnabled,
       toggleSound,
       playTestSound,
+      dismissToast,
       refreshUnreadCount,
       loadRecent,
       markRead,
@@ -445,12 +568,13 @@ export const StudentNotificationsProvider = ({ children }) => {
       syncUnreadMeta,
     }),
     [
-      studentSessionKey,
-      isCurrentSession,
+      isStudent,
+      isSessionAligned,
       state,
       soundEnabled,
       toggleSound,
       playTestSound,
+      dismissToast,
       refreshUnreadCount,
       loadRecent,
       markRead,

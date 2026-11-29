@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
   Building2,
+  Bell,
   Palette,
   Shield,
   Save,
@@ -25,6 +26,7 @@ import {
   buildCenterFormState,
   isCenterFormDirty,
   CenterProfileSection,
+  CenterNotificationsSection,
   CenterPreferencesSection,
 } from '../../features/center/settings';
 
@@ -280,6 +282,7 @@ export const CenterSettingsView = () => {
   const tabs = useMemo(
     () => [
       { id: 'profile', labelAr: 'بيانات السنتر والحساب', labelEn: 'Center & Account', icon: Building2 },
+      { id: 'notifications', labelAr: 'الإشعارات', labelEn: 'Notifications', icon: Bell },
       { id: 'preferences', labelAr: 'المظهر واللغة', labelEn: 'Theme & Language', icon: Palette },
       { id: 'security', labelAr: 'الأمان والجلسات', labelEn: 'Security & Sessions', icon: Shield },
     ],
@@ -592,6 +595,10 @@ export const CenterSettingsView = () => {
                   lang={lang}
                   isRtl={isRtl}
                 />
+              )}
+
+              {activeTab === 'notifications' && (
+                <CenterNotificationsSection lang={lang} />
               )}
 
               {activeTab === 'preferences' && (

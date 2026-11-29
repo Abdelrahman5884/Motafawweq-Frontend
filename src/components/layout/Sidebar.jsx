@@ -4,6 +4,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useStudentActivity } from '../../context/StudentActivityContext';
 import { useStudentNotifications } from '../../hooks/useStudentNotifications';
 import { useTeacherNotifications } from '../../hooks/useTeacherNotifications';
+import { useCenterNotifications } from '../../hooks/useCenterNotifications';
 import { useLanguage } from '../../context/LanguageContext';
 import { useTheme } from '../../context/ThemeContext';
 import { Avatar } from '../common/Avatar';
@@ -61,6 +62,7 @@ export const Sidebar = ({ mobileSidebarOpen, onClose, isCollapsed, onToggleColla
   const { streakDays: liveStreakDays, hydrated: activityHydrated } = useStudentActivity();
   const { unreadCount: unreadNotificationsCount } = useStudentNotifications();
   const { unreadCount: unreadTeacherNotificationsCount } = useTeacherNotifications();
+  const { unreadCount: unreadCenterNotificationsCount } = useCenterNotifications();
   const { lang, isRtl } = useLanguage();
   const { isDark } = useTheme();
   const sidebarStreakDays = activityHydrated
@@ -214,6 +216,15 @@ export const Sidebar = ({ mobileSidebarOpen, onClose, isCollapsed, onToggleColla
             items: [
               { id: 'center-operations', path: '/center/operations', label: lang === 'ar' ? 'الفروع والمعلمون' : 'Branches & Faculty', icon: Layers },
               { id: 'center-billing', path: '/center/billing', label: lang === 'ar' ? 'الباقات والاشتراك' : 'Plans & Billing', icon: CreditCard, badge: lang === 'ar' ? activeCenterPlan.shortAr : activeCenterPlan.shortEn },
+              {
+                id: 'center-notifications',
+                path: '/center/notifications',
+                label: lang === 'ar' ? 'الإشعارات' : 'Notifications',
+                icon: Bell,
+                badge: unreadCenterNotificationsCount > 0
+                  ? (unreadCenterNotificationsCount > 99 ? '99+' : String(unreadCenterNotificationsCount))
+                  : null
+              },
               { id: 'center-settings', path: '/center/settings', label: lang === 'ar' ? 'الإعدادات' : 'Settings', icon: Settings },
             ]
           }

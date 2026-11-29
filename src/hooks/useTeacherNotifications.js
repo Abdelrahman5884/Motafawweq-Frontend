@@ -8,9 +8,12 @@ export const useTeacherNotifications = () => {
   if (!ctx) {
     return {
       isEnabled: false,
+      isLiveConnected: false,
+      liveRevision: 0,
       unreadCount: 0,
       unreadByCategory: {},
       recentItems: [],
+      liveToasts: [],
       loadingRecent: false,
       recentError: null,
       preferences: DEFAULT_TEACHER_NOTIFICATION_PREFERENCES,
@@ -18,6 +21,7 @@ export const useTeacherNotifications = () => {
       soundEnabled: true,
       toggleSound: () => {},
       playTestSound: () => false,
+      dismissToast: () => {},
       refreshUnreadCount: async () => {},
       loadRecent: async () => null,
       markRead: async () => false,

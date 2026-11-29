@@ -27,6 +27,7 @@ export const TeacherNotificationBell = () => {
 
   const {
     isEnabled,
+    isLiveConnected,
     unreadCount,
     recentItems,
     loadingRecent,
@@ -240,6 +241,31 @@ export const TeacherNotificationBell = () => {
                 >
                   {isAr ? 'إشعارات المعلم' : 'Teacher Notifications'}
                 </span>
+                {isLiveConnected && (
+                  <span
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '4px',
+                      fontSize: '10px',
+                      fontWeight: '800',
+                      padding: '2px 7px',
+                      borderRadius: '999px',
+                      backgroundColor: 'rgba(16, 185, 129, 0.14)',
+                      color: '#059669',
+                    }}
+                  >
+                    <span
+                      style={{
+                        width: '6px',
+                        height: '6px',
+                        borderRadius: '50%',
+                        backgroundColor: '#10B981',
+                      }}
+                    />
+                    {isAr ? 'مباشر' : 'Live'}
+                  </span>
+                )}
                 {unreadCount > 0 && (
                   <span
                     style={{

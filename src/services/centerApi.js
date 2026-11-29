@@ -56,6 +56,34 @@ export async function downloadCenterCsv(path, filename = 'center-export.csv') {
 }
 
 export const centerApi = {
+  // ─── 0. Center Notifications Center (Realtime Live Delta & Preferences) ────
+  notifications: {
+    list: ({ category = 'all', unreadOnly = false, page = 1, perPage = 20 } = {}) => {
+      const params = new URLSearchParams();
+      if (category && category !== 'all') params.set('category', category);
+      if (unreadOnly) params.set('unread_only', 'true');
+      if (page > 1) params.set('page', String(page));
+      if (perPage) params.set('per_page', String(perPage));
+      const qs = params.toString();
+      return apiGet(`/center/notifications${qs ? `?${qs}` : ''}`);
+    },
+    unreadCount: () => apiGet('/center/notifications/unread-count'),
+    live: ({ afterId = 0, rev = 0 } = {}) => {
+      const params = new URLSearchParams();
+      if (afterId > 0) params.set('after_id', String(afterId));
+      if (rev > 0) params.set('rev', String(rev));
+      const qs = params.toString();
+      return apiGet(`/center/notifications/live${qs ? `?${qs}` : ''}`);
+    },
+    markRead: (uuid) => apiPatch(`/center/notifications/${encodeURIComponent(uuid)}/read`),
+    markAllRead: (category = null) =>
+      apiPatch('/center/notifications/read-all', category && category !== 'all' ? { category } : {}),
+    delete: (uuid) => apiDelete(`/center/notifications/${encodeURIComponent(uuid)}`),
+    clearRead: () => apiDelete('/center/notifications/clear-read'),
+    getPreferences: () => apiGet('/center/notifications/preferences'),
+    updatePreferences: (preferences) => apiPut('/center/notifications/preferences', preferences),
+  },
+
   // ─── 1. Dashboard, Live Daily Queue & Executive Report ─────────────────────
   dashboard: {
     get: (params = {}) => apiGet(`/center/dashboard${buildQuery(params)}`),

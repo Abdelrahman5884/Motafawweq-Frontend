@@ -258,6 +258,12 @@ export const ROUTE_HIERARCHY = {
     parent: '/center/dashboard',
     role: 'center'
   },
+  '/center/notifications': {
+    titleAr: 'مركز إشعارات السنتر',
+    titleEn: 'Center Notifications',
+    parent: '/center/dashboard',
+    role: 'center'
+  },
   '/center/financials': {
     titleAr: 'المالية',
     titleEn: 'Financials',

@@ -1,0 +1,676 @@
+import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { useNavigate, useLocation } from 'react-router-dom';
+import {
+  Bell,
+  CheckCheck,
+  Settings,
+  Trash2,
+  ArrowLeft,
+  ArrowRight,
+  Inbox,
+  RefreshCw,
+  Volume2,
+  VolumeX,
+} from 'lucide-react';
+import { useLanguage } from '../../context/LanguageContext';
+import { useCenterNotifications } from '../../hooks/useCenterNotifications';
+import {
+  getCenterNotificationVisual,
+  formatRelativeTime,
+} from '../../constants/centerNotificationsMeta';
+
+export const CenterNotificationBell = () => {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const { lang, isRtl } = useLanguage();
+  const isAr = lang === 'ar';
+
+  const {
+    isEnabled,
+    isLiveConnected,
+    unreadCount,
+    recentItems,
+    loadingRecent,
+    recentError,
+    soundEnabled,
+    toggleSound,
+    loadRecent,
+    markRead,
+    markAllRead,
+    deleteNotification,
+  } = useCenterNotifications();
+
+  const [openPath, setOpenPath] = useState(null);
+  const [filterMode, setFilterMode] = useState('all'); // 'all' | 'unread'
+  const [busyMarkAll, setBusyMarkAll] = useState(false);
+  const containerRef = useRef(null);
+
+  const effectiveOpen = openPath === location.pathname;
+
+  const closePopover = useCallback(() => {
+    setOpenPath(null);
+  }, []);
+
+  const handleToggle = useCallback(() => {
+    setOpenPath((prev) => {
+      const nextOpen = prev !== location.pathname;
+      if (nextOpen) {
+        loadRecent({ unreadOnly: filterMode === 'unread', perPage: 12 });
+      }
+      return nextOpen ? location.pathname : null;
+    });
+  }, [location.pathname, loadRecent, filterMode]);
+
+  const handleSwitchFilter = useCallback(
+    (mode) => {
+      setFilterMode(mode);
+      loadRecent({ unreadOnly: mode === 'unread', perPage: 12 });
+    },
+    [loadRecent]
+  );
+
+  useEffect(() => {
+    if (!effectiveOpen) return undefined;
+
+    const handlePointerDown = (e) => {
+      if (containerRef.current && !containerRef.current.contains(e.target)) {
+        setOpenPath(null);
+      }
+    };
+
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setOpenPath(null);
+      }
+    };
+
+    document.addEventListener('mousedown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [effectiveOpen]);
+
+  if (!isEnabled) return null;
+
+  const badgeText = unreadCount > 99 ? '99+' : String(unreadCount);
+
+  const handleItemClick = (item) => {
+    if (!item.isRead) {
+      markRead(item.id);
+    }
+    closePopover();
+    if (item.actionUrl && item.actionUrl.startsWith('/')) {
+      navigate(item.actionUrl);
+    } else {
+      navigate('/center/notifications');
+    }
+  };
+
+  const handleMarkAllClick = async () => {
+    if (busyMarkAll || unreadCount === 0) return;
+    setBusyMarkAll(true);
+    try {
+      await markAllRead();
+      if (filterMode === 'unread') {
+        loadRecent({ unreadOnly: true, perPage: 12 });
+      }
+    } finally {
+      setBusyMarkAll(false);
+    }
+  };
+
+  const handleDeleteItem = (e, uuid) => {
+    e.stopPropagation();
+    deleteNotification(uuid);
+  };
+
+  const visibleItems =
+    filterMode === 'unread' ? recentItems.filter((item) => !item.isRead) : recentItems;
+
+  return (
+    <div ref={containerRef} style={{ position: 'relative', display: 'inline-flex' }}>
+      <button
+        type="button"
+        onClick={handleToggle}
+        aria-label={
+          isAr
+            ? `إشعارات السنتر${unreadCount > 0 ? ` (${unreadCount} غير مقروء)` : ''}`
+            : `Center Notifications${unreadCount > 0 ? ` (${unreadCount} unread)` : ''}`
+        }
+        aria-expanded={effectiveOpen}
+        aria-haspopup="dialog"
+        title={isAr ? 'إشعارات السنتر' : 'Center Notifications'}
+        style={{
+          position: 'relative',
+          width: '36px',
+          height: '36px',
+          borderRadius: 'var(--radius-md)',
+          border: effectiveOpen
+            ? '1.5px solid var(--primary)'
+            : '1px solid var(--border-subtle)',
+          backgroundColor: effectiveOpen ? 'var(--primary-surface)' : 'var(--bg-surface)',
+          color: effectiveOpen
+            ? 'var(--primary)'
+            : unreadCount > 0
+            ? 'var(--text-primary)'
+            : 'var(--text-secondary)',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          cursor: 'pointer',
+          transition: 'all 0.16s ease',
+        }}
+      >
+        <Bell size={16} strokeWidth={unreadCount > 0 ? 2.2 : 1.9} />
+        {unreadCount > 0 && (
+          <span
+            aria-hidden="true"
+            style={{
+              position: 'absolute',
+              top: '-5px',
+              [isRtl ? 'left' : 'right']: '-5px',
+              minWidth: '18px',
+              height: '18px',
+              padding: '0 4px',
+              borderRadius: '999px',
+              backgroundColor: '#DC2626',
+              color: '#FFFFFF',
+              fontSize: '10px',
+              fontWeight: '800',
+              lineHeight: '18px',
+              textAlign: 'center',
+              boxShadow: '0 0 0 2px var(--bg-surface)',
+              letterSpacing: '-0.2px',
+            }}
+          >
+            {badgeText}
+          </span>
+        )}
+      </button>
+
+      {effectiveOpen && (
+        <div
+          role="dialog"
+          aria-label={isAr ? 'مركز إشعارات السنتر' : 'Center Notifications Center'}
+          style={{
+            position: 'absolute',
+            top: 'calc(100% + 10px)',
+            [isRtl ? 'left' : 'right']: 0,
+            width: '396px',
+            maxWidth: 'calc(100vw - 24px)',
+            backgroundColor: 'var(--bg-surface)',
+            border: '1px solid var(--border-medium)',
+            borderRadius: '16px',
+            boxShadow: '0 18px 48px rgba(15, 23, 42, 0.22)',
+            zIndex: 1200,
+            overflow: 'hidden',
+            display: 'flex',
+            flexDirection: 'column',
+          }}
+        >
+          {/* Header */}
+          <div
+            style={{
+              padding: '14px 16px 12px',
+              borderBottom: '1px solid var(--border-subtle)',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '10px',
+            }}
+          >
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: '8px',
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <span
+                  style={{
+                    fontSize: '15px',
+                    fontWeight: '800',
+                    color: 'var(--text-primary)',
+                    fontFamily: 'var(--font-arabic)',
+                  }}
+                >
+                  {isAr ? 'إشعارات السنتر' : 'Center Notifications'}
+                </span>
+                {isLiveConnected && (
+                  <span
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '4px',
+                      fontSize: '10px',
+                      fontWeight: '800',
+                      padding: '2px 7px',
+                      borderRadius: '999px',
+                      backgroundColor: 'rgba(16, 185, 129, 0.14)',
+                      color: '#059669',
+                    }}
+                  >
+                    <span
+                      style={{
+                        width: '6px',
+                        height: '6px',
+                        borderRadius: '50%',
+                        backgroundColor: '#10B981',
+                      }}
+                    />
+                    {isAr ? 'مباشر' : 'Live'}
+                  </span>
+                )}
+                {unreadCount > 0 && (
+                  <span
+                    style={{
+                      fontSize: '11px',
+                      fontWeight: '800',
+                      padding: '2px 8px',
+                      borderRadius: '999px',
+                      backgroundColor: 'var(--primary-surface)',
+                      color: 'var(--primary)',
+                    }}
+                  >
+                    {isAr ? `${unreadCount} جديد` : `${unreadCount} new`}
+                  </span>
+                )}
+              </div>
+
+              <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                {unreadCount > 0 && (
+                  <button
+                    type="button"
+                    onClick={handleMarkAllClick}
+                    disabled={busyMarkAll}
+                    title={isAr ? 'تحديد الكل كمقروء' : 'Mark all as read'}
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '4px',
+                      padding: '5px 8px',
+                      borderRadius: '8px',
+                      border: 'none',
+                      backgroundColor: 'transparent',
+                      color: 'var(--primary)',
+                      fontSize: '11.5px',
+                      fontWeight: '700',
+                      cursor: busyMarkAll ? 'default' : 'pointer',
+                      fontFamily: 'inherit',
+                    }}
+                  >
+                    <CheckCheck size={14} />
+                    <span>{isAr ? 'قراءة الكل' : 'Read all'}</span>
+                  </button>
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => toggleSound()}
+                  title={
+                    soundEnabled
+                      ? isAr
+                        ? 'كتم صوت الإشعارات'
+                        : 'Mute notification sound'
+                      : isAr
+                      ? 'تفعيل صوت الإشعارات'
+                      : 'Enable notification sound'
+                  }
+                  aria-label={isAr ? 'تبديل صوت الإشعارات' : 'Toggle notification sound'}
+                  style={{
+                    width: '28px',
+                    height: '28px',
+                    borderRadius: '8px',
+                    border: 'none',
+                    backgroundColor: soundEnabled ? 'var(--primary-surface)' : 'transparent',
+                    color: soundEnabled ? 'var(--primary)' : 'var(--text-muted)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    cursor: 'pointer',
+                  }}
+                >
+                  {soundEnabled ? <Volume2 size={15} /> : <VolumeX size={15} />}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    closePopover();
+                    navigate('/center/settings?tab=notifications');
+                  }}
+                  title={isAr ? 'إعدادات الإشعارات' : 'Notification settings'}
+                  aria-label={isAr ? 'إعدادات الإشعارات' : 'Notification settings'}
+                  style={{
+                    width: '28px',
+                    height: '28px',
+                    borderRadius: '8px',
+                    border: 'none',
+                    backgroundColor: 'transparent',
+                    color: 'var(--text-secondary)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    cursor: 'pointer',
+                  }}
+                >
+                  <Settings size={15} />
+                </button>
+              </div>
+            </div>
+
+            <div style={{ display: 'flex', gap: '6px' }}>
+              {[
+                { key: 'all', labelAr: 'الكل', labelEn: 'All' },
+                { key: 'unread', labelAr: 'غير المقروءة', labelEn: 'Unread' },
+              ].map((tab) => {
+                const active = filterMode === tab.key;
+                return (
+                  <button
+                    key={tab.key}
+                    type="button"
+                    onClick={() => handleSwitchFilter(tab.key)}
+                    style={{
+                      padding: '5px 11px',
+                      borderRadius: '999px',
+                      border: active
+                        ? '1px solid var(--primary)'
+                        : '1px solid var(--border-subtle)',
+                      backgroundColor: active ? 'var(--primary-surface)' : 'transparent',
+                      color: active ? 'var(--primary)' : 'var(--text-secondary)',
+                      fontSize: '12px',
+                      fontWeight: active ? '800' : '600',
+                      cursor: 'pointer',
+                      fontFamily: 'inherit',
+                      transition: 'all 0.14s ease',
+                    }}
+                  >
+                    {isAr ? tab.labelAr : tab.labelEn}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Body */}
+          <div style={{ maxHeight: '380px', overflowY: 'auto' }}>
+            {loadingRecent && visibleItems.length === 0 ? (
+              <div style={{ padding: '16px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                {[1, 2, 3].map((k) => (
+                  <div
+                    key={k}
+                    style={{
+                      height: '62px',
+                      borderRadius: '10px',
+                      backgroundColor: 'var(--bg-subtle)',
+                      opacity: 0.7,
+                    }}
+                  />
+                ))}
+              </div>
+            ) : recentError ? (
+              <div
+                style={{
+                  padding: '28px 18px',
+                  textAlign: 'center',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'center',
+                  gap: '10px',
+                }}
+              >
+                <span style={{ fontSize: '13px', color: 'var(--text-secondary)', fontWeight: '600' }}>
+                  {isAr ? 'تعذّر تحميل الإشعارات حالياً.' : 'Unable to load notifications right now.'}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => loadRecent({ unreadOnly: filterMode === 'unread', perPage: 12 })}
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                    padding: '6px 12px',
+                    borderRadius: '8px',
+                    border: '1px solid var(--border-medium)',
+                    backgroundColor: 'var(--bg-subtle)',
+                    color: 'var(--text-primary)',
+                    fontSize: '12px',
+                    fontWeight: '700',
+                    cursor: 'pointer',
+                    fontFamily: 'inherit',
+                  }}
+                >
+                  <RefreshCw size={13} />
+                  <span>{isAr ? 'إعادة المحاولة' : 'Retry'}</span>
+                </button>
+              </div>
+            ) : visibleItems.length === 0 ? (
+              <div
+                style={{
+                  padding: '34px 20px',
+                  textAlign: 'center',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'center',
+                  gap: '8px',
+                }}
+              >
+                <div
+                  style={{
+                    width: '44px',
+                    height: '44px',
+                    borderRadius: '12px',
+                    backgroundColor: 'var(--bg-subtle)',
+                    color: 'var(--text-muted)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}
+                >
+                  <Inbox size={21} />
+                </div>
+                <span style={{ fontSize: '13.5px', fontWeight: '800', color: 'var(--text-primary)' }}>
+                  {filterMode === 'unread'
+                    ? isAr
+                      ? 'لا توجد إشعارات غير مقروءة'
+                      : 'No unread notifications'
+                    : isAr
+                    ? 'صندوق الإشعارات فارغ حالياً'
+                    : 'No notifications yet'}
+                </span>
+                <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
+                  {isAr
+                    ? 'ستظهر هنا فوريّاً طلبات الطلاب، ردود المعلمين، استفسارات أولياء الأمور، والماليات.'
+                    : 'Student requests, teacher replies, parent inquiries, and financials appear here live.'}
+                </span>
+              </div>
+            ) : (
+              visibleItems.map((item) => {
+                const visual = getCenterNotificationVisual(item);
+                const Icon = visual.icon;
+                const isUrgent = item.priority === 'urgent';
+
+                return (
+                  <div
+                    key={item.id}
+                    role="button"
+                    tabIndex={0}
+                    onClick={() => handleItemClick(item)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        handleItemClick(item);
+                      }
+                    }}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'flex-start',
+                      gap: '11px',
+                      padding: '12px 15px',
+                      borderBottom: '1px solid var(--border-subtle)',
+                      backgroundColor: item.isRead
+                        ? 'transparent'
+                        : isUrgent
+                        ? 'rgba(220, 38, 38, 0.05)'
+                        : 'rgba(21, 136, 199, 0.05)',
+                      cursor: 'pointer',
+                      transition: 'background-color 0.14s ease',
+                    }}
+                  >
+                    <div
+                      style={{
+                        width: '36px',
+                        height: '36px',
+                        borderRadius: '10px',
+                        backgroundColor: visual.softBg,
+                        color: visual.color,
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        flexShrink: 0,
+                        marginTop: '2px',
+                      }}
+                    >
+                      <Icon size={17} />
+                    </div>
+
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <div
+                        style={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'space-between',
+                          gap: '6px',
+                          marginBottom: '2px',
+                        }}
+                      >
+                        <span
+                          style={{
+                            fontSize: '13px',
+                            fontWeight: item.isRead ? '700' : '800',
+                            color: 'var(--text-primary)',
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis',
+                            whiteSpace: 'nowrap',
+                          }}
+                        >
+                          {isAr ? item.titleAr : item.titleEn || item.titleAr}
+                        </span>
+                        {!item.isRead && (
+                          <span
+                            aria-hidden="true"
+                            style={{
+                              width: '7px',
+                              height: '7px',
+                              borderRadius: '50%',
+                              backgroundColor: isUrgent ? '#DC2626' : 'var(--primary)',
+                              flexShrink: 0,
+                            }}
+                          />
+                        )}
+                      </div>
+
+                      <p
+                        style={{
+                          margin: 0,
+                          fontSize: '12px',
+                          lineHeight: 1.5,
+                          color: 'var(--text-secondary)',
+                          display: '-webkit-box',
+                          WebkitLineClamp: 2,
+                          WebkitBoxOrient: 'vertical',
+                          overflow: 'hidden',
+                        }}
+                      >
+                        {isAr ? item.bodyAr : item.bodyEn || item.bodyAr}
+                      </p>
+
+                      <div
+                        style={{
+                          marginTop: '5px',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'space-between',
+                          gap: '8px',
+                        }}
+                      >
+                        <span style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: '600' }}>
+                          {formatRelativeTime(item.createdAt, lang)}
+                        </span>
+
+                        <button
+                          type="button"
+                          onClick={(e) => handleDeleteItem(e, item.id)}
+                          title={isAr ? 'حذف الإشعار' : 'Delete notification'}
+                          aria-label={isAr ? 'حذف الإشعار' : 'Delete notification'}
+                          style={{
+                            width: '24px',
+                            height: '24px',
+                            borderRadius: '6px',
+                            border: 'none',
+                            backgroundColor: 'transparent',
+                            color: 'var(--text-muted)',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            cursor: 'pointer',
+                          }}
+                        >
+                          <Trash2 size={13} />
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })
+            )}
+          </div>
+
+          {/* Footer */}
+          <div
+            style={{
+              padding: '10px 14px',
+              borderTop: '1px solid var(--border-subtle)',
+              backgroundColor: 'var(--bg-subtle)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <button
+              type="button"
+              onClick={() => {
+                closePopover();
+                navigate('/center/notifications');
+              }}
+              style={{
+                width: '100%',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '6px',
+                padding: '7px 12px',
+                borderRadius: '9px',
+                border: 'none',
+                backgroundColor: 'transparent',
+                color: 'var(--primary)',
+                fontSize: '12.5px',
+                fontWeight: '800',
+                cursor: 'pointer',
+                fontFamily: 'inherit',
+              }}
+            >
+              <span>{isAr ? 'عرض جميع الإشعارات' : 'View all notifications'}</span>
+              {isRtl ? <ArrowLeft size={14} /> : <ArrowRight size={14} />}
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default CenterNotificationBell;
