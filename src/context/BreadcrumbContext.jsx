@@ -296,6 +296,12 @@ export const ROUTE_HIERARCHY = {
     isRoot: true,
     role: 'admin'
   },
+  '/admin/notifications': {
+    titleAr: 'إشعارات السوبر أدمن',
+    titleEn: 'Admin Notifications',
+    parent: '/admin/dashboard',
+    role: 'admin'
+  },
 
   // ── PUBLIC / MARKETING ROUTES ──
   '/': {

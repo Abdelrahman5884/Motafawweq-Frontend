@@ -1,15 +1,22 @@
 /**
- * Motafawweq — Web Audio API Notification Sound Engine
+ * Motafawweq — Web Audio API Notification Sound & Continuous Alarm Engine
  * Zero external MP3/WAV dependencies, instant playback, browser-autoplay-safe,
- * with cooldown throttling and two pleasant harmonic tones ('normal' & 'urgent').
+ * with cooldown throttling, pleasant harmonic tones ('normal' & 'urgent'),
+ * and a continuous repeating alarm ringtone for Super Admin subscription requests.
  */
 
 const DEFAULT_SOUND_PREF_KEY = 'motafawweq_student_notif_sound';
 const MIN_PLAY_COOLDOWN_MS = 2500;
+const DEFAULT_ALARM_INTERVAL_MS = 2600;
 
 let sharedAudioCtx = null;
 let unlockListenersAttached = false;
 let lastPlayedAt = 0;
+
+// Continuous Alarm state
+let alarmActive = false;
+let alarmIntervalId = null;
+const activeAlarmNodes = new Set();
 
 function getAudioContextConstructor() {
   if (typeof window === 'undefined') return null;
@@ -35,7 +42,18 @@ function tryResumeContext() {
   if (!ctx) return;
 
   if (ctx.state === 'suspended') {
-    ctx.resume().catch(() => {});
+    ctx
+      .resume()
+      .then(() => {
+        if (ctx.state === 'running') {
+          detachUnlockListeners();
+          if (alarmActive) {
+            playSubscriptionAlarmPulse();
+          }
+        }
+      })
+      .catch(() => {});
+    return;
   }
   if (ctx.state === 'running') {
     detachUnlockListeners();
@@ -82,7 +100,7 @@ export function setSavedNotificationSoundEnabled(enabled, storageKey = DEFAULT_S
   }
 }
 
-function scheduleTone(ctx, startTime, freq, durationSec, peakGain, type = 'sine') {
+function scheduleTone(ctx, startTime, freq, durationSec, peakGain, type = 'sine', trackForAlarm = false) {
   const osc = ctx.createOscillator();
   const gain = ctx.createGain();
 
@@ -97,8 +115,125 @@ function scheduleTone(ctx, startTime, freq, durationSec, peakGain, type = 'sine'
   osc.connect(gain);
   gain.connect(ctx.destination);
 
+  if (trackForAlarm) {
+    const entry = { osc, gain };
+    activeAlarmNodes.add(entry);
+    osc.onended = () => {
+      activeAlarmNodes.delete(entry);
+    };
+  }
+
   osc.start(startTime);
   osc.stop(startTime + durationSec + 0.02);
+}
+
+/**
+ * Play one unmistakable dual-burst harmonic alarm ringtone pulse (used for Super Admin subscription alerts & settings preview).
+ * @returns {boolean} true if playback was scheduled
+ */
+export function playSubscriptionAlarmPulse() {
+  const ctx = getOrCreateAudioContext();
+  if (!ctx) return false;
+
+  const triggerBurst = () => {
+    try {
+      const t0 = ctx.currentTime + 0.02;
+      // Distinctive dual-burst bright bell alarm: (A5 -> C#6 -> E6 -> A6) x 2
+      const notes = [
+        // Burst 1
+        { offset: 0.0, freq: 880.0, dur: 0.11, gain: 0.2, type: 'triangle' },
+        { offset: 0.0, freq: 1760.0, dur: 0.08, gain: 0.06, type: 'sine' },
+        { offset: 0.1, freq: 1108.73, dur: 0.11, gain: 0.21, type: 'triangle' },
+        { offset: 0.2, freq: 1318.51, dur: 0.12, gain: 0.22, type: 'triangle' },
+        { offset: 0.31, freq: 1760.0, dur: 0.2, gain: 0.23, type: 'sine' },
+        // Burst 2 (brighter accent after brief pause)
+        { offset: 0.62, freq: 880.0, dur: 0.11, gain: 0.22, type: 'triangle' },
+        { offset: 0.72, freq: 1108.73, dur: 0.11, gain: 0.23, type: 'triangle' },
+        { offset: 0.82, freq: 1318.51, dur: 0.12, gain: 0.24, type: 'triangle' },
+        { offset: 0.93, freq: 1760.0, dur: 0.28, gain: 0.25, type: 'sine' },
+        { offset: 0.93, freq: 2637.02, dur: 0.16, gain: 0.055, type: 'triangle' },
+      ];
+
+      for (const n of notes) {
+        scheduleTone(ctx, t0 + n.offset, n.freq, n.dur, n.gain, n.type, true);
+      }
+      return true;
+    } catch {
+      return false;
+    }
+  };
+
+  if (ctx.state === 'suspended') {
+    primeNotificationAudio();
+    ctx
+      .resume()
+      .then(() => {
+        if (ctx.state === 'running') {
+          triggerBurst();
+        }
+      })
+      .catch(() => {});
+    return false;
+  }
+
+  return triggerBurst();
+}
+
+/**
+ * Start a continuous repeating alarm ringtone until `stopNotificationAlarm()` is called.
+ * Safe to call repeatedly (idempotent while already ringing).
+ * @param {{ intervalMs?: number }} [options]
+ * @returns {boolean}
+ */
+export function startNotificationAlarm({ intervalMs = DEFAULT_ALARM_INTERVAL_MS } = {}) {
+  if (typeof window === 'undefined') return false;
+  if (alarmActive) return true;
+
+  alarmActive = true;
+  primeNotificationAudio();
+  playSubscriptionAlarmPulse();
+
+  const safeInterval = Math.max(1500, Number(intervalMs) || DEFAULT_ALARM_INTERVAL_MS);
+  alarmIntervalId = window.setInterval(() => {
+    if (!alarmActive) return;
+    playSubscriptionAlarmPulse();
+  }, safeInterval);
+
+  return true;
+}
+
+/**
+ * Immediately stop the continuous repeating alarm and silence any currently playing alarm notes.
+ */
+export function stopNotificationAlarm() {
+  alarmActive = false;
+
+  if (alarmIntervalId !== null && typeof window !== 'undefined') {
+    window.clearInterval(alarmIntervalId);
+    alarmIntervalId = null;
+  }
+
+  const ctx = sharedAudioCtx;
+  for (const entry of activeAlarmNodes) {
+    try {
+      if (ctx) {
+        entry.gain.gain.cancelScheduledValues(ctx.currentTime);
+        entry.gain.gain.setValueAtTime(0.0001, ctx.currentTime);
+      }
+      entry.osc.stop();
+    } catch {
+      // Oscillator already stopped
+    }
+  }
+  activeAlarmNodes.clear();
+}
+
+/**
+ * Whether the continuous repeating alarm is currently ringing.
+ * @returns {boolean}
+ */
+export function isNotificationAlarmRinging() {
+  return alarmActive;
 }
 
 /**

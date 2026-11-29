@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useLanguage } from '../../../context/LanguageContext';
 import { adminApi } from '../../../services/adminApi';
 import {
@@ -18,9 +19,12 @@ import { SubscriptionPlansSection } from './SubscriptionPlansSection';
 import { SubscriptionRequestsSection } from './SubscriptionRequestsSection';
 import { PayoutsSection, CouponsSection } from './PayoutsAndCouponsSection';
 
+const VALID_FINANCIAL_SUB_TABS = ['overview', 'approvals', 'expenses', 'plans', 'payouts', 'coupons'];
+
 export const AdminFinancialsManager = () => {
   const { lang, isRtl } = useLanguage();
   const isAr = lang === 'ar';
+  const [searchParams, setSearchParams] = useSearchParams();
 
   const [overview, setOverview] = useState({});
   const [expenses, setExpenses] = useState([]);
@@ -29,7 +33,26 @@ export const AdminFinancialsManager = () => {
   const [payouts, setPayouts] = useState([]);
   const [coupons, setCoupons] = useState([]);
 
-  const [activeTab, setActiveTab] = useState('overview'); // 'overview' | 'expenses' | 'plans' | 'payouts' | 'coupons'
+  const urlSubTab = searchParams.get('sub');
+  const activeTab = VALID_FINANCIAL_SUB_TABS.includes(urlSubTab) ? urlSubTab : 'overview';
+  const setActiveTab = useCallback(
+    (nextTab) => {
+      const safeTab = VALID_FINANCIAL_SUB_TABS.includes(nextTab) ? nextTab : 'overview';
+      setSearchParams(
+        (prev) => {
+          const next = new URLSearchParams(prev);
+          if (safeTab === 'overview') {
+            next.delete('sub');
+          } else {
+            next.set('sub', safeTab);
+          }
+          return next;
+        },
+        { replace: true }
+      );
+    },
+    [setSearchParams]
+  );
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [submitting, setSubmitting] = useState(false);

@@ -135,6 +135,11 @@ export function createNotificationLiveChannel({
         rev: cursor.rev,
         unreadCount: Number.isFinite(unreadCount) ? Math.max(0, unreadCount) : 0,
         hasUrgentUnread,
+        hasActiveAlarm: Boolean(data.hasActiveAlarm),
+        activeAlarmCount: Number.isFinite(Number(data.activeAlarmCount))
+          ? Math.max(0, Number(data.activeAlarmCount))
+          : 0,
+        activeAlarmItem: data.activeAlarmItem || null,
         items,
       };
 

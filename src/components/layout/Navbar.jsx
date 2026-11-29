@@ -26,6 +26,7 @@ import { Avatar } from '../common/Avatar';
 import { StudentNotificationBell } from '../student/StudentNotificationBell';
 import { TeacherNotificationBell } from '../teacher/TeacherNotificationBell';
 import { CenterNotificationBell } from '../center/CenterNotificationBell';
+import { AdminNotificationBell } from '../admin/AdminNotificationBell';
 
 export const Navbar = ({ mobileSidebarOpen, setMobileSidebarOpen, isFullPage, hasSidebar }) => {
   const navigate = useNavigate();
@@ -99,6 +100,7 @@ export const Navbar = ({ mobileSidebarOpen, setMobileSidebarOpen, isFullPage, ha
     if (currentPath.startsWith('/parent')) return lang === 'ar' ? 'بوابة ولي الأمر' : 'Parent Portal';
     if (currentPath.startsWith('/center/notifications')) return lang === 'ar' ? 'إشعارات السنتر' : 'Center Notifications';
     if (currentPath.startsWith('/center')) return lang === 'ar' ? 'لوحة السنتر' : 'Center Dashboard';
+    if (currentPath.startsWith('/admin/notifications')) return lang === 'ar' ? 'إشعارات السوبر أدمن' : 'Admin Notifications';
     if (currentPath.startsWith('/admin')) return lang === 'ar' ? 'إدارة المنصة' : 'Platform Admin';
     return lang === 'ar' ? 'لوحة التحكم' : 'Dashboard';
   };
@@ -370,10 +372,11 @@ export const Navbar = ({ mobileSidebarOpen, setMobileSidebarOpen, isFullPage, ha
             <Search size={16} />
           </button>
 
-          {/* Student, Teacher & Center Real-Time Notification Bells (Desktop & Mobile) */}
+          {/* Student, Teacher, Center & Super Admin Real-Time Notification Bells (Desktop & Mobile) */}
           {isAuthenticated && currentRole === 'student' && <StudentNotificationBell />}
           {isAuthenticated && currentRole === 'teacher' && <TeacherNotificationBell />}
           {isAuthenticated && currentRole === 'center' && <CenterNotificationBell />}
+          {isAuthenticated && isVerifiedAdmin && currentRole === 'admin' && <AdminNotificationBell />}
 
           {/* Language Switcher (AR / EN) */}
           <button

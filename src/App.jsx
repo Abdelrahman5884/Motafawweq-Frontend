@@ -7,6 +7,7 @@ import { StudentActivityProvider } from './context/StudentActivityContext';
 import { StudentNotificationsProvider } from './context/StudentNotificationsContext';
 import { TeacherNotificationsProvider } from './context/TeacherNotificationsContext';
 import { CenterNotificationsProvider } from './context/CenterNotificationsContext';
+import { AdminNotificationsProvider } from './context/AdminNotificationsContext';
 import { BreadcrumbProvider } from './context/BreadcrumbContext';
 import { DialogProvider } from './context/DialogContext';
 
@@ -15,6 +16,7 @@ import { Navbar } from './components/layout/Navbar';
 import { Sidebar } from './components/layout/Sidebar';
 import { SearchModal } from './components/search/SearchModal';
 import { LiveNotificationToasts } from './components/common/LiveNotificationToasts';
+import { AdminSubscriptionAlarmBar } from './components/admin/AdminSubscriptionAlarmBar';
 
 // Auth Views
 import { LoginPage } from './views/auth/LoginPage';
@@ -86,6 +88,7 @@ import { CenterProvider } from './context/CenterContext';
 
 // Admin Views
 import { AdminDashboard } from './views/admin/AdminDashboard';
+import { AdminNotificationsView } from './views/admin/AdminNotificationsView';
 import { AdminRouteGuard } from './components/admin/AdminRouteGuard';
 
 const SIDEBAR_EXPANDED = 260;
@@ -380,8 +383,11 @@ function AppShell({ children }) {
       {/* Global Universal Search (Ctrl+K) */}
       <SearchModal />
 
-      {/* Global Realtime Floating Notification Toasts (Student, Teacher & Center) */}
+      {/* Global Realtime Floating Notification Toasts (Student, Teacher, Center & Super Admin) */}
       <LiveNotificationToasts />
+
+      {/* Super Admin Continuous Subscription Request Alarm Bar */}
+      <AdminSubscriptionAlarmBar />
     </div>
   );
 }
@@ -395,6 +401,7 @@ export default function App() {
             <StudentNotificationsProvider>
             <TeacherNotificationsProvider>
             <CenterNotificationsProvider>
+            <AdminNotificationsProvider>
             <GroupsProvider>
             <CenterProvider>
               <BrowserRouter>
@@ -486,6 +493,14 @@ export default function App() {
                         </AdminRouteGuard>
                       }
                     />
+                    <Route
+                      path="/admin/notifications"
+                      element={
+                        <AdminRouteGuard>
+                          <AdminNotificationsView />
+                        </AdminRouteGuard>
+                      }
+                    />
 
                     {/* Fallback Catch-all Route */}
                     <Route path="*" element={<Navigate to="/" replace />} />
@@ -496,6 +511,7 @@ export default function App() {
             </BrowserRouter>
           </CenterProvider>
             </GroupsProvider>
+            </AdminNotificationsProvider>
             </CenterNotificationsProvider>
             </TeacherNotificationsProvider>
             </StudentNotificationsProvider>

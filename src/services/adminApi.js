@@ -296,6 +296,35 @@ export const adminApi = {
     listAuditLogs: (params = {}) => apiGet(`/admin/system/audit-logs${buildQuery(params)}`),
     getSecuritySummary: () => apiGet('/admin/system/security-summary'),
   },
+
+  // ─── 9. Super Admin Real-Time Notifications & Subscription Alarm Center ────
+  notifications: {
+    list: ({ category = 'all', unreadOnly = false, page = 1, perPage = 20 } = {}) =>
+      apiGet(
+        `/admin/notifications${buildQuery({
+          category: category && category !== 'all' ? category : undefined,
+          unread_only: unreadOnly ? 'true' : undefined,
+          page,
+          per_page: perPage,
+        })}`
+      ),
+    unreadCount: () => apiGet('/admin/notifications/unread-count'),
+    live: ({ afterId = 0, rev = 0 } = {}) =>
+      apiGet(
+        `/admin/notifications/live${buildQuery({
+          after_id: afterId > 0 ? afterId : 0,
+          rev: rev > 0 ? rev : 0,
+        })}`
+      ),
+    acknowledgeAlarms: () => apiPost('/admin/notifications/acknowledge-alarms', {}),
+    markRead: (uuid) => apiPatch(`/admin/notifications/${uuid}/read`, {}),
+    markAllRead: (category = null) =>
+      apiPost('/admin/notifications/read-all', category && category !== 'all' ? { category } : {}),
+    delete: (uuid) => apiDelete(`/admin/notifications/${uuid}`),
+    clearRead: () => apiDelete('/admin/notifications/clear-read'),
+    getPreferences: () => apiGet('/admin/notifications/preferences'),
+    updatePreferences: (payload) => apiPut('/admin/notifications/preferences', payload),
+  },
 };
 
 export const publicPlatformApi = {

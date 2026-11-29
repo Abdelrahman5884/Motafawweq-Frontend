@@ -5,6 +5,7 @@ import { useStudentActivity } from '../../context/StudentActivityContext';
 import { useStudentNotifications } from '../../hooks/useStudentNotifications';
 import { useTeacherNotifications } from '../../hooks/useTeacherNotifications';
 import { useCenterNotifications } from '../../hooks/useCenterNotifications';
+import { useAdminNotifications } from '../../hooks/useAdminNotifications';
 import { useLanguage } from '../../context/LanguageContext';
 import { useTheme } from '../../context/ThemeContext';
 import { Avatar } from '../common/Avatar';
@@ -63,6 +64,7 @@ export const Sidebar = ({ mobileSidebarOpen, onClose, isCollapsed, onToggleColla
   const { unreadCount: unreadNotificationsCount } = useStudentNotifications();
   const { unreadCount: unreadTeacherNotificationsCount } = useTeacherNotifications();
   const { unreadCount: unreadCenterNotificationsCount } = useCenterNotifications();
+  const { unreadCount: unreadAdminNotificationsCount } = useAdminNotifications();
   const { lang, isRtl } = useLanguage();
   const { isDark } = useTheme();
   const sidebarStreakDays = activityHydrated
@@ -237,6 +239,15 @@ export const Sidebar = ({ mobileSidebarOpen, onClose, isCollapsed, onToggleColla
           { id: 'admin-courses', path: '/admin/dashboard?tab=courses', label: lang === 'ar' ? 'المقررات' : 'Courses', icon: BookOpen },
           { id: 'admin-financials', path: '/admin/dashboard?tab=financials', label: lang === 'ar' ? 'الماليات' : 'Financials', icon: DollarSign },
           { id: 'admin-announcements', path: '/admin/dashboard?tab=announcements', label: lang === 'ar' ? 'الإعلانات' : 'Announcements', icon: Megaphone },
+          {
+            id: 'admin-notifications',
+            path: '/admin/notifications',
+            label: lang === 'ar' ? 'الإشعارات والمنبه' : 'Notifications & Alarm',
+            icon: Bell,
+            badge: unreadAdminNotificationsCount > 0
+              ? (unreadAdminNotificationsCount > 99 ? '99+' : String(unreadAdminNotificationsCount))
+              : null
+          },
           { id: 'admin-system', path: '/admin/dashboard?tab=system', label: lang === 'ar' ? 'الإعدادات' : 'Settings', icon: Settings },
         ];
       default:
