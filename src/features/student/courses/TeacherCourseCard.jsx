@@ -1,6 +1,7 @@
 import React from 'react';
 import { Check, Video, Clock, Play, Users, Sparkles, ArrowLeft, ArrowRight } from 'lucide-react';
 import { formatCourseDuration } from './useStudentCourses';
+import { Avatar } from '../../../components/common/Avatar';
 
 export const TeacherCourseCard = ({
   course,
@@ -208,37 +209,11 @@ export const TeacherCourseCard = ({
               minWidth: 0,
             }}
           >
-            {course.teacher?.avatar ? (
-              <img
-                src={course.teacher.avatar}
-                alt={course.teacher.nameAr}
-                style={{
-                  width: '34px',
-                  height: '34px',
-                  borderRadius: '50%',
-                  objectFit: 'cover',
-                  flexShrink: 0,
-                }}
-              />
-            ) : (
-              <div
-                style={{
-                  width: '34px',
-                  height: '34px',
-                  borderRadius: '50%',
-                  backgroundColor: 'var(--primary-surface)',
-                  color: 'var(--primary)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  fontSize: '13px',
-                  fontWeight: '800',
-                  flexShrink: 0,
-                }}
-              >
-                {(course.teacher?.nameAr || 'م').trim().charAt(0)}
-              </div>
-            )}
+            <Avatar
+              src={course.teacher?.avatar}
+              name={course.teacher?.nameAr || course.teacher?.name || 'معلم'}
+              size={34}
+            />
             <div style={{ minWidth: 0, flex: 1 }}>
               <div
                 style={{

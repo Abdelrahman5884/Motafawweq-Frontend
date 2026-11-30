@@ -56,6 +56,7 @@ export const useExam = (lang = 'ar') => {
   const questionsRef = useRef([]);
   const activeExamRef = useRef(null);
   const tabSwitchesRef = useRef(0);
+  const lastSwitchReportRef = useRef(0);
 
   const [teacherExams, setTeacherExams] = useState([]);
   const [ministryExams, setMinistryExams] = useState([]);
@@ -454,22 +455,45 @@ export const useExam = (lang = 'ar') => {
     };
   }, [searchQuery, loadExams]);
 
-  // Anti-cheat tab switch telemetry + accidental close warning during active exam
+  // Anti-cheat tab switch telemetry + instant teacher alert + accidental close warning during active exam
   useEffect(() => {
     if (examState !== 'taking') return undefined;
+
+    const handleSwitchAway = () => {
+      const now = Date.now();
+      if (now - lastSwitchReportRef.current < 900) return;
+      lastSwitchReportRef.current = now;
+
+      setTabSwitchesCount((prev) => {
+        const next = prev + 1;
+        const currentExam = activeExamRef.current;
+        if (currentExam?.id && !currentExam.isMinistry) {
+          studentApi.exams.reportTabSwitch(currentExam.id, { switch_count: next }).catch(() => {});
+        }
+        return next;
+      });
+    };
+
     const onVisChange = () => {
       if (document.hidden) {
-        setTabSwitchesCount((prev) => prev + 1);
+        handleSwitchAway();
       }
+    };
+    const onWindowBlur = () => {
+      handleSwitchAway();
     };
     const onBeforeUnload = (e) => {
       e.preventDefault();
       e.returnValue = '';
     };
+
     document.addEventListener('visibilitychange', onVisChange);
+    window.addEventListener('blur', onWindowBlur);
     window.addEventListener('beforeunload', onBeforeUnload);
+
     return () => {
       document.removeEventListener('visibilitychange', onVisChange);
+      window.removeEventListener('blur', onWindowBlur);
       window.removeEventListener('beforeunload', onBeforeUnload);
     };
   }, [examState]);

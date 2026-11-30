@@ -113,6 +113,11 @@ export const studentApi = {
         headers: { 'Idempotency-Key': makeIdempotencyKey('exam-sub') },
         body: data,
       }),
+    reportTabSwitch: (examUuid, data = {}) =>
+      apiRequest(`/student/exams/${examUuid}/tab-switch`, {
+        method: 'POST',
+        body: data,
+      }),
     mistakeBank: () => apiGet('/student/mistake-bank'),
   },
 

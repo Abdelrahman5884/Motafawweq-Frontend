@@ -76,12 +76,12 @@ export const StudentQuizView = () => {
       }}>
         <div>
           <h1 style={{ fontSize: '24px', fontWeight: '900', color: 'var(--text-primary)', margin: 0 }}>
-            {isAr ? 'الكويزات الذكية التفاعلية (AI)' : 'Interactive AI Quizzes'}
+            {isAr ? 'الكويزات التفاعلية والتقييم الفوري' : 'Interactive Quizzes & Instant Assessment'}
           </h1>
           <p style={{ fontSize: '13px', color: 'var(--text-secondary)', margin: '4px 0 0 0' }}>
             {isAr
-              ? 'ولّد وحل أسئلة اختيار من متعدد بالذكاء الاصطناعي من محاضراتك المحولة أو حصص مقرراتك أو نقاط ضعفك'
-              : 'Generate and practice AI multiple-choice quizzes from converted lectures, course lessons, or weak areas'}
+              ? 'تدرب وحل أسئلة تقييمية تفاعلية مبنية مباشرة على محتوى محاضراتك وحصصك الدراسية'
+              : 'Practice interactive multiple-choice quizzes generated from your lectures and course lessons'}
           </p>
         </div>
 
@@ -154,7 +154,7 @@ export const StudentQuizView = () => {
               fontWeight: '800',
             }}>
               <Target size={14} />
-              <span>{customQuiz.sourceLabelAr || (isAr ? 'كويز علاجي بالـ AI' : 'AI Remediation Quiz')}</span>
+              <span>{customQuiz.sourceLabelAr || (isAr ? 'كويز علاجي مخصص' : 'Remediation Quiz')}</span>
             </span>
           )}
         </div>
@@ -292,11 +292,11 @@ export const StudentQuizView = () => {
                     : `Generating (${generationProgress || 20}%)...`
                   : currentQuestionsList.length > 0
                     ? isAr
-                      ? 'توليد أسئلة جديدة بالـ AI'
+                      ? 'توليد أسئلة تدريبية جديدة'
                       : 'Generate Fresh Quiz'
                     : isAr
-                      ? 'توليد الكويز بالـ AI'
-                      : 'Generate AI Quiz'}
+                      ? 'توليد الكويز الآن'
+                      : 'Generate Quiz'}
               </span>
             </button>
           )}
@@ -328,8 +328,8 @@ export const StudentQuizView = () => {
                     ? `جاري توليد أسئلة الحصة (${generationProgress || 20}%)...`
                     : `Generating Lesson Quiz (${generationProgress || 20}%)...`
                   : isAr
-                    ? 'توليد كويز بالـ AI من الحصة'
-                    : 'Generate AI Lesson Quiz'}
+                    ? 'توليد كويز تفاعلي من الحصة'
+                    : 'Generate Lesson Quiz'}
               </span>
             </button>
           )}

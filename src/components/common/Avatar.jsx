@@ -18,8 +18,11 @@ const normalizeAvatarUrl = (raw) => {
   if (typeof raw !== 'string') return '';
   const trimmed = raw.trim();
   if (!trimmed) return '';
-  // Rewrite default Laravel APP_URL without port (http://localhost/storage/...) to relative /storage/... so Vite proxy or backend resolves it
-  return trimmed.replace(/^https?:\/\/(localhost|127\.0\.0\.1)\/storage\//i, '/storage/');
+  if (trimmed.startsWith('storage/')) {
+    return `/${trimmed}`;
+  }
+  // Rewrite default Laravel APP_URL (with or without port, e.g. http://localhost:8000/storage/...) to relative /storage/...
+  return trimmed.replace(/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?\/storage\//i, '/storage/');
 };
 
 export const Avatar = ({

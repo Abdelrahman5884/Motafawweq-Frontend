@@ -334,6 +334,14 @@ export const useLesson = (lang) => {
       setIsBookmarked(Boolean(ld.progress?.isBookmarked));
       setLessonStatuses((prev) => ({ ...prev, [targetId]: serverCompleted }));
 
+      // Persist last opened lesson so visiting /student/lesson always brings back the student's active lesson
+      writeScopedJson(`mtfq_last_lesson_${userScope}`, {
+        lessonId: targetId,
+        courseId: ld.courseId || ld.course?.id || activeCourseIdRef.current || '',
+        titleAr: ld.titleAr || '',
+        timestamp: Date.now(),
+      });
+
       hydrateScopedPreferences(targetId);
 
       // Auto-sync watchVideo / reviewNotes milestones with authoritative DB state
@@ -443,7 +451,33 @@ export const useLesson = (lang) => {
 
       setLoadingLesson(true);
       try {
-        const directTargetId = paramLessonId || activeLessonId;
+        const savedLast = readScopedJson(`mtfq_last_lesson_${userScope}`, null);
+        let directTargetId = paramLessonId || activeLessonId;
+        let directCourseId = paramCourseId;
+
+        // If visiting /student/lesson without parameters, automatically restore the last opened lesson
+        if (!directTargetId && savedLast?.lessonId) {
+          directTargetId = savedLast.lessonId;
+          if (!directCourseId && savedLast.courseId) {
+            directCourseId = savedLast.courseId;
+          }
+        }
+
+        // Secondary fallback: recover continueLesson from student dashboard
+        if (!directTargetId) {
+          try {
+            const dashRes = await studentApi.dashboard.get();
+            const cont = dashRes?.data?.continueLesson;
+            if (cont?.lessonId) {
+              directTargetId = cont.lessonId;
+              if (!directCourseId && cont.courseId) {
+                directCourseId = cont.courseId;
+              }
+            }
+          } catch {
+            // continue to courses list fallback
+          }
+        }
 
         // 1. If opened directly with a lesson UUID (even without courseId), fetch that lesson FIRST
         if (directTargetId && directTargetId.length > 8) {
@@ -452,7 +486,7 @@ export const useLesson = (lang) => {
             const ld = lessonRes?.data;
             if (!mounted) return;
             if (ld) {
-              const ownerCourseId = ld.courseId || paramCourseId;
+              const ownerCourseId = ld.courseId || directCourseId;
               if (ownerCourseId) {
                 try {
                   const courseRes = await studentApi.courses.get(ownerCourseId);
@@ -483,7 +517,7 @@ export const useLesson = (lang) => {
         }
 
         const chosenCourse =
-          (paramCourseId && courses.find((c) => c.id === paramCourseId)) ||
+          (directCourseId && courses.find((c) => c.id === directCourseId)) ||
           courses.find((c) => c.isEnrolled) ||
           courses[0];
 

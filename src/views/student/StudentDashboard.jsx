@@ -118,7 +118,6 @@ export const StudentDashboard = () => {
   const [togglingTaskId, setTogglingTaskId] = useState(null);
 
   const [selectedSubject, setSelectedSubject] = useState('all');
-  const [subjectDropdownOpen, setSubjectDropdownOpen] = useState(false);
   const [taskCategoryFilter, setTaskCategoryFilter] = useState('all');
 
   const clientTimezone = useMemo(() => getClientTimezone(), []);
@@ -495,19 +494,6 @@ export const StudentDashboard = () => {
     return smartRecommendation;
   }, [selectedSubjectObj, smartRecommendation, activeContinueLesson, filteredUpcomingExams, filteredUpcomingHomeworks]);
 
-  const filterOptions = [
-    { id: 'all', labelAr: 'جميع المواد', labelEn: 'All Subjects' },
-    ...subjectMastery.map((s) => ({
-      id: s.id,
-      labelAr: s.nameAr,
-      labelEn: s.nameEn || s.nameAr
-    }))
-  ];
-
-  const currentSubjectLabel =
-    filterOptions.find((o) => o.id === effectiveSelectedSubject)?.[lang === 'ar' ? 'labelAr' : 'labelEn'] ||
-    (lang === 'ar' ? 'جميع المواد' : 'All Subjects');
-
   const themeAccent = isDark ? '#38BDF8' : '#0284C7';
 
   return (
@@ -519,12 +505,6 @@ export const StudentDashboard = () => {
           isRtl={isRtl}
           isDark={isDark}
           themeAccent={themeAccent}
-          selectedSubject={effectiveSelectedSubject}
-          setSelectedSubject={setSelectedSubject}
-          subjectDropdownOpen={subjectDropdownOpen}
-          setSubjectDropdownOpen={setSubjectDropdownOpen}
-          filterOptions={filterOptions}
-          currentSubjectLabel={currentSubjectLabel}
         />
 
         {loadError && (

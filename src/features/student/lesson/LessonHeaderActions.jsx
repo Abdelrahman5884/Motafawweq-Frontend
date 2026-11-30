@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   Clock,
   CheckCircle2,
@@ -31,6 +31,8 @@ export const LessonHeaderActions = ({
   const teacherInitial = teacherName.trim().charAt(0) || 'م';
   const durationText = formatDurationDisplay(lesson?.durationFmt, lesson?.durationSec, lang);
 
+  const [failedTeacherImg, setFailedTeacherImg] = useState(false);
+
   return (
     <div className="lv-info">
       <div className="lv-info__header">
@@ -45,11 +47,12 @@ export const LessonHeaderActions = ({
 
           <div className="lv-info__meta">
             <div className="lv-info__teacher">
-              {courseInfo?.teacherImg ? (
+              {courseInfo?.teacherImg && !failedTeacherImg ? (
                 <img
                   src={courseInfo.teacherImg}
                   alt={teacherName}
                   className="lv-info__avatar"
+                  onError={() => setFailedTeacherImg(true)}
                 />
               ) : (
                 <span className="lv-info__avatar lv-info__avatar--fallback">

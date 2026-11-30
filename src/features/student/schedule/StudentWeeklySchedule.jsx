@@ -367,7 +367,12 @@ export const StudentWeeklySchedule = ({ onSwitchToGroups }) => {
 
   const handleSaveStudySession = async (e) => {
     e.preventDefault();
-    if (studyForm.title.trim().length < 2 || studyConflictError || isSavingStudy) {
+    if (
+      (studyForm.subject || '').trim().length < 2 ||
+      studyForm.title.trim().length < 2 ||
+      studyConflictError ||
+      isSavingStudy
+    ) {
       return;
     }
 
@@ -381,6 +386,7 @@ export const StudentWeeklySchedule = ({ onSwitchToGroups }) => {
     try {
       const payload = {
         ...studyForm,
+        subject: studyForm.subject.trim(),
         title: studyForm.title.trim(),
         notes: (studyForm.notes || '').trim(),
         durationMinutes: computedDuration,

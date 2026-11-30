@@ -84,6 +84,7 @@ export const LessonVideoPlayer = ({
     [hasDirectMedia, showAudioStudio, setIsPlaying, mediaElRef, seekBy, setIsMuted, togglePlayerFS]
   );
 
+  const [failedTeacherImg, setFailedTeacherImg] = useState(false);
   const teacherInitial = (courseInfo?.teacherAr || 'م').trim().charAt(0);
   const watermarkLabel = lesson?.watermark?.studentCode || '';
 
@@ -101,11 +102,12 @@ export const LessonVideoPlayer = ({
           <div className="lv-player__audio-studio">
             <div className="lv-player__audio-glow" />
             <div className="lv-player__audio-avatar-wrap">
-              {courseInfo?.teacherImg ? (
+              {courseInfo?.teacherImg && !failedTeacherImg ? (
                 <img
                   src={courseInfo.teacherImg}
-                  alt={courseInfo.teacherAr}
+                  alt={courseInfo.teacherAr || 'Teacher'}
                   className="lv-player__audio-avatar"
+                  onError={() => setFailedTeacherImg(true)}
                 />
               ) : (
                 <div className="lv-player__audio-avatar lv-player__audio-avatar--fallback">

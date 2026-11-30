@@ -1,6 +1,19 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Star, ClipboardCheck, Clock, ArrowLeft, ArrowRight, CheckCircle2, HelpCircle, Sparkles } from 'lucide-react';
+import {
+  Star,
+  ClipboardCheck,
+  Clock,
+  ArrowLeft,
+  ArrowRight,
+  CheckCircle2,
+  HelpCircle,
+  Play,
+  RotateCcw,
+  Award,
+  BookOpen
+} from 'lucide-react';
+import { useAuth } from '../../../context/AuthContext';
 
 export const LessonQuestionsTab = ({
   lessonId = '',
@@ -16,48 +29,65 @@ export const LessonQuestionsTab = ({
 }) => {
   const navigate = useNavigate();
   const isAr = lang === 'ar';
+  const { currentUser } = useAuth();
+  const userScope = currentUser?.id ? String(currentUser.id) : 'guest';
+
+  // Read previous interactive quiz attempts saved for this lesson
+  const lessonQuizHistory = useMemo(() => {
+    if (!lessonId) return [];
+    try {
+      const key = `mtfq_quiz_results_${userScope}_${lessonId}`;
+      const saved = localStorage.getItem(key);
+      const parsed = saved ? JSON.parse(saved) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  }, [lessonId, userScope]);
 
   return (
-    <div className="lv-questions" style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
-      {/* Instant AI Practice Quiz from this lesson */}
+    <div className="lv-questions" style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+      {/* 1. Instant Practice Quiz from this lesson */}
       {lessonId && hasTranscript && (
         <div
           style={{
-            background: 'linear-gradient(135deg, rgba(21, 136, 199, 0.08), rgba(99, 102, 241, 0.08))',
-            border: '1px solid rgba(21, 136, 199, 0.28)',
-            borderRadius: '14px',
-            padding: '14px 16px',
+            background: 'linear-gradient(135deg, rgba(2, 132, 199, 0.08) 0%, rgba(99, 102, 241, 0.07) 100%)',
+            border: '1.5px solid rgba(2, 132, 199, 0.28)',
+            borderRadius: '16px',
+            padding: '16px 18px',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
             flexWrap: 'wrap',
-            gap: '12px',
+            gap: '14px',
+            boxShadow: 'var(--shadow-xs)',
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0, flex: 1 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0, flex: '1 1 280px' }}>
             <div
               style={{
-                width: '36px',
-                height: '36px',
-                borderRadius: '10px',
+                width: '40px',
+                height: '40px',
+                borderRadius: '12px',
                 backgroundColor: 'var(--primary)',
                 color: '#FFFFFF',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
                 flexShrink: 0,
+                boxShadow: '0 4px 12px rgba(2, 132, 199, 0.25)',
               }}
             >
-              <Sparkles size={18} />
+              <BookOpen size={20} />
             </div>
             <div style={{ minWidth: 0 }}>
-              <div style={{ fontSize: '13.5px', fontWeight: '800', color: 'var(--text-primary)' }}>
-                {isAr ? 'اختبر فهمك فوراً بكويز ذكي (AI)' : 'Test Your Mastery with an Instant AI Quiz'}
+              <div style={{ fontSize: '14px', fontWeight: '900', color: 'var(--text-primary)' }}>
+                {isAr ? 'كويز تقييمي تفاعلي للحصة' : 'Interactive Lesson Assessment Quiz'}
               </div>
-              <div style={{ fontSize: '12px', color: 'var(--text-secondary)', marginTop: '2px' }}>
+              <div style={{ fontSize: '12px', color: 'var(--text-secondary)', marginTop: '3px', lineHeight: 1.45 }}>
                 {isAr
-                  ? `توليد أسئلة اختيار من متعدد جديدة مبنية على شرح «${lessonTitleAr || 'هذه الحصة'}» مع التفسير العلمي.`
-                  : `Generate fresh multiple-choice questions strictly grounded in "${lessonTitleAr || 'this lesson'}".`}
+                  ? `أسئلة تدريبية سريعة مبنية مباشرة على محاور شرح «${lessonTitleAr || 'هذه الحصة'}» لاختبار مدى استيعابك وتثبيت المعلومة مع التفسير النموذجي.`
+                  : `Quick practice questions based on "${lessonTitleAr || 'this lesson'}" to evaluate comprehension with detailed model answers.`}
               </div>
             </div>
           </div>
@@ -69,23 +99,139 @@ export const LessonQuestionsTab = ({
               display: 'inline-flex',
               alignItems: 'center',
               gap: '6px',
-              padding: '9px 16px',
-              borderRadius: '10px',
+              padding: '10px 18px',
+              borderRadius: '11px',
               backgroundColor: 'var(--primary)',
               color: '#FFFFFF',
               border: 'none',
-              fontSize: '12.5px',
+              fontSize: '13px',
               fontWeight: '800',
               cursor: 'pointer',
               whiteSpace: 'nowrap',
+              boxShadow: '0 4px 12px rgba(2, 132, 199, 0.22)',
+              transition: 'transform 0.15s ease',
             }}
           >
-            <Sparkles size={14} />
-            <span>{isAr ? 'توليد كويز بالـ AI الآن' : 'Generate AI Quiz'}</span>
+            <Play size={14} fill="currentColor" />
+            <span>{isAr ? 'بدء كويز تدريبي فوري' : 'Start Practice Quiz'}</span>
           </button>
         </div>
       )}
-      {/* Linked Course Exams / Quizzes */}
+
+      {/* 2. Previous Quiz Attempts in this lesson */}
+      {lessonQuizHistory.length > 0 && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '7px',
+              fontSize: '13px',
+              fontWeight: '900',
+              color: 'var(--text-primary)',
+            }}
+          >
+            <Award size={16} color="var(--primary)" />
+            <span>{isAr ? 'نتائج كويزاتك السابقة في هذه الحصة' : 'Previous Quiz Results for this Lesson'}</span>
+          </div>
+
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+            {lessonQuizHistory.slice(0, 4).map((att, idx) => {
+              const pct = Number(att.scorePercent || 0);
+              const isHigh = pct >= 85;
+              const isPassed = pct >= 60;
+              const badgeColor = isHigh ? '#059669' : isPassed ? '#0284C7' : '#D97706';
+              const badgeBg = isHigh
+                ? 'rgba(5, 150, 105, 0.1)'
+                : isPassed
+                ? 'rgba(2, 132, 199, 0.1)'
+                : 'rgba(217, 119, 6, 0.1)';
+
+              return (
+                <div
+                  key={att.id || idx}
+                  style={{
+                    backgroundColor: 'var(--bg-surface)',
+                    border: '1px solid var(--border-subtle)',
+                    borderRadius: '12px',
+                    padding: '11px 15px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    flexWrap: 'wrap',
+                    gap: '10px',
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                    <span
+                      style={{
+                        padding: '4px 10px',
+                        borderRadius: '8px',
+                        backgroundColor: badgeBg,
+                        color: badgeColor,
+                        fontSize: '13px',
+                        fontWeight: '900',
+                        fontFamily: 'var(--font-heading)',
+                      }}
+                    >
+                      {pct}%
+                    </span>
+                    <div>
+                      <div style={{ fontSize: '13px', fontWeight: '800', color: 'var(--text-primary)' }}>
+                        {isAr
+                          ? `${att.correctCount || 0} من أصل ${att.totalQuestions || 5} إجابات صحيحة`
+                          : `${att.correctCount || 0} / ${att.totalQuestions || 5} correct answers`}
+                        <span
+                          style={{
+                            fontSize: '11px',
+                            fontWeight: '700',
+                            color: badgeColor,
+                            marginInlineStart: '8px',
+                          }}
+                        >
+                          {isHigh
+                            ? (isAr ? '• أداء ممتاز' : '• Excellent')
+                            : isPassed
+                            ? (isAr ? '• اجتياز جيد' : '• Passed')
+                            : (isAr ? '• يحتاج مراجعة' : '• Needs Revision')}
+                        </span>
+                      </div>
+                      {att.dateStr && (
+                        <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginTop: '2px' }}>
+                          {att.dateStr}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => navigate(`/student/quiz?lesson=${encodeURIComponent(lessonId)}&autostart=1`)}
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '5px',
+                      padding: '6px 12px',
+                      borderRadius: '8px',
+                      border: '1px solid var(--border-subtle)',
+                      backgroundColor: 'var(--bg-subtle)',
+                      color: 'var(--text-primary)',
+                      fontSize: '11.5px',
+                      fontWeight: '800',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    <RotateCcw size={12} />
+                    <span>{isAr ? 'إعادة المحاولة' : 'Retake'}</span>
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* 3. Linked Course Exams / Quizzes */}
       {relatedExams.length > 0 && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
           <div
@@ -94,19 +240,19 @@ export const LessonQuestionsTab = ({
               alignItems: 'center',
               gap: '7px',
               fontSize: '13px',
-              fontWeight: '800',
+              fontWeight: '900',
               color: 'var(--text-primary)',
             }}
           >
             <ClipboardCheck size={16} color="var(--primary)" />
-            <span>{isAr ? 'اختبارات وتدريبات المقرر المرتبطة' : 'Course Quizzes & Exams'}</span>
+            <span>{isAr ? 'اختبارات وتدريبات المقرر المرتبطة' : 'Linked Course Exams & Tests'}</span>
           </div>
 
           <div
             style={{
               display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 260px), 1fr))',
-              gap: '10px',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))',
+              gap: '12px',
             }}
           >
             {relatedExams.map((exam) => {
@@ -115,22 +261,23 @@ export const LessonQuestionsTab = ({
                 <div
                   key={exam.id}
                   style={{
-                    backgroundColor: 'var(--bg-subtle)',
+                    backgroundColor: 'var(--bg-surface)',
                     border: '1px solid var(--border-subtle)',
-                    borderRadius: '12px',
-                    padding: '12px 14px',
+                    borderRadius: '14px',
+                    padding: '14px 16px',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'space-between',
                     gap: '12px',
                     minWidth: 0,
+                    boxShadow: 'var(--shadow-xs)',
                   }}
                 >
                   <div style={{ minWidth: 0, flex: 1 }}>
                     <div
                       style={{
-                        fontSize: '13px',
-                        fontWeight: '800',
+                        fontSize: '13.5px',
+                        fontWeight: '900',
                         color: 'var(--text-primary)',
                         overflowWrap: 'anywhere',
                       }}
@@ -143,7 +290,7 @@ export const LessonQuestionsTab = ({
                         alignItems: 'center',
                         gap: '10px',
                         flexWrap: 'wrap',
-                        marginTop: '4px',
+                        marginTop: '5px',
                         fontSize: '11.5px',
                         color: 'var(--text-secondary)',
                       }}
@@ -153,7 +300,7 @@ export const LessonQuestionsTab = ({
                         {exam.durationMinutes} {isAr ? 'دقيقة' : 'min'}
                       </span>
                       <span>
-                        {exam.questionsCount} {isAr ? 'سؤال' : 'Q'}
+                        {exam.questionsCount} {isAr ? 'أسئلة' : 'Q'}
                       </span>
                       {isGraded && exam.percentage !== null && (
                         <span
@@ -162,6 +309,9 @@ export const LessonQuestionsTab = ({
                             alignItems: 'center',
                             gap: '4px',
                             fontWeight: '800',
+                            padding: '2px 7px',
+                            borderRadius: '6px',
+                            backgroundColor: exam.isPassed ? 'rgba(5, 150, 105, 0.1)' : 'rgba(217, 119, 6, 0.1)',
                             color: exam.isPassed ? '#059669' : '#D97706',
                           }}
                         >
@@ -179,12 +329,12 @@ export const LessonQuestionsTab = ({
                       display: 'inline-flex',
                       alignItems: 'center',
                       gap: '5px',
-                      padding: '7px 12px',
-                      borderRadius: '8px',
+                      padding: '8px 14px',
+                      borderRadius: '9px',
                       border: 'none',
-                      backgroundColor: isGraded ? 'var(--bg-surface)' : 'var(--primary)',
+                      backgroundColor: isGraded ? 'var(--bg-subtle)' : 'var(--primary)',
                       color: isGraded ? 'var(--primary)' : '#FFFFFF',
-                      fontSize: '11.5px',
+                      fontSize: '12px',
                       fontWeight: '800',
                       cursor: 'pointer',
                       flexShrink: 0,
@@ -194,8 +344,8 @@ export const LessonQuestionsTab = ({
                     <span>
                       {isGraded
                         ? isAr
-                          ? 'مراجعة'
-                          : 'Review'
+                          ? 'مراجعة الاختبار'
+                          : 'Review Exam'
                         : isAr
                           ? 'ابدأ الاختبار'
                           : 'Start Exam'}
@@ -209,37 +359,38 @@ export const LessonQuestionsTab = ({
         </div>
       )}
 
-      {/* Review / Practice Questions (from completed & graded course quizzes) */}
+      {/* 4. Review / Practice Questions Section */}
       {questions.length === 0 ? (
         <div
           style={{
-            padding: '28px 16px',
+            padding: '30px 18px',
             textAlign: 'center',
             color: 'var(--text-secondary)',
-            backgroundColor: 'var(--bg-subtle)',
-            borderRadius: '14px',
+            backgroundColor: 'var(--bg-surface)',
+            borderRadius: '16px',
             border: '1px dashed var(--border-subtle)',
             fontSize: '13px',
-            fontWeight: '700',
+            fontWeight: '600',
+            lineHeight: 1.5,
           }}
         >
-          <HelpCircle size={26} color="var(--primary)" style={{ opacity: 0.6, marginBottom: '8px' }} />
+          <HelpCircle size={28} color="var(--primary)" style={{ opacity: 0.65, margin: '0 auto 8px' }} />
           <div>
             {relatedExams.length > 0
               ? isAr
-                ? 'أكمل الاختبار المرتبط بالمقرر أعلاه لتظهر لك أسئلته وإجاباته النموذجية هنا للمراجعة السريعة.'
-                : 'Complete a linked course quiz above to unlock model answers & revision questions here.'
+                ? 'ستظهر هنا جميع الأسئلة النموذجية وتفسيراتها العلمية فور إتمامك لاختبار المقرر أعلاه للمراجعة في أي وقت.'
+                : 'Complete the course exam above to unlock all practice questions and detailed explanations here.'
               : isAr
                 ? 'لا توجد أسئلة تدريبية مسجلة لهذا الدرس حالياً.'
-                : 'No practice questions available for this lesson yet.'}
+                : 'No practice questions registered for this lesson yet.'}
           </div>
         </div>
       ) : (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-          <div style={{ fontSize: '12.5px', fontWeight: '800', color: 'var(--text-secondary)' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+          <div style={{ fontSize: '13px', fontWeight: '900', color: 'var(--text-secondary)' }}>
             {isAr
-              ? `أسئلة المراجعة وإجاباتها النموذجية (${questions.length}):`
-              : `Review Questions & Model Answers (${questions.length}):`}
+              ? `أسئلة المراجعة والإجابات النموذجية المعتمدة (${questions.length}):`
+              : `Review Questions & Official Model Answers (${questions.length}):`}
           </div>
 
           {questions.map((q, i) => (

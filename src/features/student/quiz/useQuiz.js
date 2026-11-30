@@ -2,8 +2,11 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import confetti from 'canvas-confetti';
 import { studentApi } from '../../../services/studentApi';
+import { useAuth } from '../../../context/AuthContext';
 
 export const useQuiz = () => {
+  const { currentUser } = useAuth();
+  const userScope = currentUser?.id ? String(currentUser.id) : 'guest';
   const [searchParams] = useSearchParams();
   const location = useLocation();
   const requestedConvertedId = searchParams.get('convertedLecture') || '';
@@ -250,10 +253,11 @@ export const useQuiz = () => {
     }
   }, [loadingQuiz, autostartLesson, requestedLessonId, isGeneratingAI, handleGenerateLessonAIQuiz, quizCount]);
 
-  const currentQuestionsList =
+  const currentQuestionsList = useMemo(() => (
     sourceMode === 'converted'
       ? (Array.isArray(activeLecture?.quizQuestions) ? activeLecture.quizQuestions : [])
-      : (Array.isArray(customQuiz?.questions) ? customQuiz.questions : []);
+      : (Array.isArray(customQuiz?.questions) ? customQuiz.questions : [])
+  ), [sourceMode, activeLecture, customQuiz]);
 
   const activeTitleAr =
     sourceMode === 'converted'
@@ -287,9 +291,72 @@ export const useQuiz = () => {
     setFlaggedQuestions((prev) => ({ ...prev, [currentIdx]: !prev[currentIdx] }));
   };
 
-  const handleSubmitQuiz = () => {
+  const {
+    correctCount,
+    scorePercent,
+    totalPointsEarned,
+    mcqPoints,
+    fullMarkBonus,
+    streakBonus
+  } = useMemo(() => {
+    let correct = 0;
+    currentQuestionsList.forEach((q, idx) => {
+      if (selectedAnswers[idx] === q.correctIndex) {
+        correct++;
+      }
+    });
+    const pct =
+      currentQuestionsList.length > 0
+        ? Math.round((correct / currentQuestionsList.length) * 100)
+        : 0;
+    const isPerfect = pct === 100;
+    const mcq = correct * 1;
+    const full = isPerfect ? 3 : 0;
+    const streak = currentQuestionsList.length > 0 ? 1 : 0;
+    return {
+      correctCount: correct,
+      scorePercent: pct,
+      mcqPoints: mcq,
+      fullMarkBonus: full,
+      streakBonus: streak,
+      totalPointsEarned: mcq + full + streak,
+    };
+  }, [currentQuestionsList, selectedAnswers]);
+
+  const handleSubmitQuiz = useCallback(() => {
     setIsSubmitted(true);
     setShowReviewModal(false);
+
+    // Persist quiz attempt in lesson quiz history so it appears in the lesson's quizzes tab
+    try {
+      const targetLid = selectedLessonId || requestedLessonId || '';
+      const nowTs = Date.now();
+      const attempt = {
+        id: `attempt_${nowTs}`,
+        lessonId: targetLid,
+        title: activeTitleAr || '',
+        scorePercent,
+        correctCount,
+        totalQuestions: currentQuestionsList.length,
+        timestamp: nowTs,
+        dateStr: new Date(nowTs).toLocaleDateString('ar-EG', {
+          month: 'short',
+          day: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit',
+        }),
+      };
+
+      if (targetLid) {
+        const key = `mtfq_quiz_results_${userScope}_${targetLid}`;
+        const existing = JSON.parse(localStorage.getItem(key) || '[]');
+        const updated = [attempt, ...existing.filter((a) => a.id !== attempt.id)].slice(0, 10);
+        localStorage.setItem(key, JSON.stringify(updated));
+      }
+    } catch {
+      // ignore storage errors
+    }
+
     try {
       confetti({
         particleCount: 120,
@@ -299,7 +366,15 @@ export const useQuiz = () => {
     } catch {
       // ignore
     }
-  };
+  }, [
+    selectedLessonId,
+    requestedLessonId,
+    activeTitleAr,
+    scorePercent,
+    correctCount,
+    currentQuestionsList.length,
+    userScope,
+  ]);
 
   const handleResetQuiz = () => {
     resetAttemptState(currentQuestionsList.length);
@@ -346,22 +421,6 @@ export const useQuiz = () => {
       setGenerationProgress(0);
     }
   };
-
-  let correctCount = 0;
-  currentQuestionsList.forEach((q, idx) => {
-    if (selectedAnswers[idx] === q.correctIndex) {
-      correctCount++;
-    }
-  });
-  const scorePercent =
-    currentQuestionsList.length > 0
-      ? Math.round((correctCount / currentQuestionsList.length) * 100)
-      : 0;
-  const isPerfectScore = scorePercent === 100;
-  const mcqPoints = correctCount * 1;
-  const fullMarkBonus = isPerfectScore ? 3 : 0;
-  const streakBonus = currentQuestionsList.length > 0 ? 1 : 0;
-  const totalPointsEarned = mcqPoints + fullMarkBonus + streakBonus;
 
   const currentQ = currentQuestionsList[currentIdx] || currentQuestionsList[0];
 

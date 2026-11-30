@@ -8,7 +8,6 @@ import {
   Search,
   X,
   AlertCircle,
-  RefreshCw,
   Clock,
 } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
@@ -88,27 +87,32 @@ export const StudentLeagueView = () => {
             </p>
           </div>
 
-          <button
-            type="button"
-            disabled={lg.loadingBoard || lg.loadingLeagues}
-            onClick={lg.handleRefresh}
+          <div
             style={{
               display: 'inline-flex',
               alignItems: 'center',
-              gap: '6px',
-              padding: '8px 14px',
-              borderRadius: '10px',
-              backgroundColor: 'var(--bg-subtle)',
-              border: '1px solid var(--border-subtle)',
-              color: 'var(--text-primary)',
+              gap: '8px',
+              padding: '7px 14px',
+              borderRadius: '999px',
+              backgroundColor: 'rgba(16, 185, 129, 0.1)',
+              border: '1px solid rgba(16, 185, 129, 0.25)',
+              color: '#059669',
               fontSize: '12.5px',
               fontWeight: '800',
-              cursor: lg.loadingBoard ? 'wait' : 'pointer',
             }}
           >
-            <RefreshCw size={14} color="var(--primary)" />
-            <span>{isAr ? 'تحديث الترتيب' : 'Refresh'}</span>
-          </button>
+            <span
+              style={{
+                width: '8px',
+                height: '8px',
+                borderRadius: '50%',
+                backgroundColor: '#10B981',
+                boxShadow: '0 0 0 3px rgba(16, 185, 129, 0.25)',
+                display: 'inline-block',
+              }}
+            />
+            <span>{isAr ? 'ترتيب حي ومباشر' : 'Live Leaderboard'}</span>
+          </div>
         </div>
 
         {/* Error Alert */}

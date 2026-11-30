@@ -135,10 +135,15 @@ export const ExamResults = ({
               </span>
             </>
           )}
-          {xpAwarded > 0 && (
+          {xpAwarded > 0 ? (
             <>
               <span>•</span>
-              <span style={{ color: 'var(--primary)' }}>+{xpAwarded} XP</span>
+              <span style={{ color: 'var(--primary)' }}>+{xpAwarded} XP ({isAr ? 'دوري المادة' : 'Subject League'})</span>
+            </>
+          ) : (
+            <>
+              <span>•</span>
+              <span style={{ color: 'var(--text-muted)' }}>{isAr ? 'لا تحتسب نقاط (لا يوجد دوري نشط لهذه المادة)' : '0 XP (No Active Subject League)'}</span>
             </>
           )}
         </div>
@@ -319,10 +324,14 @@ export const ExamResults = ({
               </div>
             </div>
           )}
-          <div style={{ padding: '12px 14px', borderRadius: '14px', backgroundColor: 'rgba(245, 158, 11, 0.12)', textAlign: 'center' }}>
-            <div style={{ fontSize: '22px', fontWeight: '900', color: '#D97706' }}>+{xpAwarded} XP</div>
+          <div style={{ padding: '12px 14px', borderRadius: '14px', backgroundColor: xpAwarded > 0 ? 'rgba(245, 158, 11, 0.12)' : 'var(--bg-subtle)', textAlign: 'center' }}>
+            <div style={{ fontSize: '22px', fontWeight: '900', color: xpAwarded > 0 ? '#D97706' : 'var(--text-muted)' }}>
+              {xpAwarded > 0 ? `+${xpAwarded} XP` : '0 XP'}
+            </div>
             <div style={{ fontSize: '11.5px', fontWeight: '700', color: 'var(--text-secondary)' }}>
-              {isAr ? 'نقاط خبرة مكتسبة' : 'XP Awarded'}
+              {xpAwarded > 0
+                ? (isAr ? 'نقاط خبرة مضافة لدوري المادة' : 'Subject League XP')
+                : (isAr ? 'لا يوجد دوري نشط لهذه المادة' : 'No Active Subject League')}
             </div>
           </div>
         </div>

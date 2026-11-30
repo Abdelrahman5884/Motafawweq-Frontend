@@ -49,9 +49,11 @@ export const StudySessionModal = ({
 
   if (!isOpen) return null;
 
+  const trimmedSubject = (formState.subject || '').trim();
+  const subjectTooShort = trimmedSubject.length > 0 && trimmedSubject.length < 2;
   const trimmedTitle = (formState.title || '').trim();
   const titleTooShort = trimmedTitle.length > 0 && trimmedTitle.length < 2;
-  const canSubmit = trimmedTitle.length >= 2 && !conflictError && !isSaving;
+  const canSubmit = trimmedSubject.length >= 2 && trimmedTitle.length >= 2 && !conflictError && !isSaving;
 
   return (
     <div
@@ -152,27 +154,38 @@ export const StudySessionModal = ({
         </div>
 
         <form onSubmit={onSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-          {/* Subject */}
+          {/* Subject (Custom text input entered by student + quick suggestions) */}
           <div>
-            <label
-              style={{
-                display: 'block',
-                fontSize: '12px',
-                fontWeight: '800',
-                color: 'var(--text-primary)',
-                marginBottom: '5px',
-              }}
-            >
-              {isAr ? 'المادة الدراسية' : 'Subject'} *
-            </label>
-            <select
-              value={formState.subject}
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '5px' }}>
+              <label
+                style={{
+                  display: 'block',
+                  fontSize: '12px',
+                  fontWeight: '800',
+                  color: 'var(--text-primary)',
+                }}
+              >
+                {isAr ? 'المادة الدراسية' : 'Subject'} *
+              </label>
+              <span style={{ fontSize: '10.5px', fontWeight: '700', color: 'var(--text-muted)' }}>
+                {trimmedSubject.length}/120
+              </span>
+            </div>
+
+            <input
+              type="text"
+              required
+              minLength={2}
+              maxLength={120}
+              list="study-session-subjects-list"
+              placeholder={isAr ? 'اكتب اسم المادة (مثال: أحياء، فيزياء، كيمياء، لغة عربية...)' : 'Type subject name...'}
+              value={formState.subject || ''}
               onChange={(e) => onChange({ ...formState, subject: e.target.value })}
               style={{
                 width: '100%',
                 padding: '9px 12px',
                 borderRadius: '10px',
-                border: '1px solid var(--border-subtle)',
+                border: subjectTooShort ? '1px solid #DC2626' : '1px solid var(--border-subtle)',
                 backgroundColor: 'var(--bg-subtle)',
                 color: 'var(--text-primary)',
                 fontSize: '13px',
@@ -180,13 +193,51 @@ export const StudySessionModal = ({
                 outline: 'none',
                 fontFamily: 'inherit',
               }}
-            >
+            />
+
+            <datalist id="study-session-subjects-list">
               {subjectOptions.map((subj) => (
-                <option key={subj} value={subj}>
-                  {subj}
-                </option>
+                <option key={subj} value={subj} />
               ))}
-            </select>
+            </datalist>
+
+            {subjectTooShort && (
+              <span style={{ fontSize: '11px', color: '#DC2626', fontWeight: '700', display: 'block', marginTop: '4px' }}>
+                {isAr ? 'اسم المادة يجب ألا يقل عن حرفين.' : 'Subject must be at least 2 characters.'}
+              </span>
+            )}
+
+            {/* Quick Suggestions Chips */}
+            {subjectOptions.length > 0 && (
+              <div style={{ marginTop: '7px', display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+                <span style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: '600' }}>
+                  {isAr ? 'اقتراحات سريعة:' : 'Quick pick:'}
+                </span>
+                {subjectOptions.slice(0, 6).map((subj) => {
+                  const isSelected = trimmedSubject === subj.trim();
+                  return (
+                    <button
+                      key={subj}
+                      type="button"
+                      onClick={() => onChange({ ...formState, subject: subj })}
+                      style={{
+                        padding: '3px 8px',
+                        borderRadius: '6px',
+                        border: isSelected ? '1px solid var(--primary)' : '1px solid var(--border-subtle)',
+                        backgroundColor: isSelected ? 'rgba(21, 136, 199, 0.12)' : 'var(--bg-surface)',
+                        color: isSelected ? 'var(--primary)' : 'var(--text-secondary)',
+                        fontSize: '11px',
+                        fontWeight: isSelected ? '800' : '600',
+                        cursor: 'pointer',
+                        transition: 'all 0.15s ease',
+                      }}
+                    >
+                      {subj}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
           </div>
 
           {/* Title / Goal */}

@@ -56,6 +56,70 @@ export const LeaguePrizesTab = ({ prizes = [], durationLabelAr = '', lang = 'ar'
               <span style={{ fontSize: '13px', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
                 {isAr ? prize.titleAr : prize.titleEn}
               </span>
+
+              {/* Reward Highlights */}
+              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap', marginTop: '4px' }}>
+                {prize.featuredInSlider && (
+                  <span
+                    style={{
+                      fontSize: '11px',
+                      fontWeight: '800',
+                      padding: '2px 8px',
+                      borderRadius: '6px',
+                      backgroundColor: 'rgba(245, 158, 11, 0.15)',
+                      color: '#B45309',
+                      border: '1px solid rgba(245, 158, 11, 0.3)',
+                    }}
+                  >
+                    ⭐ {isAr ? 'في سلايدر الصفحة الرئيسية' : 'Featured in Homepage Slider'}
+                  </span>
+                )}
+                {prize.planAward && (
+                  <span
+                    style={{
+                      fontSize: '11px',
+                      fontWeight: '800',
+                      padding: '2px 8px',
+                      borderRadius: '6px',
+                      backgroundColor: 'rgba(59, 130, 246, 0.12)',
+                      color: '#2563EB',
+                      border: '1px solid rgba(59, 130, 246, 0.3)',
+                    }}
+                  >
+                    🚀 {isAr ? `باقة المتفوقين ${prize.planAward === 'pro' ? 'برو (PRO)' : 'بلس (PLUS)'}` : `${prize.planAward.toUpperCase()} Plan`}
+                  </span>
+                )}
+                {prize.hasCertificate && (
+                  <span
+                    style={{
+                      fontSize: '11px',
+                      fontWeight: '800',
+                      padding: '2px 8px',
+                      borderRadius: '6px',
+                      backgroundColor: 'rgba(16, 185, 129, 0.12)',
+                      color: '#059669',
+                      border: '1px solid rgba(16, 185, 129, 0.3)',
+                    }}
+                  >
+                    🎓 {isAr ? 'شهادة تفوق معتمدة' : 'Verified Certificate'}
+                  </span>
+                )}
+                {prize.pointsBonus > 0 && (
+                  <span
+                    style={{
+                      fontSize: '11px',
+                      fontWeight: '900',
+                      padding: '2px 8px',
+                      borderRadius: '6px',
+                      backgroundColor: 'rgba(217, 119, 6, 0.12)',
+                      color: '#D97706',
+                      border: '1px solid rgba(217, 119, 6, 0.3)',
+                    }}
+                  >
+                    +{prize.pointsBonus} {isAr ? 'نقطة في الإنجازات' : 'Achievement XP'}
+                  </span>
+                )}
+              </div>
             </div>
 
             <span

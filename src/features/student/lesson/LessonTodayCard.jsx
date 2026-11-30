@@ -15,13 +15,6 @@ export const LessonTodayCard = ({
   className = '',
 }) => {
   const isAr = lang === 'ar';
-  const donutProgressVal = isCompleted
-    ? 100
-    : Math.min(100, Math.max(0, Math.round(Number(progress) || 0)));
-  const donutRadius = 36;
-  const donutCircumference = 2 * Math.PI * donutRadius;
-  const donutDashoffset =
-    donutCircumference - (donutProgressVal / 100) * donutCircumference;
 
   const lectureTimeLabel =
     formatDurationDisplay(durationFmt, durationSec, lang) ||
@@ -55,6 +48,18 @@ export const LessonTodayCard = ({
   ];
 
   const checkedCount = milestones.filter((m) => Boolean(lessonChecklist[m.key])).length;
+  const checklistPct = Math.round((checkedCount / milestones.length) * 100);
+  const videoPct = Math.min(100, Math.max(0, Math.round(Number(progress) || 0)));
+
+  // Gauge reflects comprehensive lesson achievement (checklist tasks + video progress)
+  const donutProgressVal = isCompleted
+    ? 100
+    : Math.max(checklistPct, videoPct);
+
+  const donutRadius = 36;
+  const donutCircumference = 2 * Math.PI * donutRadius;
+  const donutDashoffset =
+    donutCircumference - (donutProgressVal / 100) * donutCircumference;
 
   return (
     <div className={`lv-today-card ${className}`}>

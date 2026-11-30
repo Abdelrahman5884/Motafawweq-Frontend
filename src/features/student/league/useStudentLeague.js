@@ -252,6 +252,36 @@ export const useStudentLeague = (lang = 'ar') => {
     }
   }, [selectedLeagueId, fetchBoardForLeague, isAr]);
 
+  // Live polling: automatically keep leaderboard updated in real-time (like notifications)
+  useEffect(() => {
+    if (!selectedLeagueId) return undefined;
+
+    const silentPoll = async () => {
+      if (document.hidden) return;
+      try {
+        const res = await studentApi.gamification.leaderboard(selectedLeagueId);
+        const mapped = mapLeagueDetail(res?.data || {});
+        fetchedCacheRef.current[selectedLeagueId] = mapped;
+        setActiveDetail(mapped);
+      } catch {
+        // silent background poll
+      }
+    };
+
+    const intervalId = setInterval(silentPoll, 10000);
+    const onVisChange = () => {
+      if (!document.hidden) {
+        silentPoll();
+      }
+    };
+    document.addEventListener('visibilitychange', onVisChange);
+
+    return () => {
+      clearInterval(intervalId);
+      document.removeEventListener('visibilitychange', onVisChange);
+    };
+  }, [selectedLeagueId]);
+
   const activeSummary = useMemo(
     () => leaguesList.find((l) => l.id === selectedLeagueId) || null,
     [leaguesList, selectedLeagueId]
