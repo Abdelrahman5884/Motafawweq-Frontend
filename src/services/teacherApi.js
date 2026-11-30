@@ -4,7 +4,7 @@
  * Strictly aligned with routes/api.php and backend controllers.
  */
 
-import { apiGet, apiPost, apiPut, apiPatch, apiDelete, tokenStorage } from './api';
+import { apiGet, apiPost, apiPut, apiPatch, apiDelete, tokenStorage, TUNNEL_HEADERS } from './api';
 import { API_BASE_URL } from '../constants';
 import storageService from './storageService';
 
@@ -508,6 +508,7 @@ function uploadFormDataWithProgress(path, formData, { onProgress = null, fallbac
     const xhr = new XMLHttpRequest();
     xhr.open('POST', `${API_BASE_URL}${path}`, true);
     xhr.setRequestHeader('Accept', 'application/json');
+    Object.entries(TUNNEL_HEADERS).forEach(([key, value]) => xhr.setRequestHeader(key, value));
     if (token) {
       xhr.setRequestHeader('Authorization', `Bearer ${token}`);
     }

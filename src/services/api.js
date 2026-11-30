@@ -6,6 +6,12 @@
 
 import { API_BASE_URL, STORAGE_KEYS } from '../constants';
 
+/**
+ * Bypasses the ngrok free-tier browser interstitial so API calls tunnelled through ngrok
+ * return JSON instead of the HTML warning page. Harmless for localhost / other backends.
+ */
+export const TUNNEL_HEADERS = Object.freeze({ 'ngrok-skip-browser-warning': 'true' });
+
 // ─── Structured API Error ──────────────────────────────────────────────────────
 
 export class ApiError extends Error {
@@ -143,6 +149,7 @@ async function refreshTokenPair() {
         'Accept': 'application/json',
         'Accept-Language': lang,
         'X-Locale': lang,
+        ...TUNNEL_HEADERS,
         'Authorization': `Bearer ${refreshToken}`,
       },
     });
@@ -187,6 +194,7 @@ export async function apiRequest(path, { method = 'GET', body, headers: extraHea
       'Accept': 'application/json',
       'Accept-Language': lang,
       'X-Locale': lang,
+      ...TUNNEL_HEADERS,
       ...extraHeaders,
     };
     if (bearer) {
