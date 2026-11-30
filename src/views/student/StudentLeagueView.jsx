@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   ClipboardList,
   HelpCircle,
@@ -13,6 +13,7 @@ import {
 import { useLanguage } from '../../context/LanguageContext';
 import { useSetBreadcrumbs } from '../../context/BreadcrumbContext';
 import { SPage } from '../../components/student/ui';
+import { Pagination } from '../../components/common';
 import '../../features/student/league/league.css';
 import {
   LeagueHeroBanner,
@@ -28,6 +29,16 @@ export const StudentLeagueView = () => {
   const { lang, isRtl } = useLanguage();
   const isAr = lang === 'ar';
   const lg = useStudentLeague(lang);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+
+  const totalStudents = lg.filteredStudents.length;
+  const totalPages = Math.max(1, Math.ceil(totalStudents / pageSize));
+  const safePage = Math.min(currentPage, totalPages);
+  const paginatedStudents = useMemo(() => {
+    const start = (safePage - 1) * pageSize;
+    return lg.filteredStudents.slice(start, start + pageSize);
+  }, [lg.filteredStudents, safePage, pageSize]);
 
   const breadcrumbs = useMemo(
     () => [
@@ -85,33 +96,6 @@ export const StudentLeagueView = () => {
                 ? 'نظام النقاط الرسمي: الصواب والخطأ (+1)، الاختياري (+3)، المقالي (+5)، تقفيل الامتحان (+3)، والاستريك اليومي (+3/يوم)'
                 : 'Official points: True/False (+1), MCQ (+3), Essay (+5), Full Mark (+3 bonus), and Daily Streak (+3/day)'}
             </p>
-          </div>
-
-          <div
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '8px',
-              padding: '7px 14px',
-              borderRadius: '999px',
-              backgroundColor: 'rgba(16, 185, 129, 0.1)',
-              border: '1px solid rgba(16, 185, 129, 0.25)',
-              color: '#059669',
-              fontSize: '12.5px',
-              fontWeight: '800',
-            }}
-          >
-            <span
-              style={{
-                width: '8px',
-                height: '8px',
-                borderRadius: '50%',
-                backgroundColor: '#10B981',
-                boxShadow: '0 0 0 3px rgba(16, 185, 129, 0.25)',
-                display: 'inline-block',
-              }}
-            />
-            <span>{isAr ? 'ترتيب حي ومباشر' : 'Live Leaderboard'}</span>
           </div>
         </div>
 
@@ -171,7 +155,10 @@ export const StudentLeagueView = () => {
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
             <button
               type="button"
-              onClick={() => lg.handleCategorySwitch('general')}
+              onClick={() => {
+                lg.handleCategorySwitch('general');
+                setCurrentPage(1);
+              }}
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
@@ -206,7 +193,10 @@ export const StudentLeagueView = () => {
 
             <button
               type="button"
-              onClick={() => lg.handleCategorySwitch('teachers')}
+              onClick={() => {
+                lg.handleCategorySwitch('teachers');
+                setCurrentPage(1);
+              }}
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
@@ -254,7 +244,10 @@ export const StudentLeagueView = () => {
                     <button
                       key={item.id}
                       type="button"
-                      onClick={() => lg.handleSelectLeague(item.id)}
+                      onClick={() => {
+                        lg.handleSelectLeague(item.id);
+                        setCurrentPage(1);
+                      }}
                       style={{
                         display: 'inline-flex',
                         alignItems: 'center',
@@ -405,7 +398,10 @@ export const StudentLeagueView = () => {
                   <input
                     type="text"
                     value={lg.searchQuery}
-                    onChange={(e) => lg.setSearchQuery(e.target.value)}
+                    onChange={(e) => {
+                      lg.setSearchQuery(e.target.value);
+                      setCurrentPage(1);
+                    }}
                     placeholder={isAr ? 'بحث باسم الطالب أو المجموعة...' : 'Search student or group...'}
                     style={{
                       width: '100%',
@@ -425,7 +421,10 @@ export const StudentLeagueView = () => {
                   {lg.searchQuery && (
                     <button
                       type="button"
-                      onClick={() => lg.setSearchQuery('')}
+                      onClick={() => {
+                        lg.setSearchQuery('');
+                        setCurrentPage(1);
+                      }}
                       aria-label={isAr ? 'مسح البحث' : 'Clear search'}
                       style={{
                         position: 'absolute',
@@ -463,7 +462,10 @@ export const StudentLeagueView = () => {
                     <button
                       key={tier.id}
                       type="button"
-                      onClick={() => lg.setSelectedTier(tier.id)}
+                      onClick={() => {
+                        lg.setSelectedTier(tier.id);
+                        setCurrentPage(1);
+                      }}
                       style={{
                         display: 'inline-flex',
                         alignItems: 'center',
@@ -520,13 +522,28 @@ export const StudentLeagueView = () => {
                   </div>
                 </div>
               ) : (
-                <LeagueLeaderboardTable
-                  students={lg.filteredStudents}
-                  totalInLeague={lg.leaderboard.length}
-                  lang={lang}
-                  isRtl={isRtl}
-                  onSelectStudent={lg.setSelectedStudent}
-                />
+                <>
+                  <LeagueLeaderboardTable
+                    students={paginatedStudents}
+                    totalInLeague={lg.leaderboard.length}
+                    lang={lang}
+                    isRtl={isRtl}
+                    onSelectStudent={lg.setSelectedStudent}
+                  />
+                  <Pagination
+                    currentPage={safePage}
+                    totalItems={totalStudents}
+                    pageSize={pageSize}
+                    pageSizeOptions={[10, 20, 30, 50]}
+                    onPageChange={setCurrentPage}
+                    onPageSizeChange={(size) => {
+                      setPageSize(size);
+                      setCurrentPage(1);
+                    }}
+                    lang={lang}
+                    style={{ marginTop: '4px' }}
+                  />
+                </>
               )
             )}
 

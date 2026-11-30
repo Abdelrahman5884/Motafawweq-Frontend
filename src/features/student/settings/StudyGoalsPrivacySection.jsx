@@ -1,5 +1,5 @@
-import React from 'react';
-import { Trophy, Eye, EyeOff, Target, Award } from 'lucide-react';
+import React, { useEffect, useRef } from 'react';
+import { Trophy, Eye, EyeOff, Target, Award, CheckCircle2, AlertCircle } from 'lucide-react';
 import { SCard, SSection, SBadge } from '../../../components/student/ui';
 import { Avatar } from '../../../components/common/Avatar';
 import {
@@ -13,10 +13,47 @@ export const StudyGoalsPrivacySection = ({
   formData,
   handleSelectChange,
   handleChange,
+  onSyncPrivacy,
+  privacySyncState = 'idle',
   lang,
   isRtl,
 }) => {
   const isAr = lang === 'ar';
+  const nicknameTimerRef = useRef(null);
+
+  useEffect(
+    () => () => {
+      if (nicknameTimerRef.current) clearTimeout(nicknameTimerRef.current);
+    },
+    []
+  );
+
+  const updatePrivacy = (patch) => {
+    if (onSyncPrivacy) {
+      onSyncPrivacy(patch);
+      return;
+    }
+    Object.entries(patch).forEach(([key, val]) => handleSelectChange(key, val));
+  };
+
+  const handleNicknameChange = (e) => {
+    handleChange(e);
+    if (!onSyncPrivacy) return;
+    const nextValue = e.target.value;
+    if (nicknameTimerRef.current) clearTimeout(nicknameTimerRef.current);
+    nicknameTimerRef.current = setTimeout(() => {
+      onSyncPrivacy({ nickname: nextValue });
+    }, 550);
+  };
+
+  const handleNicknameBlur = (e) => {
+    if (!onSyncPrivacy) return;
+    if (nicknameTimerRef.current) {
+      clearTimeout(nicknameTimerRef.current);
+      nicknameTimerRef.current = null;
+    }
+    onSyncPrivacy({ nickname: e.target.value });
+  };
 
   const displayModes = [
     {
@@ -226,7 +263,7 @@ export const StudyGoalsPrivacySection = ({
                 role="switch"
                 aria-checked={Boolean(formData.showOnLeaderboard)}
                 aria-label={isAr ? 'الظهور في لوحة المتصدرين' : 'Show on leaderboard'}
-                onClick={() => handleSelectChange('showOnLeaderboard', !formData.showOnLeaderboard)}
+                onClick={() => updatePrivacy({ showOnLeaderboard: !formData.showOnLeaderboard })}
                 style={{
                   position: 'relative',
                   width: '46px',
@@ -272,7 +309,7 @@ export const StudyGoalsPrivacySection = ({
                         <button
                           key={mode.id}
                           type="button"
-                          onClick={() => handleSelectChange('displayNameMode', mode.id)}
+                          onClick={() => updatePrivacy({ displayNameMode: mode.id })}
                           style={{
                             padding: '12px 14px',
                             borderRadius: 'var(--radius-md)',
@@ -305,7 +342,8 @@ export const StudyGoalsPrivacySection = ({
                       type="text"
                       name="nickname"
                       value={formData.nickname}
-                      onChange={handleChange}
+                      onChange={handleNicknameChange}
+                      onBlur={handleNicknameBlur}
                       maxLength={60}
                       placeholder={isAr ? 'مثال: د. عمر' : 'e.g. Dr. Omar'}
                       style={{
@@ -356,16 +394,38 @@ export const StudyGoalsPrivacySection = ({
                     <Eye size={12} />
                     <span>{isAr ? 'معاينة ظهورك لزملائك في لوحة المتصدرين:' : 'Live preview for classmates on leaderboard:'}</span>
                   </div>
-                  <div style={{ fontSize: '13.5px', fontWeight: '800', color: 'var(--text-primary)', marginTop: '2px' }}>
+                  <div
+                    dir="auto"
+                    style={{ fontSize: '13.5px', fontWeight: '800', color: 'var(--text-primary)', marginTop: '2px' }}
+                  >
                     {previewName}
                   </div>
                 </div>
               </div>
-              <SBadge variant={formData.showOnLeaderboard ? 'success' : 'default'} size="xs">
-                {formData.showOnLeaderboard
-                  ? (isAr ? 'ظاهر في الدوري' : 'Visible')
-                  : (isAr ? 'وضع الخصوصية' : 'Private Mode')}
-              </SBadge>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                {privacySyncState === 'saving' && (
+                  <SBadge variant="info" size="xs">
+                    {isAr ? 'جاري الحفظ...' : 'Saving...'}
+                  </SBadge>
+                )}
+                {privacySyncState === 'saved' && (
+                  <SBadge variant="success" size="xs">
+                    <CheckCircle2 size={11} />
+                    <span>{isAr ? 'تم الحفظ في الدوري' : 'Saved'}</span>
+                  </SBadge>
+                )}
+                {privacySyncState === 'error' && (
+                  <SBadge variant="danger" size="xs">
+                    <AlertCircle size={11} />
+                    <span>{isAr ? 'تعذر الحفظ التلقائي' : 'Auto-save failed'}</span>
+                  </SBadge>
+                )}
+                <SBadge variant={formData.showOnLeaderboard ? 'success' : 'default'} size="xs">
+                  {formData.showOnLeaderboard
+                    ? (isAr ? 'ظاهر في الدوري' : 'Visible')
+                    : (isAr ? 'وضع الخصوصية' : 'Private Mode')}
+                </SBadge>
+              </div>
             </div>
           </div>
         </SSection>

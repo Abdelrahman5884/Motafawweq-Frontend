@@ -26,11 +26,13 @@ import {
   KeyRound,
   X,
   Mail,
-  Loader2
+  Loader2,
+  Users
 } from 'lucide-react';
 import { ClassQrModal } from '../../features/teacher/classes/ClassQrModal';
 import { StudentWeeklySchedule } from '../../features/student/schedule';
 import { StudentCenterQrPassModal } from '../../components/student/StudentCenterQrPassModal';
+import { StudentGroupMembersModal } from '../../components/student/StudentGroupMembersModal';
 
 export const StudentGroupsView = ({ defaultTab }) => {
   const navigate = useNavigate();
@@ -85,6 +87,7 @@ export const StudentGroupsView = ({ defaultTab }) => {
   const [copiedGroupId, setCopiedGroupId] = useState('');
 
   const [selectedGroupForQr, setSelectedGroupForQr] = useState(null);
+  const [selectedGroupForMembers, setSelectedGroupForMembers] = useState(null);
   const [isCenterQrPassOpen, setIsCenterQrPassOpen] = useState(false);
   const [passInitialGroupId, setPassInitialGroupId] = useState('all');
 
@@ -1035,7 +1038,34 @@ export const StudentGroupsView = ({ defaultTab }) => {
                           </span>
                         </span>
 
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+                          {g.isEnrolled && (
+                            <button
+                              type="button"
+                              onClick={() => setSelectedGroupForMembers(g)}
+                              title={isAr ? 'فتح المجموعة وعرض الطلاب المسجلين بها' : 'Open group & view classmates'}
+                              style={{
+                                border: '1px solid rgba(16, 185, 129, 0.28)',
+                                background: 'rgba(16, 185, 129, 0.08)',
+                                borderRadius: '8px',
+                                padding: '5px 9px',
+                                cursor: 'pointer',
+                                color: '#059669',
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                gap: '4px',
+                                fontSize: '11px',
+                                fontWeight: '800'
+                              }}
+                            >
+                              <Users size={13} />
+                              <span>
+                                {isAr ? 'الطلاب' : 'Members'}
+                                {Number(g.enrolledCount || 0) > 0 ? ` (${g.enrolledCount})` : ''}
+                              </span>
+                            </button>
+                          )}
+
                           {g.isEnrolled && (
                             <button
                               type="button"
@@ -1083,13 +1113,18 @@ export const StudentGroupsView = ({ defaultTab }) => {
                         </div>
                       </div>
 
-                      <h3 style={{
-                        fontSize: '16.5px',
-                        fontWeight: '900',
-                        color: 'var(--text-primary)',
-                        margin: '0 0 8px 0',
-                        lineHeight: 1.35
-                      }}>
+                      <h3
+                        onClick={() => g.isEnrolled && setSelectedGroupForMembers(g)}
+                        title={g.isEnrolled ? (isAr ? 'اضغط لعرض طلاب المجموعة' : 'Click to view group members') : undefined}
+                        style={{
+                          fontSize: '16.5px',
+                          fontWeight: '900',
+                          color: 'var(--text-primary)',
+                          margin: '0 0 8px 0',
+                          lineHeight: 1.35,
+                          cursor: g.isEnrolled ? 'pointer' : 'default'
+                        }}
+                      >
                         {isAr ? g.nameAr : (g.nameEn || g.nameAr)}
                       </h3>
 
@@ -1412,6 +1447,13 @@ export const StudentGroupsView = ({ defaultTab }) => {
           </div>
         </div>
       )}
+
+      {/* Group Members Modal */}
+      <StudentGroupMembersModal
+        group={selectedGroupForMembers}
+        lang={lang}
+        onClose={() => setSelectedGroupForMembers(null)}
+      />
 
       {/* QR Code Modal for Selected Group */}
       <ClassQrModal

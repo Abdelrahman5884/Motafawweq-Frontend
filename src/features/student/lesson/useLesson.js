@@ -881,8 +881,8 @@ export const useLesson = (lang) => {
         title: lang === 'ar' ? 'تأكيد إكمال الحصة' : 'Confirm Lesson Completion',
         message:
           lang === 'ar'
-            ? 'هل أنت متأكد من تحديد هذه الحصة كمكتملة؟ سيتم حفظ تقدمك ومنحك +25 XP عند الإتمام لأول مرة.'
-            : 'Mark this lesson as completed? You will earn +25 XP on first completion.',
+            ? 'هل أنت متأكد من تحديد هذه الحصة كمكتملة؟ سيتم حفظ تقدمك ومنحك +3 نقاط إنجازات (تُضاف لصفحة إنجازاتي) عند الإتمام لأول مرة.'
+            : 'Mark this lesson as completed? You will earn +3 Achievement Points on first completion.',
         confirmText: lang === 'ar' ? 'نعم، أتممت الحصة' : 'Yes, Complete',
         confirmColor: 'emerald',
         onConfirm: async () => {

@@ -130,8 +130,32 @@ export const useStudentCertificates = (lang = 'ar') => {
     };
 
     init();
+
+    // Live silent polling: keep issued certificates & eligibility synced in real time
+    const silentPoll = async () => {
+      if (!mounted || document.hidden) return;
+      try {
+        const res = await studentApi.gamification.certificatesWorkspace();
+        if (!mounted) return;
+        setWorkspace(res?.data || {});
+        setError(null);
+      } catch {
+        // silent background refresh
+      }
+    };
+
+    const intervalId = setInterval(silentPoll, 12000);
+    const onVisChange = () => {
+      if (!document.hidden) {
+        silentPoll();
+      }
+    };
+    document.addEventListener('visibilitychange', onVisChange);
+
     return () => {
       mounted = false;
+      clearInterval(intervalId);
+      document.removeEventListener('visibilitychange', onVisChange);
     };
   }, [isAr]);
 

@@ -143,11 +143,12 @@ export const LessonModals = ({
             <h3 className="lv-modal__title">{confirmDialog.title}</h3>
             <p className="lv-modal__desc">{confirmDialog.message}</p>
 
-            <div className="lv-modal__buttons lv-modal__buttons--row">
+            <div className="lv-modal__buttons lv-modal__buttons--row" style={{ display: 'flex', gap: '10px', width: '100%' }}>
               <button
                 type="button"
                 className={`lv-modal__action-btn lv-modal__action-btn--${confirmDialog.confirmColor}`}
                 onClick={handleConfirmAction}
+                style={{ flex: 1, whiteSpace: 'nowrap' }}
               >
                 {confirmDialog.confirmText}
               </button>
@@ -155,6 +156,7 @@ export const LessonModals = ({
                 type="button"
                 className="lv-modal__secondary"
                 onClick={() => setConfirmDialog((p) => ({ ...p, open: false }))}
+                style={{ flex: 1, whiteSpace: 'nowrap' }}
               >
                 {confirmDialog.cancelText}
               </button>
@@ -178,8 +180,8 @@ export const LessonModals = ({
             <div className="lv-modal__xp">
               {lastEarnedXp > 0
                 ? isAr
-                  ? `+${lastEarnedXp} XP مكتسبة`
-                  : `+${lastEarnedXp} XP Earned`
+                  ? `+${lastEarnedXp} نقاط إنجازات (إنجازاتي)`
+                  : `+${lastEarnedXp} Achievement Points`
                 : isAr
                   ? 'تم تحديث تقدمك بنجاح'
                   : 'Progress Updated'}

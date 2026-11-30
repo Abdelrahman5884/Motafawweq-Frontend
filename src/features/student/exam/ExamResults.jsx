@@ -22,7 +22,8 @@ export const ExamResults = ({
   const isPendingManualGrading =
     Boolean(result.isPendingManualGrading) || result.status === 'submitted';
   const totalQuestions = Number(result.totalQuestions || activeExam?.questionsCount || 0);
-  const xpAwarded = Number(result.xpAwarded || 0);
+  const leagueXpAwarded = Number(result.leagueXpAwarded ?? result.xpAwarded ?? 0);
+  const achievementXpAwarded = Number(result.achievementXpAwarded ?? 5);
 
   // Case 1: Results hidden by teacher OR awaiting manual grading of essay questions
   if (!showResults || isPendingManualGrading) {
@@ -135,15 +136,27 @@ export const ExamResults = ({
               </span>
             </>
           )}
-          {xpAwarded > 0 ? (
+          {achievementXpAwarded > 0 && (
             <>
               <span>•</span>
-              <span style={{ color: 'var(--primary)' }}>+{xpAwarded} XP ({isAr ? 'دوري المادة' : 'Subject League'})</span>
+              <span style={{ color: '#059669' }}>
+                +{achievementXpAwarded} {isAr ? 'نقاط إنجازات (إنجازاتي)' : 'Achievement Pts'}
+              </span>
+            </>
+          )}
+          {leagueXpAwarded > 0 ? (
+            <>
+              <span>•</span>
+              <span style={{ color: '#D97706' }}>
+                +{leagueXpAwarded} {isAr ? 'نقطة دوري (دوري المادة)' : 'Subject League Pts'}
+              </span>
             </>
           ) : (
             <>
               <span>•</span>
-              <span style={{ color: 'var(--text-muted)' }}>{isAr ? 'لا تحتسب نقاط (لا يوجد دوري نشط لهذه المادة)' : '0 XP (No Active Subject League)'}</span>
+              <span style={{ color: 'var(--text-muted)' }}>
+                {isAr ? '0 نقطة دوري (لا يوجد دوري نشط للمادة)' : '0 League Pts (No Active Subject League)'}
+              </span>
             </>
           )}
         </div>
@@ -324,14 +337,23 @@ export const ExamResults = ({
               </div>
             </div>
           )}
-          <div style={{ padding: '12px 14px', borderRadius: '14px', backgroundColor: xpAwarded > 0 ? 'rgba(245, 158, 11, 0.12)' : 'var(--bg-subtle)', textAlign: 'center' }}>
-            <div style={{ fontSize: '22px', fontWeight: '900', color: xpAwarded > 0 ? '#D97706' : 'var(--text-muted)' }}>
-              {xpAwarded > 0 ? `+${xpAwarded} XP` : '0 XP'}
+          <div style={{ padding: '12px 14px', borderRadius: '14px', backgroundColor: 'rgba(16, 185, 129, 0.1)', textAlign: 'center', border: '1px solid rgba(16, 185, 129, 0.25)' }}>
+            <div style={{ fontSize: '20px', fontWeight: '900', color: '#059669' }}>
+              +{achievementXpAwarded} {isAr ? 'نقاط' : 'Pts'}
             </div>
-            <div style={{ fontSize: '11.5px', fontWeight: '700', color: 'var(--text-secondary)' }}>
-              {xpAwarded > 0
-                ? (isAr ? 'نقاط خبرة مضافة لدوري المادة' : 'Subject League XP')
-                : (isAr ? 'لا يوجد دوري نشط لهذه المادة' : 'No Active Subject League')}
+            <div style={{ fontSize: '11.5px', fontWeight: '800', color: 'var(--text-secondary)' }}>
+              {isAr ? 'نقاط الإنجازات (إنجازاتي)' : 'Achievement Points'}
+            </div>
+          </div>
+
+          <div style={{ padding: '12px 14px', borderRadius: '14px', backgroundColor: leagueXpAwarded > 0 ? 'rgba(245, 158, 11, 0.12)' : 'var(--bg-subtle)', textAlign: 'center', border: `1px solid ${leagueXpAwarded > 0 ? 'rgba(245, 158, 11, 0.3)' : 'var(--border-subtle)'}` }}>
+            <div style={{ fontSize: '20px', fontWeight: '900', color: leagueXpAwarded > 0 ? '#D97706' : 'var(--text-muted)' }}>
+              {leagueXpAwarded > 0 ? `+${leagueXpAwarded}` : '0'} {isAr ? 'نقطة دوري' : 'League Pts'}
+            </div>
+            <div style={{ fontSize: '11.5px', fontWeight: '800', color: 'var(--text-secondary)' }}>
+              {leagueXpAwarded > 0
+                ? (isAr ? 'نقاط الدوري (دوري المادة)' : 'Subject League Points')
+                : (isAr ? 'نقاط الدوري (لا يوجد دوري للمادة)' : 'No Active Subject League')}
             </div>
           </div>
         </div>

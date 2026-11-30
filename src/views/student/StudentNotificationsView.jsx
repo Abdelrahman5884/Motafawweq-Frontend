@@ -27,26 +27,10 @@ import {
   groupNotificationsByDate,
 } from '../../constants/studentNotificationsMeta';
 import { SPage, SButton, SSkeleton } from '../../components/student/ui';
+import { Pagination } from '../../components/common';
 import './StudentNotificationsView.css';
 
-const PER_PAGE = 10;
-
-function buildPageNumbers(current, last) {
-  if (last <= 7) {
-    return Array.from({ length: last }, (_, idx) => idx + 1);
-  }
-  const pages = [1];
-  const start = Math.max(2, current - 1);
-  const end = Math.min(last - 1, current + 1);
-
-  if (start > 2) pages.push('ellipsis-start');
-  for (let p = start; p <= end; p += 1) {
-    pages.push(p);
-  }
-  if (end < last - 1) pages.push('ellipsis-end');
-  pages.push(last);
-  return pages;
-}
+const DEFAULT_PER_PAGE = 10;
 
 export const StudentNotificationsView = () => {
   const navigate = useNavigate();
@@ -68,6 +52,7 @@ export const StudentNotificationsView = () => {
   const [activeCategory, setActiveCategory] = useState('all');
   const [unreadOnly, setUnreadOnly] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
+  const [perPage, setPerPage] = useState(DEFAULT_PER_PAGE);
   const [dropdownOpen, setDropdownOpen] = useState(false);
 
   const [items, setItems] = useState([]);
@@ -76,7 +61,7 @@ export const StudentNotificationsView = () => {
   const [pagination, setPagination] = useState({
     currentPage: 1,
     lastPage: 1,
-    perPage: PER_PAGE,
+    perPage: DEFAULT_PER_PAGE,
     total: 0,
     hasMore: false,
   });
@@ -127,7 +112,7 @@ export const StudentNotificationsView = () => {
         category: activeCategory,
         unreadOnly,
         page: currentPage,
-        perPage: PER_PAGE,
+        perPage,
       })
       .then((res) => {
         if (cancelled || seq !== reqSeqRef.current) return;
@@ -298,14 +283,6 @@ export const StudentNotificationsView = () => {
   const activeCatMeta = CATEGORY_MAP[activeCategory] || CATEGORY_MAP.all;
   const ActiveCatIcon = activeCatMeta.icon;
   const hasReadItems = items.some((item) => item.isRead);
-
-  const pageNumbers = useMemo(
-    () => buildPageNumbers(pagination.currentPage || 1, pagination.lastPage || 1),
-    [pagination.currentPage, pagination.lastPage]
-  );
-
-  const rangeStart = pagination.total === 0 ? 0 : (pagination.currentPage - 1) * (pagination.perPage || PER_PAGE) + 1;
-  const rangeEnd = Math.min(pagination.total, rangeStart + items.length - 1);
 
   return (
     <SPage maxWidth={960}>
@@ -694,61 +671,21 @@ export const StudentNotificationsView = () => {
               ))}
             </div>
 
-            {/* Numbered Pagination Footer */}
-            {pagination.total > 0 && (
-              <nav
-                className="sn-pagination"
-                aria-label={isAr ? 'التنقل بين صفحات الإشعارات' : 'Notifications pagination'}
-              >
-                <span className="sn-page-info">
-                  {isAr
-                    ? `عرض ${rangeStart} – ${rangeEnd} من أصل ${pagination.total} إشعار`
-                    : `Showing ${rangeStart}–${rangeEnd} of ${pagination.total} notifications`}
-                </span>
-
-                {pagination.lastPage > 1 && (
-                  <div className="sn-page-controls">
-                    <button
-                      type="button"
-                      className="sn-page-nav"
-                      disabled={pagination.currentPage <= 1}
-                      onClick={() => handleGoToPage(pagination.currentPage - 1)}
-                    >
-                      {isRtl ? <ChevronRight size={15} /> : <ChevronLeft size={15} />}
-                      <span>{isAr ? 'السابق' : 'Previous'}</span>
-                    </button>
-
-                    {pageNumbers.map((entry) =>
-                      typeof entry === 'string' ? (
-                        <span key={entry} className="sn-page-ellipsis" aria-hidden="true">
-                          ...
-                        </span>
-                      ) : (
-                        <button
-                          key={entry}
-                          type="button"
-                          className={`sn-page-num ${entry === pagination.currentPage ? 'active' : ''}`}
-                          aria-current={entry === pagination.currentPage ? 'page' : undefined}
-                          onClick={() => handleGoToPage(entry)}
-                        >
-                          {entry}
-                        </button>
-                      )
-                    )}
-
-                    <button
-                      type="button"
-                      className="sn-page-nav"
-                      disabled={pagination.currentPage >= pagination.lastPage}
-                      onClick={() => handleGoToPage(pagination.currentPage + 1)}
-                    >
-                      <span>{isAr ? 'التالي' : 'Next'}</span>
-                      {isRtl ? <ChevronLeft size={15} /> : <ChevronRight size={15} />}
-                    </button>
-                  </div>
-                )}
-              </nav>
-            )}
+            {/* Canonical System-Wide Pagination */}
+            <Pagination
+              currentPage={pagination.currentPage || currentPage}
+              totalItems={pagination.total || 0}
+              pageSize={perPage}
+              pageSizeOptions={[10, 20, 30, 50]}
+              onPageChange={handleGoToPage}
+              onPageSizeChange={(size) => {
+                setPerPage(size);
+                setCurrentPage(1);
+                setLoading(true);
+              }}
+              lang={lang}
+              style={{ marginTop: '14px' }}
+            />
           </>
         )}
       </div>

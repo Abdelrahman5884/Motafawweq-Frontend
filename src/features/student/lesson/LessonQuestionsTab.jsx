@@ -1,25 +1,21 @@
-import React, { useMemo } from 'react';
+import React, { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Star,
-  ClipboardCheck,
-  Clock,
-  ArrowLeft,
-  ArrowRight,
-  CheckCircle2,
   HelpCircle,
   Play,
   RotateCcw,
   Award,
-  BookOpen
+  BookOpen,
+  Eye,
 } from 'lucide-react';
 import { useAuth } from '../../../context/AuthContext';
+import { QuizAttemptReviewModal } from '../../../components/student/QuizAttemptReviewModal';
 
 export const LessonQuestionsTab = ({
   lessonId = '',
   lessonTitleAr = '',
   hasTranscript = false,
-  relatedExams = [],
   questions = [],
   savedQ = {},
   handleSaveQuestionClick,
@@ -31,6 +27,7 @@ export const LessonQuestionsTab = ({
   const isAr = lang === 'ar';
   const { currentUser } = useAuth();
   const userScope = currentUser?.id ? String(currentUser.id) : 'guest';
+  const [reviewAttempt, setReviewAttempt] = useState(null);
 
   // Read previous interactive quiz attempts saved for this lesson
   const lessonQuizHistory = useMemo(() => {
@@ -109,7 +106,6 @@ export const LessonQuestionsTab = ({
               cursor: 'pointer',
               whiteSpace: 'nowrap',
               boxShadow: '0 4px 12px rgba(2, 132, 199, 0.22)',
-              transition: 'transform 0.15s ease',
             }}
           >
             <Play size={14} fill="currentColor" />
@@ -118,7 +114,7 @@ export const LessonQuestionsTab = ({
         </div>
       )}
 
-      {/* 2. Previous Quiz Attempts in this lesson */}
+      {/* 2. Previous Quiz Attempts in this lesson (with Review modal) */}
       {lessonQuizHistory.length > 0 && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
           <div
@@ -132,11 +128,15 @@ export const LessonQuestionsTab = ({
             }}
           >
             <Award size={16} color="var(--primary)" />
-            <span>{isAr ? 'نتائج كويزاتك السابقة في هذه الحصة' : 'Previous Quiz Results for this Lesson'}</span>
+            <span>
+              {isAr
+                ? `سجل نتائج كويزاتك في هذه الحصة (${lessonQuizHistory.length})`
+                : `Previous Quiz Results for this Lesson (${lessonQuizHistory.length})`}
+            </span>
           </div>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-            {lessonQuizHistory.slice(0, 4).map((att, idx) => {
+            {lessonQuizHistory.map((att, idx) => {
               const pct = Number(att.scorePercent || 0);
               const isHigh = pct >= 85;
               const isPassed = pct >= 60;
@@ -144,8 +144,8 @@ export const LessonQuestionsTab = ({
               const badgeBg = isHigh
                 ? 'rgba(5, 150, 105, 0.1)'
                 : isPassed
-                ? 'rgba(2, 132, 199, 0.1)'
-                : 'rgba(217, 119, 6, 0.1)';
+                  ? 'rgba(2, 132, 199, 0.1)'
+                  : 'rgba(217, 119, 6, 0.1)';
 
               return (
                 <div
@@ -190,10 +190,10 @@ export const LessonQuestionsTab = ({
                           }}
                         >
                           {isHigh
-                            ? (isAr ? '• أداء ممتاز' : '• Excellent')
+                            ? isAr ? '• أداء ممتاز' : '• Excellent'
                             : isPassed
-                            ? (isAr ? '• اجتياز جيد' : '• Passed')
-                            : (isAr ? '• يحتاج مراجعة' : '• Needs Revision')}
+                              ? isAr ? '• اجتياز جيد' : '• Passed'
+                              : isAr ? '• يحتاج مراجعة' : '• Needs Revision'}
                         </span>
                       </div>
                       {att.dateStr && (
@@ -204,154 +204,49 @@ export const LessonQuestionsTab = ({
                     </div>
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={() => navigate(`/student/quiz?lesson=${encodeURIComponent(lessonId)}&autostart=1`)}
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '5px',
-                      padding: '6px 12px',
-                      borderRadius: '8px',
-                      border: '1px solid var(--border-subtle)',
-                      backgroundColor: 'var(--bg-subtle)',
-                      color: 'var(--text-primary)',
-                      fontSize: '11.5px',
-                      fontWeight: '800',
-                      cursor: 'pointer',
-                    }}
-                  >
-                    <RotateCcw size={12} />
-                    <span>{isAr ? 'إعادة المحاولة' : 'Retake'}</span>
-                  </button>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      )}
-
-      {/* 3. Linked Course Exams / Quizzes */}
-      {relatedExams.length > 0 && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '7px',
-              fontSize: '13px',
-              fontWeight: '900',
-              color: 'var(--text-primary)',
-            }}
-          >
-            <ClipboardCheck size={16} color="var(--primary)" />
-            <span>{isAr ? 'اختبارات وتدريبات المقرر المرتبطة' : 'Linked Course Exams & Tests'}</span>
-          </div>
-
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))',
-              gap: '12px',
-            }}
-          >
-            {relatedExams.map((exam) => {
-              const isGraded = exam.submissionStatus === 'graded';
-              return (
-                <div
-                  key={exam.id}
-                  style={{
-                    backgroundColor: 'var(--bg-surface)',
-                    border: '1px solid var(--border-subtle)',
-                    borderRadius: '14px',
-                    padding: '14px 16px',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    gap: '12px',
-                    minWidth: 0,
-                    boxShadow: 'var(--shadow-xs)',
-                  }}
-                >
-                  <div style={{ minWidth: 0, flex: 1 }}>
-                    <div
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '7px', flexWrap: 'wrap' }}>
+                    <button
+                      type="button"
+                      onClick={() => setReviewAttempt(att)}
                       style={{
-                        fontSize: '13.5px',
-                        fontWeight: '900',
-                        color: 'var(--text-primary)',
-                        overflowWrap: 'anywhere',
-                      }}
-                    >
-                      {exam.titleAr}
-                    </div>
-                    <div
-                      style={{
-                        display: 'flex',
+                        display: 'inline-flex',
                         alignItems: 'center',
-                        gap: '10px',
-                        flexWrap: 'wrap',
-                        marginTop: '5px',
+                        gap: '5px',
+                        padding: '6px 12px',
+                        borderRadius: '8px',
+                        border: '1px solid rgba(2, 132, 199, 0.28)',
+                        backgroundColor: 'var(--primary-surface)',
+                        color: 'var(--primary)',
                         fontSize: '11.5px',
-                        color: 'var(--text-secondary)',
+                        fontWeight: '800',
+                        cursor: 'pointer',
                       }}
                     >
-                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                        <Clock size={12} color="var(--primary)" />
-                        {exam.durationMinutes} {isAr ? 'دقيقة' : 'min'}
-                      </span>
-                      <span>
-                        {exam.questionsCount} {isAr ? 'أسئلة' : 'Q'}
-                      </span>
-                      {isGraded && exam.percentage !== null && (
-                        <span
-                          style={{
-                            display: 'inline-flex',
-                            alignItems: 'center',
-                            gap: '4px',
-                            fontWeight: '800',
-                            padding: '2px 7px',
-                            borderRadius: '6px',
-                            backgroundColor: exam.isPassed ? 'rgba(5, 150, 105, 0.1)' : 'rgba(217, 119, 6, 0.1)',
-                            color: exam.isPassed ? '#059669' : '#D97706',
-                          }}
-                        >
-                          <CheckCircle2 size={12} />
-                          {Math.round(exam.percentage)}%
-                        </span>
-                      )}
-                    </div>
-                  </div>
+                      <Eye size={12} />
+                      <span>{isAr ? 'مراجعة الإجابات' : 'Review Answers'}</span>
+                    </button>
 
-                  <button
-                    type="button"
-                    onClick={() => navigate(`/student/exam?id=${encodeURIComponent(exam.id)}`)}
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '5px',
-                      padding: '8px 14px',
-                      borderRadius: '9px',
-                      border: 'none',
-                      backgroundColor: isGraded ? 'var(--bg-subtle)' : 'var(--primary)',
-                      color: isGraded ? 'var(--primary)' : '#FFFFFF',
-                      fontSize: '12px',
-                      fontWeight: '800',
-                      cursor: 'pointer',
-                      flexShrink: 0,
-                      whiteSpace: 'nowrap',
-                    }}
-                  >
-                    <span>
-                      {isGraded
-                        ? isAr
-                          ? 'مراجعة الاختبار'
-                          : 'Review Exam'
-                        : isAr
-                          ? 'ابدأ الاختبار'
-                          : 'Start Exam'}
-                    </span>
-                    {isAr ? <ArrowLeft size={13} /> : <ArrowRight size={13} />}
-                  </button>
+                    <button
+                      type="button"
+                      onClick={() => navigate(`/student/quiz?lesson=${encodeURIComponent(lessonId)}&autostart=1`)}
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '5px',
+                        padding: '6px 12px',
+                        borderRadius: '8px',
+                        border: '1px solid var(--border-subtle)',
+                        backgroundColor: 'var(--bg-subtle)',
+                        color: 'var(--text-primary)',
+                        fontSize: '11.5px',
+                        fontWeight: '800',
+                        cursor: 'pointer',
+                      }}
+                    >
+                      <RotateCcw size={12} />
+                      <span>{isAr ? 'إعادة المحاولة' : 'Retake'}</span>
+                    </button>
+                  </div>
                 </div>
               );
             })}
@@ -359,38 +254,13 @@ export const LessonQuestionsTab = ({
         </div>
       )}
 
-      {/* 4. Review / Practice Questions Section */}
-      {questions.length === 0 ? (
-        <div
-          style={{
-            padding: '30px 18px',
-            textAlign: 'center',
-            color: 'var(--text-secondary)',
-            backgroundColor: 'var(--bg-surface)',
-            borderRadius: '16px',
-            border: '1px dashed var(--border-subtle)',
-            fontSize: '13px',
-            fontWeight: '600',
-            lineHeight: 1.5,
-          }}
-        >
-          <HelpCircle size={28} color="var(--primary)" style={{ opacity: 0.65, margin: '0 auto 8px' }} />
-          <div>
-            {relatedExams.length > 0
-              ? isAr
-                ? 'ستظهر هنا جميع الأسئلة النموذجية وتفسيراتها العلمية فور إتمامك لاختبار المقرر أعلاه للمراجعة في أي وقت.'
-                : 'Complete the course exam above to unlock all practice questions and detailed explanations here.'
-              : isAr
-                ? 'لا توجد أسئلة تدريبية مسجلة لهذا الدرس حالياً.'
-                : 'No practice questions registered for this lesson yet.'}
-          </div>
-        </div>
-      ) : (
+      {/* 3. Lesson Practice Questions (if available) */}
+      {questions.length > 0 ? (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
           <div style={{ fontSize: '13px', fontWeight: '900', color: 'var(--text-secondary)' }}>
             {isAr
-              ? `أسئلة المراجعة والإجابات النموذجية المعتمدة (${questions.length}):`
-              : `Review Questions & Official Model Answers (${questions.length}):`}
+              ? `أسئلة المراجعة والإجابات النموذجية (${questions.length}):`
+              : `Review Questions & Model Answers (${questions.length}):`}
           </div>
 
           {questions.map((q, i) => (
@@ -479,7 +349,37 @@ export const LessonQuestionsTab = ({
             </div>
           ))}
         </div>
+      ) : (
+        lessonQuizHistory.length === 0 && (
+          <div
+            style={{
+              padding: '30px 18px',
+              textAlign: 'center',
+              color: 'var(--text-secondary)',
+              backgroundColor: 'var(--bg-surface)',
+              borderRadius: '16px',
+              border: '1px dashed var(--border-subtle)',
+              fontSize: '13px',
+              fontWeight: '600',
+              lineHeight: 1.5,
+            }}
+          >
+            <HelpCircle size={28} color="var(--primary)" style={{ opacity: 0.65, margin: '0 auto 8px' }} />
+            <div>
+              {isAr
+                ? 'ابدأ أول كويز تدريبي للحصة من الأعلى، وستُسجّل نتائجك هنا لمراجعتها في أي وقت.'
+                : 'Start your first practice quiz above to save and review your results here anytime.'}
+            </div>
+          </div>
+        )
       )}
+
+      {/* Quiz Attempt Review Modal */}
+      <QuizAttemptReviewModal
+        attempt={reviewAttempt}
+        onClose={() => setReviewAttempt(null)}
+        lang={lang}
+      />
     </div>
   );
 };

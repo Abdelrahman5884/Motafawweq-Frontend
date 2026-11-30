@@ -7,7 +7,6 @@ import {
   Trash2,
   Plus,
   Loader2,
-  Sparkles,
   X,
   ZoomIn,
   Music,
@@ -73,13 +72,13 @@ export const LectureAttachmentsTab = ({
         }}
       >
         <div>
-          <div style={{ fontSize: '14px', fontWeight: '800', color: 'var(--text-primary)' }}>
-            {isAr ? 'صور السبورة والملخصات والمرفقات الإضافية' : 'Whiteboard Photos, Notes & Attachments'}
+          <div style={{ fontSize: '14.5px', fontWeight: '800', color: 'var(--text-primary)' }}>
+            {isAr ? 'مرفقات المحاضرة' : 'Lecture Attachments'}
           </div>
-          <div style={{ fontSize: '12px', color: 'var(--text-secondary)', marginTop: '2px' }}>
+          <div style={{ fontSize: '12px', color: 'var(--text-secondary)', marginTop: '3px' }}>
             {isAr
-              ? 'يمكنك إضافة صور سبورة أو مذكرات أو ملفات PDF/Word في أي وقت ليقرأها الذكاء الاصطناعي ويدمجها في المحاضرة.'
-              : 'Add whiteboard photos, notebook pages, or PDF/Word files anytime so AI reads and merges them.'}
+              ? 'أضف صور السبورة أو ملخصاتك وملفاتك للرجوع إليها في أي وقت وتحديث محتوى المحاضرة.'
+              : 'Attach whiteboard photos, study notes, or documents for quick reference and updated study material.'}
           </div>
         </div>
 
@@ -102,8 +101,7 @@ export const LectureAttachmentsTab = ({
               onChange={(e) => setReanalyzeAfterAdd(e.target.checked)}
               style={{ accentColor: 'var(--primary)', width: '15px', height: '15px' }}
             />
-            <Sparkles size={13} color="var(--primary)" />
-            <span>{isAr ? 'تحديث الخريطة والكويز بالـ AI' : 'Refresh AI Map & Quiz'}</span>
+            <span>{isAr ? 'تحديث الخريطة والأسئلة تلقائياً' : 'Auto-update map & quiz'}</span>
           </label>
 
           <input
@@ -137,8 +135,8 @@ export const LectureAttachmentsTab = ({
             {isUploading ? <Loader2 size={15} className="spin" /> : <Plus size={15} />}
             <span>
               {isUploading
-                ? isAr ? 'جاري الرفع وقراءة النص بالـ AI...' : 'Uploading & Extracting...'
-                : isAr ? 'إضافة صور أو ملفات' : 'Add Images / Files'}
+                ? isAr ? 'جاري الرفع...' : 'Uploading...'
+                : isAr ? 'إضافة مرفق' : 'Add Attachment'}
             </span>
           </button>
         </div>
@@ -161,8 +159,8 @@ export const LectureAttachmentsTab = ({
           </div>
           <div style={{ fontSize: '12.5px', maxWidth: '460px', margin: '0 auto' }}>
             {isAr
-              ? 'اضغط على «إضافة صور أو ملفات» بالأعلى لرفع صور السبورة أو صفحات الكتاب أو ملخص PDF مع هذه المحاضرة.'
-              : 'Click "Add Images / Files" above to attach whiteboard photos, textbook pages, or PDF notes.'}
+              ? 'اضغط على «إضافة مرفق» بالأعلى لرفع صور السبورة أو صفحات الكتاب أو ملخصاتك مع هذه المحاضرة.'
+              : 'Click "Add Attachment" above to attach whiteboard photos, textbook pages, or PDF notes.'}
           </div>
         </div>
       ) : (
@@ -196,131 +194,110 @@ export const LectureAttachmentsTab = ({
                   <div
                     key={img.id}
                     style={{
-                      backgroundColor: 'var(--bg-subtle)',
+                      position: 'relative',
+                      backgroundColor: '#0F172A',
                       border: '1px solid var(--border-subtle)',
                       borderRadius: '16px',
                       overflow: 'hidden',
-                      display: 'flex',
-                      flexDirection: 'column',
+                      height: '210px',
+                      boxShadow: 'var(--shadow-xs)',
                     }}
                   >
                     <button
                       type="button"
                       onClick={() => setLightboxItem(img)}
+                      aria-label={isAr ? 'تكبير الصورة' : 'Zoom image'}
                       style={{
-                        position: 'relative',
                         padding: 0,
                         border: 'none',
-                        backgroundColor: '#0F172A',
-                        height: '165px',
+                        backgroundColor: 'transparent',
                         width: '100%',
+                        height: '100%',
                         cursor: 'zoom-in',
-                        overflow: 'hidden',
+                        display: 'block',
                       }}
                     >
                       <img
                         src={img.url}
-                        alt={img.name}
+                        alt=""
                         loading="lazy"
                         style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
                       />
-                      <span
-                        style={{
-                          position: 'absolute',
-                          bottom: '8px',
-                          insetInlineEnd: '8px',
-                          backgroundColor: 'rgba(15, 23, 42, 0.72)',
-                          color: '#FFFFFF',
-                          borderRadius: '8px',
-                          padding: '4px 7px',
-                          fontSize: '11px',
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          gap: '4px',
-                        }}
-                      >
-                        <ZoomIn size={12} />
-                        {isAr ? 'تكبير' : 'Zoom'}
-                      </span>
                     </button>
 
-                    <div style={{ padding: '12px', display: 'flex', flexDirection: 'column', gap: '8px', flex: 1 }}>
-                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '6px' }}>
-                        <span
-                          title={img.name}
-                          style={{
-                            fontSize: '12.5px',
-                            fontWeight: '700',
-                            color: 'var(--text-primary)',
-                            overflow: 'hidden',
-                            textOverflow: 'ellipsis',
-                            whiteSpace: 'nowrap',
-                          }}
-                        >
-                          {img.name}
-                        </span>
-                        <span style={{ fontSize: '11px', color: 'var(--text-muted)', flexShrink: 0 }}>{img.size}</span>
-                      </div>
+                    {/* Floating minimal icon actions (zero text below image) */}
+                    <div
+                      style={{
+                        position: 'absolute',
+                        bottom: '10px',
+                        insetInlineEnd: '10px',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '6px',
+                      }}
+                    >
+                      <button
+                        type="button"
+                        onClick={() => setLightboxItem(img)}
+                        title={isAr ? 'تكبير' : 'Zoom'}
+                        style={{
+                          width: '30px',
+                          height: '30px',
+                          borderRadius: '9px',
+                          border: 'none',
+                          backgroundColor: 'rgba(15, 23, 42, 0.72)',
+                          color: '#FFFFFF',
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          cursor: 'pointer',
+                        }}
+                      >
+                        <ZoomIn size={14} />
+                      </button>
 
-                      {img.extractedText && (
-                        <div
-                          dir="auto"
-                          style={{
-                            fontSize: '11.5px',
-                            color: 'var(--text-secondary)',
-                            backgroundColor: 'var(--bg-surface)',
-                            border: '1px solid var(--border-subtle)',
-                            borderRadius: '8px',
-                            padding: '6px 8px',
-                            lineHeight: 1.5,
-                            maxHeight: '62px',
-                            overflow: 'hidden',
-                          }}
-                        >
-                          <strong style={{ color: 'var(--primary)' }}>OCR: </strong>
-                          {img.extractedText}
-                        </div>
-                      )}
+                      <a
+                        href={img.downloadUrl || img.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        title={isAr ? 'تحميل' : 'Download'}
+                        style={{
+                          width: '30px',
+                          height: '30px',
+                          borderRadius: '9px',
+                          backgroundColor: 'rgba(15, 23, 42, 0.72)',
+                          color: '#FFFFFF',
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          textDecoration: 'none',
+                        }}
+                      >
+                        <Download size={14} />
+                      </a>
 
-                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 'auto', paddingTop: '4px' }}>
-                        <a
-                          href={img.downloadUrl || img.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
+                      {onDeleteAttachment && (
+                        <button
+                          type="button"
+                          disabled={deletingId === img.id}
+                          onClick={() => handleRemove(img.id)}
+                          title={isAr ? 'حذف الصورة' : 'Delete image'}
                           style={{
+                            width: '30px',
+                            height: '30px',
+                            borderRadius: '9px',
+                            border: 'none',
+                            backgroundColor: 'rgba(220, 38, 38, 0.85)',
+                            color: '#FFFFFF',
                             display: 'inline-flex',
                             alignItems: 'center',
-                            gap: '4px',
-                            fontSize: '11.5px',
-                            fontWeight: '700',
-                            color: 'var(--primary)',
-                            textDecoration: 'none',
+                            justifyContent: 'center',
+                            cursor: 'pointer',
                           }}
                         >
-                          <Download size={13} />
-                          <span>{isAr ? 'تحميل' : 'Download'}</span>
-                        </a>
-
-                        {onDeleteAttachment && (
-                          <button
-                            type="button"
-                            disabled={deletingId === img.id}
-                            onClick={() => handleRemove(img.id)}
-                            title={isAr ? 'حذف الصورة' : 'Delete image'}
-                            style={{
-                              border: 'none',
-                              background: 'transparent',
-                              color: '#EF4444',
-                              cursor: 'pointer',
-                              padding: '4px',
-                              display: 'inline-flex',
-                              alignItems: 'center',
-                            }}
-                          >
-                            {deletingId === img.id ? <Loader2 size={13} className="spin" /> : <Trash2 size={13} />}
-                          </button>
-                        )}
-                      </div>
+                          {deletingId === img.id ? <Loader2 size={13} className="spin" /> : <Trash2 size={13} />}
+                        </button>
+                      )}
                     </div>
                   </div>
                 ))}
@@ -498,20 +475,19 @@ export const LectureAttachmentsTab = ({
               width: '100%',
               display: 'flex',
               alignItems: 'center',
-              justifyContent: 'space-between',
+              justifyContent: 'flex-end',
               color: '#FFFFFF',
             }}
           >
-            <span style={{ fontSize: '14px', fontWeight: '800' }}>{lightboxItem.name}</span>
             <button
               type="button"
               onClick={() => setLightboxItem(null)}
               style={{
-                width: '34px',
-                height: '34px',
+                width: '36px',
+                height: '36px',
                 borderRadius: '10px',
                 border: 'none',
-                backgroundColor: 'rgba(255, 255, 255, 0.14)',
+                backgroundColor: 'rgba(255, 255, 255, 0.16)',
                 color: '#FFFFFF',
                 display: 'inline-flex',
                 alignItems: 'center',
@@ -525,41 +501,16 @@ export const LectureAttachmentsTab = ({
 
           <img
             src={lightboxItem.url}
-            alt={lightboxItem.name}
+            alt=""
             onClick={(e) => e.stopPropagation()}
             style={{
               maxWidth: '92vw',
-              maxHeight: '72vh',
+              maxHeight: '82vh',
               borderRadius: '14px',
               objectFit: 'contain',
               boxShadow: '0 20px 50px rgba(0, 0, 0, 0.5)',
             }}
           />
-
-          {lightboxItem.extractedText && (
-            <div
-              dir="auto"
-              onClick={(e) => e.stopPropagation()}
-              style={{
-                maxWidth: '820px',
-                width: '100%',
-                maxHeight: '16vh',
-                overflowY: 'auto',
-                padding: '12px 16px',
-                borderRadius: '12px',
-                backgroundColor: 'rgba(15, 23, 42, 0.92)',
-                border: '1px solid rgba(255, 255, 255, 0.18)',
-                color: '#E2E8F0',
-                fontSize: '12.5px',
-                lineHeight: 1.65,
-              }}
-            >
-              <strong style={{ color: '#38BDF8', marginInlineEnd: '6px' }}>
-                {isAr ? 'النص المستخرج من الصورة (AI OCR):' : 'Extracted Image Text (AI OCR):'}
-              </strong>
-              {lightboxItem.extractedText}
-            </div>
-          )}
         </div>
       )}
     </div>

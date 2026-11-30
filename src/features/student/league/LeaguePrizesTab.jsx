@@ -1,5 +1,5 @@
 import React from 'react';
-import { Trophy } from 'lucide-react';
+import { Trophy, Star, Crown, Award } from 'lucide-react';
 
 export const LeaguePrizesTab = ({ prizes = [], durationLabelAr = '', lang = 'ar' }) => {
   const isAr = lang === 'ar';
@@ -62,6 +62,9 @@ export const LeaguePrizesTab = ({ prizes = [], durationLabelAr = '', lang = 'ar'
                 {prize.featuredInSlider && (
                   <span
                     style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '4px',
                       fontSize: '11px',
                       fontWeight: '800',
                       padding: '2px 8px',
@@ -71,12 +74,16 @@ export const LeaguePrizesTab = ({ prizes = [], durationLabelAr = '', lang = 'ar'
                       border: '1px solid rgba(245, 158, 11, 0.3)',
                     }}
                   >
-                    ⭐ {isAr ? 'في سلايدر الصفحة الرئيسية' : 'Featured in Homepage Slider'}
+                    <Star size={12} />
+                    <span>{isAr ? 'في سلايدر الصفحة الرئيسية' : 'Featured in Homepage Slider'}</span>
                   </span>
                 )}
                 {prize.planAward && (
                   <span
                     style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '4px',
                       fontSize: '11px',
                       fontWeight: '800',
                       padding: '2px 8px',
@@ -86,12 +93,16 @@ export const LeaguePrizesTab = ({ prizes = [], durationLabelAr = '', lang = 'ar'
                       border: '1px solid rgba(59, 130, 246, 0.3)',
                     }}
                   >
-                    🚀 {isAr ? `باقة المتفوقين ${prize.planAward === 'pro' ? 'برو (PRO)' : 'بلس (PLUS)'}` : `${prize.planAward.toUpperCase()} Plan`}
+                    <Crown size={12} />
+                    <span>{isAr ? `باقة المتفوقين ${prize.planAward === 'pro' ? 'برو (PRO)' : 'بلس (PLUS)'}` : `${prize.planAward.toUpperCase()} Plan`}</span>
                   </span>
                 )}
                 {prize.hasCertificate && (
                   <span
                     style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '4px',
                       fontSize: '11px',
                       fontWeight: '800',
                       padding: '2px 8px',
@@ -101,12 +112,16 @@ export const LeaguePrizesTab = ({ prizes = [], durationLabelAr = '', lang = 'ar'
                       border: '1px solid rgba(16, 185, 129, 0.3)',
                     }}
                   >
-                    🎓 {isAr ? 'شهادة تفوق معتمدة' : 'Verified Certificate'}
+                    <Award size={12} />
+                    <span>{isAr ? 'شهادة تفوق معتمدة' : 'Verified Certificate'}</span>
                   </span>
                 )}
                 {prize.pointsBonus > 0 && (
                   <span
                     style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '4px',
                       fontSize: '11px',
                       fontWeight: '900',
                       padding: '2px 8px',
@@ -116,7 +131,7 @@ export const LeaguePrizesTab = ({ prizes = [], durationLabelAr = '', lang = 'ar'
                       border: '1px solid rgba(217, 119, 6, 0.3)',
                     }}
                   >
-                    +{prize.pointsBonus} {isAr ? 'نقطة في الإنجازات' : 'Achievement XP'}
+                    <span>+{prize.pointsBonus} {isAr ? 'نقطة في الإنجازات' : 'Achievement XP'}</span>
                   </span>
                 )}
               </div>

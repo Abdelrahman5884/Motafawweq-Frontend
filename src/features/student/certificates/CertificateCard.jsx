@@ -186,14 +186,18 @@ export const CertificateCard = ({ cert, lang = 'ar', onSelectCert }) => {
           </>
         ) : (
           <>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-              <span style={{ color: 'var(--text-secondary)', fontWeight: '700' }}>
-                {isAr ? 'نسبة الإتمام:' : 'Completion:'}
-              </span>
-              <span style={{ color: 'var(--primary)', fontWeight: '900' }}>
-                {cert.completionRate || '100%'}
-              </span>
-            </div>
+            {(cert.instructorAr || cert.issuerNameAr) && (
+              <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                <span style={{ color: 'var(--text-secondary)', fontWeight: '700' }}>
+                  {isAr ? 'المعلم:' : 'Teacher:'}
+                </span>
+                <span style={{ color: 'var(--primary)', fontWeight: '900' }}>
+                  {isAr
+                    ? cert.instructorAr || cert.issuerNameAr
+                    : cert.instructorEn || cert.issuerNameEn || cert.instructorAr}
+                </span>
+              </div>
+            )}
             <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
               <span style={{ color: 'var(--text-secondary)', fontWeight: '700' }}>
                 {isAr ? 'التقييم:' : 'Score:'}

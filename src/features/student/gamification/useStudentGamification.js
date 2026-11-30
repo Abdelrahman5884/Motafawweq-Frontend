@@ -83,8 +83,33 @@ export const useStudentGamification = (lang = 'ar') => {
     };
 
     init();
+
+    // Live silent polling: keep achievements, challenges, heatmap & XP synced in real-time
+    const silentPoll = async () => {
+      if (!mounted || document.hidden) return;
+      try {
+        const tz = getBrowserTimezone();
+        const res = await studentApi.gamification.workspace(tz);
+        if (!mounted) return;
+        setWorkspace(res?.data || {});
+        setError(null);
+      } catch {
+        // Silent background refresh
+      }
+    };
+
+    const intervalId = setInterval(silentPoll, 12000);
+    const onVisChange = () => {
+      if (!document.hidden) {
+        silentPoll();
+      }
+    };
+    document.addEventListener('visibilitychange', onVisChange);
+
     return () => {
       mounted = false;
+      clearInterval(intervalId);
+      document.removeEventListener('visibilitychange', onVisChange);
     };
   }, [isAr]);
 

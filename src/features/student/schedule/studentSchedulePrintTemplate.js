@@ -13,9 +13,16 @@ const escapeHtml = (value = '') =>
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
 
+const CALENDAR_SVG = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>`;
+const CLOCK_SVG = `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`;
+const PIN_SVG = `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>`;
+const CHECK_SVG = `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`;
+
 /**
- * Print a clean, color-accurate A4 Landscape Weekly Timetable via a hidden iframe
- * so browser chrome, sidebars, and modals never leak onto the printed page.
+ * Print a clean, rock-solid A4 Weekly Timetable via a hidden iframe.
+ * Uses a fixed-layout HTML table (Day | Sessions | Notes) so that any amount of
+ * sessions, long subject names, or long notes wraps cleanly and paginates properly
+ * without ever clipping or breaking layout.
  */
 export function printStudentWeeklySchedule({
   studentName = '',
@@ -34,12 +41,12 @@ export function printStudentWeeklySchedule({
     day: 'numeric',
   });
 
-  const columnsHtml = DAYS_CONFIG.map((day) => {
+  const rowsHtml = DAYS_CONFIG.map((day, idx) => {
     const items = timetableByDay[day.key] || [];
     const notes = scheduleNotes[day.key] || [];
 
-    const itemsHtml = items.length
-      ? items
+    const sessionsHtml = items.length
+      ? `<div class="sessions-list">${items
           .map((item) => {
             const isCenter = item.type === 'center';
             const accent = isCenter
@@ -51,71 +58,71 @@ export function printStudentWeeklySchedule({
               ? (isAr ? 'حصة سنتر' : 'Center Class')
               : (isAr ? 'جلسة مذاكرة' : 'Self-Study');
             const timeRange = `${formatTimeTo12h(item.startTime, isAr)} — ${formatTimeTo12h(item.endTime, isAr)}`;
+            const locationText = isCenter && (item.centerName || item.hall)
+              ? (item.centerName ? `${item.centerName}${item.hall ? ` — ${item.hall}` : ''}` : item.hall)
+              : '';
 
             return `
-              <div class="slot-card ${item.isCompleted ? 'is-completed' : ''}" style="border-${isAr ? 'right' : 'left'}: 4.5px solid ${escapeHtml(accent)};">
-                <div class="slot-header-row">
-                  <span class="slot-badge" style="background:${escapeHtml(accent)};">${escapeHtml(badgeText)}</span>
-                  <span class="slot-time">${escapeHtml(timeRange)}</span>
+              <div class="slot-card ${item.isCompleted ? 'is-completed' : ''}" style="border-${isAr ? 'right' : 'left'}: 4px solid ${escapeHtml(accent)};">
+                <div class="slot-top">
+                  <div class="slot-tags">
+                    <span class="slot-badge" style="background:${escapeHtml(accent)};">${escapeHtml(badgeText)}</span>
+                    ${item.subject ? `<span class="slot-subject">${escapeHtml(item.subject)}</span>` : ''}
+                    ${
+                      item.isCompleted
+                        ? `<span class="slot-done-pill">${CHECK_SVG}<span>${isAr ? 'مكتملة' : 'Done'}</span></span>`
+                        : ''
+                    }
+                  </div>
+                  <span class="slot-time">${CLOCK_SVG}<span>${escapeHtml(timeRange)}</span></span>
                 </div>
-                <div class="slot-title">${escapeHtml(item.title)}</div>
-                <div class="slot-subject">${escapeHtml(item.subject)}</div>
+                ${item.title ? `<div class="slot-title">${escapeHtml(item.title)}</div>` : ''}
                 ${
-                  isCenter && (item.centerName || item.hall)
-                    ? `<div class="slot-location">
-                        <span class="slot-loc-dot">📍</span>
-                        <span>${escapeHtml(item.centerName ? `${item.centerName}${item.hall ? ` — ${item.hall}` : ''}` : item.hall)}</span>
-                      </div>`
+                  locationText
+                    ? `<div class="slot-meta">${PIN_SVG}<span>${escapeHtml(locationText)}</span></div>`
                     : item.notes
                       ? `<div class="slot-notes">${escapeHtml(item.notes)}</div>`
                       : ''
                 }
-                ${
-                  item.isCompleted
-                    ? `<div class="slot-status-done">✓ ${isAr ? 'تمت المذاكرة بنجاح' : 'Completed'}</div>`
-                    : ''
-                }
               </div>
             `;
           })
-          .join('')
-      : `
-        <div class="empty-day-card">
-          <div class="empty-day-icon">☕</div>
-          <div class="empty-day-text">${isAr ? 'يوم راحة ومراجعة حرة' : 'Rest & Free Revision'}</div>
-        </div>
-      `;
+          .join('')}</div>`
+      : `<div class="empty-day">${isAr ? 'يوم راحة ومراجعة حرة' : 'Rest & Free Revision'}</div>`;
 
     const notesHtml = notes.length
-      ? `
-        <div class="notes-container">
-          <div class="notes-header">${isAr ? 'ملاحظات وتذكيرات' : 'Notes'} (${notes.length})</div>
-          ${notes
-            .map((n) => {
-              const pr = NOTE_PRIORITIES[n.priority] || NOTE_PRIORITIES.medium;
-              return `
-                <div class="note-row ${n.isDone ? 'note-done' : ''}">
-                  <span class="note-bullet" style="background:${pr.color};"></span>
-                  <span class="note-text-content">${escapeHtml(n.text)}</span>
-                </div>
-              `;
-            })
-            .join('')}
-        </div>
-      `
-      : '';
+      ? `<div class="notes-list">${notes
+          .map((n) => {
+            const pr = NOTE_PRIORITIES[n.priority] || NOTE_PRIORITIES.medium;
+            return `
+              <div class="note-item ${n.isDone ? 'is-done' : ''}">
+                <span class="note-dot" style="background:${escapeHtml(pr.color)};"></span>
+                <span class="note-text">${escapeHtml(n.text)}</span>
+              </div>
+            `;
+          })
+          .join('')}</div>`
+      : `<div class="empty-notes">—</div>`;
+
+    const countLabel = isAr
+      ? items.length === 0
+        ? 'لا توجد جلسات'
+        : items.length === 1
+          ? 'جلسة واحدة'
+          : items.length === 2
+            ? 'جلستان'
+            : `${items.length} جلسات`
+      : `${items.length} ${items.length === 1 ? 'slot' : 'slots'}`;
 
     return `
-      <div class="day-column">
-        <div class="day-col-header">
-          <div class="day-title">${escapeHtml(isAr ? day.ar : day.en)}</div>
-          <div class="day-counter-pill">${items.length} ${isAr ? (items.length === 1 ? 'جلسة' : 'جلسات') : 'slots'}</div>
-        </div>
-        <div class="day-col-content">
-          ${itemsHtml}
-          ${notesHtml}
-        </div>
-      </div>
+      <tr class="day-row ${idx % 2 === 1 ? 'is-alt' : ''}">
+        <td class="col-day">
+          <div class="day-name">${escapeHtml(isAr ? day.ar : day.en)}</div>
+          <div class="day-count ${items.length > 0 ? 'has-items' : ''}">${escapeHtml(countLabel)}</div>
+        </td>
+        <td class="col-sessions">${sessionsHtml}</td>
+        <td class="col-notes">${notesHtml}</td>
+      </tr>
     `;
   }).join('');
 
@@ -129,8 +136,8 @@ export function printStudentWeeklySchedule({
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
   <style>
     @page {
-      size: A4 landscape;
-      margin: 8mm 7mm;
+      size: A4 portrait;
+      margin: 10mm 9mm;
     }
     * {
       box-sizing: border-box;
@@ -140,276 +147,336 @@ export function printStudentWeeklySchedule({
     html, body {
       margin: 0;
       padding: 0;
+      width: 100%;
       background: #FFFFFF;
       color: #0F172A;
       font-family: 'Cairo', system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif;
       font-size: 11px;
-      line-height: 1.4;
+      line-height: 1.45;
       direction: ${dir};
     }
 
-    /* Executive Top Header */
+    /* Top Banner */
     .print-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 12px 18px;
+      flex-wrap: wrap;
+      gap: 10px 14px;
+      padding: 13px 16px;
       background: linear-gradient(135deg, #06254E 0%, #0B3A6F 55%, #0284C7 100%);
       color: #FFFFFF;
       border-radius: 12px;
-      margin-bottom: 10px;
-      border: 1px solid #06254E;
+      margin-bottom: 12px;
     }
     .header-main {
       display: flex;
       flex-direction: column;
-      gap: 3px;
+      gap: 4px;
+      min-width: 0;
+      flex: 1 1 240px;
     }
     .brand-title {
-      font-size: 17px;
+      font-size: 16px;
       font-weight: 900;
-      letter-spacing: -0.01em;
       margin: 0;
       display: flex;
       align-items: center;
       gap: 8px;
+      line-height: 1.25;
     }
-    .brand-sub {
-      font-size: 11.5px;
-      opacity: 0.92;
-      margin: 0;
-      font-weight: 600;
-    }
-    .student-badge-line {
+    .brand-icon {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      justify-content: center;
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
       background: rgba(255, 255, 255, 0.16);
-      padding: 2px 9px;
+      flex-shrink: 0;
+    }
+    .brand-sub {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 10.5px;
+      margin: 0;
+      opacity: 0.94;
+      font-weight: 600;
+    }
+    .student-badge {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.18);
+      padding: 1px 8px;
       border-radius: 6px;
-      font-size: 11px;
-      font-weight: 700;
+      font-weight: 800;
+      max-width: 100%;
+      overflow-wrap: anywhere;
     }
 
-    /* Summary Stats Grid */
-    .stats-pills {
+    /* Summary Stats */
+    .stats-strip {
       display: flex;
-      gap: 8px;
+      flex-wrap: wrap;
+      gap: 6px;
+      flex-shrink: 0;
     }
-    .stat-pill {
+    .stat-box {
       background: #FFFFFF;
       color: #06254E;
-      border-radius: 10px;
-      padding: 5px 12px;
+      border-radius: 9px;
+      padding: 5px 10px;
       text-align: center;
-      min-width: 82px;
-      border: 1px solid rgba(255, 255, 255, 0.4);
+      min-width: 68px;
     }
-    .stat-pill-val {
-      font-size: 15px;
+    .stat-val {
+      font-size: 14px;
       font-weight: 900;
       color: #0284C7;
       line-height: 1.15;
     }
-    .stat-pill-lbl {
-      font-size: 9.5px;
+    .stat-lbl {
+      font-size: 9px;
       font-weight: 700;
       color: #475569;
-      margin-top: 1px;
       white-space: nowrap;
     }
 
-    /* Timetable 7-Day Grid */
-    .timetable-grid {
-      display: grid;
-      grid-template-columns: repeat(7, minmax(0, 1fr));
-      gap: 7px;
-      align-items: stretch;
-    }
-    .day-column {
+    /* Rock-Solid Fixed Table */
+    .schedule-table {
+      width: 100%;
+      table-layout: fixed;
+      border-collapse: separate;
+      border-spacing: 0;
       border: 1.5px solid #CBD5E1;
       border-radius: 10px;
-      background: #F8FAFC;
-      display: flex;
-      flex-direction: column;
       overflow: hidden;
-      min-width: 0;
-      page-break-inside: avoid;
-      break-inside: avoid;
     }
-    .day-col-header {
+    .schedule-table thead {
+      display: table-header-group;
+    }
+    .schedule-table thead th {
       background: #06254E;
       color: #FFFFFF;
-      padding: 7px 9px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 800;
+      padding: 8px 10px;
+      text-align: ${isAr ? 'right' : 'left'};
       border-bottom: 2px solid #0284C7;
     }
-    .day-title {
-      font-size: 12px;
-      font-weight: 800;
+    .schedule-table thead th.th-day {
+      text-align: center;
     }
-    .day-counter-pill {
-      background: rgba(255, 255, 255, 0.22);
-      padding: 1px 6px;
-      border-radius: 6px;
-      font-size: 9.5px;
+    .day-row {
+      background: #FFFFFF;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .day-row.is-alt {
+      background: #F8FAFC;
+    }
+    .day-row td {
+      vertical-align: top;
+      padding: 8px 9px;
+      border-bottom: 1px solid #E2E8F0;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+    .day-row:last-child td {
+      border-bottom: none;
+    }
+
+    /* Column 1: Day */
+    .col-day {
+      text-align: center;
+      vertical-align: middle !important;
+      border-${isAr ? 'left' : 'right'}: 1px solid #E2E8F0;
+      background: rgba(6, 37, 78, 0.03);
+    }
+    .day-name {
+      font-size: 12.5px;
+      font-weight: 900;
+      color: #06254E;
+      margin-bottom: 3px;
+    }
+    .day-count {
+      display: inline-block;
+      font-size: 9px;
       font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: #E2E8F0;
+      color: #475569;
     }
-    .day-col-content {
-      padding: 7px;
+    .day-count.has-items {
+      background: #E0F2FE;
+      color: #0369A1;
+    }
+
+    /* Column 2: Sessions */
+    .col-sessions {
+      border-${isAr ? 'left' : 'right'}: 1px solid #E2E8F0;
+    }
+    .sessions-list {
       display: flex;
       flex-direction: column;
       gap: 6px;
-      flex: 1;
     }
-
-    /* Session Ticket Cards */
     .slot-card {
       background: #FFFFFF;
       border: 1px solid #E2E8F0;
       border-radius: 8px;
-      padding: 7px 8px;
-      min-width: 0;
-      position: relative;
-      page-break-inside: avoid;
+      padding: 6px 9px;
       break-inside: avoid;
+      page-break-inside: avoid;
     }
     .slot-card.is-completed {
       background: #F0FDF4;
       border-color: #BBF7D0;
     }
-    .slot-header-row {
+    .slot-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 4px;
-      margin-bottom: 4px;
+      flex-wrap: wrap;
+      gap: 4px 8px;
+      margin-bottom: 3px;
+    }
+    .slot-tags {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 5px;
+      min-width: 0;
     }
     .slot-badge {
       color: #FFFFFF;
       font-size: 8.5px;
       font-weight: 800;
-      padding: 2px 6px;
+      padding: 1.5px 6px;
       border-radius: 4px;
-      line-height: 1.2;
+      white-space: nowrap;
+    }
+    .slot-subject {
+      font-size: 10px;
+      font-weight: 800;
+      color: #0369A1;
+      background: #F0F9FF;
+      border: 1px solid #BAE6FD;
+      padding: 1px 6px;
+      border-radius: 4px;
+      max-width: 100%;
+      overflow-wrap: anywhere;
+    }
+    .slot-done-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      font-size: 8.5px;
+      font-weight: 800;
+      color: #059669;
+      background: #DCFCE7;
+      padding: 1px 6px;
+      border-radius: 4px;
       white-space: nowrap;
     }
     .slot-time {
-      font-size: 9px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 9.5px;
       font-weight: 800;
       color: #0F172A;
+      background: #F1F5F9;
+      padding: 1.5px 7px;
+      border-radius: 5px;
       direction: ltr;
       white-space: nowrap;
-      font-family: inherit;
-    }
-    .slot-title {
-      font-size: 10.5px;
-      font-weight: 800;
-      color: #0F172A;
-      line-height: 1.35;
-      margin: 2px 0;
-      word-break: break-word;
-    }
-    .slot-subject {
-      font-size: 9.5px;
-      font-weight: 700;
-      color: #0284C7;
-      word-break: break-word;
-    }
-    .slot-location {
-      display: flex;
-      align-items: center;
-      gap: 3px;
-      font-size: 8.5px;
-      color: #475569;
-      font-weight: 600;
-      margin-top: 3px;
-      word-break: break-word;
-    }
-    .slot-loc-dot {
-      font-size: 9px;
       flex-shrink: 0;
     }
-    .slot-notes {
-      font-size: 8.5px;
-      color: #64748B;
-      margin-top: 3px;
-      font-style: italic;
+    .slot-title {
+      font-size: 11px;
+      font-weight: 800;
+      color: #0F172A;
+      line-height: 1.4;
+      margin-top: 2px;
+      overflow-wrap: anywhere;
       word-break: break-word;
     }
-    .slot-status-done {
-      font-size: 8.5px;
-      color: #059669;
-      font-weight: 800;
-      margin-top: 4px;
-      padding-top: 3px;
-      border-top: 1px dashed #BBF7D0;
-    }
-
-    /* Empty Day Card */
-    .empty-day-card {
-      text-align: center;
-      padding: 16px 6px;
-      color: #94A3B8;
-      background: #FFFFFF;
-      border: 1px dashed #CBD5E1;
-      border-radius: 8px;
-      margin: auto 0;
-    }
-    .empty-day-icon {
-      font-size: 16px;
-      margin-bottom: 3px;
-      opacity: 0.7;
-    }
-    .empty-day-text {
-      font-size: 9.5px;
-      font-weight: 700;
-    }
-
-    /* Notes Box */
-    .notes-container {
-      margin-top: auto;
-      background: #FFFFFF;
-      border: 1px solid #E2E8F0;
-      border-radius: 7px;
-      padding: 5px 6px;
-    }
-    .notes-header {
-      font-size: 9px;
-      font-weight: 800;
-      color: #475569;
-      margin-bottom: 4px;
-      padding-bottom: 2px;
-      border-bottom: 1px dashed #E2E8F0;
-    }
-    .note-row {
+    .slot-meta {
       display: flex;
       align-items: flex-start;
       gap: 4px;
-      font-size: 8.5px;
-      color: #334155;
-      margin-bottom: 2.5px;
+      font-size: 9.5px;
+      color: #475569;
+      font-weight: 600;
+      margin-top: 3px;
+      overflow-wrap: anywhere;
     }
-    .note-row.note-done .note-text-content {
+    .slot-meta svg {
+      flex-shrink: 0;
+      margin-top: 2px;
+      color: #0284C7;
+    }
+    .slot-notes {
+      font-size: 9.5px;
+      color: #64748B;
+      margin-top: 3px;
+      padding-top: 3px;
+      border-top: 1px dashed #E2E8F0;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+    .empty-day {
+      font-size: 10px;
+      font-weight: 700;
+      color: #94A3B8;
+      padding: 6px 4px;
+      text-align: center;
+      border: 1px dashed #CBD5E1;
+      border-radius: 7px;
+      background: #FFFFFF;
+    }
+
+    /* Column 3: Notes */
+    .notes-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .note-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 5px;
+      font-size: 9.5px;
+      color: #334155;
+      line-height: 1.4;
+    }
+    .note-item.is-done .note-text {
       text-decoration: line-through;
       color: #94A3B8;
     }
-    .note-bullet {
-      width: 5px;
-      height: 5px;
+    .note-dot {
+      width: 6px;
+      height: 6px;
       border-radius: 50%;
       flex-shrink: 0;
-      margin-top: 4px;
+      margin-top: 5px;
     }
-    .note-text-content {
+    .note-text {
+      min-width: 0;
+      overflow-wrap: anywhere;
       word-break: break-word;
     }
+    .empty-notes {
+      text-align: center;
+      color: #CBD5E1;
+      font-weight: 700;
+      padding: 6px 0;
+    }
 
-    /* Bottom Footer */
+    /* Footer */
     .print-footer {
       margin-top: 10px;
       padding-top: 6px;
@@ -417,9 +484,11 @@ export function printStudentWeeklySchedule({
       display: flex;
       justify-content: space-between;
       align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
       font-size: 9px;
       color: #64748B;
-      font-weight: 600;
+      font-weight: 700;
     }
   </style>
 </head>
@@ -427,42 +496,58 @@ export function printStudentWeeklySchedule({
   <div class="print-header">
     <div class="header-main">
       <h1 class="brand-title">
-        <span>📖</span>
-        <span>${escapeHtml(isAr ? 'الجدول الأسبوعي وخطة المذاكرة الذكية — منصة متفوّق' : 'Weekly Study Timetable — Motafawweq')}</span>
+        <span class="brand-icon">${CALENDAR_SVG}</span>
+        <span>${escapeHtml(isAr ? 'الجدول الأسبوعي وخطة المذاكرة — منصة متفوّق' : 'Weekly Study Timetable — Motafawweq')}</span>
       </h1>
       <p class="brand-sub">
         ${
           studentName
-            ? `<span class="student-badge-line">${isAr ? 'اسم الطالب:' : 'Student:'} ${escapeHtml(studentName)}</span>`
+            ? `<span class="student-badge">${isAr ? 'الطالب:' : 'Student:'} ${escapeHtml(studentName)}</span>`
             : ''
         }
-        <span>• ${escapeHtml(printDate)}</span>
+        <span>${escapeHtml(printDate)}</span>
       </p>
     </div>
-    <div class="stats-pills">
-      <div class="stat-pill">
-        <div class="stat-pill-val">${stats.totalCenterSessions || 0}</div>
-        <div class="stat-pill-lbl">${isAr ? 'حصص السنتر' : 'Center Classes'}</div>
+    <div class="stats-strip">
+      <div class="stat-box">
+        <div class="stat-val">${stats.totalCenterSessions || 0}</div>
+        <div class="stat-lbl">${isAr ? 'حصص السنتر' : 'Center'}</div>
       </div>
-      <div class="stat-pill">
-        <div class="stat-pill-val">${stats.totalStudySessions || 0}</div>
-        <div class="stat-pill-lbl">${isAr ? 'جلسات المذاكرة' : 'Self-Study'}</div>
+      <div class="stat-box">
+        <div class="stat-val">${stats.totalStudySessions || 0}</div>
+        <div class="stat-lbl">${isAr ? 'جلسات المذاكرة' : 'Self-Study'}</div>
       </div>
-      <div class="stat-pill">
-        <div class="stat-pill-val">${escapeHtml(studyHours.value)}</div>
-        <div class="stat-pill-lbl">${escapeHtml(studyHours.unit)}</div>
+      <div class="stat-box">
+        <div class="stat-val">${escapeHtml(studyHours.value)}</div>
+        <div class="stat-lbl">${escapeHtml(studyHours.unit)}</div>
       </div>
-      <div class="stat-pill">
-        <div class="stat-pill-val">${stats.completionRate || 0}%</div>
-        <div class="stat-pill-lbl">${isAr ? 'نسبة الإنجاز' : 'Completion'}</div>
+      <div class="stat-box">
+        <div class="stat-val">${stats.completionRate || 0}%</div>
+        <div class="stat-lbl">${isAr ? 'نسبة الإنجاز' : 'Completion'}</div>
       </div>
     </div>
   </div>
 
-  <div class="timetable-grid">${columnsHtml}</div>
+  <table class="schedule-table">
+    <colgroup>
+      <col style="width: 15%;" />
+      <col style="width: 63%;" />
+      <col style="width: 22%;" />
+    </colgroup>
+    <thead>
+      <tr>
+        <th class="th-day">${isAr ? 'اليوم' : 'Day'}</th>
+        <th>${isAr ? 'مواعيد الحصص وجلسات المذاكرة' : 'Classes & Study Sessions'}</th>
+        <th>${isAr ? 'ملاحظات وتذكيرات' : 'Notes & Reminders'}</th>
+      </tr>
+    </thead>
+    <tbody>
+      ${rowsHtml}
+    </tbody>
+  </table>
 
   <div class="print-footer">
-    <span>${isAr ? 'منصة متفوّق للتعليم الذكي • خطتك للتفوق والدرجة النهائية' : 'Motafawweq Smart Learning Platform'}</span>
+    <span>${isAr ? 'منصة متفوّق للتعليم الذكي — جدول أسبوعي منظم' : 'Motafawweq Smart Learning Platform'}</span>
     <span>${escapeHtml(printDate)}</span>
   </div>
 </body>
@@ -490,15 +575,24 @@ export function printStudentWeeklySchedule({
   const cleanup = () => {
     window.setTimeout(() => {
       if (iframe.parentNode) iframe.parentNode.removeChild(iframe);
-    }, 800);
+    }, 1000);
   };
 
-  window.setTimeout(() => {
+  let printed = false;
+  const triggerPrint = () => {
+    if (printed) return;
+    printed = true;
     try {
       iframe.contentWindow?.focus();
       iframe.contentWindow?.print();
     } finally {
       cleanup();
     }
-  }, 260);
+  };
+
+  // Wait for Cairo font to finish loading (with a 600ms safety fallback)
+  if (doc.fonts?.ready) {
+    doc.fonts.ready.then(() => window.setTimeout(triggerPrint, 100)).catch(triggerPrint);
+  }
+  window.setTimeout(triggerPrint, 600);
 }

@@ -5,7 +5,6 @@ import {
   CheckCircle2,
   Clock,
   UserCheck,
-  BookOpenCheck,
   Trophy,
   Award,
   Loader2,
@@ -22,40 +21,18 @@ export const CertificateEligibilityCard = ({
   const isAr = lang === 'ar';
 
   const teacherData = eligibility?.teacher || {};
-  const ministryData = eligibility?.ministry || {};
   const leagueData = eligibility?.league || {};
 
   const teacherEligible = Boolean(teacherData.eligible);
-  const ministryEligible = Boolean(ministryData.eligible);
   const leagueEligible = Boolean(leagueData.eligible);
 
   const coursesProgress = Array.isArray(teacherData.coursesProgress)
     ? teacherData.coursesProgress
     : [];
 
+  // Only concluded Top-10 League certificates can be claimed by students;
+  // Course & Exam certificates are issued EXCLUSIVELY by the supervising teacher.
   const claimableItems = [
-    ...(Array.isArray(teacherData.claimableCourses)
-      ? teacherData.claimableCourses.map((c) => ({
-          track: 'teacher',
-          targetId: c.targetId || c.courseId,
-          badgeAr: 'إتمام مقرر',
-          badgeEn: 'Course Completion',
-          title: isAr ? c.titleAr : c.titleEn || c.titleAr,
-          subtitle: isAr
-            ? c.subtitleAr || `${c.teacherName} • ${c.completedLessons}/${c.totalLessons} (100%)`
-            : c.subtitleEn || `${c.teacherName} • ${c.completedLessons}/${c.totalLessons} (100%)`,
-        }))
-      : []),
-    ...(Array.isArray(ministryData.claimableExams)
-      ? ministryData.claimableExams.map((ex) => ({
-          track: 'ministry',
-          targetId: ex.targetId,
-          badgeAr: 'تفوق اختبار',
-          badgeEn: 'Exam Distinction',
-          title: isAr ? ex.titleAr : ex.titleEn || ex.titleAr,
-          subtitle: isAr ? ex.subtitleAr : ex.subtitleEn || ex.subtitleAr,
-        }))
-      : []),
     ...(Array.isArray(leagueData.claimableLeagues)
       ? leagueData.claimableLeagues.map((lg) => ({
           track: 'league',
@@ -70,7 +47,6 @@ export const CertificateEligibilityCard = ({
 
   const completedCourses = Number(teacherData.progressValue ?? 0);
   const totalCourses = Number(teacherData.totalCourses ?? 0);
-  const highExams = Number(ministryData.progressValue ?? 0);
   const bestRank =
     leagueData.progressValue !== null && leagueData.progressValue !== undefined
       ? Number(leagueData.progressValue)
@@ -81,50 +57,28 @@ export const CertificateEligibilityCard = ({
       id: 'teacher',
       eligible: teacherEligible,
       trackNum: isAr ? 'المسار 01' : 'Track 01',
-      trackBadge: isAr ? 'مقررات المعلمين' : 'Teacher Courses',
+      trackBadge: isAr ? 'شهادات المعلم (مقررات واختبارات)' : 'Teacher Certificates',
       title: isAr
-        ? 'إتمام المقررات التخصصية للمعلم المشرف'
-        : 'Completion of Specialized Educator Courses',
+        ? 'شهادات المقررات والتفوق بإصدار المعلم المشرف'
+        : 'Course & Exam Distinction Issued by Teacher',
       requirement: isAr
-        ? 'إتمام 100% من الحصص المنشورة في المقرر الدراسي للاستحقاق المباشر لشهادة إتمام معتمدة.'
-        : 'Complete 100% of published lessons in an enrolled course to earn a verified completion certificate.',
+        ? 'تُصدر شهادات إتمام المقررات والتفوق في الاختبارات حصرياً بواسطة معلم المادة باسمه وتوقيعه للطلاب المستحقين، ولا تُصدر تلقائياً.'
+        : 'Course and exam distinction certificates are issued exclusively by your supervising teacher with their name and signature.',
       status: teacherEligible
         ? isAr
-          ? `مستوفى الشروط • أتممت ${completedCourses}${totalCourses > 0 ? ` من ${totalCourses}` : ''} مقرر`
-          : `Criteria Met • ${completedCourses}${totalCourses > 0 ? ` / ${totalCourses}` : ''} completed`
+          ? `أتممت ${completedCourses}${totalCourses > 0 ? ` من ${totalCourses}` : ''} مقرر • بانتظار إصدار المعلم`
+          : `Completed ${completedCourses}${totalCourses > 0 ? ` / ${totalCourses}` : ''} • Issued by teacher`
         : isAr
-          ? `قيد التقدم • أكمل دروس مقرر بنسبة 100% (${completedCourses}/${totalCourses || 1})`
-          : `In Progress • Complete 100% of a course (${completedCourses}/${totalCourses || 1})`,
+          ? `تُصدر بواسطة معلم المادة عند إتمام المقرر أو التميز (${completedCourses}/${totalCourses || 1})`
+          : `Issued by your teacher upon completion or merit (${completedCourses}/${totalCourses || 1})`,
       actionTo: '/student/courses',
       actionLabel: isAr ? 'متابعة المقررات' : 'Go to Courses',
       icon: UserCheck,
     },
     {
-      id: 'ministry',
-      eligible: ministryEligible,
-      trackNum: isAr ? 'المسار 02' : 'Track 02',
-      trackBadge: isAr ? 'الاختبارات المعتمدة' : 'Accredited Exams',
-      title: isAr
-        ? 'اجتياز الاختبارات الرسمية بنسبة 80%+'
-        : 'Passing Graded Exams with 80%+ Score',
-      requirement: isAr
-        ? 'اجتياز أي اختبار مُصحّح على المنصة بنسبة لا تقل عن 80% لاستحقاق شهادة تفوق أكاديمي.'
-        : 'Pass any graded platform exam with 80% or higher to earn an academic distinction certificate.',
-      status: ministryEligible
-        ? isAr
-          ? `مستوفى الشروط • اجتزت ${highExams} اختبار بنسبة 80%+`
-          : `Criteria Met • ${highExams} exam(s) scored 80%+`
-        : isAr
-          ? 'قيد التقدم • اجتز اختباراً مُصحّحاً بنسبة 80% فأكثر'
-          : 'In Progress • Score 80%+ on a graded exam',
-      actionTo: '/student/exam',
-      actionLabel: isAr ? 'عرض الاختبارات' : 'Go to Exams',
-      icon: BookOpenCheck,
-    },
-    {
       id: 'league',
       eligible: leagueEligible,
-      trackNum: isAr ? 'المسار 03' : 'Track 03',
+      trackNum: isAr ? 'المسار 02' : 'Track 02',
       trackBadge: isAr ? 'دوريات المتفوقين' : 'Honors Leagues',
       title: isAr
         ? 'الصدارة ضمن العشرة الأوائل (Top 10)'

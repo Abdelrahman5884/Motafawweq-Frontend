@@ -39,6 +39,7 @@ export const studentApi = {
   // Phase 3: Study Groups, Schedule, Personal Study Sessions & Attendance
   groups: {
     list: () => apiGet('/student/groups'),
+    members: (groupUuid) => apiGet(`/student/groups/${groupUuid}/members`),
     join: (joinCode, extra = {}) =>
       apiRequest('/student/groups/join', {
         method: 'POST',
@@ -168,6 +169,11 @@ export const studentApi = {
 
   // Phase 7 & 8: Gamification, Leagues, Leaderboard & Certificates
   gamification: {
+    recordQuizCompletion: (data) =>
+      apiRequest('/student/gamification/quiz-completed', {
+        method: 'POST',
+        body: data,
+      }),
     workspace: (timezone) =>
       apiGet(
         timezone

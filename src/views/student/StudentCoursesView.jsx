@@ -14,6 +14,7 @@ import {
   GraduationCap,
 } from 'lucide-react';
 import { SPage } from '../../components/student/ui';
+import { Pagination } from '../../components/common';
 import {
   MinistryCurriculumCard,
   TeacherCourseCard,
@@ -28,6 +29,8 @@ export const StudentCoursesView = () => {
   const isAr = lang === 'ar';
 
   const [selectedCurriculumCode, setSelectedCurriculumCode] = useState('');
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(9);
 
   const {
     coursesCatalog,
@@ -99,17 +102,49 @@ export const StudentCoursesView = () => {
 
   const tabs = useMemo(
     () => [
-      { id: 'all', ar: 'الكل', en: 'All', count: stats.totalCount },
-      { id: 'ministry', ar: 'مقررات وزارة التربية والتعليم', en: 'Ministry Curricula', count: stats.ministryCount, highlight: true },
+      { id: 'all', ar: 'الكل', en: 'All', count: coursesCatalog.length },
       { id: 'enrolled', ar: 'مقرراتي المسجّلة', en: 'My Enrolled', count: stats.enrolledCount },
       { id: 'pending', ar: 'قيد المراجعة', en: 'Pending', count: stats.pendingCount },
       { id: 'discover', ar: 'استكشاف الكورسات', en: 'Discover', count: stats.discoverCount },
+      { id: 'ministry', ar: 'مقررات وزارة التربية والتعليم', en: 'Ministry Curricula', count: stats.ministryCount, highlight: true },
     ],
-    [stats.totalCount, stats.ministryCount, stats.enrolledCount, stats.pendingCount, stats.discoverCount]
+    [coursesCatalog.length, stats.ministryCount, stats.enrolledCount, stats.pendingCount, stats.discoverCount]
   );
 
-  const showMinistrySection = activeTab === 'all' || activeTab === 'ministry';
+  // Ministry curricula appear EXCLUSIVELY inside their own filter tab — never mixed with teacher courses
+  const showMinistrySection = activeTab === 'ministry';
   const showTeacherSection = activeTab !== 'ministry';
+
+  const handleTabChange = useCallback(
+    (tabId) => {
+      setActiveTab(tabId);
+      setCurrentPage(1);
+    },
+    [setActiveTab]
+  );
+
+  const handleSearchChange = useCallback(
+    (val) => {
+      setSearchQuery(val);
+      setCurrentPage(1);
+    },
+    [setSearchQuery]
+  );
+
+  const activeListCount = showMinistrySection ? filteredMinistryCurricula.length : filteredCourses.length;
+  const totalPages = Math.max(1, Math.ceil(activeListCount / pageSize));
+  const safePage = Math.min(currentPage, totalPages);
+
+  const paginatedTeacherCourses = useMemo(() => {
+    const start = (safePage - 1) * pageSize;
+    return filteredCourses.slice(start, start + pageSize);
+  }, [filteredCourses, safePage, pageSize]);
+
+  const paginatedMinistryCurricula = useMemo(() => {
+    const start = (safePage - 1) * pageSize;
+    return filteredMinistryCurricula.slice(start, start + pageSize);
+  }, [filteredMinistryCurricula, safePage, pageSize]);
+
   const combinedError = coursesError || ministryError;
   const isInitialLoading = (showTeacherSection && loadingCourses) || (activeTab === 'ministry' && loadingMinistry);
 
@@ -231,7 +266,7 @@ export const StudentCoursesView = () => {
             <input
               type="text"
               value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
+              onChange={(e) => handleSearchChange(e.target.value)}
               placeholder={
                 isAr
                   ? 'ابحث في جميع الصفوف (مادة، صف، كورس، معلم)...'
@@ -255,7 +290,7 @@ export const StudentCoursesView = () => {
             {searchQuery && (
               <button
                 type="button"
-                onClick={() => setSearchQuery('')}
+                onClick={() => handleSearchChange('')}
                 aria-label={isAr ? 'مسح البحث' : 'Clear search'}
                 style={{
                   position: 'absolute',
@@ -351,7 +386,7 @@ export const StudentCoursesView = () => {
                   type="button"
                   role="tab"
                   aria-selected={isActive}
-                  onClick={() => setActiveTab(tab.id)}
+                  onClick={() => handleTabChange(tab.id)}
                   style={{
                     display: 'inline-flex',
                     alignItems: 'center',
@@ -482,27 +517,42 @@ export const StudentCoursesView = () => {
                 )}
 
                 {filteredCourses.length > 0 ? (
-                  <div
-                    style={{
-                      display: 'grid',
-                      gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 310px), 1fr))',
-                      gap: '20px',
-                    }}
-                  >
-                    {filteredCourses.map((course) => (
-                      <TeacherCourseCard
-                        key={course.id}
-                        course={course}
-                        isEnrolled={course.isEnrolled}
-                        isPending={course.isPending}
-                        lang={lang}
-                        onContinue={() => handleOpenCourse(course)}
-                        onEnroll={() => setEnrollTargetCourse(course)}
-                        onViewBilling={() => navigate('/student/billing')}
-                      />
-                    ))}
-                  </div>
-                ) : activeTab !== 'all' ? (
+                  <>
+                    <div
+                      style={{
+                        display: 'grid',
+                        gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 310px), 1fr))',
+                        gap: '20px',
+                      }}
+                    >
+                      {paginatedTeacherCourses.map((course) => (
+                        <TeacherCourseCard
+                          key={course.id}
+                          course={course}
+                          isEnrolled={course.isEnrolled}
+                          isPending={course.isPending}
+                          lang={lang}
+                          onContinue={() => handleOpenCourse(course)}
+                          onEnroll={() => setEnrollTargetCourse(course)}
+                          onViewBilling={() => navigate('/student/billing')}
+                        />
+                      ))}
+                    </div>
+
+                    <Pagination
+                      currentPage={safePage}
+                      totalItems={filteredCourses.length}
+                      pageSize={pageSize}
+                      onPageChange={setCurrentPage}
+                      onPageSizeChange={(size) => {
+                        setPageSize(size);
+                        setCurrentPage(1);
+                      }}
+                      lang={lang}
+                      style={{ marginTop: '8px' }}
+                    />
+                  </>
+                ) : (
                   <div
                     style={{
                       padding: '44px 24px',
@@ -573,7 +623,7 @@ export const StudentCoursesView = () => {
                       </>
                     )}
                   </div>
-                ) : null}
+                )}
               </section>
             )}
 
@@ -690,23 +740,38 @@ export const StudentCoursesView = () => {
                     )}
                   </div>
                 ) : (
-                  <div
-                    style={{
-                      display: 'grid',
-                      gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 310px), 1fr))',
-                      gap: '20px',
-                    }}
-                  >
-                    {filteredMinistryCurricula.map((item) => (
-                      <MinistryCurriculumCard
-                        key={item.code}
-                        item={item}
-                        lang={lang}
-                        onOpenModal={(curr) => setSelectedCurriculumCode(curr.code)}
-                        onTakeMinistryExam={handleTakeMinistryExam}
-                      />
-                    ))}
-                  </div>
+                  <>
+                    <div
+                      style={{
+                        display: 'grid',
+                        gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 310px), 1fr))',
+                        gap: '20px',
+                      }}
+                    >
+                      {paginatedMinistryCurricula.map((item) => (
+                        <MinistryCurriculumCard
+                          key={item.code}
+                          item={item}
+                          lang={lang}
+                          onOpenModal={(curr) => setSelectedCurriculumCode(curr.code)}
+                          onTakeMinistryExam={handleTakeMinistryExam}
+                        />
+                      ))}
+                    </div>
+
+                    <Pagination
+                      currentPage={safePage}
+                      totalItems={filteredMinistryCurricula.length}
+                      pageSize={pageSize}
+                      onPageChange={setCurrentPage}
+                      onPageSizeChange={(size) => {
+                        setPageSize(size);
+                        setCurrentPage(1);
+                      }}
+                      lang={lang}
+                      style={{ marginTop: '8px' }}
+                    />
+                  </>
                 )}
               </section>
             )}

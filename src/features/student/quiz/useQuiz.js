@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import confetti from 'canvas-confetti';
 import { studentApi } from '../../../services/studentApi';
@@ -327,13 +327,15 @@ export const useQuiz = () => {
     setIsSubmitted(true);
     setShowReviewModal(false);
 
-    // Persist quiz attempt in lesson quiz history so it appears in the lesson's quizzes tab
+    // Persist full quiz attempt (with questions + selected answers) for both Lesson & Converted Lecture review
     try {
       const targetLid = selectedLessonId || requestedLessonId || '';
+      const targetConvertedId = activeLecture?.id || requestedConvertedId || '';
       const nowTs = Date.now();
       const attempt = {
         id: `attempt_${nowTs}`,
         lessonId: targetLid,
+        convertedLectureId: targetConvertedId,
         title: activeTitleAr || '',
         scorePercent,
         correctCount,
@@ -345,14 +347,37 @@ export const useQuiz = () => {
           hour: '2-digit',
           minute: '2-digit',
         }),
+        questions: currentQuestionsList.map((q, idx) => ({
+          questionAr: q.questionAr || q.question || '',
+          optionsAr: Array.isArray(q.optionsAr) ? q.optionsAr : (Array.isArray(q.options) ? q.options : []),
+          correctIndex: q.correctIndex ?? q.correct_index ?? 0,
+          explanationAr: q.explanationAr || q.explanation || '',
+          selectedIndex: selectedAnswers[idx] !== undefined ? selectedAnswers[idx] : null,
+        })),
       };
 
       if (targetLid) {
         const key = `mtfq_quiz_results_${userScope}_${targetLid}`;
         const existing = JSON.parse(localStorage.getItem(key) || '[]');
-        const updated = [attempt, ...existing.filter((a) => a.id !== attempt.id)].slice(0, 10);
+        const updated = [attempt, ...existing.filter((a) => a.id !== attempt.id)].slice(0, 15);
         localStorage.setItem(key, JSON.stringify(updated));
       }
+
+      if (targetConvertedId) {
+        const convKey = `mtfq_converted_quiz_results_${userScope}_${targetConvertedId}`;
+        const existing = JSON.parse(localStorage.getItem(convKey) || '[]');
+        const updated = [attempt, ...existing.filter((a) => a.id !== attempt.id)].slice(0, 15);
+        localStorage.setItem(convKey, JSON.stringify(updated));
+      }
+
+      // Award +1 achievement point (نقطة إنجازات واحدة في إنجازاتي)
+      studentApi.gamification
+        .recordQuizCompletion({
+          quiz_key: `${targetLid || targetConvertedId || activeTitleAr || 'quiz'}_${nowTs}`,
+          title: activeTitleAr || 'كويز تدريبي',
+          score_percent: scorePercent,
+        })
+        .catch(() => {});
     } catch {
       // ignore storage errors
     }
@@ -369,10 +394,13 @@ export const useQuiz = () => {
   }, [
     selectedLessonId,
     requestedLessonId,
+    activeLecture,
+    requestedConvertedId,
     activeTitleAr,
     scorePercent,
     correctCount,
-    currentQuestionsList.length,
+    currentQuestionsList,
+    selectedAnswers,
     userScope,
   ]);
 

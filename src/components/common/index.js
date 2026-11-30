@@ -15,4 +15,5 @@ export { ProgressBar }                                      from './ProgressBar'
 export { Avatar }                                           from './Avatar';
 export { EmptyState, Skeleton, SkeletonCard }               from './EmptyState';
 export { Input }                                            from './Input';
+export { Pagination }                                       from './Pagination';
 export { PageWrapper, PageHeader, Section, Divider }        from './PageHeader';

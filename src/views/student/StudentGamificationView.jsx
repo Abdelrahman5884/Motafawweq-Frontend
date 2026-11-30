@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { RefreshCw, AlertCircle } from 'lucide-react';
+import { AlertCircle } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { useSetBreadcrumbs } from '../../context/BreadcrumbContext';
 import { SPage } from '../../components/student/ui';
@@ -73,33 +73,10 @@ export const StudentGamificationView = () => {
               }}
             >
               {isAr
-                ? 'تابع مستواك ونقاط الخبرة، ترتيبك في الدوريات، خريطة الالتزام اليومي، التحديات الأسبوعية، وشارات التميز'
+                ? 'تابع مستواك ونقاط الإنجازات، ترتيبك في الدوريات، خريطة الالتزام اليومي، التحديات الأسبوعية، وشارات التميز'
                 : 'Track your XP level, league standings, daily study heatmap, weekly challenges, and achievement badges'}
             </p>
           </div>
-
-          <button
-            type="button"
-            disabled={gm.loading || gm.refreshing}
-            onClick={gm.handleRefresh}
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '6px',
-              padding: '8px 14px',
-              borderRadius: '10px',
-              backgroundColor: 'var(--bg-subtle)',
-              border: '1px solid var(--border-subtle)',
-              color: 'var(--text-primary)',
-              fontSize: '12.5px',
-              fontWeight: '800',
-              cursor: gm.loading || gm.refreshing ? 'wait' : 'pointer',
-              opacity: gm.loading || gm.refreshing ? 0.7 : 1,
-            }}
-          >
-            <RefreshCw size={14} color="var(--primary)" />
-            <span>{isAr ? 'تحديث البيانات' : 'Refresh'}</span>
-          </button>
         </div>
 
         {/* Error Alert */}

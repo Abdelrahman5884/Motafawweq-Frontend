@@ -1,6 +1,6 @@
 import React, { useMemo, useEffect, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { RefreshCw, AlertCircle, CheckCircle2, Sparkles, Crown, Lock } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Crown } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { useSetBreadcrumbs } from '../../context/BreadcrumbContext';
 import { SPage } from '../../components/student/ui';
@@ -86,29 +86,6 @@ export const StudentBillingView = () => {
                 : 'Manage your active plan (Free, Plus, Pro), upgrade or cancel anytime, and review verified payment invoices'}
             </p>
           </div>
-
-          <button
-            type="button"
-            disabled={vm.loading || vm.refreshing}
-            onClick={vm.handleRefresh}
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '6px',
-              padding: '8px 14px',
-              borderRadius: '10px',
-              backgroundColor: 'var(--bg-subtle)',
-              border: '1px solid var(--border-subtle)',
-              color: 'var(--text-primary)',
-              fontSize: '12.5px',
-              fontWeight: '800',
-              cursor: vm.loading || vm.refreshing ? 'wait' : 'pointer',
-              opacity: vm.loading || vm.refreshing ? 0.7 : 1,
-            }}
-          >
-            <RefreshCw size={14} color="var(--primary)" className={vm.refreshing ? 'animate-spin' : ''} />
-            <span>{isAr ? 'تحديث' : 'Refresh'}</span>
-          </button>
         </div>
 
         {/* Highlight Banner when redirected from a locked feature */}
@@ -273,50 +250,6 @@ export const StudentBillingView = () => {
               isCancelling={vm.isCancelling}
             />
 
-            {/* 1.75 Cancel-Before-Switch Policy Banner */}
-            {vm.mustCancelToSwitch && (
-              <div
-                style={{
-                  backgroundColor: 'rgba(245, 158, 11, 0.08)',
-                  border: '1px solid rgba(245, 158, 11, 0.35)',
-                  borderRadius: '16px',
-                  padding: '14px 18px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  flexWrap: 'wrap',
-                  gap: '12px',
-                  fontSize: '13px',
-                }}
-              >
-                <div style={{ display: 'flex', alignItems: 'center', gap: '10px', color: 'var(--text-primary)', fontWeight: '700' }}>
-                  <Lock size={17} color="#D97706" style={{ flexShrink: 0 }} />
-                  <span>
-                    {isAr
-                      ? 'للانتقال من باقتك الحالية إلى باقة أخرى (أو تغيير مدة الفوترة)، يجب إلغاء اشتراكك الحالي أولاً ثم الاشتراك في الباقة الجديدة.'
-                      : 'To switch from your active plan to another plan (or change billing period), you must cancel your current subscription first.'}
-                  </span>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => vm.openCancelModal(null)}
-                  style={{
-                    padding: '8px 14px',
-                    borderRadius: '10px',
-                    backgroundColor: 'rgba(239, 68, 68, 0.1)',
-                    border: '1px solid rgba(239, 68, 68, 0.35)',
-                    color: '#DC2626',
-                    fontSize: '12px',
-                    fontWeight: '800',
-                    cursor: 'pointer',
-                    whiteSpace: 'nowrap',
-                  }}
-                >
-                  {isAr ? 'إلغاء الاشتراك الحالي' : 'Cancel Current Plan'}
-                </button>
-              </div>
-            )}
-
             {/* 2. Three Official Student Tiers (Free, Plus, Pro) */}
             <div>
               <div
@@ -394,32 +327,6 @@ export const StudentBillingView = () => {
                       </button>
                     );
                   })}
-                </div>
-              </div>
-
-              {/* AI Note Strip */}
-              <div
-                style={{
-                  backgroundColor: 'rgba(21, 136, 199, 0.06)',
-                  border: '1px solid rgba(21, 136, 199, 0.18)',
-                  borderRadius: '14px',
-                  padding: '11px 16px',
-                  marginBottom: '22px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  flexWrap: 'wrap',
-                  gap: '10px',
-                  fontSize: '12.5px',
-                }}
-              >
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--text-primary)', fontWeight: '700' }}>
-                  <Sparkles size={15} color="var(--primary)" />
-                  <span>
-                    {isAr
-                      ? 'ميزة تحويل المحاضرات الذكي بالـ AI (صوت وفيديو وPDF) وتوليد كويزات البابل شيت الفورية متاحة حصرياً في باقة برو.'
-                      : 'AI Smart Lecture Converter (Audio, Video & PDF) & instant Bubble-Sheet quizzes are included exclusively in Student Pro.'}
-                  </span>
                 </div>
               </div>
 

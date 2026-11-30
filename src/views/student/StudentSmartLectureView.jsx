@@ -1,9 +1,11 @@
 import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext';
+import { useAuth } from '../../context/AuthContext';
 import { useSetBreadcrumbs } from '../../context/BreadcrumbContext';
 import { studentApi } from '../../services/studentApi';
 import { NotebookMindMapCanvas } from '../../components/knowledge-map/NotebookMindMapCanvas';
+import { QuizAttemptReviewModal } from '../../components/student/QuizAttemptReviewModal';
 import {
   Sparkles,
   Brain,
@@ -15,6 +17,13 @@ import {
   Loader2,
   RefreshCw,
   Image as ImageIcon,
+  Award,
+  Eye,
+  ArrowRight,
+  ArrowLeft,
+  Calendar,
+  Clock,
+  Plus,
 } from 'lucide-react';
 import {
   LectureRecorderUploader,
@@ -133,6 +142,22 @@ export const StudentSmartLectureView = () => {
     if (!localPreviewUrl) return undefined;
     return () => URL.revokeObjectURL(localPreviewUrl);
   }, [localPreviewUrl]);
+
+  const { currentUser } = useAuth();
+  const userScope = currentUser?.id ? String(currentUser.id) : 'guest';
+  const [reviewAttempt, setReviewAttempt] = useState(null);
+
+  const lectureQuizHistory = useMemo(() => {
+    const lid = generatedLecture?.id;
+    if (!lid) return [];
+    try {
+      const saved = localStorage.getItem(`mtfq_converted_quiz_results_${userScope}_${lid}`);
+      const parsed = saved ? JSON.parse(saved) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  }, [generatedLecture?.id, userScope]);
 
   const resolvedMediaUrl = generatedLecture?.mediaUrl || localPreviewUrl || '';
   const resolvedMediaType =
@@ -659,122 +684,327 @@ export const StudentSmartLectureView = () => {
       : []),
   ];
 
+  const isViewingSavedLecture = Boolean(requestedLectureId);
+
   return (
     <div className="smart-lecture-container">
-      {/* Header */}
-      <div className="smart-lecture-header">
-        <div>
-          <h1
-            style={{
-              fontSize: '22px',
-              fontWeight: '700',
-              color: 'var(--text-primary)',
-              margin: 0,
-              lineHeight: 1.3,
-              fontFamily: 'var(--font-arabic)',
-            }}
-          >
-            {isAr ? 'استوديو المحاضرة الذكية' : 'Smart Lecture Studio'}
-          </h1>
-          <p
-            style={{
-              fontSize: '13.5px',
-              color: 'var(--text-secondary)',
-              margin: '4px 0 0 0',
-              fontFamily: 'var(--font-arabic)',
-              lineHeight: 1.4,
-            }}
-          >
-            {isAr
-              ? 'ادمج الفيديو والصوت مع صور السبورة وملفات PDF/Word — لتوليد تفريغ نصي، خريطة مفاهيم NotebookLM، وكويز تفاعلي بالـ AI'
-              : 'Combine video, audio, whiteboard photos & PDF/Word files into a unified transcript, NotebookLM mind map & AI quiz'}
-          </p>
-        </div>
-
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-          <button
-            type="button"
-            onClick={() => navigate('/student/converted-lectures')}
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '8px',
-              padding: '9px 16px',
-              borderRadius: '12px',
-              backgroundColor: 'var(--bg-surface)',
-              border: '1px solid var(--border-subtle)',
-              color: 'var(--text-primary)',
-              fontSize: '13px',
-              fontWeight: '700',
-              cursor: 'pointer',
-              fontFamily: 'var(--font-arabic)',
-            }}
-          >
-            <FolderCheck size={16} color="var(--primary)" />
-            <span>{isAr ? 'المحاضرات المحولة' : 'Converted Lectures'}</span>
-          </button>
-
-          {hasGenerated && generatedLecture?.lessonId && (
+      {/* Header: Dedicated Lecture Viewer Header vs New Lecture Studio Header */}
+      {isViewingSavedLecture ? (
+        <div
+          style={{
+            background: 'linear-gradient(135deg, rgba(6, 37, 78, 0.04) 0%, rgba(2, 132, 199, 0.07) 100%)',
+            border: '1px solid var(--border-subtle)',
+            borderRadius: '20px',
+            padding: '20px 24px',
+            marginBottom: '18px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            flexWrap: 'wrap',
+            gap: '16px',
+          }}
+        >
+          <div style={{ minWidth: 0, flex: '1 1 320px' }}>
             <button
               type="button"
-              onClick={() => navigate(`/student/lesson?id=${encodeURIComponent(generatedLecture.lessonId)}`)}
+              onClick={() => navigate('/student/converted-lectures')}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '6px',
+                padding: '5px 11px',
+                borderRadius: '9px',
+                backgroundColor: 'var(--bg-surface)',
+                border: '1px solid var(--border-subtle)',
+                color: 'var(--text-secondary)',
+                fontSize: '12px',
+                fontWeight: '800',
+                cursor: 'pointer',
+                marginBottom: '10px',
+                fontFamily: 'var(--font-arabic)',
+              }}
+            >
+              {isRtl ? <ArrowRight size={14} /> : <ArrowLeft size={14} />}
+              <span>{isAr ? 'العودة لمكتبة محاضراتي' : 'Back to My Lectures'}</span>
+            </button>
+
+            <h1
+              style={{
+                fontSize: '22px',
+                fontWeight: '900',
+                color: 'var(--text-primary)',
+                margin: '0 0 8px 0',
+                lineHeight: 1.35,
+                fontFamily: 'var(--font-arabic)',
+                overflowWrap: 'anywhere',
+              }}
+            >
+              {lesson.titleAr || (isAr ? 'جاري تحميل المحاضرة...' : 'Loading Lecture...')}
+            </h1>
+
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                flexWrap: 'wrap',
+                gap: '10px',
+                fontSize: '12px',
+                color: 'var(--text-secondary)',
+                fontWeight: '700',
+              }}
+            >
+              {lesson.unitAr && (
+                <span
+                  style={{
+                    padding: '3px 10px',
+                    borderRadius: '8px',
+                    backgroundColor: 'var(--primary-surface)',
+                    color: 'var(--primary)',
+                    fontWeight: '800',
+                  }}
+                >
+                  {lesson.unitAr}
+                </span>
+              )}
+              {generatedLecture?.dateAr && (
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                  <Calendar size={13} color="var(--text-muted)" />
+                  <span>{generatedLecture.dateAr}</span>
+                </span>
+              )}
+              {generatedLecture?.duration && (
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                  <Clock size={13} color="var(--text-muted)" />
+                  <span dir="ltr">{generatedLecture.duration}</span>
+                </span>
+              )}
+            </div>
+          </div>
+
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+            {hasGenerated && quizCount > 0 && (
+              <button
+                type="button"
+                onClick={() =>
+                  navigate(`/student/quiz?convertedLecture=${encodeURIComponent(generatedLecture?.id || '')}`, {
+                    state: { convertedLecture: generatedLecture },
+                  })
+                }
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '7px',
+                  padding: '10px 18px',
+                  borderRadius: '12px',
+                  backgroundColor: 'var(--primary)',
+                  color: '#FFFFFF',
+                  border: 'none',
+                  fontSize: '13px',
+                  fontWeight: '800',
+                  cursor: 'pointer',
+                  fontFamily: 'var(--font-arabic)',
+                  boxShadow: '0 4px 12px rgba(2, 132, 199, 0.25)',
+                }}
+              >
+                <PlayCircle size={16} />
+                <span>{isAr ? 'بدء الكويز' : 'Start Quiz'}</span>
+              </button>
+            )}
+
+            {hasGenerated && generatedLecture?.lessonId && (
+              <button
+                type="button"
+                onClick={() => navigate(`/student/lesson?id=${encodeURIComponent(generatedLecture.lessonId)}`)}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '7px',
+                  padding: '10px 16px',
+                  borderRadius: '12px',
+                  backgroundColor: 'var(--bg-surface)',
+                  border: '1px solid var(--border-subtle)',
+                  color: 'var(--text-primary)',
+                  fontSize: '13px',
+                  fontWeight: '800',
+                  cursor: 'pointer',
+                  fontFamily: 'var(--font-arabic)',
+                }}
+              >
+                <BookOpen size={15} color="var(--primary)" />
+                <span>{isAr ? 'فتح في حصصي' : 'Open in My Lessons'}</span>
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={() => {
+                handleResetFile();
+                navigate('/student/smart-lecture');
+              }}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '6px',
+                padding: '10px 15px',
+                borderRadius: '12px',
+                backgroundColor: 'var(--bg-surface)',
+                border: '1px solid var(--border-subtle)',
+                color: 'var(--text-secondary)',
+                fontSize: '12.5px',
+                fontWeight: '800',
+                cursor: 'pointer',
+                fontFamily: 'var(--font-arabic)',
+              }}
+            >
+              <Plus size={15} />
+              <span>{isAr ? 'محاضرة جديدة' : 'New Lecture'}</span>
+            </button>
+          </div>
+        </div>
+      ) : (
+        <div className="smart-lecture-header">
+          <div>
+            <h1
+              style={{
+                fontSize: '22px',
+                fontWeight: '900',
+                color: 'var(--text-primary)',
+                margin: 0,
+                lineHeight: 1.3,
+                fontFamily: 'var(--font-arabic)',
+              }}
+            >
+              {isAr ? 'إضافة محاضرة تفاعلية جديدة' : 'Add New Interactive Lecture'}
+            </h1>
+            <p
+              style={{
+                fontSize: '13.5px',
+                color: 'var(--text-secondary)',
+                margin: '4px 0 0 0',
+                fontFamily: 'var(--font-arabic)',
+                lineHeight: 1.4,
+              }}
+            >
+              {isAr
+                ? 'ارفع الفيديو أو التسجيل الصوتي مع صور السبورة والملخصات لتحويلها إلى شرح منظم وخريطة مفاهيم وكويز تدريبي.'
+                : 'Upload video, audio, whiteboard photos, or notes to organize them into a study map, summary, and practice quiz.'}
+            </p>
+          </div>
+
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+            <button
+              type="button"
+              onClick={() => navigate('/student/converted-lectures')}
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: '8px',
-                padding: '9px 18px',
+                padding: '9px 16px',
                 borderRadius: '12px',
-                backgroundColor: 'var(--primary)',
-                color: '#FFFFFF',
-                border: 'none',
+                backgroundColor: 'var(--bg-surface)',
+                border: '1px solid var(--border-subtle)',
+                color: 'var(--text-primary)',
                 fontSize: '13px',
-                fontWeight: '700',
+                fontWeight: '800',
                 cursor: 'pointer',
                 fontFamily: 'var(--font-arabic)',
-                boxShadow: '0 2px 8px rgba(21, 136, 199, 0.25)',
               }}
             >
-              <PlayCircle size={16} />
-              <span>{isAr ? 'فتح في حصصي' : 'Open in My Lessons'}</span>
+              <FolderCheck size={16} color="var(--primary)" />
+              <span>{isAr ? 'مكتبة محاضراتي' : 'My Lectures'}</span>
             </button>
+          </div>
+        </div>
+      )}
+
+      {/* Uploader ONLY shown when adding a new lecture (NOT when viewing an opened saved lecture!) */}
+      {!isViewingSavedLecture && (
+        <LectureRecorderUploader
+          lang={lang}
+          inputMode={inputMode}
+          onInputModeChange={(m) => {
+            setInputMode(m);
+            setErrorMessage('');
+          }}
+          attachedFiles={attachedFiles}
+          onFilesAdd={handleFilesAdd}
+          onRemoveAttachedFile={handleRemoveAttachedFile}
+          recordedFile={recordedFile}
+          onRecordedFileReady={handleRecordedFileReady}
+          embedUrl={embedUrl}
+          onEmbedUrlChange={setEmbedUrl}
+          accessibleLessons={accessibleLessons}
+          selectedLessonId={selectedLessonId}
+          onSelectLesson={handleSelectLesson}
+          language={language}
+          onLanguageChange={setLanguage}
+          uploadProgress={uploadProgress}
+          overallProgress={overallProgress}
+          uploadStatus={uploadStatus}
+          currentStageIndex={currentStageIndex}
+          selectedOutputs={selectedOutputs}
+          hasGenerated={hasGenerated}
+          lectureTitle={lectureTitle}
+          errorMessage={errorMessage}
+          onTitleChange={setLectureTitle}
+          onGenerate={handleGenerate}
+          onRetry={handleRetry}
+          onToggleOutput={handleToggleOutput}
+          onResetFile={handleResetFile}
+        />
+      )}
+
+      {/* Clean Loading / Error state when opening a saved lecture directly */}
+      {isViewingSavedLecture && !hasGenerated && (
+        <div
+          style={{
+            backgroundColor: 'var(--bg-surface)',
+            border: '1px solid var(--border-subtle)',
+            borderRadius: '20px',
+            padding: '48px 20px',
+            textAlign: 'center',
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            gap: '12px',
+          }}
+        >
+          {errorMessage ? (
+            <>
+              <div style={{ fontSize: '14px', fontWeight: '800', color: '#DC2626' }}>{errorMessage}</div>
+              <button
+                type="button"
+                onClick={() => navigate('/student/converted-lectures')}
+                style={{
+                  padding: '9px 18px',
+                  borderRadius: '11px',
+                  backgroundColor: 'var(--primary)',
+                  color: '#FFFFFF',
+                  border: 'none',
+                  fontSize: '13px',
+                  fontWeight: '800',
+                  cursor: 'pointer',
+                }}
+              >
+                {isAr ? 'العودة لمكتبة محاضراتي' : 'Back to My Lectures'}
+              </button>
+            </>
+          ) : (
+            <>
+              <Loader2 size={28} className="spin" color="var(--primary)" />
+              <div style={{ fontSize: '14px', fontWeight: '800', color: 'var(--text-secondary)' }}>
+                {uploadStatus === 'processing'
+                  ? isAr
+                    ? `جاري تجهيز محتوى المحاضرة (${overallProgress || 15}%)...`
+                    : `Preparing lecture content (${overallProgress || 15}%)...`
+                  : isAr
+                    ? 'جاري تحميل المحاضرة...'
+                    : 'Loading lecture...'}
+              </div>
+            </>
           )}
         </div>
-      </div>
-
-      {/* Multi-Source + Multi-File + Images Uploader */}
-      <LectureRecorderUploader
-        lang={lang}
-        inputMode={inputMode}
-        onInputModeChange={(m) => {
-          setInputMode(m);
-          setErrorMessage('');
-        }}
-        attachedFiles={attachedFiles}
-        onFilesAdd={handleFilesAdd}
-        onRemoveAttachedFile={handleRemoveAttachedFile}
-        recordedFile={recordedFile}
-        onRecordedFileReady={handleRecordedFileReady}
-        embedUrl={embedUrl}
-        onEmbedUrlChange={setEmbedUrl}
-        accessibleLessons={accessibleLessons}
-        selectedLessonId={selectedLessonId}
-        onSelectLesson={handleSelectLesson}
-        language={language}
-        onLanguageChange={setLanguage}
-        uploadProgress={uploadProgress}
-        overallProgress={overallProgress}
-        uploadStatus={uploadStatus}
-        currentStageIndex={currentStageIndex}
-        selectedOutputs={selectedOutputs}
-        hasGenerated={hasGenerated}
-        lectureTitle={lectureTitle}
-        errorMessage={errorMessage}
-        onTitleChange={setLectureTitle}
-        onGenerate={handleGenerate}
-        onRetry={handleRetry}
-        onToggleOutput={handleToggleOutput}
-        onResetFile={handleResetFile}
-      />
+      )}
 
       {/* Generated Results */}
       {hasGenerated ? (
@@ -794,7 +1024,7 @@ export const StudentSmartLectureView = () => {
               }}
             >
               <strong style={{ color: 'var(--primary)', marginInlineEnd: '8px' }}>
-                {isAr ? 'ملخص الذكاء الاصطناعي:' : 'AI Summary:'}
+                {isAr ? 'ملخص المحاضرة:' : 'Lecture Summary:'}
               </strong>
               <span>{lesson.summaryAr}</span>
             </div>
@@ -924,11 +1154,11 @@ export const StudentSmartLectureView = () => {
                 >
                   {quizCount > 0
                     ? isAr
-                      ? `تم توليد ${quizCount} أسئلة ذكية من المحاضرة بنجاح!`
-                      : `${quizCount} AI Quiz Questions Generated!`
+                      ? `كويز تدريبي جاهز (${quizCount} أسئلة)`
+                      : `Practice Quiz Ready (${quizCount} Questions)`
                     : isAr
-                      ? 'جاهز لتوليد كويز ذكي من هذه المحاضرة'
-                      : 'Ready to Generate an AI Quiz'}
+                      ? 'جاهز لإعداد كويز تدريبي من هذه المحاضرة'
+                      : 'Ready to Prepare a Practice Quiz'}
                 </h3>
                 <p
                   style={{
@@ -942,11 +1172,11 @@ export const StudentSmartLectureView = () => {
                 >
                   {quizCount > 0
                     ? isAr
-                      ? 'قام الذكاء الاصطناعي بصياغة أسئلة اختيار من متعدد مع تفسير علمي لكل سؤال بناءً على المحاضرة والصور والمرفقات.'
-                      : 'AI formulated multiple-choice questions grounded in your lecture, images, and attached files.'
+                      ? 'أسئلة اختيار من متعدد مع التفسير العلمي لكل سؤال مبنية على محتوى المحاضرة ومرفقاتها.'
+                      : 'Multiple-choice practice questions with clear explanations grounded in your lecture and attachments.'
                     : isAr
-                      ? 'اضغط على زر التوليد لاستخراج أسئلة اختيار من متعدد فورية من محتوى المحاضرة.'
-                      : 'Click below to generate instant multiple-choice practice questions from the lecture.'}
+                      ? 'اضغط لإعداد أسئلة اختيار من متعدد فورية لاختبار فهمك لمحتوى المحاضرة.'
+                      : 'Click below to prepare instant multiple-choice practice questions from the lecture.'}
                 </p>
 
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px', flexWrap: 'wrap' }}>
@@ -973,8 +1203,8 @@ export const StudentSmartLectureView = () => {
                         fontFamily: 'var(--font-arabic)',
                       }}
                     >
-                      <Sparkles size={16} />
-                      <span>{isAr ? 'بدء حل الكويز الآن' : 'Start AI Quiz Now'}</span>
+                      <PlayCircle size={16} />
+                      <span>{isAr ? 'بدء حل الكويز الآن' : 'Start Quiz Now'}</span>
                     </button>
                   )}
 
@@ -1001,19 +1231,137 @@ export const StudentSmartLectureView = () => {
                       {isRegeneratingQuiz ? <Loader2 size={15} className="spin" /> : <RefreshCw size={15} />}
                       <span>
                         {isRegeneratingQuiz
-                          ? isAr ? 'جاري توليد الأسئلة بالـ AI...' : 'Generating AI Quiz...'
+                          ? isAr ? 'جاري إعداد الأسئلة...' : 'Preparing Questions...'
                           : quizCount > 0
-                            ? isAr ? 'توليد أسئلة جديدة بالـ AI' : 'Generate Fresh Questions'
-                            : isAr ? 'توليد الكويز بالـ AI الآن' : 'Generate AI Quiz Now'}
+                            ? isAr ? 'إعداد أسئلة جديدة' : 'Prepare Fresh Questions'
+                            : isAr ? 'إعداد الكويز الآن' : 'Prepare Quiz Now'}
                       </span>
                     </button>
                   )}
                 </div>
+
+                {/* Saved Past Quiz Attempts for this Converted Lecture */}
+                {lectureQuizHistory.length > 0 && (
+                  <div
+                    style={{
+                      marginTop: '28px',
+                      paddingTop: '20px',
+                      borderTop: '1px solid var(--border-subtle)',
+                      textAlign: isAr ? 'right' : 'left',
+                      maxWidth: '640px',
+                      marginInline: 'auto',
+                    }}
+                  >
+                    <div
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '7px',
+                        fontSize: '13.5px',
+                        fontWeight: '900',
+                        color: 'var(--text-primary)',
+                        marginBottom: '12px',
+                      }}
+                    >
+                      <Award size={16} color="var(--primary)" />
+                      <span>
+                        {isAr
+                          ? `سجل نتائج كويزاتك السابقة (${lectureQuizHistory.length})`
+                          : `Your Previous Quiz Results (${lectureQuizHistory.length})`}
+                      </span>
+                    </div>
+
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                      {lectureQuizHistory.map((att, idx) => {
+                        const pct = Number(att.scorePercent || 0);
+                        const isHigh = pct >= 85;
+                        const isPassed = pct >= 60;
+                        const badgeColor = isHigh ? '#059669' : isPassed ? '#0284C7' : '#D97706';
+                        const badgeBg = isHigh
+                          ? 'rgba(5, 150, 105, 0.1)'
+                          : isPassed
+                            ? 'rgba(2, 132, 199, 0.1)'
+                            : 'rgba(217, 119, 6, 0.1)';
+
+                        return (
+                          <div
+                            key={att.id || idx}
+                            style={{
+                              backgroundColor: 'var(--bg-subtle)',
+                              border: '1px solid var(--border-subtle)',
+                              borderRadius: '12px',
+                              padding: '11px 14px',
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'space-between',
+                              flexWrap: 'wrap',
+                              gap: '10px',
+                            }}
+                          >
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                              <span
+                                style={{
+                                  padding: '4px 10px',
+                                  borderRadius: '8px',
+                                  backgroundColor: badgeBg,
+                                  color: badgeColor,
+                                  fontSize: '13px',
+                                  fontWeight: '900',
+                                }}
+                              >
+                                {pct}%
+                              </span>
+                              <div>
+                                <div style={{ fontSize: '13px', fontWeight: '800', color: 'var(--text-primary)' }}>
+                                  {isAr
+                                    ? `${att.correctCount || 0} من أصل ${att.totalQuestions || 5} إجابات صحيحة`
+                                    : `${att.correctCount || 0} / ${att.totalQuestions || 5} correct`}
+                                </div>
+                                {att.dateStr && (
+                                  <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginTop: '2px' }}>
+                                    {att.dateStr}
+                                  </div>
+                                )}
+                              </div>
+                            </div>
+
+                            <button
+                              type="button"
+                              onClick={() => setReviewAttempt(att)}
+                              style={{
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                gap: '5px',
+                                padding: '6px 12px',
+                                borderRadius: '8px',
+                                border: '1px solid rgba(2, 132, 199, 0.28)',
+                                backgroundColor: 'var(--bg-surface)',
+                                color: 'var(--primary)',
+                                fontSize: '12px',
+                                fontWeight: '800',
+                                cursor: 'pointer',
+                              }}
+                            >
+                              <Eye size={13} />
+                              <span>{isAr ? 'مراجعة الإجابات' : 'Review Answers'}</span>
+                            </button>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                <QuizAttemptReviewModal
+                  attempt={reviewAttempt}
+                  onClose={() => setReviewAttempt(null)}
+                  lang={lang}
+                />
               </div>
             )}
           </div>
         </div>
-      ) : (
+      ) : !isViewingSavedLecture ? (
         <div
           style={{
             backgroundColor: 'var(--bg-surface)',
@@ -1048,7 +1396,7 @@ export const StudentSmartLectureView = () => {
               fontFamily: 'var(--font-arabic)',
             }}
           >
-            {isAr ? 'المحتوى الذكي بانتظار أمر التوليد' : 'Awaiting AI Generation'}
+            {isAr ? 'اختر ملفات المحاضرة وابدأ التحويل' : 'Select Lecture Files to Get Started'}
           </div>
           <div
             style={{
@@ -1061,11 +1409,11 @@ export const StudentSmartLectureView = () => {
             }}
           >
             {isAr
-              ? 'ارفع فيديو أو صوت وأضف عليه صور السبورة وملفات PDF/Word كما تشاء — سيقرأ الذكاء الاصطناعي الصور ويفرّغ الصوت ويدمجها في خريطة مفاهيم NotebookLM وكويز واحد.'
-              : 'Upload a video or audio and attach whiteboard photos and PDF/Word notes together — AI will OCR the images, transcribe the audio, and merge everything into one mind map and quiz.'}
+              ? 'ارفع الفيديو أو التسجيل الصوتي وأضف صور السبورة وملفاتك الدراسية لتنظيمها في خريطة مفاهيم وشرح مكتوب وكويز تدريبي.'
+              : 'Upload video, audio, whiteboard photos, and study notes to organize everything into one concept map, summary, and quiz.'}
           </div>
         </div>
-      )}
+      ) : null}
     </div>
   );
 };

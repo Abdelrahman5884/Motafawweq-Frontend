@@ -7,10 +7,6 @@ export const QuizResultsScreen = ({
   selectedAnswersCount,
   totalQuestions,
   correctCount,
-  mcqPoints,
-  fullMarkBonus,
-  streakBonus,
-  totalPointsEarned,
   lang,
   isRtl
 }) => {
@@ -72,12 +68,12 @@ export const QuizResultsScreen = ({
               </span>
             </div>
 
-            <div style={{ fontSize: '13.5px', color: 'var(--text-secondary)', marginTop: '8px', maxWidth: '380px', lineHeight: 1.6 }}>
+            <div style={{ fontSize: '13.5px', color: 'var(--text-secondary)', marginTop: '8px', maxWidth: '400px', lineHeight: 1.6 }}>
               {scorePercent === 100
-                ? (lang === 'ar' ? 'درجة مثالية! حصلت على كامل النقاط مع بونص الإتقان.' : 'Perfect score! You earned full marks + mastery bonus.')
+                ? (lang === 'ar' ? 'درجة مثالية! تم إضافة +1 نقطة إلى رصيدك في صفحة «إنجازاتي».' : 'Perfect score! +1 Achievement Point added to your achievements.')
                 : scorePercent >= 80
-                ? (lang === 'ar' ? 'أداء ممتاز! لقد أضفت نقاطاً قيمة لرصيدك في الدوري.' : 'Excellent performance! Valuable points added to your league score.')
-                : (lang === 'ar' ? 'أداء جيد. راجع الأسئلة الخاطئة لتقوية فهمك وارفع درجتك.' : 'Good effort. Review incorrect answers to strengthen your knowledge.')}
+                ? (lang === 'ar' ? 'أداء ممتاز! تم إضافة +1 نقطة إلى رصيدك في صفحة «إنجازاتي».' : 'Excellent performance! +1 Achievement Point added.')
+                : (lang === 'ar' ? 'أداء جيد. تم إضافة +1 نقطة إلى «إنجازاتي»، وراجع الأسئلة الخاطئة لتقوية فهمك.' : 'Good effort! +1 Achievement Point added. Review incorrect answers to improve.')}
             </div>
           </div>
 
@@ -108,95 +104,61 @@ export const QuizResultsScreen = ({
         </div>
       </div>
 
-      {/* Points Breakdown Card */}
+      {/* Points Breakdown Card (Achievements vs League distinction) */}
       <div style={{
         backgroundColor: 'var(--bg-surface)',
         border: '1.5px solid var(--border-medium)',
         borderRadius: '20px',
         padding: '22px 26px'
       }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '18px' }}>
-          <Zap size={17} color="var(--primary)" />
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '14px' }}>
+          <Zap size={17} color="#059669" />
           <h3 style={{ fontSize: '15px', fontWeight: '800', color: 'var(--text-primary)', margin: 0 }}>
-            {lang === 'ar' ? 'تفاصيل نقاط الدوري المكتسبة' : 'League Points Breakdown'}
+            {lang === 'ar' ? 'نقاط الإنجازات المكتسبة' : 'Achievement Points Earned'}
           </h3>
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '12px', marginBottom: '16px' }}>
-          {/* Per-question points */}
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', gap: '12px' }}>
+          {/* Achievement Point */}
           <div style={{
-            padding: '14px 16px',
+            padding: '16px 18px',
             borderRadius: '14px',
-            backgroundColor: 'var(--primary-surface)',
-            border: '1px solid rgba(21, 136, 199, 0.2)',
+            backgroundColor: 'rgba(16, 185, 129, 0.08)',
+            border: '1px solid rgba(16, 185, 129, 0.3)',
             textAlign: 'center'
           }}>
-            <div style={{ fontSize: '11px', color: 'var(--text-secondary)', fontWeight: '600', marginBottom: '4px' }}>
-              {lang === 'ar' ? 'إجابات صحيحة' : 'Correct Answers'}
+            <div style={{ fontSize: '11.5px', color: '#059669', fontWeight: '800', marginBottom: '4px' }}>
+              {lang === 'ar' ? 'نقاط الإنجازات (إنجازاتي)' : 'Achievement Points'}
             </div>
-            <div style={{ fontSize: '22px', fontWeight: '900', color: 'var(--primary)' }}>+{mcqPoints}</div>
-            <div style={{ fontSize: '10.5px', color: 'var(--text-muted)', marginTop: '2px' }}>
-              {lang === 'ar' ? `${correctCount} × 1 نقطة` : `${correctCount} × 1 pt`}
+            <div style={{ fontSize: '26px', fontWeight: '900', color: '#059669' }}>+1</div>
+            <div style={{ fontSize: '11px', color: 'var(--text-secondary)', marginTop: '3px', fontWeight: '600' }}>
+              {lang === 'ar' ? 'نقطة واحدة تُضاف لصفحة إنجازاتي' : '1 pt added to My Achievements'}
             </div>
           </div>
 
-          {/* Full mark bonus */}
+          {/* League Points Note */}
           <div style={{
-            padding: '14px 16px',
+            padding: '16px 18px',
             borderRadius: '14px',
-            backgroundColor: fullMarkBonus > 0 ? 'rgba(22, 163, 74, 0.08)' : 'var(--bg-subtle)',
-            border: `1px solid ${fullMarkBonus > 0 ? 'rgba(22, 163, 74, 0.3)' : 'var(--border-subtle)'}`,
+            backgroundColor: 'var(--bg-subtle)',
+            border: '1px solid var(--border-subtle)',
             textAlign: 'center'
           }}>
-            <div style={{ fontSize: '11px', color: 'var(--text-secondary)', fontWeight: '600', marginBottom: '4px' }}>
-              {lang === 'ar' ? 'بونص الإتقان الكامل' : 'Perfect Score Bonus'}
+            <div style={{ fontSize: '11.5px', color: 'var(--text-secondary)', fontWeight: '800', marginBottom: '4px' }}>
+              {lang === 'ar' ? 'نقاط الدوري' : 'League Points'}
             </div>
-            <div style={{ fontSize: '22px', fontWeight: '900', color: fullMarkBonus > 0 ? 'var(--success)' : 'var(--text-muted)' }}>+{fullMarkBonus}</div>
-            <div style={{ fontSize: '10.5px', color: 'var(--text-muted)', marginTop: '2px' }}>
-              {fullMarkBonus > 0 ? (lang === 'ar' ? 'درجة كاملة!' : '100% achieved!') : (lang === 'ar' ? 'يتطلب 100%' : 'Requires 100%')}
-            </div>
-          </div>
-
-          {/* Streak bonus */}
-          <div style={{
-            padding: '14px 16px',
-            borderRadius: '14px',
-            backgroundColor: 'rgba(245, 158, 11, 0.08)',
-            border: '1px solid rgba(245, 158, 11, 0.25)',
-            textAlign: 'center'
-          }}>
-            <div style={{ fontSize: '11px', color: 'var(--text-secondary)', fontWeight: '600', marginBottom: '4px' }}>
-              {lang === 'ar' ? 'بونص الانتظام' : 'Streak Bonus'}
-            </div>
-            <div style={{ fontSize: '22px', fontWeight: '900', color: 'var(--warning)' }}>+{streakBonus}</div>
-            <div style={{ fontSize: '10.5px', color: 'var(--text-muted)', marginTop: '2px' }}>
-              {lang === 'ar' ? 'نشاط يومي' : 'Daily activity'}
-            </div>
-          </div>
-
-          {/* Total */}
-          <div style={{
-            padding: '14px 16px',
-            borderRadius: '14px',
-            background: 'linear-gradient(135deg, var(--primary) 0%, var(--accent-cyan) 100%)',
-            textAlign: 'center',
-            boxShadow: '0 6px 18px rgba(21, 136, 199, 0.3)'
-          }}>
-            <div style={{ fontSize: '11px', color: 'rgba(255,255,255,0.8)', fontWeight: '700', marginBottom: '4px' }}>
-              {lang === 'ar' ? 'إجمالي المكتسب' : 'Total Earned'}
-            </div>
-            <div style={{ fontSize: '26px', fontWeight: '900', color: '#FFFFFF' }}>+{totalPointsEarned}</div>
-            <div style={{ fontSize: '10.5px', color: 'rgba(255,255,255,0.75)', marginTop: '2px' }}>
-              {lang === 'ar' ? 'نقطة دوري' : 'league pts'}
+            <div style={{ fontSize: '26px', fontWeight: '900', color: 'var(--text-muted)' }}>0</div>
+            <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '3px', fontWeight: '600' }}>
+              {lang === 'ar' ? 'نقاط الدوري تُحتسب من امتحانات دوريات المواد فقط' : 'League pts come from official subject league exams'}
             </div>
           </div>
         </div>
       </div>
 
-      {/* League Ranking CTA Card */}
+      {/* Achievements CTA Card */}
       <div style={{
         backgroundColor: 'var(--bg-surface)',
-        border: '1.5px solid rgba(21, 136, 199, 0.35)',
+        border: '1.5px solid rgba(16, 185, 129, 0.32)',
         borderRadius: '20px',
         padding: '20px 24px',
         display: 'flex',
@@ -204,53 +166,53 @@ export const QuizResultsScreen = ({
         justifyContent: 'space-between',
         flexWrap: 'wrap',
         gap: '16px',
-        background: 'linear-gradient(135deg, rgba(6, 37, 78, 0.04) 0%, rgba(21, 136, 199, 0.06) 100%)'
+        background: 'linear-gradient(135deg, rgba(16, 185, 129, 0.05) 0%, rgba(21, 136, 199, 0.05) 100%)'
       }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
           <div style={{
             width: '48px',
             height: '48px',
             borderRadius: '14px',
-            background: 'linear-gradient(135deg, #06254E 0%, #1588C7 100%)',
+            background: 'linear-gradient(135deg, #059669 0%, #10B981 100%)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
             flexShrink: 0
           }}>
-            <Trophy size={22} color="var(--warning)" />
+            <Trophy size={22} color="#FFFFFF" />
           </div>
           <div>
             <div style={{ fontSize: '15px', fontWeight: '800', color: 'var(--text-primary)', marginBottom: '2px' }}>
-              {lang === 'ar' ? 'شوف ترتيبك في دوري المتفوقين' : 'View Your League Standing'}
+              {lang === 'ar' ? 'تابع تقدمك في صفحة إنجازاتي' : 'Track Progress in My Achievements'}
             </div>
             <div style={{ fontSize: '12.5px', color: 'var(--text-secondary)' }}>
               {lang === 'ar'
-                ? `أضفت +${totalPointsEarned} نقطة لرصيدك — تحقق من مركزك الحالي بين زملائك`
-                : `+${totalPointsEarned} pts added — check your current rank among peers`}
+                ? 'تمت إضافة +1 نقطة إنجازات — الحصص (+3)، الاختبارات (+5)، والكويزات (+1)'
+                : '+1 Achievement Point added — Lessons (+3), Exams (+5), Quizzes (+1)'}
             </div>
           </div>
         </div>
 
         <button
-          onClick={() => navigate('/student/league')}
+          onClick={() => navigate('/student/achievements')}
           style={{
             display: 'flex',
             alignItems: 'center',
             gap: '8px',
             padding: '13px 24px',
             borderRadius: '14px',
-            background: 'linear-gradient(135deg, #06254E 0%, #1588C7 100%)',
+            background: 'linear-gradient(135deg, #059669 0%, #10B981 100%)',
             color: '#FFFFFF',
             border: 'none',
             fontSize: '14px',
             fontWeight: '800',
             cursor: 'pointer',
-            boxShadow: '0 6px 18px rgba(21, 136, 199, 0.35)',
+            boxShadow: '0 6px 18px rgba(16, 185, 129, 0.3)',
             whiteSpace: 'nowrap'
           }}
         >
-          <Trophy size={17} />
-          <span>{lang === 'ar' ? 'عرض ترتيبي في الدوري' : 'View My League Rank'}</span>
+          <Award size={17} />
+          <span>{lang === 'ar' ? 'عرض إنجازاتي' : 'View Achievements'}</span>
           {isRtl ? <ArrowLeft size={16} /> : <ArrowRight size={16} />}
         </button>
       </div>

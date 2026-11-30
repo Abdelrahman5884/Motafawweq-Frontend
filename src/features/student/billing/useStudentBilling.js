@@ -120,8 +120,39 @@ export const useStudentBilling = (lang = 'ar') => {
     };
 
     init();
+
+    // Live silent polling: keep subscription status & invoices synced automatically
+    const silentPoll = async () => {
+      if (!mounted || document.hidden) return;
+      try {
+        const res = await studentApi.billing.overview();
+        if (!mounted) return;
+        const data = res?.data || {};
+        setOverview(data);
+        if (data?.activeSub?.planTier && syncUserProfile) {
+          syncUserProfile({
+            plan_tier: data.activeSub.planTier,
+            unlocked_features: data.activeSub.unlockedFeatures || null,
+          });
+        }
+        setError(null);
+      } catch {
+        // silent background refresh
+      }
+    };
+
+    const intervalId = setInterval(silentPoll, 12000);
+    const onVisChange = () => {
+      if (!document.hidden) {
+        silentPoll();
+      }
+    };
+    document.addEventListener('visibilitychange', onVisChange);
+
     return () => {
       mounted = false;
+      clearInterval(intervalId);
+      document.removeEventListener('visibilitychange', onVisChange);
     };
   }, [isAr, syncUserProfile]);
 

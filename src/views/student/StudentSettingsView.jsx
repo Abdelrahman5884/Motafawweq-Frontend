@@ -72,6 +72,16 @@ export const StudentSettingsView = () => {
   const [saveBanner, setSaveBanner] = useState(null); // { type: 'success' | 'error', text: string }
   const [fieldErrors, setFieldErrors] = useState({});
   const successTimerRef = useRef(null);
+  const privacyTimerRef = useRef(null);
+  const privacySyncSeqRef = useRef(0);
+  const [privacySyncState, setPrivacySyncState] = useState('idle');
+
+  useEffect(
+    () => () => {
+      if (privacyTimerRef.current) clearTimeout(privacyTimerRef.current);
+    },
+    []
+  );
 
   const dirty = useMemo(() => isFormDirty(formData, savedSnapshot), [formData, savedSnapshot]);
 
@@ -272,6 +282,38 @@ export const StudentSettingsView = () => {
   // Background sync for instant Theme / Language preferences without dirtying the form
   const handleSyncInstantPreference = useCallback((partialPrefs) => {
     studentApi.profile.update({ preferences: partialPrefs }).catch(() => {});
+  }, []);
+
+  // Instant background persistence for Leaderboard Privacy controls (toggle, display mode, nickname)
+  const handleSyncLeaderboardPrivacy = useCallback(async (privacyPatch) => {
+    if (!privacyPatch || typeof privacyPatch !== 'object') return;
+    const seq = ++privacySyncSeqRef.current;
+    setPrivacySyncState('saving');
+    setFormData((prev) => ({ ...prev, ...privacyPatch }));
+
+    const apiPayload = {};
+    if ('showOnLeaderboard' in privacyPatch) {
+      apiPayload.show_on_leaderboard = Boolean(privacyPatch.showOnLeaderboard);
+    }
+    if ('displayNameMode' in privacyPatch) {
+      apiPayload.display_name_mode = privacyPatch.displayNameMode || 'full';
+    }
+    if ('nickname' in privacyPatch) {
+      apiPayload.nickname = String(privacyPatch.nickname || '').trim() || null;
+    }
+
+    try {
+      await studentApi.profile.update(apiPayload);
+      if (seq !== privacySyncSeqRef.current) return;
+      setSavedSnapshot((prev) => ({ ...prev, ...privacyPatch }));
+      setPrivacySyncState('saved');
+      if (privacyTimerRef.current) clearTimeout(privacyTimerRef.current);
+      privacyTimerRef.current = setTimeout(() => setPrivacySyncState('idle'), 2500);
+    } catch {
+      if (seq === privacySyncSeqRef.current) {
+        setPrivacySyncState('error');
+      }
+    }
   }, []);
 
   const tabs = useMemo(
@@ -498,6 +540,8 @@ export const StudentSettingsView = () => {
                   formData={formData}
                   handleSelectChange={handleSelectChange}
                   handleChange={handleChange}
+                  onSyncPrivacy={handleSyncLeaderboardPrivacy}
+                  privacySyncState={privacySyncState}
                   lang={lang}
                   isRtl={isRtl}
                 />

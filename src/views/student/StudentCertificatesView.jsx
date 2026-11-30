@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { RefreshCw, AlertCircle, CheckCircle2, ShieldCheck, Award } from 'lucide-react';
+import { AlertCircle, CheckCircle2, ShieldCheck, Award } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { useSetBreadcrumbs } from '../../context/BreadcrumbContext';
 import { SPage } from '../../components/student/ui';
@@ -90,29 +90,6 @@ export const StudentCertificatesView = () => {
               <ShieldCheck size={14} />
               <span>{isAr ? 'التحقق من شهادة' : 'Verify a Certificate'}</span>
             </Link>
-
-            <button
-              type="button"
-              disabled={vm.loading || vm.refreshing}
-              onClick={vm.handleRefresh}
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '6px',
-                padding: '8px 14px',
-                borderRadius: '10px',
-                backgroundColor: 'var(--bg-subtle)',
-                border: '1px solid var(--border-subtle)',
-                color: 'var(--text-primary)',
-                fontSize: '12.5px',
-                fontWeight: '800',
-                cursor: vm.loading || vm.refreshing ? 'wait' : 'pointer',
-                opacity: vm.loading || vm.refreshing ? 0.7 : 1,
-              }}
-            >
-              <RefreshCw size={14} color="var(--primary)" />
-              <span>{isAr ? 'تحديث' : 'Refresh'}</span>
-            </button>
           </div>
         </div>
 
