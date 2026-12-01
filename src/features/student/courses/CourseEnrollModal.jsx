@@ -10,6 +10,7 @@ import {
   AlertCircle,
   BookOpen,
   ShieldCheck,
+  Users,
 } from 'lucide-react';
 import { studentApi } from '../../../services/studentApi';
 import { copyTextToClipboard } from '../../../utils';
@@ -38,6 +39,11 @@ export const CourseEnrollModal = ({
     return 'vodafone';
   }, [course]);
 
+  const linkedGroups = useMemo(
+    () => (Array.isArray(course?.linkedGroups) ? course.linkedGroups : []),
+    [course]
+  );
+  const [selectedGroupUuid, setSelectedGroupUuid] = useState(() => linkedGroups[0]?.id || '');
   const [paymentMethod, setPaymentMethod] = useState(defaultMethod);
   const [couponInput, setCouponInput] = useState('');
   const [appliedCoupon, setAppliedCoupon] = useState(null);
@@ -111,6 +117,7 @@ export const CourseEnrollModal = ({
     try {
       await onSubmitEnrollment({
         course,
+        groupUuid: selectedGroupUuid || linkedGroups[0]?.id || null,
         paymentMethod,
         payoutAccountUuid: matchedAccount?.id || null,
         couponCode: appliedCoupon?.code || '',
@@ -254,6 +261,73 @@ export const CourseEnrollModal = ({
         </div>
 
         <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
+          {/* Linked Study Group Info / Selector */}
+          {linkedGroups.length === 1 && (
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '8px',
+                padding: '10px 12px',
+                borderRadius: '11px',
+                backgroundColor: 'var(--primary-surface)',
+                border: '1px solid rgba(21, 136, 199, 0.22)',
+                color: 'var(--primary)',
+                fontSize: '12px',
+                fontWeight: '700',
+              }}
+            >
+              <Users size={15} style={{ flexShrink: 0 }} />
+              <span>
+                {isAr
+                  ? `المجموعة المرتبطة: ${linkedGroups[0].nameAr} (سيتم إضافتك لها تلقائياً بعد موافقة المعلم)`
+                  : `Linked Cohort: ${linkedGroups[0].nameEn || linkedGroups[0].nameAr} (auto-enrolled on approval)`}
+              </span>
+            </div>
+          )}
+
+          {linkedGroups.length > 1 && (
+            <div>
+              <label
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  fontSize: '12px',
+                  fontWeight: '800',
+                  color: 'var(--text-primary)',
+                  marginBottom: '6px',
+                }}
+              >
+                <Users size={13} color="var(--primary)" />
+                <span>{isAr ? 'اختر المجموعة الدراسية المناسبة لك:' : 'Choose Your Study Cohort:'}</span>
+              </label>
+              <select
+                value={selectedGroupUuid}
+                onChange={(e) => setSelectedGroupUuid(e.target.value)}
+                style={{
+                  width: '100%',
+                  padding: '9px 12px',
+                  borderRadius: '10px',
+                  border: '1px solid var(--border-subtle)',
+                  backgroundColor: 'var(--bg-subtle)',
+                  color: 'var(--text-primary)',
+                  fontSize: '12.5px',
+                  fontWeight: '700',
+                  fontFamily: 'inherit',
+                  outline: 'none',
+                }}
+              >
+                {linkedGroups.map((g) => (
+                  <option key={g.id} value={g.id}>
+                    {isAr ? g.nameAr : g.nameEn || g.nameAr}
+                    {g.scheduleAr ? ` — ${isAr ? g.scheduleAr : g.scheduleEn || g.scheduleAr}` : ''}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+
           {/* Payment Method Selector */}
           {basePrice > 0 && (
             <div>

@@ -54,6 +54,7 @@ function mapCourseItem(c) {
     studentsCount: Math.max(0, Number(c.studentsCount || 0)),
     nextLessonId: c.nextLessonId || null,
     payoutAccounts: Array.isArray(c.payoutAccounts) ? c.payoutAccounts : [],
+    linkedGroups: Array.isArray(c.linkedGroups) ? c.linkedGroups : [],
     teacher: {
       nameAr: c.teacherName || 'المعلم',
       titleAr: c.gradeAr || '',
@@ -314,7 +315,7 @@ export const useStudentCourses = (lang = 'ar') => {
 
   // Submit verified enrollment / payment request via CourseEnrollModal
   const submitEnrollment = useCallback(
-    async ({ course, paymentMethod, payoutAccountUuid, couponCode, notes }) => {
+    async ({ course, groupUuid, paymentMethod, payoutAccountUuid, couponCode, notes }) => {
       const payload = {
         course_uuid: course.id,
         payment_method: paymentMethod || 'vodafone',
@@ -322,6 +323,9 @@ export const useStudentCourses = (lang = 'ar') => {
           notes?.trim() ||
           (isAr ? `طلب اشتراك في مقرر: ${course.titleAr}` : `Enrollment request: ${course.titleAr}`),
       };
+      if (groupUuid) {
+        payload.group_uuid = groupUuid;
+      }
       if (payoutAccountUuid) {
         payload.payout_account_uuid = payoutAccountUuid;
       }

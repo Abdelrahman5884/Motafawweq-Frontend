@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { BookOpen, Edit3, X, Loader2, AlertTriangle, Sparkles } from 'lucide-react';
+import { BookOpen, Edit3, X, Loader2, AlertTriangle, Sparkles, Users, Check } from 'lucide-react';
 import { STAGE_OPTIONS, COURSE_STATUS_META, getStageOption } from './courseConstants';
 
 const INPUT_STYLE = {
@@ -26,6 +26,7 @@ const LABEL_STYLE = {
 export const CourseFormModal = ({
   mode, // 'create' | 'edit'
   initialCourse = null,
+  availableGroups = [],
   defaultSubject = '',
   isAr,
   isSubmitting = false,
@@ -54,6 +55,7 @@ export const CourseFormModal = ({
         hours: initialCourse.hoursTotal || '0 ساعة',
         lessonsCount: String(initialCourse.lessonsCount ?? 0),
         description: initialCourse.descriptionAr || '',
+        studyGroupIds: Array.isArray(initialCourse.studyGroupIds) ? [...initialCourse.studyGroupIds] : [],
       };
     }
 
@@ -67,6 +69,7 @@ export const CourseFormModal = ({
       hours: '0 ساعة',
       lessonsCount: '0',
       description: '',
+      studyGroupIds: [],
     };
   });
 
@@ -105,6 +108,7 @@ export const CourseFormModal = ({
       price_egp: parsedPrice,
       status: form.status,
       description_ar: form.description.trim(),
+      study_group_ids: form.studyGroupIds,
     };
 
     if (isEdit) {
@@ -345,6 +349,109 @@ export const CourseFormModal = ({
                 {isAr ? '✓ هذا الكورس مجاني ومتاح للطلاب دون رسوم إضافية' : '✓ This course is free for students'}
               </span>
             )}
+          </div>
+
+          {/* Linked Study Groups Selector */}
+          <div>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px' }}>
+              <label style={{ ...LABEL_STYLE, marginBottom: 0, display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                <Users size={13} color="var(--primary)" />
+                <span>{isAr ? 'المجموعات المرتبطة بالمقرر (اختياري):' : 'Linked Study Groups (Optional):'}</span>
+              </label>
+              {form.studyGroupIds.length > 0 && (
+                <span style={{ fontSize: '11px', fontWeight: '800', color: 'var(--primary)' }}>
+                  {isAr ? `${form.studyGroupIds.length} مجموعة محددة` : `${form.studyGroupIds.length} selected`}
+                </span>
+              )}
+            </div>
+
+            {availableGroups.length === 0 ? (
+              <div style={{
+                padding: '10px 12px',
+                borderRadius: '8px',
+                border: '1px dashed var(--border-subtle)',
+                backgroundColor: 'var(--bg-subtle)',
+                fontSize: '12px',
+                color: 'var(--text-muted)',
+              }}>
+                {isAr
+                  ? 'لا توجد مجموعات دراسية مضافة بعد. يمكنك إنشاء مجموعة من صفحة المجموعات وربطها بهذا المقرر لاحقاً.'
+                  : 'No study groups created yet. You can create a group and link it to this course anytime.'}
+              </div>
+            ) : (
+              <div style={{
+                display: 'flex',
+                flexWrap: 'wrap',
+                gap: '8px',
+                padding: '10px',
+                borderRadius: '10px',
+                border: '1px solid var(--border-subtle)',
+                backgroundColor: 'var(--bg-subtle)',
+                maxHeight: '140px',
+                overflowY: 'auto',
+              }}>
+                {availableGroups.map((grp) => {
+                  const gid = grp.uuid || grp.id;
+                  const selected = form.studyGroupIds.includes(gid);
+                  const linkedElsewhere =
+                    grp.courseId && (!isEdit || grp.courseId !== initialCourse?.uuid) && !selected;
+                  return (
+                    <button
+                      key={gid}
+                      type="button"
+                      onClick={() => {
+                        setForm((prev) => ({
+                          ...prev,
+                          studyGroupIds: selected
+                            ? prev.studyGroupIds.filter((id) => id !== gid)
+                            : [...prev.studyGroupIds, gid],
+                        }));
+                      }}
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '6px',
+                        padding: '6px 10px',
+                        borderRadius: '8px',
+                        border: `1.5px solid ${selected ? 'var(--primary)' : 'var(--border-subtle)'}`,
+                        backgroundColor: selected ? 'var(--primary-surface)' : 'var(--bg-surface)',
+                        color: selected ? 'var(--primary)' : 'var(--text-primary)',
+                        fontSize: '12px',
+                        fontWeight: selected ? '800' : '600',
+                        cursor: 'pointer',
+                        transition: 'all 0.15s ease',
+                      }}
+                    >
+                      <span style={{
+                        width: '15px',
+                        height: '15px',
+                        borderRadius: '4px',
+                        border: `1.5px solid ${selected ? 'var(--primary)' : 'var(--border-medium, var(--border-subtle))'}`,
+                        backgroundColor: selected ? 'var(--primary)' : 'transparent',
+                        color: '#FFFFFF',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        flexShrink: 0,
+                      }}>
+                        {selected && <Check size={10} strokeWidth={3} />}
+                      </span>
+                      <span>{isAr ? grp.nameAr : (grp.nameEn || grp.nameAr)}</span>
+                      {linkedElsewhere && (
+                        <span style={{ fontSize: '10px', color: 'var(--text-muted)', fontWeight: '600' }}>
+                          ({isAr ? 'مرتبطة بمقرر آخر' : 'linked elsewhere'})
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+            <span style={{ fontSize: '11px', color: 'var(--text-muted)', display: 'block', marginTop: '5px' }}>
+              {isAr
+                ? 'عند قبول تسجيل أي طالب في المقرر سيتم إضافته تلقائياً إلى المجموعة المرتبطة.'
+                : 'Approved students enrolling in this course will automatically be enrolled in the linked group.'}
+            </span>
           </div>
 
           {/* Edit-only Duration & Lessons fields */}

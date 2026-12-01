@@ -90,6 +90,17 @@ export const teacherApi = {
     create: (data) => apiPost('/teacher/courses', data),
     update: (uuid, data) => apiPut(`/teacher/courses/${uuid}`, data),
     delete: (uuid) => apiDelete(`/teacher/courses/${uuid}`),
+    enrollmentRequests: (params = {}) => {
+      const clean = Object.fromEntries(
+        Object.entries(params).filter(([, v]) => v !== undefined && v !== null && v !== '')
+      );
+      const qs = new URLSearchParams(clean).toString();
+      return apiGet(`/teacher/courses/enrollment-requests${qs ? `?${qs}` : ''}`);
+    },
+    approveEnrollment: (uuid, data = {}) =>
+      apiPost(`/teacher/courses/enrollment-requests/${encodeURIComponent(uuid)}/approve`, data),
+    rejectEnrollment: (uuid, reason = '') =>
+      apiPost(`/teacher/courses/enrollment-requests/${encodeURIComponent(uuid)}/reject`, { reason }),
   },
 
   // ─── Stage 5: Studio Lessons & Attachments ──────────────────────────────────

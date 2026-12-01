@@ -6,6 +6,8 @@ import {
   Trash2,
   ChevronDown,
   ChevronUp,
+  Users,
+  Clock,
 } from 'lucide-react';
 import { COURSE_STATUS_META } from './courseConstants';
 
@@ -19,6 +21,7 @@ export const CourseCard = ({
   onDelete,
   onOpenWorkspace,
   onOpenStudio,
+  onOpenRequests,
 }) => {
   const statusMeta = COURSE_STATUS_META[course.status] || COURSE_STATUS_META.published;
   const title = isAr ? course.titleAr : (course.titleEn || course.titleAr);
@@ -252,8 +255,61 @@ export const CourseCard = ({
             )}
           </div>
         ) : (
-          <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '16px', fontStyle: 'italic' }}>
+          <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '12px', fontStyle: 'italic' }}>
             {isAr ? 'لا يوجد وصف مضاف لهذا المقرر بعد.' : 'No description added yet.'}
+          </div>
+        )}
+
+        {/* Linked Groups & Pending Enrollment Requests Chips */}
+        {((course.linkedGroups && course.linkedGroups.length > 0) || course.pendingRequestsCount > 0) && (
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginBottom: '14px' }}>
+            {(course.linkedGroups || []).map((grp) => (
+              <span
+                key={grp.id}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '5px',
+                  fontSize: '11px',
+                  fontWeight: '700',
+                  padding: '3px 8px',
+                  borderRadius: '7px',
+                  backgroundColor: isDark ? 'rgba(21, 136, 199, 0.16)' : 'rgba(21, 136, 199, 0.08)',
+                  color: 'var(--primary)',
+                  border: '1px solid rgba(21, 136, 199, 0.22)',
+                }}
+              >
+                <Users size={11} />
+                <span>{isAr ? grp.nameAr : grp.nameEn || grp.nameAr}</span>
+              </span>
+            ))}
+
+            {course.pendingRequestsCount > 0 && (
+              <button
+                type="button"
+                onClick={() => onOpenRequests?.(course)}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '5px',
+                  fontSize: '11px',
+                  fontWeight: '800',
+                  padding: '3px 9px',
+                  borderRadius: '7px',
+                  backgroundColor: 'rgba(245, 158, 11, 0.14)',
+                  color: '#B45309',
+                  border: '1px solid rgba(245, 158, 11, 0.35)',
+                  cursor: 'pointer',
+                }}
+              >
+                <Clock size={11} />
+                <span>
+                  {isAr
+                    ? `${course.pendingRequestsCount} طلب تسجيل بانتظار موافقتك`
+                    : `${course.pendingRequestsCount} pending request${course.pendingRequestsCount > 1 ? 's' : ''}`}
+                </span>
+              </button>
+            )}
           </div>
         )}
       </div>

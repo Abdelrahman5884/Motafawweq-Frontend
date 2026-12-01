@@ -3,13 +3,12 @@ import { useNavigate, useLocation, useSearchParams } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext';
 import { useAuth } from '../../context/AuthContext';
 import { useGroups } from '../../context/GroupsContext';
+import { teacherApi } from '../../services/teacherApi';
 import {
   Plus,
   Building2,
   AlertCircle,
   Calendar,
-  Search,
-  X,
   RefreshCw,
   Loader2,
   Lock,
@@ -98,7 +97,23 @@ export const ClassManager = ({ defaultTab }) => {
 
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCenter, setSelectedCenter] = useState('all');
+  const [availableCourses, setAvailableCourses] = useState([]);
   const [selectedClassForQr, setSelectedClassForQr] = useState(null);
+
+  useEffect(() => {
+    let active = true;
+    teacherApi.courses
+      .list()
+      .then((res) => {
+        if (!active) return;
+        const raw = Array.isArray(res?.data) ? res.data : [];
+        setAvailableCourses(raw);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
   const [formModalOpen, setFormModalOpen] = useState(false);
   const [editingClass, setEditingClass] = useState(null);
   const [deleteConfirmClass, setDeleteConfirmClass] = useState(null);
@@ -742,6 +757,7 @@ export const ClassManager = ({ defaultTab }) => {
         isOpen={formModalOpen}
         initialData={editingClass}
         existingGroups={groups}
+        availableCourses={availableCourses}
         maxStudentsLimit={maxStudentsPerGroup}
         lang={lang}
         onClose={() => {

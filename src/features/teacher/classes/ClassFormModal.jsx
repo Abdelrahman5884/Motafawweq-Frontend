@@ -113,6 +113,7 @@ const buildInitialFormState = (initialData) => {
       priceEgp: initialData.priceEgp !== undefined && initialData.priceEgp !== null ? String(initialData.priceEgp) : '0',
       maxStudents: String(initialData.maxStudents || 50),
       joinCode: initialData.joinCode || '',
+      courseId: initialData.courseId || '',
     };
   }
   return {
@@ -126,6 +127,7 @@ const buildInitialFormState = (initialData) => {
     priceEgp: '450',
     maxStudents: '50',
     joinCode: '',
+    courseId: '',
   };
 };
 
@@ -141,7 +143,7 @@ const buildInitialSessions = (initialData, existingGroups = []) => {
   return findAvailableSessions(existingGroups, 2, 'قاعة 1', null);
 };
 
-const ClassFormModalContent = ({ initialData, existingGroups, maxStudentsLimit = null, lang, onClose, onSubmit }) => {
+const ClassFormModalContent = ({ initialData, existingGroups, availableCourses = [], maxStudentsLimit = null, lang, onClose, onSubmit }) => {
   const isEdit = Boolean(initialData);
   const isAr = lang === 'ar';
   const effectiveMaxCapacity = maxStudentsLimit !== null ? Number(maxStudentsLimit) : 1000;
@@ -563,6 +565,48 @@ const ClassFormModalContent = ({ initialData, existingGroups, maxStudentsLimit =
                 <option value="الصف الأول الإعدادي">{isAr ? 'الصف الأول الإعدادي' : '1st Prep'}</option>
               </select>
             </div>
+          </div>
+
+          {/* Linked Course Selector */}
+          <div>
+            <label style={{ display: 'block', fontSize: '12.5px', fontWeight: '800', color: 'var(--text-primary)', marginBottom: '5px' }}>
+              {isAr ? 'المقرر الدراسي المرتبط (اختياري)' : 'Linked Course (Optional)'}
+            </label>
+            <select
+              value={formData.courseId || ''}
+              onChange={(e) => setFormData({ ...formData, courseId: e.target.value })}
+              style={{
+                width: '100%',
+                padding: '9px 12px',
+                borderRadius: '10px',
+                border: '1px solid var(--border-subtle)',
+                backgroundColor: 'var(--bg-subtle)',
+                color: 'var(--text-primary)',
+                fontSize: '13px',
+                fontWeight: '700',
+                outline: 'none',
+                cursor: 'pointer',
+                fontFamily: 'inherit',
+              }}
+            >
+              <option value="">
+                {isAr ? '— بدون ربط بمقرر محدد —' : '— Not linked to a specific course —'}
+              </option>
+              {availableCourses.map((c) => {
+                const cid = c.uuid || c.id;
+                return (
+                  <option key={cid} value={cid}>
+                    {isAr ? (c.titleAr || c.title) : (c.titleEn || c.titleAr || c.title)}
+                    {c.gradeAr ? ` (${c.gradeAr})` : ''}
+                  </option>
+                );
+              })}
+            </select>
+            <span style={{ display: 'block', fontSize: '11px', color: 'var(--text-muted)', marginTop: '4px' }}>
+              {isAr
+                ? 'ربط المجموعة بمقرر يتيح إضافة الطلاب المقبولين في المقرر تلقائياً لهذه المجموعة.'
+                : 'Linking a course automatically enrolls approved course students into this cohort.'}
+            </span>
           </div>
 
           {/* Interactive Weekly Schedule Builder */}
@@ -1179,6 +1223,7 @@ export const ClassFormModal = ({
   isOpen,
   initialData = null,
   existingGroups = [],
+  availableCourses = [],
   maxStudentsLimit = null,
   lang = 'ar',
   onClose,
@@ -1191,6 +1236,7 @@ export const ClassFormModal = ({
       key={formKey}
       initialData={initialData}
       existingGroups={existingGroups}
+      availableCourses={availableCourses}
       maxStudentsLimit={maxStudentsLimit}
       lang={lang}
       onClose={onClose}

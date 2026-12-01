@@ -171,21 +171,43 @@ export const ClassCard = ({
           {lang === 'ar' ? cls.nameAr : cls.nameEn || cls.name}
         </h3>
 
-        <div style={{
-          display: 'inline-flex',
-          alignItems: 'center',
-          gap: '6px',
-          padding: '4px 10px',
-          borderRadius: '8px',
-          backgroundColor: 'var(--primary-surface)',
-          border: '1px solid rgba(21, 136, 199, 0.15)',
-          color: 'var(--primary)',
-          fontSize: '12px',
-          fontWeight: '800',
-          marginBottom: '14px'
-        }}>
-          <BookOpen size={13} />
-          <span>{lang === 'ar' ? (cls.subjectAr || 'الأحياء') : (cls.subjectEn || cls.subject || 'Biology')}</span>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap', marginBottom: '14px' }}>
+          <div style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '6px',
+            padding: '4px 10px',
+            borderRadius: '8px',
+            backgroundColor: 'var(--primary-surface)',
+            border: '1px solid rgba(21, 136, 199, 0.15)',
+            color: 'var(--primary)',
+            fontSize: '12px',
+            fontWeight: '800',
+          }}>
+            <BookOpen size={13} />
+            <span>{lang === 'ar' ? (cls.subjectAr || 'الأحياء') : (cls.subjectEn || cls.subject || 'Biology')}</span>
+          </div>
+
+          {cls.courseTitleAr && (
+            <div style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '5px',
+              padding: '4px 10px',
+              borderRadius: '8px',
+              backgroundColor: 'rgba(16, 185, 129, 0.1)',
+              border: '1px solid rgba(16, 185, 129, 0.25)',
+              color: '#059669',
+              fontSize: '11.5px',
+              fontWeight: '800',
+            }}>
+              <span>
+                {lang === 'ar'
+                  ? `المقرر: ${cls.courseTitleAr}`
+                  : `Course: ${cls.courseTitleEn || cls.courseTitleAr}`}
+              </span>
+            </div>
+          )}
         </div>
 
         {/* Details: Schedule, Center Location, Price */}

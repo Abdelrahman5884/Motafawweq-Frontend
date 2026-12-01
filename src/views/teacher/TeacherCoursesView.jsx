@@ -1,24 +1,26 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
   BookOpen,
   Plus,
-  Search,
-  X,
   RefreshCw,
   AlertTriangle,
   Sparkles,
   Lock,
+  UserCheck,
+  CheckCircle2,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { useTheme } from '../../context/ThemeContext';
+import { useGroups } from '../../context/GroupsContext';
 import { teacherApi } from '../../services/teacherApi';
 import { FilterToolbar, Pagination } from '../../components/common';
 import {
   CourseCard,
   CourseFormModal,
   DeleteCourseModal,
+  CourseEnrollmentRequestsPanel,
   COURSE_STATUS_META,
   mapCourseFromApi,
 } from '../../features/teacher/courses';
@@ -32,10 +34,26 @@ const STATUS_FILTERS = [
 
 export const TeacherCoursesView = () => {
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
   const { teacherPlanTier, teacherPlanQuotas } = useAuth();
   const { lang, isRtl } = useLanguage();
   const { isDark } = useTheme();
+  const { groups, refreshGroups } = useGroups();
   const isAr = lang === 'ar';
+
+  const activeView = searchParams.get('tab') === 'requests' ? 'requests' : 'courses';
+  const setActiveView = useCallback(
+    (nextTab) => {
+      const next = new URLSearchParams(searchParams);
+      if (nextTab === 'requests') {
+        next.set('tab', 'requests');
+      } else {
+        next.delete('tab');
+      }
+      setSearchParams(next, { replace: true });
+    },
+    [searchParams, setSearchParams]
+  );
 
   const [courses, setCourses] = useState([]);
   const [meta, setMeta] = useState(() => ({
@@ -44,7 +62,20 @@ export const TeacherCoursesView = () => {
     planTier: teacherPlanTier || 'free',
     defaultSubjectAr: '',
     defaultSubjectEn: '',
+    pendingEnrollmentRequestsCount: 0,
   }));
+  const [enrollmentRequests, setEnrollmentRequests] = useState([]);
+  const [requestCounts, setRequestCounts] = useState({
+    total: 0,
+    pendingCount: 0,
+    confirmedCount: 0,
+    rejectedCount: 0,
+  });
+  const [loadingRequests, setLoadingRequests] = useState(false);
+  const [requestsError, setRequestsError] = useState('');
+  const [requestCourseFilter, setRequestCourseFilter] = useState('all');
+  const [actionToast, setActionToast] = useState('');
+
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [coursePage, setCoursePage] = useState(1);
@@ -66,6 +97,42 @@ export const TeacherCoursesView = () => {
   // Description expansion state
   const [expandedDescriptions, setExpandedDescriptions] = useState({});
 
+  const showActionToast = useCallback((msg) => {
+    setActionToast(msg);
+    window.setTimeout(() => {
+      setActionToast((prev) => (prev === msg ? '' : prev));
+    }, 3500);
+  }, []);
+
+  const fetchEnrollmentRequests = useCallback(async () => {
+    setLoadingRequests(true);
+    setRequestsError('');
+    try {
+      const res = await teacherApi.courses.enrollmentRequests();
+      const list = Array.isArray(res?.data) ? res.data : [];
+      setEnrollmentRequests(list);
+      if (res?.meta) {
+        const nextCounts = {
+          total: Number(res.meta.total ?? list.length),
+          pendingCount: Number(res.meta.pendingCount ?? 0),
+          confirmedCount: Number(res.meta.confirmedCount ?? 0),
+          rejectedCount: Number(res.meta.rejectedCount ?? 0),
+        };
+        setRequestCounts(nextCounts);
+        setMeta((prev) => ({ ...prev, pendingEnrollmentRequestsCount: nextCounts.pendingCount }));
+      }
+    } catch (err) {
+      setRequestsError(
+        err?.message ||
+          (isAr
+            ? 'تعذر تحميل طلبات التسجيل في المقررات حالياً.'
+            : 'Failed to load course enrollment requests.')
+      );
+    } finally {
+      setLoadingRequests(false);
+    }
+  }, [isAr]);
+
   const fetchCourses = useCallback(async () => {
     setIsLoading(true);
     setLoadError('');
@@ -81,6 +148,9 @@ export const TeacherCoursesView = () => {
           planTier: res.meta.planTier || prev.planTier,
           defaultSubjectAr: res.meta.defaultSubjectAr || prev.defaultSubjectAr,
           defaultSubjectEn: res.meta.defaultSubjectEn || prev.defaultSubjectEn,
+          pendingEnrollmentRequestsCount: Number(
+            res.meta.pendingEnrollmentRequestsCount ?? prev.pendingEnrollmentRequestsCount ?? 0
+          ),
         }));
       }
     } catch (err) {
@@ -108,6 +178,7 @@ export const TeacherCoursesView = () => {
             planTier: res.meta.planTier || 'free',
             defaultSubjectAr: res.meta.defaultSubjectAr || '',
             defaultSubjectEn: res.meta.defaultSubjectEn || '',
+            pendingEnrollmentRequestsCount: Number(res.meta.pendingEnrollmentRequestsCount ?? 0),
           });
         }
       } catch (err) {
@@ -125,6 +196,77 @@ export const TeacherCoursesView = () => {
     loadInitial();
     return () => { active = false; };
   }, [isAr]);
+
+  useEffect(() => {
+    if (activeView !== 'requests') return undefined;
+    let active = true;
+    teacherApi.courses
+      .enrollmentRequests()
+      .then((res) => {
+        if (!active) return;
+        const list = Array.isArray(res?.data) ? res.data : [];
+        setEnrollmentRequests(list);
+        setRequestsError('');
+        if (res?.meta) {
+          const nextCounts = {
+            total: Number(res.meta.total ?? list.length),
+            pendingCount: Number(res.meta.pendingCount ?? 0),
+            confirmedCount: Number(res.meta.confirmedCount ?? 0),
+            rejectedCount: Number(res.meta.rejectedCount ?? 0),
+          };
+          setRequestCounts(nextCounts);
+          setMeta((prev) => ({ ...prev, pendingEnrollmentRequestsCount: nextCounts.pendingCount }));
+        }
+      })
+      .catch((err) => {
+        if (!active) return;
+        setRequestsError(
+          err?.message ||
+            (isAr
+              ? 'تعذر تحميل طلبات التسجيل في المقررات حالياً.'
+              : 'Failed to load course enrollment requests.')
+        );
+      })
+      .finally(() => {
+        if (active) setLoadingRequests(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [activeView, isAr]);
+
+  const handleApproveRequest = async (uuid, payload = {}) => {
+    try {
+      await teacherApi.courses.approveEnrollment(uuid, payload);
+      showActionToast(
+        isAr
+          ? 'تم قبول تسجيل الطالب في المقرر بنجاح!'
+          : 'Student course enrollment approved!'
+      );
+      await Promise.all([fetchEnrollmentRequests(), fetchCourses()]);
+      refreshGroups?.();
+    } catch (err) {
+      setRequestsError(
+        err?.message ||
+          (isAr ? 'تعذر قبول الطلب حالياً.' : 'Failed to approve enrollment request.')
+      );
+    }
+  };
+
+  const handleRejectRequest = async (uuid, reason = '') => {
+    try {
+      await teacherApi.courses.rejectEnrollment(uuid, reason);
+      showActionToast(
+        isAr ? 'تم رفض طلب التسجيل.' : 'Enrollment request declined.'
+      );
+      await Promise.all([fetchEnrollmentRequests(), fetchCourses()]);
+    } catch (err) {
+      setRequestsError(
+        err?.message ||
+          (isAr ? 'تعذر رفض الطلب حالياً.' : 'Failed to reject enrollment request.')
+      );
+    }
+  };
 
   const filteredCourses = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -206,6 +348,7 @@ export const TeacherCoursesView = () => {
       }
       setModalMode(null);
       setEditingCourse(null);
+      refreshGroups?.();
     } catch (err) {
       const quotaHit = err?.status === 403 || err?.data?.error_code === 'PLAN_QUOTA_EXCEEDED';
       setIsQuotaError(quotaHit);
@@ -418,6 +561,134 @@ export const TeacherCoursesView = () => {
         </div>
       )}
 
+      {/* ── INLINE TOAST ── */}
+      {actionToast && (
+        <div
+          role="status"
+          aria-live="polite"
+          style={{
+            position: 'fixed',
+            bottom: '24px',
+            left: '50%',
+            transform: 'translateX(-50%)',
+            zIndex: 9999,
+            backgroundColor: '#059669',
+            color: '#FFFFFF',
+            padding: '11px 18px',
+            borderRadius: '12px',
+            boxShadow: '0 10px 28px rgba(5, 150, 105, 0.35)',
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '8px',
+            fontSize: '13px',
+            fontWeight: '800',
+          }}
+        >
+          <CheckCircle2 size={16} />
+          <span>{actionToast}</span>
+        </div>
+      )}
+
+      {/* ── VIEW SWITCHER (Courses vs Enrollment Requests) ── */}
+      <div
+        style={{
+          display: 'inline-flex',
+          alignItems: 'center',
+          gap: '6px',
+          padding: '5px',
+          borderRadius: '12px',
+          backgroundColor: 'var(--bg-subtle)',
+          border: '1px solid var(--border-subtle)',
+          marginBottom: '20px',
+          flexWrap: 'wrap',
+        }}
+      >
+        <button
+          type="button"
+          onClick={() => setActiveView('courses')}
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '7px',
+            padding: '8px 16px',
+            borderRadius: '9px',
+            border: 'none',
+            backgroundColor: activeView === 'courses' ? 'var(--bg-surface-elevated)' : 'transparent',
+            color: activeView === 'courses' ? 'var(--primary)' : 'var(--text-secondary)',
+            fontSize: '13px',
+            fontWeight: activeView === 'courses' ? '800' : '700',
+            cursor: 'pointer',
+            boxShadow: activeView === 'courses' ? 'var(--shadow-xs)' : 'none',
+          }}
+        >
+          <BookOpen size={14} />
+          <span>{isAr ? 'المقررات والمناهج' : 'Courses & Curriculum'}</span>
+          <span style={{
+            fontSize: '11px',
+            fontWeight: '800',
+            padding: '1px 7px',
+            borderRadius: '999px',
+            backgroundColor: activeView === 'courses' ? 'var(--primary-surface)' : 'var(--bg-surface)',
+            color: activeView === 'courses' ? 'var(--primary)' : 'var(--text-muted)',
+          }}>
+            {courses.length}
+          </span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setActiveView('requests')}
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '7px',
+            padding: '8px 16px',
+            borderRadius: '9px',
+            border: 'none',
+            backgroundColor: activeView === 'requests' ? 'var(--bg-surface-elevated)' : 'transparent',
+            color: activeView === 'requests' ? 'var(--primary)' : 'var(--text-secondary)',
+            fontSize: '13px',
+            fontWeight: activeView === 'requests' ? '800' : '700',
+            cursor: 'pointer',
+            boxShadow: activeView === 'requests' ? 'var(--shadow-xs)' : 'none',
+          }}
+        >
+          <UserCheck size={14} />
+          <span>{isAr ? 'طلبات التسجيل في المقررات' : 'Enrollment Requests'}</span>
+          {meta.pendingEnrollmentRequestsCount > 0 && (
+            <span style={{
+              fontSize: '11px',
+              fontWeight: '900',
+              padding: '1px 7px',
+              borderRadius: '999px',
+              backgroundColor: 'rgba(245, 158, 11, 0.18)',
+              color: '#B45309',
+              border: '1px solid rgba(245, 158, 11, 0.35)',
+            }}>
+              {meta.pendingEnrollmentRequestsCount}
+            </span>
+          )}
+        </button>
+      </div>
+
+      {activeView === 'requests' ? (
+        <CourseEnrollmentRequestsPanel
+          requests={enrollmentRequests}
+          counts={requestCounts}
+          courses={courses}
+          groups={groups}
+          courseFilter={requestCourseFilter}
+          onCourseFilterChange={setRequestCourseFilter}
+          isLoading={loadingRequests}
+          error={requestsError}
+          onRetry={fetchEnrollmentRequests}
+          onApprove={handleApproveRequest}
+          onReject={handleRejectRequest}
+          lang={lang}
+          isDark={isDark}
+        />
+      ) : (
+        <>
       {/* ── COMPACT KPI STRIP ── */}
       {!isLoading && !loadError && courses.length > 0 && (
         <div style={{
@@ -644,6 +915,10 @@ export const TeacherCoursesView = () => {
                 }}
                 onOpenWorkspace={(courseId) => navigate(`/teacher/workspace?courseId=${encodeURIComponent(courseId)}`)}
                 onOpenStudio={(courseId) => navigate(`/teacher/studio?courseId=${encodeURIComponent(courseId)}`)}
+                onOpenRequests={(c) => {
+                  setRequestCourseFilter(c.uuid);
+                  setActiveView('requests');
+                }}
               />
             ))}
           </div>
@@ -664,6 +939,8 @@ export const TeacherCoursesView = () => {
           )}
         </>
       )}
+        </>
+      )}
 
       {/* ── CREATE / EDIT COURSE MODAL ── */}
       {modalMode && (
@@ -671,6 +948,7 @@ export const TeacherCoursesView = () => {
           key={modalMode === 'edit' ? `edit-${editingCourse?.uuid}` : 'create-new'}
           mode={modalMode}
           initialCourse={editingCourse}
+          availableGroups={groups}
           defaultSubject={defaultSubject}
           isAr={isAr}
           isSubmitting={isSaving}

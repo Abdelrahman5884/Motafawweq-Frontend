@@ -316,6 +316,9 @@ export const GroupsProvider = ({ children }) => {
       const mappedGroups = rawList.map((g) => ({
         id: g.id || g.uuid,
         uuid: g.uuid || g.id,
+        courseId: g.courseId || g.course_id || null,
+        courseTitleAr: g.courseTitleAr || g.course_title_ar || '',
+        courseTitleEn: g.courseTitleEn || g.course_title_en || g.courseTitleAr || '',
         nameAr: g.nameAr || g.name_ar,
         nameEn: g.nameEn || g.name_en || g.nameAr || g.name_ar,
         subjectAr: g.subjectAr || g.subject_ar || 'الأحياء (الثانوية العامة)',
@@ -538,6 +541,9 @@ export const GroupsProvider = ({ children }) => {
       gradeAr: g?.gradeAr || g?.grade_ar || fallback.gradeAr || 'الصف الثالث الثانوي',
       gradeEn: g?.gradeEn || g?.grade_en || g?.gradeAr || g?.grade_ar || fallback.gradeEn || fallback.gradeAr || '',
       scheduleAr: g?.scheduleAr || g?.schedule_ar || fallback.scheduleAr || '',
+      courseId: g?.courseId !== undefined ? g.courseId : (g?.course_id !== undefined ? g.course_id : (fallback.courseId ?? null)),
+      courseTitleAr: g?.courseTitleAr ?? g?.course_title_ar ?? fallback.courseTitleAr ?? '',
+      courseTitleEn: g?.courseTitleEn ?? g?.course_title_en ?? g?.courseTitleAr ?? fallback.courseTitleEn ?? '',
       scheduleEn: g?.scheduleEn || g?.schedule_en || g?.scheduleAr || g?.schedule_ar || fallback.scheduleEn || fallback.scheduleAr || '',
       centerName: g?.centerName || g?.center_name || fallback.centerName || '',
       branchId: g?.branchId || g?.branch_id || fallback.branchId || null,
@@ -577,6 +583,7 @@ export const GroupsProvider = ({ children }) => {
         schedule_ar: groupData.scheduleAr || 'الأحد والأربعاء 4:00 عصراً',
         price_egp: groupData.priceEgp !== undefined && groupData.priceEgp !== '' && !isNaN(Number(groupData.priceEgp)) ? Number(groupData.priceEgp) : 0,
         max_students: Number(groupData.maxStudents) || 50,
+        ...(groupData.courseId ? { course_id: groupData.courseId } : {}),
         ...(cleanCustomCode ? { join_code: cleanCustomCode } : {}),
         slots: slots.map((s) => ({
           day_of_week: s.day,
@@ -656,6 +663,7 @@ export const GroupsProvider = ({ children }) => {
           : (existing?.priceEgp ?? 0),
         max_students: Number(updatedData.maxStudents) || existing?.maxStudents || 50,
         schedule_ar: updatedData.scheduleAr || existing?.scheduleAr,
+        ...(updatedData.courseId !== undefined ? { course_id: updatedData.courseId || null } : {}),
         slots: slots.map((s) => ({
           day_of_week: s.day,
           start_time: s.startTime || '16:00',

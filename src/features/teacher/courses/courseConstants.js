@@ -114,6 +114,11 @@ export function mapCourseFromApi(c) {
     revenueEgp: Number(c.revenueEgp ?? 0),
     descriptionAr: c.descriptionAr ?? c.description_ar ?? '',
     descriptionEn: c.descriptionEn ?? c.description_en ?? c.descriptionAr ?? '',
+    linkedGroups: Array.isArray(c.linkedGroups) ? c.linkedGroups : [],
+    studyGroupIds: Array.isArray(c.studyGroupIds)
+      ? c.studyGroupIds
+      : (Array.isArray(c.linkedGroups) ? c.linkedGroups.map((g) => g.id).filter(Boolean) : []),
+    pendingRequestsCount: Number(c.pendingRequestsCount ?? 0),
     createdAt: c.createdAt || null,
   };
 }
