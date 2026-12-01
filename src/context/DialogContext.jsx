@@ -54,6 +54,12 @@ export const DialogProvider = ({ children }) => {
   }, [isAr]);
 
   const showSessionExpired = useCallback(() => {
+    if (typeof window !== 'undefined') {
+      const path = window.location?.pathname || '';
+      if (path.startsWith('/login') || path.startsWith('/register') || path.startsWith('/forgot-password')) {
+        return;
+      }
+    }
     setDialog({
       type: 'session-expired',
       variant: 'warning',

@@ -33,6 +33,7 @@ export const DeleteExamModal = ({
         justifyContent: 'center',
         padding: '20px',
         backdropFilter: 'blur(3px)',
+        direction: isAr ? 'rtl' : 'ltr',
       }}
     >
       <div style={{

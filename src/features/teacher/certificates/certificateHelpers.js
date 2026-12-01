@@ -56,13 +56,23 @@ export function formatCertForOfficial(cert) {
   const liveVerifyUrl = resolveLiveVerifyUrl(cert);
   const formattedScore = formatCertScore(cert);
 
+  const issuerType = cert.issuerType || 'teacher';
+  const certificateType =
+    cert.certificateType ||
+    (issuerType === 'league'
+      ? 'league'
+      : String(serial).startsWith('MTF-CRS-')
+        ? 'course_completion'
+        : 'general');
+
   return {
     ...cert,
     id: cert.id || cert.uuid,
     serialId: serial,
     certNumber: serial,
-    issuerType: cert.issuerType || 'teacher',
-    category: cert.category || 'teacher',
+    issuerType,
+    certificateType,
+    category: cert.category || issuerType,
     issuerNameAr: cert.issuerNameAr || cert.instructorAr || 'معلم معتمد',
     issuerNameEn: cert.issuerNameEn || cert.instructorEn || cert.issuerNameAr || 'Certified Educator',
     instructorAr: cert.instructorAr || cert.issuerNameAr || 'معلم معتمد',

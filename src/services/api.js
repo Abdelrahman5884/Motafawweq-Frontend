@@ -205,8 +205,8 @@ async function refreshTokenPair() {
     const payload = await res.json().catch(() => ({}));
 
     if (!res.ok || !payload?.data?.access_token) {
-      // Only clear stored tokens on explicit auth rejection (401/403), NEVER on 5xx gateway blips
-      if (res.status === 401 || res.status === 403) {
+      // Only clear stored tokens on explicit auth rejection (401/403) AND only if this refresh token is still the active session's token
+      if ((res.status === 401 || res.status === 403) && tokenStorage.getRefreshToken() === refreshToken) {
         tokenStorage.clearTokens();
         if (typeof window !== 'undefined') {
           window.dispatchEvent(new CustomEvent('motafawweq:auth-expired'));
@@ -280,9 +280,11 @@ export async function apiRequest(path, { method = 'GET', body, headers: extraHea
     });
   }
 
-  // Transparent 401 retry via rotating refresh token
+  // Transparent 401 retry via rotating refresh token (only if this request belongs to the currently active session)
+  const isStaleSessionRequest = Boolean(token) && token !== tokenStorage.getAccessToken();
   const canTryRefresh =
     res.status === 401 &&
+    !isStaleSessionRequest &&
     !skipAuthRefresh &&
     !NON_REFRESHABLE_PATHS.includes(path) &&
     Boolean(tokenStorage.getRefreshToken());
@@ -299,7 +301,14 @@ export async function apiRequest(path, { method = 'GET', body, headers: extraHea
   const payload = await res.json().catch(() => ({}));
 
   if (!res.ok || payload?.success === false) {
-    if (res.status === 401 && !NON_REFRESHABLE_PATHS.includes(path)) {
+    const currentAccessToken = tokenStorage.getAccessToken();
+    const shouldExpireCurrentSession =
+      res.status === 401 &&
+      !NON_REFRESHABLE_PATHS.includes(path) &&
+      Boolean(token) &&
+      token === currentAccessToken;
+
+    if (shouldExpireCurrentSession) {
       tokenStorage.clearTokens();
       if (typeof window !== 'undefined') {
         window.dispatchEvent(new CustomEvent('motafawweq:auth-expired'));

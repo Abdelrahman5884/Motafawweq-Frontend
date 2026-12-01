@@ -247,56 +247,88 @@ export const HomeworkFormModal = ({
               <label style={{ fontSize: '12.5px', fontWeight: '700', color: 'var(--text-secondary)', display: 'block', marginBottom: '6px' }}>
                 {isAr ? 'الحصة المرتبطة:' : 'Linked Lesson:'}
               </label>
-              {filteredLessons.length > 0 ? (
-                <select
-                  value={form.lessonId}
-                  onChange={(e) => {
-                    const chosen = filteredLessons.find((l) => (l.id || l.uuid) === e.target.value);
+              <select
+                value={
+                  form.lessonId
+                    ? form.lessonId
+                    : form.lessonTitle &&
+                        form.lessonTitle !== 'حصة عامة / مخصصة' &&
+                        form.lessonTitle !== 'General / Custom lesson'
+                      ? '__custom__'
+                      : ''
+                }
+                onChange={(e) => {
+                  const val = e.target.value;
+                  if (val === '__custom__') {
                     onFormChange({
-                      lessonId: e.target.value,
-                      lessonTitle: chosen ? chosen.titleAr || chosen.title || '' : form.lessonTitle,
+                      lessonId: '',
+                      lessonTitle:
+                        form.lessonTitle &&
+                        form.lessonTitle !== 'حصة عامة / مخصصة' &&
+                        form.lessonTitle !== 'General / Custom lesson'
+                          ? form.lessonTitle
+                          : '',
                     });
-                  }}
-                  style={{
-                    width: '100%',
-                    padding: '9px 12px',
-                    borderRadius: '8px',
-                    border: '1px solid var(--border-subtle)',
-                    backgroundColor: 'var(--bg-subtle)',
-                    color: 'var(--text-primary)',
-                    fontSize: '12.5px',
-                    fontFamily: 'inherit',
-                    outline: 'none',
-                    boxSizing: 'border-box',
-                  }}
-                >
-                  <option value="">{isAr ? 'حصة عامة / مخصصة' : 'General / Custom lesson'}</option>
-                  {filteredLessons.map((l) => (
-                    <option key={l.id || l.uuid} value={l.id || l.uuid}>
-                      {l.titleAr || l.title}
-                    </option>
-                  ))}
-                </select>
-              ) : (
-                <input
-                  type="text"
-                  value={form.lessonTitle}
-                  onChange={(e) => onFormChange({ lessonTitle: e.target.value, lessonId: '' })}
-                  placeholder={isAr ? 'مثال: الحصة الأولى أو الباب الثاني' : 'e.g. Lesson 1'}
-                  style={{
-                    width: '100%',
-                    padding: '9px 12px',
-                    borderRadius: '8px',
-                    border: '1px solid var(--border-subtle)',
-                    backgroundColor: 'var(--bg-subtle)',
-                    color: 'var(--text-primary)',
-                    fontSize: '12.5px',
-                    fontFamily: 'inherit',
-                    outline: 'none',
-                    boxSizing: 'border-box',
-                  }}
-                />
-              )}
+                    return;
+                  }
+                  if (!val) {
+                    onFormChange({
+                      lessonId: '',
+                      lessonTitle: isAr ? 'حصة عامة / مخصصة' : 'General / Custom lesson',
+                    });
+                    return;
+                  }
+                  const chosen = filteredLessons.find((l) => (l.id || l.uuid) === val);
+                  onFormChange({
+                    lessonId: val,
+                    lessonTitle: chosen ? chosen.titleAr || chosen.title || '' : form.lessonTitle,
+                  });
+                }}
+                style={{
+                  width: '100%',
+                  padding: '9px 12px',
+                  borderRadius: '8px',
+                  border: '1px solid var(--border-subtle)',
+                  backgroundColor: 'var(--bg-subtle)',
+                  color: 'var(--text-primary)',
+                  fontSize: '12.5px',
+                  fontFamily: 'inherit',
+                  outline: 'none',
+                  boxSizing: 'border-box',
+                }}
+              >
+                <option value="">{isAr ? 'حصة عامة / مخصصة' : 'General / Custom lesson'}</option>
+                {filteredLessons.map((l) => (
+                  <option key={l.id || l.uuid} value={l.id || l.uuid}>
+                    {l.titleAr || l.title}
+                  </option>
+                ))}
+                <option value="__custom__">{isAr ? 'كتابة عنوان حصة يدوياً...' : 'Enter custom lesson title...'}</option>
+              </select>
+              {!form.lessonId &&
+                form.lessonTitle &&
+                form.lessonTitle !== 'حصة عامة / مخصصة' &&
+                form.lessonTitle !== 'General / Custom lesson' && (
+                  <input
+                    type="text"
+                    value={form.lessonTitle}
+                    onChange={(e) => onFormChange({ lessonTitle: e.target.value, lessonId: '' })}
+                    placeholder={isAr ? 'مثال: الحصة الأولى أو الباب الثاني' : 'e.g. Lesson 1'}
+                    style={{
+                      width: '100%',
+                      marginTop: '8px',
+                      padding: '8px 12px',
+                      borderRadius: '8px',
+                      border: '1px solid var(--border-subtle)',
+                      backgroundColor: 'var(--bg-subtle)',
+                      color: 'var(--text-primary)',
+                      fontSize: '12.5px',
+                      fontFamily: 'inherit',
+                      outline: 'none',
+                      boxSizing: 'border-box',
+                    }}
+                  />
+                )}
             </div>
           </div>
 

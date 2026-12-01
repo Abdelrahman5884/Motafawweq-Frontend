@@ -18,13 +18,86 @@ const timeToMinutes = (t) => {
   return h * 60 + m;
 };
 
-const formatTimeTo12h = (t24) => {
+const formatTimeTo12h = (t24, isAr = true) => {
   if (!t24) return '';
   const [h, m] = t24.split(':').map(Number);
   if (Number.isNaN(h) || Number.isNaN(m)) return t24;
-  const period = h >= 12 ? 'م' : 'ص';
+  const period = isAr ? (h >= 12 ? 'م' : 'ص') : h >= 12 ? 'PM' : 'AM';
   const h12 = h % 12 || 12;
   return `${h12}:${m < 10 ? '0' + m : m} ${period}`;
+};
+
+const formatTimeRange = (startTime, endTime, isAr = true) => {
+  const startLabel = formatTimeTo12h(startTime, isAr);
+  const endLabel = formatTimeTo12h(endTime, isAr);
+  return `\u2066${startLabel} - ${endLabel}\u2069`;
+};
+
+const findAvailableSessions = (existingGroups = [], count = 2, hall = 'قاعة 1', excludeGroupId = null) => {
+  const activeOtherGroups = (existingGroups || []).filter(
+    (g) => (g.status || 'active') === 'active' && g.id !== excludeGroupId && g.uuid !== excludeGroupId
+  );
+
+  const occupied = [];
+  for (const grp of activeOtherGroups) {
+    for (const es of grp.scheduleSlots || []) {
+      const s = timeToMinutes(es.startTime);
+      const e = timeToMinutes(es.endTime);
+      if (s >= 0 && e > s) {
+        occupied.push({ day: es.day, start: s, end: e });
+      }
+    }
+  }
+
+  const preferredDays = ['sunday', 'wednesday', 'saturday', 'tuesday', 'monday', 'thursday', 'friday'];
+  const preferredWindows = [
+    ['16:00', '18:00'],
+    ['18:00', '20:00'],
+    ['14:00', '16:00'],
+    ['20:00', '22:00'],
+    ['12:00', '14:00'],
+    ['10:00', '12:00'],
+  ];
+
+  const picked = [];
+  const isSlotFree = (day, startTime, endTime) => {
+    const sMin = timeToMinutes(startTime);
+    const eMin = timeToMinutes(endTime);
+    const clashesExisting = occupied.some((o) => o.day === day && sMin < o.end && eMin > o.start);
+    if (clashesExisting) return false;
+    return !picked.some((p) => p.day === day && sMin < timeToMinutes(p.endTime) && eMin > timeToMinutes(p.startTime));
+  };
+
+  for (const [startTime, endTime] of preferredWindows) {
+    for (const day of preferredDays) {
+      if (picked.length >= count) break;
+      if (picked.some((p) => p.day === day)) continue;
+      if (isSlotFree(day, startTime, endTime)) {
+        picked.push({ day, startTime, endTime, hall });
+      }
+    }
+    if (picked.length >= count) break;
+  }
+
+  if (picked.length < count) {
+    for (const [startTime, endTime] of preferredWindows) {
+      for (const day of preferredDays) {
+        if (picked.length >= count) break;
+        if (isSlotFree(day, startTime, endTime)) {
+          picked.push({ day, startTime, endTime, hall });
+        }
+      }
+      if (picked.length >= count) break;
+    }
+  }
+
+  if (picked.length === 0) {
+    return [
+      { day: 'sunday', startTime: '16:00', endTime: '18:00', hall },
+      { day: 'wednesday', startTime: '16:00', endTime: '18:00', hall },
+    ].slice(0, count);
+  }
+  return picked;
 };
 
 const buildInitialFormState = (initialData) => {
@@ -56,7 +129,7 @@ const buildInitialFormState = (initialData) => {
   };
 };
 
-const buildInitialSessions = (initialData) => {
+const buildInitialSessions = (initialData, existingGroups = []) => {
   if (initialData && Array.isArray(initialData.scheduleSlots) && initialData.scheduleSlots.length > 0) {
     return initialData.scheduleSlots.map((s) => ({
       day: s.day || 'sunday',
@@ -65,10 +138,7 @@ const buildInitialSessions = (initialData) => {
       hall: s.hall || initialData.hallName || 'قاعة 1',
     }));
   }
-  return [
-    { day: 'sunday', startTime: '16:00', endTime: '18:00', hall: 'قاعة 1' },
-    { day: 'wednesday', startTime: '16:00', endTime: '18:00', hall: 'قاعة 1' },
-  ];
+  return findAvailableSessions(existingGroups, 2, 'قاعة 1', null);
 };
 
 const ClassFormModalContent = ({ initialData, existingGroups, maxStudentsLimit = null, lang, onClose, onSubmit }) => {
@@ -76,8 +146,20 @@ const ClassFormModalContent = ({ initialData, existingGroups, maxStudentsLimit =
   const isAr = lang === 'ar';
   const effectiveMaxCapacity = maxStudentsLimit !== null ? Number(maxStudentsLimit) : 1000;
 
-  const [formData, setFormData] = useState(() => buildInitialFormState(initialData));
-  const [sessions, setSessions] = useState(() => buildInitialSessions(initialData));
+  const [sessions, setSessions] = useState(() => buildInitialSessions(initialData, existingGroups));
+  const [formData, setFormData] = useState(() => {
+    const base = buildInitialFormState(initialData);
+    if (!initialData) {
+      const initSess = buildInitialSessions(null, existingGroups);
+      if (initSess.length > 0) {
+        const dayNames = initSess
+          .map((s) => DAYS_LIST.find((d) => d.key === s.day)?.ar || s.day)
+          .join(' و');
+        base.scheduleAr = `${dayNames} من ${formatTimeTo12h(initSess[0].startTime, true)} إلى ${formatTimeTo12h(initSess[0].endTime, true)}`;
+      }
+    }
+    return base;
+  });
   const [manualScheduleEdit, setManualScheduleEdit] = useState(false);
   const [submitError, setSubmitError] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -160,10 +242,11 @@ const ClassFormModalContent = ({ initialData, existingGroups, maxStudentsLimit =
           if (esStart < 0 || esEnd <= esStart) continue;
           if (s.startMin < esEnd && s.endMin > esStart) {
             conflictingIndices.add(s.idx);
+            const grpLabel = isAr ? grp.nameAr || grp.nameEn || '' : grp.nameEn || grp.nameAr || '';
             messages.push(
               isAr
-                ? `تعارض يوم ${s.dayLabel} (${formatTimeTo12h(s.startTime)} - ${formatTimeTo12h(s.endTime)}) مع مجموعة «${grp.nameAr}» (${formatTimeTo12h(es.startTime)} - ${formatTimeTo12h(es.endTime)}).`
-                : `Conflict on ${s.dayLabel} with "${grp.nameEn || grp.nameAr}" (${es.startTime} - ${es.endTime}).`
+                ? `تعارض يوم ${s.dayLabel} (${formatTimeRange(s.startTime, s.endTime, true)}) مع مجموعة «${grpLabel}» (${formatTimeRange(es.startTime, es.endTime, true)}).`
+                : `Conflict on ${s.dayLabel} (${formatTimeRange(s.startTime, s.endTime, false)}) with "${grpLabel}" (${formatTimeRange(es.startTime, es.endTime, false)}).`
             );
             break;
           }
@@ -752,7 +835,9 @@ const ClassFormModalContent = ({ initialData, existingGroups, maxStudentsLimit =
                 style={{
                   display: 'flex',
                   alignItems: 'flex-start',
-                  gap: '8px',
+                  justifyContent: 'space-between',
+                  flexWrap: 'wrap',
+                  gap: '10px',
                   padding: '10px 12px',
                   borderRadius: '10px',
                   backgroundColor: 'rgba(239, 68, 68, 0.1)',
@@ -763,12 +848,37 @@ const ClassFormModalContent = ({ initialData, existingGroups, maxStudentsLimit =
                   lineHeight: 1.5,
                 }}
               >
-                <AlertTriangle size={16} style={{ flexShrink: 0, marginTop: '2px' }} />
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
-                  {scheduleConflicts.messages.map((msg, i) => (
-                    <span key={i}>{msg}</span>
-                  ))}
+                <div style={{ display: 'flex', alignItems: 'flex-start', gap: '8px', flex: 1, minWidth: '200px' }}>
+                  <AlertTriangle size={16} style={{ flexShrink: 0, marginTop: '2px' }} />
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
+                    {scheduleConflicts.messages.map((msg, i) => (
+                      <span key={i}>{msg}</span>
+                    ))}
+                  </div>
                 </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const currentId = initialData?.id || initialData?.uuid || null;
+                    const free = findAvailableSessions(existingGroups, sessions.length || 2, formData.hallName || 'قاعة 1', currentId);
+                    setSessions(free);
+                    if (!manualScheduleEdit) generateScheduleSummary(free);
+                  }}
+                  style={{
+                    padding: '6px 10px',
+                    borderRadius: '8px',
+                    border: '1px solid rgba(220, 38, 38, 0.4)',
+                    backgroundColor: '#FFFFFF',
+                    color: '#DC2626',
+                    fontSize: '11.5px',
+                    fontWeight: '800',
+                    cursor: 'pointer',
+                    whiteSpace: 'nowrap',
+                    alignSelf: 'center',
+                  }}
+                >
+                  {isAr ? 'اختيار موعد متاح تلقائياً' : 'Auto-pick available slot'}
+                </button>
               </div>
             )}
 

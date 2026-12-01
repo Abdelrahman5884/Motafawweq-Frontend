@@ -150,7 +150,14 @@ export const ExamResults = ({
             <>
               <span>•</span>
               <span style={{ color: '#D97706' }}>
-                +{leagueXpAwarded} {isAr ? 'نقطة دوري (دوري المادة)' : 'Subject League Pts'}
+                +{leagueXpAwarded}{' '}
+                {result.creditedLeagueTitle
+                  ? isAr
+                    ? `نقطة دوري (${result.creditedLeagueTitle})`
+                    : `League Pts (${result.creditedLeagueTitle})`
+                  : isAr
+                    ? 'نقطة دوري (دوري المادة)'
+                    : 'Subject League Pts'}
               </span>
             </>
           ) : (
@@ -368,8 +375,16 @@ export const ExamResults = ({
             </div>
             <div style={{ fontSize: '11.5px', fontWeight: '800', color: 'var(--text-secondary)' }}>
               {leagueXpAwarded > 0
-                ? (isAr ? 'نقاط الدوري (دوري المادة)' : 'Subject League Points')
-                : (isAr ? 'نقاط الدوري (لا يوجد دوري للمادة)' : 'No Active Subject League')}
+                ? result.creditedLeagueTitle
+                  ? isAr
+                    ? `نقاط الدوري (${result.creditedLeagueTitle})`
+                    : `League (${result.creditedLeagueTitle})`
+                  : isAr
+                    ? 'نقاط الدوري (دوري المادة)'
+                    : 'Subject League Points'
+                : isAr
+                  ? 'نقاط الدوري (لا يوجد دوري للمادة)'
+                  : 'No Active Subject League'}
             </div>
           </div>
         </div>
@@ -415,8 +430,8 @@ export const ExamResults = ({
               if (isEssay) {
                 studentAnswerLabel = item.essayAnswerText || studentAnswerLabel;
               } else if (isTrueFalse) {
-                if (item.selectedBool === true) studentAnswerLabel = isAr ? 'صواب (True)' : 'True';
-                else if (item.selectedBool === false) studentAnswerLabel = isAr ? 'خطأ (False)' : 'False';
+                if (item.selectedBool === true) studentAnswerLabel = isAr ? 'صواب' : 'True';
+                else if (item.selectedBool === false) studentAnswerLabel = isAr ? 'خطأ' : 'False';
               } else if (item.selectedIndex !== null && item.selectedIndex !== undefined) {
                 studentAnswerLabel = item.optionsAr?.[item.selectedIndex] ?? `#${item.selectedIndex + 1}`;
               }
@@ -425,8 +440,8 @@ export const ExamResults = ({
               if (isEssay) {
                 correctAnswerLabel = item.modelAnswerAr || '';
               } else if (isTrueFalse) {
-                if (item.correctBool === true) correctAnswerLabel = isAr ? 'صواب (True)' : 'True';
-                else if (item.correctBool === false) correctAnswerLabel = isAr ? 'خطأ (False)' : 'False';
+                if (item.correctBool === true) correctAnswerLabel = isAr ? 'صواب' : 'True';
+                else if (item.correctBool === false) correctAnswerLabel = isAr ? 'خطأ' : 'False';
               } else if (item.correctIndex !== null && item.correctIndex !== undefined) {
                 correctAnswerLabel = item.optionsAr?.[item.correctIndex] ?? '';
               }

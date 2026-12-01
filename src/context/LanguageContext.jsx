@@ -338,11 +338,6 @@ export const LanguageProvider = ({ children }) => {
     }
   };
 
-  const updateTabTitleByDevice = () => {
-    const isArabicDevice = getDeviceLang() === 'ar';
-    document.title = isArabicDevice ? 'متفوّق' : 'Motafawweq';
-  };
-
   // Default to saved language or device language
   const [lang, setLang] = useState(() => {
     return localStorage.getItem('motafawweq_lang') || getDeviceLang();
@@ -353,21 +348,10 @@ export const LanguageProvider = ({ children }) => {
     document.documentElement.setAttribute('dir', isRtl ? 'rtl' : 'ltr');
     document.documentElement.setAttribute('lang', lang);
     localStorage.setItem('motafawweq_lang', lang);
-    updateTabTitleByDevice();
+    if (!document.title || document.title === 'Motafawweq' || document.title === 'متفوّق') {
+      document.title = isRtl ? 'متفوّق' : 'Motafawweq';
+    }
   }, [lang]);
-
-  useEffect(() => {
-    updateTabTitleByDevice();
-
-    const handleLanguageChange = () => {
-      updateTabTitleByDevice();
-    };
-
-    window.addEventListener('languagechange', handleLanguageChange);
-    return () => {
-      window.removeEventListener('languagechange', handleLanguageChange);
-    };
-  }, []);
 
   const toggleLanguage = () => {
     setLang((prev) => (prev === 'en' ? 'ar' : 'en'));

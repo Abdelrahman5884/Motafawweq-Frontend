@@ -53,7 +53,7 @@ export const FinancialsOverviewCards = ({ earnings, lang }) => {
         boxShadow: 'var(--shadow-sm)'
       }}>
         <div style={{ fontSize: '12px', fontWeight: '700', color: 'var(--text-secondary)', marginBottom: '8px' }}>
-          {isAr ? 'المقررات والكورسات النشطة' : 'Active Paid Courses'}
+          {isAr ? 'الكورسات المدفوعة النشطة' : 'Active Paid Courses'}
         </div>
         <div style={{ fontSize: '30px', fontWeight: '900', color: 'var(--text-primary)', fontFamily: 'var(--font-heading)' }}>
           {(earnings?.activeCoursesCount ?? 0).toLocaleString()} <span style={{ fontSize: '14px' }}>{isAr ? 'كورسات مفعلة' : 'courses'}</span>

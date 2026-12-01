@@ -140,7 +140,7 @@ export const AwardXpModal = ({
             </div>
           </div>
           <div style={{ fontSize: '13px', fontWeight: '900', color: 'var(--primary)', flexShrink: 0 }}>
-            {currentScore.toLocaleString()} XP
+            {currentScore.toLocaleString()} {isAr ? 'نقطة' : 'XP'}
           </div>
         </div>
 
@@ -169,7 +169,7 @@ export const AwardXpModal = ({
           {/* Quick Presets */}
           <div style={{ marginBottom: '12px' }}>
             <label style={{ display: 'block', fontSize: '12px', fontWeight: '800', color: 'var(--text-primary)', marginBottom: '6px' }}>
-              {isAr ? 'اختر مقدار النقاط (XP):' : 'Select Bonus XP:'}
+              {isAr ? 'اختر مقدار النقاط:' : 'Select Bonus XP:'}
             </label>
             <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginBottom: '8px' }}>
               {QUICK_PRESETS.map((val) => {
@@ -190,7 +190,7 @@ export const AwardXpModal = ({
                       cursor: 'pointer',
                     }}
                   >
-                    +{val} XP
+                    +{val} {isAr ? 'نقطة' : 'XP'}
                   </button>
                 );
               })}
@@ -260,7 +260,7 @@ export const AwardXpModal = ({
             </span>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
               <strong style={{ color: '#10B981', fontSize: '13.5px' }}>
-                {nextScore.toLocaleString()} XP
+                {nextScore.toLocaleString()} {isAr ? 'نقطة' : 'XP'}
               </strong>
               <span
                 style={{
@@ -316,7 +316,7 @@ export const AwardXpModal = ({
               <span>
                 {isSubmitting
                   ? (isAr ? 'جاري المنح...' : 'Awarding...')
-                  : (isAr ? `منح +${Math.max(0, parsedXp)} XP` : `Award +${Math.max(0, parsedXp)} XP`)}
+                  : (isAr ? `منح +${Math.max(0, parsedXp)} نقطة` : `Award +${Math.max(0, parsedXp)} XP`)}
               </span>
             </button>
           </div>

@@ -89,6 +89,17 @@ export const OfficialCertificateDocument = forwardRef(({
   const isAr = lang === 'ar';
   const isTeacher = cert.issuerType === 'teacher' || cert.category === 'teacher';
   const isLeague = cert.issuerType === 'league' || cert.category === 'league';
+  const serialStr = String(cert.serialId || cert.certNumber || '');
+  const certType =
+    cert.certificateType ||
+    (isLeague
+      ? 'league'
+      : serialStr.startsWith('MTF-CRS-')
+        ? 'course_completion'
+        : isTeacher
+          ? 'general'
+          : 'course_completion');
+  const isGeneralHonor = isTeacher && !isLeague && certType === 'general';
 
   const studentName = isAr
     ? cert.studentNameAr || '—'
@@ -116,9 +127,11 @@ export const OfficialCertificateDocument = forwardRef(({
     ar: {
       headerTitle: isLeague
         ? 'شهادة تفوق وريادة في دوري الأبطال'
-        : isTeacher
-          ? 'شهادة إنجاز واجتياز كورس معتمد'
-          : 'شهادة إتمام وتفوق أكاديمي',
+        : isGeneralHonor
+          ? 'شهادة تقدير وتفوق أكاديمي'
+          : isTeacher
+            ? 'شهادة إنجاز واجتياز كورس معتمد'
+            : 'شهادة إتمام وتفوق أكاديمي',
       intro: isLeague
         ? 'تقديراً للأداء الاستثنائي والجهد العلمي الفارق، يُشهد بأن المتفوق:'
         : isTeacher
@@ -126,9 +139,11 @@ export const OfficialCertificateDocument = forwardRef(({
           : 'يشهد مجلس إدارة منظومة متفوّق التعليمية المعتمدة بأن الطالب:',
       clause: isLeague
         ? 'قد حقق الصدارة والمركز المتميز ضمن قائمة العشرة الأوائل في منافسات:'
-        : isTeacher
-          ? 'قد أتم بنجاح واقتدار متطلبات دراسة واختبارات المقرر التخصصي:'
-          : 'قد اجتاز بنجاح واقتدار كافة متطلبات دراسة واختبارات المنهج الرسمي لمقرر:',
+        : isGeneralHonor
+          ? 'تقديراً لتميزه واجتهاده الأكاديمي المشرف في مقرر:'
+          : isTeacher
+            ? 'قد أتم بنجاح واقتدار متطلبات دراسة واختبارات المقرر التخصصي:'
+            : 'قد اجتاز بنجاح واقتدار كافة متطلبات دراسة واختبارات المنهج الرسمي لمقرر:',
       accreditation: isLeague
         ? `دوري المتفوقين الوطني لطلاب الثانوية العامة على مستوى الجمهورية (بنتيجة ${score})`
         : isTeacher
@@ -149,9 +164,11 @@ export const OfficialCertificateDocument = forwardRef(({
     en: {
       headerTitle: isLeague
         ? 'CHAMPIONS LEAGUE EXCELLENCE AWARD'
-        : isTeacher
-          ? 'CERTIFICATE OF COURSE COMPLETION'
-          : 'CERTIFICATE OF ACADEMIC EXCELLENCE',
+        : isGeneralHonor
+          ? 'CERTIFICATE OF ACADEMIC EXCELLENCE'
+          : isTeacher
+            ? 'CERTIFICATE OF COURSE COMPLETION'
+            : 'CERTIFICATE OF ACADEMIC EXCELLENCE',
       intro: isLeague
         ? 'In recognition of outstanding performance and intellectual leadership, this certifies that:'
         : isTeacher
@@ -159,9 +176,11 @@ export const OfficialCertificateDocument = forwardRef(({
           : 'The Board of Directors of Motafawweq Educational Platform certifies that:',
       clause: isLeague
         ? 'Has earned distinction among the National Top 10 High-Honor Scholars in:'
-        : isTeacher
-          ? 'Has successfully accomplished all coursework and examinations for the course:'
-          : 'Has successfully fulfilled all official academic requirements and examinations for:',
+        : isGeneralHonor
+          ? 'In recognition of outstanding academic merit and distinction in:'
+          : isTeacher
+            ? 'Has successfully accomplished all coursework and examinations for the course:'
+            : 'Has successfully fulfilled all official academic requirements and examinations for:',
       accreditation: isLeague
         ? `National Honors League Championship (Final Score: ${score})`
         : isTeacher
@@ -609,6 +628,26 @@ export const OfficialCertificateDocument = forwardRef(({
                     {isAr ? 'التقييم:' : 'Score:'}
                   </span>
                   <span style={{ fontSize: '13.5px', fontWeight: '900', color: '#0284C7' }}>{score}</span>
+                </div>
+              </>
+            ) : isGeneralHonor ? (
+              <>
+                <div style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+                  <span style={{ fontSize: '12px', fontWeight: '800', color: '#64748B' }}>
+                    {isAr ? 'مرتبة الشرف:' : 'Distinction:'}
+                  </span>
+                  <span style={{ fontSize: '13.5px', fontWeight: '900', color: '#0284C7' }}>
+                    {isAr
+                      ? cert.honorsTitleAr || 'شهادة تقدير وتفوق'
+                      : cert.honorsTitleEn || 'Academic Honor'}
+                  </span>
+                </div>
+                <div style={{ width: '1.5px', height: '14px', backgroundColor: 'rgba(21, 136, 199, 0.35)' }} />
+                <div style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+                  <span style={{ fontSize: '12px', fontWeight: '800', color: '#64748B' }}>
+                    {isAr ? 'التقييم العام:' : 'Overall Score:'}
+                  </span>
+                  <span style={{ fontSize: '13.5px', fontWeight: '900', color: '#06254E' }}>{score}</span>
                 </div>
               </>
             ) : (

@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { useTheme } from '../../context/ThemeContext';
+import { useSetBreadcrumbs } from '../../context/BreadcrumbContext';
 import { teacherApi } from '../../services/teacherApi';
 import {
   normalizeLeagueItem,
@@ -34,6 +35,11 @@ export const TeacherLeagueView = () => {
   const { lang, isRtl } = useLanguage();
   const { isDark } = useTheme();
   const isAr = lang === 'ar';
+
+  useSetBreadcrumbs([
+    { label: isAr ? 'الرئيسية' : 'Home', to: '/teacher' },
+    { label: isAr ? 'دوري الكورس' : 'Course League' },
+  ]);
 
   // Responsive breakpoint (only updates on breakpoint crossing)
   const [isMobile, setIsMobile] = useState(

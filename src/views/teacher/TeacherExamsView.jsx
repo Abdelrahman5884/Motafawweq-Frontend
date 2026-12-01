@@ -497,7 +497,12 @@ export const TeacherExamsView = () => {
           onDuplicate={handleDuplicateExam}
           onPromptDelete={(exam) => {
             setDeleteError('');
-            setDeleteDialog({ isOpen: true, type: 'exam', id: exam.id, title: exam.titleAr });
+            setDeleteDialog({
+              isOpen: true,
+              type: 'exam',
+              id: exam.id,
+              title: isAr ? exam.titleAr : (exam.titleEn || exam.titleAr),
+            });
           }}
         />
       )}
@@ -605,7 +610,12 @@ export const TeacherExamsView = () => {
                 type="button"
                 onClick={() => {
                   setDeleteError('');
-                  setDeleteDialog({ isOpen: true, type: 'exam', id: selectedExam.id, title: selectedExam.titleAr });
+                  setDeleteDialog({
+                    isOpen: true,
+                    type: 'exam',
+                    id: selectedExam.id,
+                    title: isAr ? selectedExam.titleAr : (selectedExam.titleEn || selectedExam.titleAr),
+                  });
                 }}
                 style={{
                   display: 'inline-flex',

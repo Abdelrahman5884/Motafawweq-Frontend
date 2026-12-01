@@ -448,7 +448,9 @@ export const CourseFormModal = ({
                   ? (isAr ? 'جاري الحفظ...' : 'Saving...')
                   : isEdit
                     ? (isAr ? 'حفظ التعديلات' : 'Save Changes')
-                    : (isAr ? 'حفظ ونشر المقرر' : 'Save & Publish')}
+                    : form.status === 'draft'
+                      ? (isAr ? 'حفظ كمسودة' : 'Save as Draft')
+                      : (isAr ? 'حفظ ونشر المقرر' : 'Save & Publish')}
               </span>
             </button>
           </div>

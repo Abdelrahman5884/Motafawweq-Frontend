@@ -201,7 +201,7 @@ export const AddParticipantModal = ({
 
           <div>
             <label style={{ display: 'block', fontSize: '12px', fontWeight: '800', color: 'var(--text-primary)', marginBottom: '5px' }}>
-              {isAr ? 'نقاط البداية (XP)' : 'Initial XP'}
+              {isAr ? 'نقاط البداية' : 'Initial XP'}
             </label>
             <input
               type="number"

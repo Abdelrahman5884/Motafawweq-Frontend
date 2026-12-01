@@ -116,6 +116,39 @@ export const VideoLessonUploader = ({
     });
   };
 
+  const handleVideoUrlChange = (val) => {
+    setVideoUrlInput(val);
+    setError('');
+    const trimmed = val.trim();
+    if (!trimmed) {
+      if (videoData?.type === 'url') {
+        setVideoData(null);
+      }
+      return;
+    }
+    const parsed = parseVideoEmbedUrl(trimmed);
+    if (!parsed.error) {
+      setVideoData({
+        type: 'url',
+        file: null,
+        url: parsed.embedUrl,
+        rawUrl: trimmed,
+        name: parsed.isYoutube
+          ? isAr
+            ? 'فيديو يوتيوب مضمّن'
+            : 'Embedded YouTube Video'
+          : isAr
+            ? 'رابط فيديو خارجي'
+            : 'External Video Link',
+        isYoutube: parsed.isYoutube,
+        isIframe: parsed.isIframe,
+        durationSeconds: 0,
+      });
+    } else if (videoData?.type === 'url') {
+      setVideoData(null);
+    }
+  };
+
   const handleApplyUrl = (e) => {
     if (e) e.preventDefault();
     setError('');
@@ -421,7 +454,7 @@ export const VideoLessonUploader = ({
               type="url"
               dir="ltr"
               value={videoUrlInput}
-              onChange={(e) => setVideoUrlInput(e.target.value)}
+              onChange={(e) => handleVideoUrlChange(e.target.value)}
               placeholder="https://www.youtube.com/watch?v=... / https://vimeo.com/..."
               style={{
                 flex: 1,
