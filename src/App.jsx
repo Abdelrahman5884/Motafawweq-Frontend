@@ -92,6 +92,7 @@ import { CenterProvider } from './context/CenterContext';
 import { AdminDashboard } from './views/admin/AdminDashboard';
 import { AdminNotificationsView } from './views/admin/AdminNotificationsView';
 import { AdminRouteGuard } from './components/admin/AdminRouteGuard';
+import { ProtectedRoute, GuestOnlyRoute } from './components/auth/ProtectedRoute';
 
 const SIDEBAR_EXPANDED = 260;
 const SIDEBAR_COLLAPSED = 76;
@@ -111,6 +112,21 @@ function AppShell({ children }) {
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [copiedOtpModal, setCopiedOtpModal] = useState(null);
+  const [isExamFocusMode, setIsExamFocusMode] = useState(false);
+
+  useEffect(() => {
+    const onExamFocus = (e) => {
+      setIsExamFocusMode(Boolean(e?.detail?.active));
+    };
+    window.addEventListener('motafawweq:exam-focus', onExamFocus);
+    return () => window.removeEventListener('motafawweq:exam-focus', onExamFocus);
+  }, []);
+
+  useEffect(() => {
+    if (!location.pathname.startsWith('/student/exam')) {
+      setIsExamFocusMode(false);
+    }
+  }, [location.pathname]);
 
   useEffect(() => {
     if (setRouterNavigator) {
@@ -207,7 +223,7 @@ function AppShell({ children }) {
   const isAuthRoute = authRoutes.includes(location.pathname) || isLockedAdminVault;
   const isVerifyRoute = location.pathname === '/verify' || location.pathname.startsWith('/verify/');
   const isFullPage = fullPageRoutes.includes(location.pathname) || isVerifyRoute || isLockedAdminVault;
-  const hasSidebar = !isFullPage && !isAuthRoute;
+  const hasSidebar = !isFullPage && !isAuthRoute && !isExamFocusMode;
 
   // Sidebar pixel width (used for margin offset)
   const sidebarWidth = hasSidebar ? (sidebarCollapsed ? SIDEBAR_COLLAPSED : SIDEBAR_EXPANDED) : 0;
@@ -246,8 +262,8 @@ function AppShell({ children }) {
           flexDirection: 'column'
         }}
       >
-        {/* Navbar */}
-        {!isAuthRoute && (
+        {/* Navbar (hidden during active exam focus mode to prevent accidental navigation) */}
+        {!isAuthRoute && !isExamFocusMode && (
           <Navbar
             mobileSidebarOpen={mobileSidebarOpen}
             setMobileSidebarOpen={setMobileSidebarOpen}
@@ -331,38 +347,6 @@ function AppShell({ children }) {
             className="app-main-content"
             style={{ flex: 1, minWidth: 0, overflowY: 'auto' }}
           >
-            {/* Mobile menu button — only on dashboard pages (hidden on focused lesson view) */}
-            {hasSidebar && !location.pathname.includes('/lesson/') && (
-              <button
-                className="mobile-sidebar-toggle"
-                onClick={() => setMobileSidebarOpen(true)}
-                aria-label="فتح القائمة"
-                style={{
-                  position: 'fixed',
-                  bottom: '20px',
-                  left: '20px',
-                  zIndex: 997,
-                  width: '52px',
-                  height: '52px',
-                  borderRadius: '50%',
-                  backgroundColor: 'var(--primary)',
-                  color: '#fff',
-                  border: 'none',
-                  display: 'none',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  boxShadow: '0 8px 24px rgba(21, 136, 199, 0.35)',
-                  cursor: 'pointer'
-                }}
-              >
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
-                  <line x1="3" y1="6" x2="21" y2="6"/>
-                  <line x1="3" y1="12" x2="21" y2="12"/>
-                  <line x1="3" y1="18" x2="21" y2="18"/>
-                </svg>
-              </button>
-            )}
-
             {/* Mobile sidebar backdrop */}
             {mobileSidebarOpen && (
               <div
@@ -421,71 +405,71 @@ export default function App() {
                     <Route path="/verify/:serialNumber" element={<CertificateVerifyView />} />
 
                     {/* Authentication Routes */}
-                    <Route path="/login" element={<LoginPage />} />
-                    <Route path="/register" element={<RegisterPage />} />
+                    <Route path="/login" element={<GuestOnlyRoute><LoginPage /></GuestOnlyRoute>} />
+                    <Route path="/register" element={<GuestOnlyRoute><RegisterPage /></GuestOnlyRoute>} />
                     <Route path="/forgot-password" element={<ForgotPasswordPage />} />
 
                     {/* Teacher Routes */}
-                    <Route path="/teacher" element={<Navigate to="/teacher/dashboard" replace />} />
-                    <Route path="/teacher/dashboard" element={<TeacherDashboard />} />
-                    <Route path="/teacher/courses" element={<TeacherCoursesView />} />
-                    <Route path="/teacher/exams" element={<TeacherSubscriptionGate feature="exams"><TeacherExamsView /></TeacherSubscriptionGate>} />
-                    <Route path="/teacher/homework" element={<TeacherSubscriptionGate feature="homework"><TeacherHomeworkView /></TeacherSubscriptionGate>} />
-                    <Route path="/teacher/league" element={<TeacherSubscriptionGate feature="leagues"><TeacherLeagueView /></TeacherSubscriptionGate>} />
-                    <Route path="/teacher/analytics" element={<Navigate to="/teacher/dashboard" replace />} />
-                    <Route path="/teacher/certificates" element={<TeacherSubscriptionGate feature="certificates"><TeacherCertificatesView /></TeacherSubscriptionGate>} />
-                    <Route path="/teacher/notifications" element={<TeacherNotificationsView />} />
-                    <Route path="/teacher/settings" element={<TeacherSettingsView />} />
-                    <Route path="/teacher/studio" element={<RecordingStudio />} />
-                    <Route path="/teacher/workspace" element={<LessonWorkspace />} />
-                    <Route path="/teacher/classes" element={<ClassManager />} />
-                    <Route path="/teacher/schedule" element={<TeacherSubscriptionGate feature="schedule"><ClassManager defaultTab="schedule" /></TeacherSubscriptionGate>} />
-                    <Route path="/teacher/students" element={<StudentRoster />} />
-                    <Route path="/teacher/financials" element={<TeacherSubscriptionGate feature="financials"><TeacherFinancials /></TeacherSubscriptionGate>} />
-                    <Route path="/teacher/billing" element={<TeacherBillingView />} />
-                    <Route path="/teacher/processing" element={<TeacherSubscriptionGate feature="ai_processing"><AIProcessingScreen /></TeacherSubscriptionGate>} />
+                    <Route path="/teacher" element={<ProtectedRoute allowedRoles={['teacher']}><Navigate to="/teacher/dashboard" replace /></ProtectedRoute>} />
+                    <Route path="/teacher/dashboard" element={<ProtectedRoute allowedRoles={['teacher']}><TeacherDashboard /></ProtectedRoute>} />
+                    <Route path="/teacher/courses" element={<ProtectedRoute allowedRoles={['teacher']}><TeacherCoursesView /></ProtectedRoute>} />
+                    <Route path="/teacher/exams" element={<ProtectedRoute allowedRoles={['teacher']}><TeacherSubscriptionGate feature="exams"><TeacherExamsView /></TeacherSubscriptionGate></ProtectedRoute>} />
+                    <Route path="/teacher/homework" element={<ProtectedRoute allowedRoles={['teacher']}><TeacherSubscriptionGate feature="homework"><TeacherHomeworkView /></TeacherSubscriptionGate></ProtectedRoute>} />
+                    <Route path="/teacher/league" element={<ProtectedRoute allowedRoles={['teacher']}><TeacherSubscriptionGate feature="leagues"><TeacherLeagueView /></TeacherSubscriptionGate></ProtectedRoute>} />
+                    <Route path="/teacher/analytics" element={<ProtectedRoute allowedRoles={['teacher']}><Navigate to="/teacher/dashboard" replace /></ProtectedRoute>} />
+                    <Route path="/teacher/certificates" element={<ProtectedRoute allowedRoles={['teacher']}><TeacherSubscriptionGate feature="certificates"><TeacherCertificatesView /></TeacherSubscriptionGate></ProtectedRoute>} />
+                    <Route path="/teacher/notifications" element={<ProtectedRoute allowedRoles={['teacher']}><TeacherNotificationsView /></ProtectedRoute>} />
+                    <Route path="/teacher/settings" element={<ProtectedRoute allowedRoles={['teacher']}><TeacherSettingsView /></ProtectedRoute>} />
+                    <Route path="/teacher/studio" element={<ProtectedRoute allowedRoles={['teacher']}><RecordingStudio /></ProtectedRoute>} />
+                    <Route path="/teacher/workspace" element={<ProtectedRoute allowedRoles={['teacher']}><LessonWorkspace /></ProtectedRoute>} />
+                    <Route path="/teacher/classes" element={<ProtectedRoute allowedRoles={['teacher']}><ClassManager /></ProtectedRoute>} />
+                    <Route path="/teacher/schedule" element={<ProtectedRoute allowedRoles={['teacher']}><TeacherSubscriptionGate feature="schedule"><ClassManager defaultTab="schedule" /></TeacherSubscriptionGate></ProtectedRoute>} />
+                    <Route path="/teacher/students" element={<ProtectedRoute allowedRoles={['teacher']}><StudentRoster /></ProtectedRoute>} />
+                    <Route path="/teacher/financials" element={<ProtectedRoute allowedRoles={['teacher']}><TeacherSubscriptionGate feature="financials"><TeacherFinancials /></TeacherSubscriptionGate></ProtectedRoute>} />
+                    <Route path="/teacher/billing" element={<ProtectedRoute allowedRoles={['teacher']}><TeacherBillingView /></ProtectedRoute>} />
+                    <Route path="/teacher/processing" element={<ProtectedRoute allowedRoles={['teacher']}><TeacherSubscriptionGate feature="ai_processing"><AIProcessingScreen /></TeacherSubscriptionGate></ProtectedRoute>} />
 
                     {/* Student Routes */}
-                    <Route path="/join-group/:code" element={<JoinGroupRedirect />} />
-                    <Route path="/student" element={<Navigate to="/student/dashboard" replace />} />
-                    <Route path="/student/dashboard" element={<StudentDashboard />} />
-                    <Route path="/student/groups" element={<StudentGroupsView />} />
-                    <Route path="/student/classes" element={<StudentGroupsView />} />
-                    <Route path="/student/schedule" element={<StudentGroupsView defaultTab="schedule" />} />
-                    <Route path="/student/courses" element={<StudentCoursesView />} />
-                    <Route path="/student/lesson" element={<StudentLessonView />} />
-                    <Route path="/student/quiz" element={<StudentSubscriptionGate feature="quiz"><StudentQuizView /></StudentSubscriptionGate>} />
-                    <Route path="/student/homework" element={<StudentHomeworkView />} />
-                    <Route path="/student/exam" element={<ExamTakingView />} />
-                    <Route path="/student/smart-lecture" element={<StudentSubscriptionGate feature="smart-lecture"><StudentSmartLectureView /></StudentSubscriptionGate>} />
-                    <Route path="/student/converted-lectures" element={<StudentSubscriptionGate feature="converted-lectures"><StudentConvertedLecturesView /></StudentSubscriptionGate>} />
-                    <Route path="/student/revision" element={<StudentSubscriptionGate feature="revision"><StudentRevisionView /></StudentSubscriptionGate>} />
-                    <Route path="/student/league" element={<StudentSubscriptionGate feature="league"><StudentLeagueView /></StudentSubscriptionGate>} />
-                    <Route path="/student/analytics" element={<Navigate to="/student/league" replace />} />
-                    <Route path="/student/gamification" element={<StudentSubscriptionGate feature="gamification"><StudentGamificationView /></StudentSubscriptionGate>} />
-                    <Route path="/student/certificates" element={<StudentSubscriptionGate feature="certificates"><StudentCertificatesView /></StudentSubscriptionGate>} />
-                    <Route path="/student/billing" element={<StudentBillingView />} />
-                    <Route path="/student/weak-areas" element={<StudentSubscriptionGate feature="weak-areas"><WeakAreasHub /></StudentSubscriptionGate>} />
-                    <Route path="/student/notifications" element={<StudentNotificationsView />} />
-                    <Route path="/student/settings" element={<StudentSettingsView />} />
+                    <Route path="/join-group/:code" element={<ProtectedRoute allowedRoles={['student']}><JoinGroupRedirect /></ProtectedRoute>} />
+                    <Route path="/student" element={<ProtectedRoute allowedRoles={['student']}><Navigate to="/student/dashboard" replace /></ProtectedRoute>} />
+                    <Route path="/student/dashboard" element={<ProtectedRoute allowedRoles={['student']}><StudentDashboard /></ProtectedRoute>} />
+                    <Route path="/student/groups" element={<ProtectedRoute allowedRoles={['student']}><StudentGroupsView /></ProtectedRoute>} />
+                    <Route path="/student/classes" element={<ProtectedRoute allowedRoles={['student']}><StudentGroupsView /></ProtectedRoute>} />
+                    <Route path="/student/schedule" element={<ProtectedRoute allowedRoles={['student']}><StudentGroupsView defaultTab="schedule" /></ProtectedRoute>} />
+                    <Route path="/student/courses" element={<ProtectedRoute allowedRoles={['student']}><StudentCoursesView /></ProtectedRoute>} />
+                    <Route path="/student/lesson" element={<ProtectedRoute allowedRoles={['student']}><StudentLessonView /></ProtectedRoute>} />
+                    <Route path="/student/quiz" element={<ProtectedRoute allowedRoles={['student']}><StudentSubscriptionGate feature="quiz"><StudentQuizView /></StudentSubscriptionGate></ProtectedRoute>} />
+                    <Route path="/student/homework" element={<ProtectedRoute allowedRoles={['student']}><StudentHomeworkView /></ProtectedRoute>} />
+                    <Route path="/student/exam" element={<ProtectedRoute allowedRoles={['student']}><ExamTakingView /></ProtectedRoute>} />
+                    <Route path="/student/smart-lecture" element={<ProtectedRoute allowedRoles={['student']}><StudentSubscriptionGate feature="smart-lecture"><StudentSmartLectureView /></StudentSubscriptionGate></ProtectedRoute>} />
+                    <Route path="/student/converted-lectures" element={<ProtectedRoute allowedRoles={['student']}><StudentSubscriptionGate feature="converted-lectures"><StudentConvertedLecturesView /></StudentSubscriptionGate></ProtectedRoute>} />
+                    <Route path="/student/revision" element={<ProtectedRoute allowedRoles={['student']}><StudentSubscriptionGate feature="revision"><StudentRevisionView /></StudentSubscriptionGate></ProtectedRoute>} />
+                    <Route path="/student/league" element={<ProtectedRoute allowedRoles={['student']}><StudentSubscriptionGate feature="league"><StudentLeagueView /></StudentSubscriptionGate></ProtectedRoute>} />
+                    <Route path="/student/analytics" element={<ProtectedRoute allowedRoles={['student']}><Navigate to="/student/league" replace /></ProtectedRoute>} />
+                    <Route path="/student/gamification" element={<ProtectedRoute allowedRoles={['student']}><StudentSubscriptionGate feature="gamification"><StudentGamificationView /></StudentSubscriptionGate></ProtectedRoute>} />
+                    <Route path="/student/certificates" element={<ProtectedRoute allowedRoles={['student']}><StudentSubscriptionGate feature="certificates"><StudentCertificatesView /></StudentSubscriptionGate></ProtectedRoute>} />
+                    <Route path="/student/billing" element={<ProtectedRoute allowedRoles={['student']}><StudentBillingView /></ProtectedRoute>} />
+                    <Route path="/student/weak-areas" element={<ProtectedRoute allowedRoles={['student']}><StudentSubscriptionGate feature="weak-areas"><WeakAreasHub /></StudentSubscriptionGate></ProtectedRoute>} />
+                    <Route path="/student/notifications" element={<ProtectedRoute allowedRoles={['student']}><StudentNotificationsView /></ProtectedRoute>} />
+                    <Route path="/student/settings" element={<ProtectedRoute allowedRoles={['student']}><StudentSettingsView /></ProtectedRoute>} />
 
                     {/* Parent Portal Route */}
-                    <Route path="/parent" element={<Navigate to="/parent/dashboard" replace />} />
-                    <Route path="/parent/dashboard" element={<ParentDashboard />} />
-                    <Route path="/parent/notifications" element={<ParentNotificationsView />} />
+                    <Route path="/parent" element={<ProtectedRoute allowedRoles={['parent']}><Navigate to="/parent/dashboard" replace /></ProtectedRoute>} />
+                    <Route path="/parent/dashboard" element={<ProtectedRoute allowedRoles={['parent']}><ParentDashboard /></ProtectedRoute>} />
+                    <Route path="/parent/notifications" element={<ProtectedRoute allowedRoles={['parent']}><ParentNotificationsView /></ProtectedRoute>} />
 
                     {/* Center Portal Routes */}
-                    <Route path="/center" element={<Navigate to="/center/dashboard" replace />} />
-                    <Route path="/center/dashboard" element={<CenterDashboard />} />
-                    <Route path="/center/groups" element={<CenterGroupsView />} />
-                    <Route path="/center/groups/:groupId" element={<CenterGroupsView />} />
-                    <Route path="/center/halls" element={<CenterHallsView />} />
-                    <Route path="/center/attendance" element={<Navigate to="/center/groups" replace />} />
-                    <Route path="/center/financials" element={<Navigate to="/center/operations" replace />} />
-                    <Route path="/center/operations" element={<CenterOperationsView />} />
-                    <Route path="/center/billing" element={<CenterBillingView />} />
-                    <Route path="/center/notifications" element={<CenterNotificationsView />} />
-                    <Route path="/center/settings" element={<CenterSettingsView />} />
+                    <Route path="/center" element={<ProtectedRoute allowedRoles={['center']}><Navigate to="/center/dashboard" replace /></ProtectedRoute>} />
+                    <Route path="/center/dashboard" element={<ProtectedRoute allowedRoles={['center']}><CenterDashboard /></ProtectedRoute>} />
+                    <Route path="/center/groups" element={<ProtectedRoute allowedRoles={['center']}><CenterGroupsView /></ProtectedRoute>} />
+                    <Route path="/center/groups/:groupId" element={<ProtectedRoute allowedRoles={['center']}><CenterGroupsView /></ProtectedRoute>} />
+                    <Route path="/center/halls" element={<ProtectedRoute allowedRoles={['center']}><CenterHallsView /></ProtectedRoute>} />
+                    <Route path="/center/attendance" element={<ProtectedRoute allowedRoles={['center']}><Navigate to="/center/groups" replace /></ProtectedRoute>} />
+                    <Route path="/center/financials" element={<ProtectedRoute allowedRoles={['center']}><Navigate to="/center/operations" replace /></ProtectedRoute>} />
+                    <Route path="/center/operations" element={<ProtectedRoute allowedRoles={['center']}><CenterOperationsView /></ProtectedRoute>} />
+                    <Route path="/center/billing" element={<ProtectedRoute allowedRoles={['center']}><CenterBillingView /></ProtectedRoute>} />
+                    <Route path="/center/notifications" element={<ProtectedRoute allowedRoles={['center']}><CenterNotificationsView /></ProtectedRoute>} />
+                    <Route path="/center/settings" element={<ProtectedRoute allowedRoles={['center']}><CenterSettingsView /></ProtectedRoute>} />
 
                     {/* Admin Portal Route (Strictly guarded by verified server admin session) */}
                     <Route path="/admin" element={<Navigate to="/admin/dashboard" replace />} />

@@ -177,8 +177,49 @@ export const HomeworkSubmissionModal = ({
             <span>
               {isAr ? `الدرجة النهائية: ${selectedHw.maxScore} درجة` : `Max Score: ${selectedHw.maxScore}`}
             </span>
+            {selectedHw.isLateSubmission && (isSubmitted || isGraded) && (
+              <span
+                style={{
+                  fontSize: '11px',
+                  fontWeight: '800',
+                  padding: '2px 8px',
+                  borderRadius: '6px',
+                  backgroundColor: 'rgba(245, 158, 11, 0.15)',
+                  color: '#B45309',
+                }}
+              >
+                {isAr ? 'تسليم متأخر' : 'Submitted Late'}
+              </span>
+            )}
           </div>
         </div>
+
+        {/* Late Submission Warning when due date has passed */}
+        {selectedHw.isOverdue && !isGraded && !isSubmitted && (
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '8px',
+              padding: '10px 14px',
+              borderRadius: '12px',
+              backgroundColor: 'rgba(245, 158, 11, 0.11)',
+              border: '1px solid rgba(245, 158, 11, 0.35)',
+              color: '#B45309',
+              fontSize: '12.5px',
+              fontWeight: '700',
+              marginBottom: '14px',
+              lineHeight: 1.5,
+            }}
+          >
+            <AlertTriangle size={15} style={{ flexShrink: 0 }} />
+            <span>
+              {isAr
+                ? 'تنبيه: انتهى الموعد الأصلي للواجب — سيُقبل حلك ويُسجَّل للمعلم بعلامة «تسليم متأخر».'
+                : 'Note: The original due date has passed — your submission will be marked as "Submitted Late" for your teacher.'}
+            </span>
+          </div>
+        )}
 
         {/* Teacher Question / Instructions */}
         {selectedHw.textContent ? (

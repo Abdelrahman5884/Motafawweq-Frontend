@@ -89,6 +89,7 @@ export const ExamTakingView = () => {
           showReviewConfirm={exam.showReviewConfirm}
           isSubmittingExam={exam.isSubmittingExam}
           handleSubmitExam={exam.handleSubmitExam}
+          onExitSession={exam.handleBackToCatalog}
           lang={lang}
           isRtl={isRtl}
         />

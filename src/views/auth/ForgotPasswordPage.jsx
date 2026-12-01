@@ -20,14 +20,6 @@ export const ForgotPasswordPage = () => {
 
   const role = searchParams.get('role') || location.state?.role || localStorage.getItem('motafawweq_role') || 'student';
 
-  const defaultEmails = {
-    student: 'omar.tarek@motafawweq.me',
-    teacher: 'salma.biology@motafawweq.me',
-    parent: 'tarek.kady@gmail.com',
-    center: 'admin@alrowad.edu.eg',
-    admin: 'hq@motafawweq.me'
-  };
-
   const roleCharacters = {
     student: '/characters/student.png',
     teacher: '/characters/teacher.png',
@@ -51,7 +43,7 @@ export const ForgotPasswordPage = () => {
   const [emailOrPhone, setEmailOrPhone] = useState(() => {
     const saved = currentUser?.email;
     if (saved && !saved.endsWith('@motafawweq.me')) return saved;
-    return location.state?.email || searchParams.get('email') || defaultEmails[role] || 'omar.tarek@motafawweq.me';
+    return location.state?.email || searchParams.get('email') || '';
   });
   const [otpCode, setOtpCode] = useState('');
   const [newPassword, setNewPassword] = useState('');

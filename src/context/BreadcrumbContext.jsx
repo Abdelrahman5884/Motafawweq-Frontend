@@ -505,6 +505,37 @@ export const BreadcrumbProvider = ({ children }) => {
     return baseCrumbs;
   }, [location.pathname, extraCrumbs, currentRole, lang, isAr]);
 
+  // Dynamically synchronize browser tab <title> for every route & language
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    const brand = isAr ? 'متفوّق' : 'Motafawweq';
+    const pathname = location.pathname.replace(/\/+$/, '') || '/';
+
+    const publicTitles = {
+      '/': isAr ? 'متفوّق — منصة التعلم الذكي المتكاملة' : 'Motafawweq — Smart EdTech & Learning Hub',
+      '/login': isAr ? `تسجيل الدخول | ${brand}` : `Sign In | ${brand}`,
+      '/register': isAr ? `إنشاء حساب جديد | ${brand}` : `Create Account | ${brand}`,
+      '/forgot-password': isAr ? `استعادة كلمة المرور | ${brand}` : `Reset Password | ${brand}`,
+      '/features': isAr ? `مميزات المنصة | ${brand}` : `Platform Features | ${brand}`,
+      '/pricing': isAr ? `الباقات والأسعار | ${brand}` : `Plans & Pricing | ${brand}`,
+      '/marketplace': isAr ? `دليل المعلمين والمقررات | ${brand}` : `Teachers & Courses | ${brand}`,
+      '/verify': isAr ? `التحقق من الشهادات | ${brand}` : `Verify Certificate | ${brand}`,
+    };
+
+    if (publicTitles[pathname]) {
+      document.title = publicTitles[pathname];
+      return;
+    }
+    if (pathname.startsWith('/verify/')) {
+      document.title = isAr ? `التحقق من الشهادة | ${brand}` : `Certificate Verification | ${brand}`;
+      return;
+    }
+
+    const activeCrumb = breadcrumbs[breadcrumbs.length - 1];
+    const pageTitle = activeCrumb?.label || (ROUTE_HIERARCHY[pathname] ? (isAr ? ROUTE_HIERARCHY[pathname].titleAr : ROUTE_HIERARCHY[pathname].titleEn) : '');
+    document.title = pageTitle ? `${pageTitle} | ${brand}` : brand;
+  }, [location.pathname, breadcrumbs, isAr]);
+
   return (
     <BreadcrumbContext.Provider value={{
       breadcrumbs,

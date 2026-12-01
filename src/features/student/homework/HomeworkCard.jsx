@@ -99,6 +99,21 @@ export const HomeworkCard = ({ hw, handleOpenHw, lang = 'ar' }) => {
               </span>
             )}
 
+            {hw.isLateSubmission && (isSubmitted || isGraded) && (
+              <span
+                style={{
+                  fontSize: '10.5px',
+                  fontWeight: '800',
+                  color: '#B45309',
+                  backgroundColor: 'rgba(245, 158, 11, 0.14)',
+                  padding: '2px 7px',
+                  borderRadius: '7px',
+                }}
+              >
+                {isAr ? 'تسليم متأخر' : 'Submitted Late'}
+              </span>
+            )}
+
             {isPending && (
               <span
                 style={{

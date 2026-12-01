@@ -113,7 +113,7 @@ export const ActiveSubscriptionBanner = ({
         }}
       />
 
-      <div style={{ flex: 1, minWidth: '280px', position: 'relative', zIndex: 2 }}>
+      <div style={{ flex: 1, minWidth: 'min(100%, 260px)', position: 'relative', zIndex: 2 }}>
         {/* Status Chip & Renewal Date */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap', marginBottom: '8px' }}>
           <div

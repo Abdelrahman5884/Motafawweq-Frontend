@@ -55,7 +55,7 @@ export const SubscriptionRequestStatusBanner = ({
           fontFamily,
         }}
       >
-        <div style={{ flex: 1, minWidth: '260px' }}>
+        <div style={{ flex: 1, minWidth: 'min(100%, 240px)' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginBottom: '8px' }}>
             <span
               style={{

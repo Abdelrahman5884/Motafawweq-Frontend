@@ -205,7 +205,8 @@ export const StudentGroupsView = ({ defaultTab }) => {
         name: currentUser?.name || studentNameAr,
         phone: studentPhone,
         parentNameAr: currentUser?.parentNameAr || '',
-        parentPhone: currentUser?.parentPhone || ''
+        parentPhone: currentUser?.parentPhone || '',
+        silentToast: true
       });
       setJoinResult(res);
       if (res?.success) {

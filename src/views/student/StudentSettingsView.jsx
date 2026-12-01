@@ -339,7 +339,7 @@ export const StudentSettingsView = () => {
 
   return (
     <SPage maxWidth={1040}>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '20px', minWidth: 0, maxWidth: '100%' }}>
         {/* ── عنوان الصفحة وأزرار الحفظ ── */}
         <SPageHeader
           title={isAr ? 'إعدادات الحساب والملف الشخصي' : 'Account & Student Settings'}
@@ -475,6 +475,7 @@ export const StudentSettingsView = () => {
             gap: '6px',
             borderBottom: '1px solid var(--border-subtle)',
             overflowX: 'auto',
+            maxWidth: '100%',
             paddingBottom: '2px',
             scrollbarWidth: 'none',
           }}
@@ -514,7 +515,7 @@ export const StudentSettingsView = () => {
         </div>
 
         {/* ── محتوى التبويب النشط ── */}
-        <div style={{ marginTop: '4px' }}>
+        <div style={{ marginTop: '4px', minWidth: 0, maxWidth: '100%' }}>
           {loadingProfile && activeTab !== 'security' && activeTab !== 'notifications' ? (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
               <SSkeleton height={150} radius={14} />

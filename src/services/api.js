@@ -125,6 +125,42 @@ export const tokenStorage = {
   },
 };
 
+const DEFAULT_REQUEST_TIMEOUT_MS = 12000;
+
+function fetchWithTimeout(url, options = {}, timeoutMs = DEFAULT_REQUEST_TIMEOUT_MS) {
+  if (!timeoutMs || timeoutMs <= 0 || typeof AbortController === 'undefined') {
+    return fetch(url, options);
+  }
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  return fetch(url, { ...options, signal: controller.signal }).finally(() => clearTimeout(timer));
+}
+
+function localizeCommonApiMessage(rawMsg, status, lang) {
+  const msg = String(rawMsg || '').trim();
+  if (lang !== 'ar') return msg;
+  const lower = msg.toLowerCase();
+  if (lower === 'unauthenticated.' || lower === 'unauthenticated') {
+    return 'انتهت الجلسة، يرجى تسجيل الدخول أولاً.';
+  }
+  if (lower === 'this action is unauthorized.' || lower === 'forbidden' || lower === 'forbidden.') {
+    return 'ليس لديك الصلاحيات الكافية لتنفيذ هذا الإجراء.';
+  }
+  if (lower === 'too many attempts.' || lower === 'too many requests.') {
+    return 'تم تجاوز الحد المسموح به من المحاولات. يرجى الانتظار قليلاً ثم المحاولة مجدداً.';
+  }
+  if (lower === 'the given data was invalid.') {
+    return 'بيانات الإدخال غير صالحة، يرجى مراجعة الحقول.';
+  }
+  if (lower === 'not found' || lower === 'not found.') {
+    return 'المورد المطلوب غير موجود.';
+  }
+  if (!msg && status === 401) {
+    return 'انتهت الجلسة، يرجى تسجيل الدخول أولاً.';
+  }
+  return msg;
+}
+
 // ─── Silent Token Rotation (Single-Flight) ─────────────────────────────────────
 
 let refreshInFlight = null;
@@ -142,31 +178,46 @@ async function refreshTokenPair() {
   }
 
   refreshInFlight = (async () => {
-    const res = await fetch(`${API_BASE_URL}/auth/refresh`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Accept': 'application/json',
-        'Accept-Language': lang,
-        'X-Locale': lang,
-        ...TUNNEL_HEADERS,
-        'Authorization': `Bearer ${refreshToken}`,
-      },
-    });
+    let res;
+    try {
+      res = await fetchWithTimeout(`${API_BASE_URL}/auth/refresh`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json',
+          'Accept-Language': lang,
+          'X-Locale': lang,
+          ...TUNNEL_HEADERS,
+          'Authorization': `Bearer ${refreshToken}`,
+        },
+      }, 10000);
+    } catch {
+      throw new ApiError({
+        message:
+          lang === 'en'
+            ? 'Temporary connection issue while verifying session.'
+            : 'تعذر التحقق من الجلسة مؤقتاً بسبب بطء الاتصال.',
+        status: 0,
+        errorCode: 'NETWORK_ERROR',
+      });
+    }
 
     const payload = await res.json().catch(() => ({}));
 
     if (!res.ok || !payload?.data?.access_token) {
-      tokenStorage.clearTokens();
-      if (typeof window !== 'undefined') {
-        window.dispatchEvent(new CustomEvent('motafawweq:auth-expired'));
+      // Only clear stored tokens on explicit auth rejection (401/403), NEVER on 5xx gateway blips
+      if (res.status === 401 || res.status === 403) {
+        tokenStorage.clearTokens();
+        if (typeof window !== 'undefined') {
+          window.dispatchEvent(new CustomEvent('motafawweq:auth-expired'));
+        }
       }
       throw new ApiError({
         message:
-          payload?.message ||
+          localizeCommonApiMessage(payload?.message, res.status, lang) ||
           (lang === 'en' ? 'Session expired. Please sign in again.' : 'انتهت الجلسة، يرجى تسجيل الدخول مجدداً.'),
         status: res.status,
-        errorCode: payload?.error_code || 'INVALID_REFRESH_TOKEN',
+        errorCode: payload?.error_code || (res.status >= 500 ? 'SERVER_ERROR' : 'INVALID_REFRESH_TOKEN'),
       });
     }
 
@@ -183,10 +234,11 @@ async function refreshTokenPair() {
 
 const NON_REFRESHABLE_PATHS = ['/auth/login', '/auth/register', '/auth/refresh', '/auth/password/forgot', '/auth/password/verify-otp', '/auth/password/reset'];
 
-export async function apiRequest(path, { method = 'GET', body, headers: extraHeaders = {}, tokenOverride, skipAuthRefresh = false, keepalive = false } = {}) {
+export async function apiRequest(path, { method = 'GET', body, headers: extraHeaders = {}, tokenOverride, skipAuthRefresh = false, keepalive = false, timeoutMs } = {}) {
   const token = tokenOverride ?? tokenStorage.getAccessToken();
   const lang = getActiveLang();
   const isFormData = typeof FormData !== 'undefined' && body instanceof FormData;
+  const effectiveTimeoutMs = timeoutMs !== undefined ? timeoutMs : (isFormData ? 60000 : DEFAULT_REQUEST_TIMEOUT_MS);
 
   const buildHeaders = (bearer) => {
     const headers = {
@@ -207,20 +259,24 @@ export async function apiRequest(path, { method = 'GET', body, headers: extraHea
 
   let res;
   try {
-    res = await fetch(`${API_BASE_URL}${path}`, {
+    res = await fetchWithTimeout(`${API_BASE_URL}${path}`, {
       method,
       headers: buildHeaders(token),
       body: serializedBody,
       keepalive,
-    });
-  } catch {
+    }, effectiveTimeoutMs);
+  } catch (err) {
+    const isTimeout = err?.name === 'AbortError';
     throw new ApiError({
-      message:
-        lang === 'en'
+      message: isTimeout
+        ? (lang === 'en'
+          ? 'The server took too long to respond. Please try again.'
+          : 'استغرق الخادم وقتاً أطول من المعتاد للاستجابة، يرجى المحاولة مرة أخرى.')
+        : (lang === 'en'
           ? 'Unable to connect to the server. Please check your internet connection.'
-          : 'تعذر الاتصال بالخادم. تأكد من تشغيل السيرفر أو اتصالك بالإنترنت.',
+          : 'تعذر الاتصال بالخادم. تأكد من اتصالك بالإنترنت وحاول مجدداً.'),
       status: 0,
-      errorCode: 'NETWORK_ERROR',
+      errorCode: isTimeout ? 'REQUEST_TIMEOUT' : 'NETWORK_ERROR',
     });
   }
 
@@ -232,22 +288,18 @@ export async function apiRequest(path, { method = 'GET', body, headers: extraHea
     Boolean(tokenStorage.getRefreshToken());
 
   if (canTryRefresh) {
-    try {
-      const freshTokens = await refreshTokenPair();
-      res = await fetch(`${API_BASE_URL}${path}`, {
-        method,
-        headers: buildHeaders(freshTokens.access_token),
-        body: serializedBody,
-      });
-    } catch (refreshErr) {
-      throw refreshErr;
-    }
+    const freshTokens = await refreshTokenPair();
+    res = await fetchWithTimeout(`${API_BASE_URL}${path}`, {
+      method,
+      headers: buildHeaders(freshTokens.access_token),
+      body: serializedBody,
+    }, effectiveTimeoutMs);
   }
 
   const payload = await res.json().catch(() => ({}));
 
   if (!res.ok || payload?.success === false) {
-    if (res.status === 401 && !NON_REFRESHABLE_PATHS.includes(path) && tokenStorage.getAccessToken()) {
+    if (res.status === 401 && !NON_REFRESHABLE_PATHS.includes(path)) {
       tokenStorage.clearTokens();
       if (typeof window !== 'undefined') {
         window.dispatchEvent(new CustomEvent('motafawweq:auth-expired'));
@@ -275,7 +327,7 @@ export async function apiRequest(path, { method = 'GET', body, headers: extraHea
     }
 
     // Security defense-in-depth: never render raw SQL, DB connection strings, or 5xx stack details in UI
-    const rawMsg = firstFieldError || payload?.message || '';
+    const rawMsg = localizeCommonApiMessage(firstFieldError || payload?.message || '', res.status, lang);
     const looksInternal =
       res.status >= 500 ||
       /SQLSTATE|Connection:\s*\w+|Stack trace|Syntax error|Unknown column|PDOException/i.test(String(rawMsg));

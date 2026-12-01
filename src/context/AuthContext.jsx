@@ -7,73 +7,73 @@ import { normalizeCenterPlanTier, getCenterPlanQuotas } from '../constants/cente
 export const ROLES = {
   teacher: {
     id: 'teacher',
-    name: 'Dr. Salma El-Sayed',
-    nameAr: 'د. سلمى السيد',
-    roleLabel: 'Senior Biology Teacher',
-    roleLabelAr: 'كبير معلمي الأحياء (الثانوية العامة)',
-    email: 'salma.biology@motafawweq.me',
-    phone: '01012345678',
-    avatar: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=150&auto=format&fit=crop&q=80',
+    name: '',
+    nameAr: '',
+    roleLabel: 'Teacher',
+    roleLabelAr: 'معلم',
+    email: '',
+    phone: '',
+    avatar: null,
     plan_tier: 'free',
-    center: 'Dokki Elite Center & Online',
-    grade: '3rd Secondary',
+    center: '',
+    grade: '',
     defaultRoute: '/teacher/dashboard'
   },
   student: {
     id: 'student',
-    name: 'Omar Tarek El-Kady',
-    nameAr: 'عمر طارق القاضي',
-    roleLabel: '3rd Secondary Student',
-    roleLabelAr: 'طالب 3 ثانوي - شعبة علمي علوم',
-    email: 'omar.tarek@motafawweq.me',
-    phone: '01123456789',
-    student_code: 'OMAR-2026',
-    studentCode: 'OMAR-2026',
+    name: '',
+    nameAr: '',
+    roleLabel: 'Student',
+    roleLabelAr: 'طالب',
+    email: '',
+    phone: '',
+    student_code: null,
+    studentCode: '',
     avatar: null,
     plan_tier: 'free',
-    center: 'Al-Rowad Center',
+    center: '',
     grade: 'الصف الثالث الثانوي',
     defaultRoute: '/student/dashboard'
   },
   parent: {
     id: 'parent',
-    name: 'Eng. Tarek El-Kady',
-    nameAr: 'م. طارق القاضي',
+    name: '',
+    nameAr: '',
     roleLabel: 'Parent Account',
     roleLabelAr: 'حساب ولي أمر',
-    email: 'tarek.kady@gmail.com',
-    phone: '01223344556',
+    email: '',
+    phone: '',
     avatar: null,
-    center: 'Cairo',
+    center: '',
     defaultRoute: '/parent/dashboard'
   },
   center: {
     id: 'center',
-    name: 'Al-Rowad Educational Academy',
-    nameAr: 'أكاديمية الرواد التعليمية',
-    roleLabel: 'Center Director (Dokki & Nasr City)',
-    roleLabelAr: 'إدارة السنتر (فرع الدقي ومدينة نصر)',
-    email: 'admin@alrowad.edu.eg',
-    phone: '01009876543',
-    avatar: 'https://images.unsplash.com/photo-1562774053-701939374585?w=150&auto=format&fit=crop&q=80',
-    center: 'Dokki & Nasr City Branches',
+    name: '',
+    nameAr: '',
+    roleLabel: 'Center Director',
+    roleLabelAr: 'إدارة السنتر',
+    email: '',
+    phone: '',
+    avatar: null,
+    center: '',
     defaultRoute: '/center/dashboard'
   },
   admin: {
     id: 'admin',
-    name: 'Abdelrhaman Hassan',
-    nameAr: 'Abdelrhaman Hassan',
+    name: '',
+    nameAr: '',
     roleLabel: 'Platform Director',
     roleLabelAr: 'مدير منصة متفوّق',
     email: '',
     phone: '',
     avatar: null,
-    center: 'Platform HQ',
+    center: '',
     defaultRoute: '/admin/dashboard'
   }
 };
 
-export const DEMO_PASSWORD = 'Motafawweq@2026';
+export const DEMO_PASSWORD = '';
 
 /**
  * Merges a backend UserResource payload with frontend role defaults & local profile extras.
@@ -146,27 +146,34 @@ export const AuthProvider = ({ children }) => {
     return saved && ROLES[saved] ? saved : 'student';
   });
 
-  const [isAuthenticated, setIsAuthenticated] = useState(() => {
-    const hasToken = Boolean(tokenStorage.getAccessToken());
-    const savedFlag = localStorage.getItem('motafawweq_authenticated');
-    return hasToken || savedFlag === 'true';
-  });
+  const [isAuthenticated, setIsAuthenticated] = useState(() =>
+    Boolean(tokenStorage.getAccessToken() || tokenStorage.getRefreshToken())
+  );
 
-  const [authLoading, setAuthLoading] = useState(() => Boolean(tokenStorage.getAccessToken()));
+  const [authLoading, setAuthLoading] = useState(() =>
+    Boolean(tokenStorage.getAccessToken() || tokenStorage.getRefreshToken())
+  );
   // Only becomes true after a real server-side /auth/login or /auth/me response succeeds
   const [sessionVerified, setSessionVerified] = useState(false);
 
   const [currentUser, setCurrentUser] = useState(() => {
+    const hasToken = Boolean(tokenStorage.getAccessToken() || tokenStorage.getRefreshToken());
+    if (!hasToken) {
+      return null;
+    }
     const savedUser = localStorage.getItem('motafawweq_custom_user');
     if (savedUser) {
       try {
-        return JSON.parse(savedUser);
+        const parsed = JSON.parse(savedUser);
+        // Reject stale legacy demo user snapshots
+        if (parsed && parsed.email && parsed.student_code !== 'OMAR-2026' && parsed.email !== 'omar.tarek@motafawweq.me') {
+          return parsed;
+        }
       } catch {
-        // fallback
+        // ignore invalid json
       }
     }
-    const savedRole = localStorage.getItem('motafawweq_role');
-    return ROLES[savedRole] || ROLES.student;
+    return null;
   });
 
   const [selectedLessonId, setSelectedLessonId] = useState('les-bio-301');
@@ -267,30 +274,48 @@ export const AuthProvider = ({ children }) => {
     tokenStorage.clearTokens();
     setIsAuthenticated(false);
     setSessionVerified(false);
-    localStorage.setItem('motafawweq_authenticated', 'false');
+    setCurrentUser(null);
+    localStorage.removeItem('motafawweq_authenticated');
     localStorage.removeItem('motafawweq_custom_user');
     if (localStorage.getItem('motafawweq_role') === 'admin') {
       localStorage.removeItem('motafawweq_role');
       setCurrentRole('student');
-      setCurrentUser(ROLES.student);
     }
   }, []);
 
   // Hydrate user from /api/v1/auth/me on mount when a token is stored
   const refreshUser = useCallback(async () => {
-    const token = tokenStorage.getAccessToken();
-    if (!token) {
+    let token = tokenStorage.getAccessToken();
+    const refreshToken = tokenStorage.getRefreshToken();
+
+    if (!token && !refreshToken) {
+      clearLocalSession();
       setAuthLoading(false);
       return null;
     }
 
     try {
+      if (!token && refreshToken) {
+        const rotated = await authService.refresh();
+        token = rotated?.access_token || tokenStorage.getAccessToken();
+      }
       const response = await authService.me();
       if (response?.data) {
-        return applyAuthenticatedSession(response.data, null, true);
+        const preserveRememberMe = localStorage.getItem('motafawweq_token_storage') !== 'session';
+        return applyAuthenticatedSession(response.data, null, preserveRememberMe);
       }
-    } catch {
-      clearLocalSession();
+    } catch (err) {
+      // Only wipe tokens on definitive auth rejection (401/403).
+      // Preserve valid tokens & cached user across transient network/gateway blips (status 0 or 5xx).
+      if (err?.status === 401 || err?.status === 403 || !tokenStorage.getAccessToken()) {
+        clearLocalSession();
+      } else {
+        setCurrentUser((prev) => {
+          if (prev) return prev;
+          clearLocalSession();
+          return null;
+        });
+      }
     } finally {
       setAuthLoading(false);
     }
@@ -335,44 +360,32 @@ export const AuthProvider = ({ children }) => {
     };
   }, [clearLocalSession]);
 
-  // Switch role (used by demo portal switcher — STRICTLY BLOCKED for admin accounts)
+  // Navigate to role portal if signed in as that role; otherwise send to /login?role=<newRole>
+  // Never fabricates a mock session or fake student identity without real backend tokens.
   const switchRole = (newRole) => {
     if (newRole === 'admin') {
-      if (routerNavigator) routerNavigator('/admin/dashboard');
-      return '/admin/dashboard';
+      const adminTarget = isAuthenticated && tokenStorage.getAccessToken() && currentRole === 'admin'
+        ? '/admin/dashboard'
+        : '/login?role=admin';
+      if (routerNavigator) routerNavigator(adminTarget);
+      return adminTarget;
     }
     if (ROLES[newRole]) {
-      setCurrentRole(newRole);
-      setCurrentUser(ROLES[newRole]);
-      setIsAuthenticated(true);
-      setSessionVerified(false);
-      localStorage.setItem('motafawweq_role', newRole);
-      localStorage.setItem('motafawweq_authenticated', 'true');
-      localStorage.removeItem('motafawweq_custom_user');
-      const targetPath = ROLES[newRole].defaultRoute;
-      if (routerNavigator) routerNavigator(targetPath);
-      return targetPath;
+      if (isAuthenticated && tokenStorage.getAccessToken() && currentRole === newRole && currentUser) {
+        const targetPath = ROLES[newRole].defaultRoute;
+        if (routerNavigator) routerNavigator(targetPath);
+        return targetPath;
+      }
+      const loginPath = `/login?role=${encodeURIComponent(newRole)}`;
+      if (routerNavigator) routerNavigator(loginPath);
+      return loginPath;
     }
-    return '/';
+    return '/login';
   };
 
-  // 1-Click Quick Demo Login (NEVER permitted for admin accounts)
+  // Redirect to real login flow for the selected role (no mock fallback)
   const quickDemoLogin = async (roleId) => {
-    if (roleId === 'admin') {
-      return '/admin/dashboard';
-    }
-    const demoRole = ROLES[roleId] || ROLES.student;
-    try {
-      const res = await authService.login({
-        email: demoRole.email,
-        password: DEMO_PASSWORD,
-      });
-      const user = applyAuthenticatedSession(res.data.user, res.data.tokens, true, { role: roleId });
-      return user.defaultRoute;
-    } catch {
-      // Fallback to local role switch if backend isn't seeded/running
-      return switchRole(roleId);
-    }
+    return switchRole(roleId || 'student');
   };
 
   // Real Backend Login -> POST /api/v1/auth/login

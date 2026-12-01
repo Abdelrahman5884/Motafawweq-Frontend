@@ -220,7 +220,7 @@ export const StudentBillingView = () => {
         {vm.loading ? (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
             <div style={{ height: '165px', borderRadius: '24px', backgroundColor: 'var(--bg-subtle)' }} />
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '20px' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))', gap: '20px' }}>
               {[1, 2, 3].map((i) => (
                 <div key={i} style={{ height: '420px', borderRadius: '26px', backgroundColor: 'var(--bg-subtle)' }} />
               ))}
@@ -276,15 +276,16 @@ export const StudentBillingView = () => {
                 {/* Duration Toggle */}
                 <div
                   style={{
-                    display: 'inline-flex',
+                    display: 'flex',
+                    flexWrap: 'wrap',
                     alignItems: 'center',
                     backgroundColor: 'var(--bg-app)',
                     border: '1.5px solid var(--border-subtle)',
-                    borderRadius: '99px',
+                    borderRadius: '18px',
                     padding: '4px',
                     gap: '4px',
                     maxWidth: '100%',
-                    overflowX: 'auto',
+                    minWidth: 0,
                   }}
                 >
                   {PERIODS.map((dur) => {

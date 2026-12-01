@@ -124,6 +124,7 @@ export const useStudentHomework = (lang = 'ar') => {
             ? 'مفتوح للتسليم'
             : 'Open deadline',
         isOverdue: Boolean(h.isOverdue),
+        isLateSubmission: Boolean(h.isLateSubmission),
         submissionStatus: h.submissionStatus || 'not_submitted',
         status: normalizeStatus(h.submissionStatus), // 'pending' | 'rejected' | 'submitted' | 'graded'
         submissionId: h.submissionId || null,

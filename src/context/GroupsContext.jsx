@@ -926,9 +926,10 @@ export const GroupsProvider = ({ children }) => {
   // Student scans QR or submits join code (accepts raw code or full QR join URL)
   const studentJoinByCode = async (joinCode, extraData = {}) => {
     const cleanCode = extractGroupJoinCode(joinCode);
+    const silentToast = Boolean(extraData?.silentToast);
     if (!cleanCode) {
       const msg = 'يرجى إدخال كود المجموعة أولاً.';
-      showToast(msg, 'warning');
+      if (!silentToast) showToast(msg, 'warning');
       return { success: false, message: msg, error: msg };
     }
     try {
@@ -938,11 +939,11 @@ export const GroupsProvider = ({ children }) => {
       });
       await Promise.all([fetchGroups(), fetchScheduleNotes()]);
       const successMsg = res?.message || 'تم إرسال طلب الانضمام بنجاح! بانتظار موافقة المعلم.';
-      showToast(successMsg);
+      if (!silentToast) showToast(successMsg);
       return { success: true, message: successMsg, data: res?.data };
     } catch (err) {
       const errMsg = err?.errors?.join_code?.[0] || err?.message || 'كود المجموعة غير صحيح أو انتهت صلاحيته';
-      showToast(errMsg, 'warning');
+      if (!silentToast) showToast(errMsg, 'warning');
       return { success: false, message: errMsg, error: errMsg };
     }
   };

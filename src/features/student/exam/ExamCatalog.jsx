@@ -1083,8 +1083,18 @@ export const ExamCatalog = ({
               </button>
             </div>
 
-            <h3 style={{ fontSize: '18px', fontWeight: '800', color: 'var(--text-primary)', margin: '0 0 8px 0' }}>
-              {pendingExam.titleAr}
+            <h3
+              dir="auto"
+              style={{
+                fontSize: '18px',
+                fontWeight: '800',
+                color: 'var(--text-primary)',
+                margin: '0 0 8px 0',
+                unicodeBidi: 'plaintext',
+                textAlign: 'start',
+              }}
+            >
+              {isAr ? pendingExam.titleAr : pendingExam.titleEn || pendingExam.titleAr}
             </h3>
             <p style={{ fontSize: '13px', color: 'var(--text-secondary)', margin: '0 0 14px 0', lineHeight: 1.6 }}>
               {isAr

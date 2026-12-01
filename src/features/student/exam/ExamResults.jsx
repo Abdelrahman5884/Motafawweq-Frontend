@@ -22,8 +22,10 @@ export const ExamResults = ({
   const isPendingManualGrading =
     Boolean(result.isPendingManualGrading) || result.status === 'submitted';
   const totalQuestions = Number(result.totalQuestions || activeExam?.questionsCount || 0);
-  const leagueXpAwarded = Number(result.leagueXpAwarded ?? result.xpAwarded ?? 0);
-  const achievementXpAwarded = Number(result.achievementXpAwarded ?? 5);
+  const leagueXpAwarded = Number(result.leagueXpAwarded ?? 0);
+  const achievementXpAwarded = Number(
+    result.achievementXpAwarded ?? (activeExam?.isMinistry ? result.xpAwarded : 0) ?? 0
+  );
 
   // Case 1: Results hidden by teacher OR awaiting manual grading of essay questions
   if (!showResults || isPendingManualGrading) {
@@ -223,6 +225,7 @@ export const ExamResults = ({
           <div style={{ minWidth: 0 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginBottom: '8px' }}>
               <span
+                dir="auto"
                 style={{
                   fontSize: '11.5px',
                   fontWeight: '800',
@@ -230,9 +233,12 @@ export const ExamResults = ({
                   borderRadius: '8px',
                   backgroundColor: 'var(--primary-surface)',
                   color: 'var(--primary)',
+                  unicodeBidi: 'plaintext',
                 }}
               >
-                {result.examTitleAr || activeExam?.titleAr}
+                {isAr
+                  ? result.examTitleAr || activeExam?.titleAr
+                  : activeExam?.titleEn || result.examTitleAr || activeExam?.titleAr}
               </span>
 
               <span
@@ -254,8 +260,8 @@ export const ExamResults = ({
                       ? 'ناجح'
                       : 'Passed'
                     : isAr
-                      ? 'تحتاج إلى مراجعة إضافية'
-                      : 'Needs Review'}
+                      ? 'لم يجتز درجة النجاح'
+                      : 'Did Not Pass'}
               </span>
             </div>
 
@@ -337,12 +343,22 @@ export const ExamResults = ({
               </div>
             </div>
           )}
-          <div style={{ padding: '12px 14px', borderRadius: '14px', backgroundColor: 'rgba(16, 185, 129, 0.1)', textAlign: 'center', border: '1px solid rgba(16, 185, 129, 0.25)' }}>
-            <div style={{ fontSize: '20px', fontWeight: '900', color: '#059669' }}>
-              +{achievementXpAwarded} {isAr ? 'نقاط' : 'Pts'}
+          <div
+            style={{
+              padding: '12px 14px',
+              borderRadius: '14px',
+              backgroundColor: achievementXpAwarded > 0 ? 'rgba(16, 185, 129, 0.1)' : 'var(--bg-subtle)',
+              textAlign: 'center',
+              border: `1px solid ${achievementXpAwarded > 0 ? 'rgba(16, 185, 129, 0.25)' : 'var(--border-subtle)'}`,
+            }}
+          >
+            <div style={{ fontSize: '20px', fontWeight: '900', color: achievementXpAwarded > 0 ? '#059669' : 'var(--text-muted)' }}>
+              {achievementXpAwarded > 0 ? `+${achievementXpAwarded}` : '0'} {isAr ? 'نقاط' : 'Pts'}
             </div>
             <div style={{ fontSize: '11.5px', fontWeight: '800', color: 'var(--text-secondary)' }}>
-              {isAr ? 'نقاط الإنجازات (إنجازاتي)' : 'Achievement Points'}
+              {achievementXpAwarded > 0
+                ? (isAr ? 'نقاط الإنجازات (إنجازاتي)' : 'Achievement Points')
+                : (isAr ? 'نقاط الإنجازات (تُمنح عند النجاح)' : 'Achievement Pts (Pass Required)')}
             </div>
           </div>
 
@@ -462,13 +478,16 @@ export const ExamResults = ({
                   </div>
 
                   <h4
+                    dir="auto"
                     style={{
                       fontSize: '15px',
                       fontWeight: '800',
                       color: 'var(--text-primary)',
                       margin: '0 0 12px 0',
-                      lineHeight: 1.5,
+                      lineHeight: 1.55,
                       overflowWrap: 'anywhere',
+                      unicodeBidi: 'plaintext',
+                      textAlign: 'start',
                     }}
                   >
                     {item.questionAr}
@@ -483,7 +502,7 @@ export const ExamResults = ({
                     }}
                   >
                     <strong>{isAr ? 'إجابتك: ' : 'Your Answer: '}</strong>
-                    <span style={{ color: isCorrect ? '#059669' : '#DC2626', fontWeight: '700' }}>
+                    <span dir="auto" style={{ color: isCorrect ? '#059669' : '#DC2626', fontWeight: '700', unicodeBidi: 'plaintext' }}>
                       {studentAnswerLabel}
                     </span>
                   </div>
@@ -499,12 +518,13 @@ export const ExamResults = ({
                       }}
                     >
                       <strong>{isAr ? 'الإجابة النموذجية: ' : 'Correct Answer: '}</strong>
-                      <span>{correctAnswerLabel}</span>
+                      <span dir="auto" style={{ unicodeBidi: 'plaintext' }}>{correctAnswerLabel}</span>
                     </div>
                   )}
 
                   {item.explanationAr && (
                     <div
+                      dir="auto"
                       style={{
                         backgroundColor: 'var(--bg-subtle)',
                         padding: '10px 14px',
@@ -513,6 +533,8 @@ export const ExamResults = ({
                         color: 'var(--text-primary)',
                         lineHeight: 1.55,
                         overflowWrap: 'anywhere',
+                        unicodeBidi: 'plaintext',
+                        textAlign: 'start',
                       }}
                     >
                       <strong>{isAr ? 'التوضيح: ' : 'Explanation: '}</strong>

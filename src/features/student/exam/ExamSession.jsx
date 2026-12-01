@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Clock,
   Flag,
@@ -9,9 +9,13 @@ import {
   XCircle,
   Send,
   AlertCircle,
+  LogOut,
+  Check,
   X,
 } from 'lucide-react';
 import { isQuestionAnswered } from './useExam';
+
+const ARABIC_OPTION_LETTERS = ['أ', 'ب', 'ج', 'د', 'هـ', 'و'];
 
 export const ExamSession = ({
   activeExam,
@@ -34,10 +38,12 @@ export const ExamSession = ({
   showReviewConfirm,
   isSubmittingExam = false,
   handleSubmitExam,
+  onExitSession,
   lang = 'ar',
   isRtl = true,
 }) => {
   const isAr = lang === 'ar';
+  const [showExitConfirm, setShowExitConfirm] = useState(false);
 
   // Keyboard navigation (Arrows when not typing in textarea, Escape closes review modal)
   useEffect(() => {
@@ -82,23 +88,49 @@ export const ExamSession = ({
         }}
       >
         <div style={{ minWidth: 0, flex: '1 1 220px' }}>
-          <span style={{ fontSize: '11.5px', fontWeight: '700', color: 'var(--text-secondary)' }}>
-            {activeExam?.subjectAr}
+          <span dir="auto" style={{ fontSize: '11.5px', fontWeight: '700', color: 'var(--text-secondary)' }}>
+            {isAr ? activeExam?.subjectAr : activeExam?.subjectEn || activeExam?.subjectAr}
           </span>
           <h2
+            dir="auto"
             style={{
               fontSize: '16.5px',
               fontWeight: '900',
               color: 'var(--text-primary)',
               margin: '2px 0 0 0',
               overflowWrap: 'anywhere',
+              unicodeBidi: 'plaintext',
             }}
           >
-            {activeExam?.titleAr}
+            {isAr ? activeExam?.titleAr : activeExam?.titleEn || activeExam?.titleAr}
           </h2>
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+          {onExitSession && (
+            <button
+              type="button"
+              disabled={isSubmittingExam}
+              onClick={() => setShowExitConfirm(true)}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '6px',
+                padding: '8px 12px',
+                borderRadius: '10px',
+                backgroundColor: 'var(--bg-subtle)',
+                border: '1px solid var(--border-subtle)',
+                color: 'var(--text-secondary)',
+                fontWeight: '700',
+                fontSize: '12px',
+                cursor: 'pointer',
+              }}
+            >
+              <LogOut size={13} />
+              <span>{isAr ? 'حفظ وخروج مؤقت' : 'Save & Exit'}</span>
+            </button>
+          )}
+
           {/* Countdown Timer */}
           <div
             dir="ltr"
@@ -246,10 +278,12 @@ export const ExamSession = ({
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
+            flexWrap: 'wrap',
+            gap: '10px',
             fontSize: '11.5px',
             fontWeight: '700',
             color: 'var(--text-secondary)',
-            marginBottom: '8px',
+            marginBottom: '10px',
           }}
         >
           <span>
@@ -257,20 +291,32 @@ export const ExamSession = ({
               ? `تمت الإجابة على ${answeredCount} من ${questions.length} سؤال (${progressPct}%)`
               : `Answered ${answeredCount} of ${questions.length} (${progressPct}%)`}
           </span>
-          {flaggedCount > 0 && (
-            <span style={{ color: '#D97706' }}>
-              {isAr ? `مُعلَّم للمراجعة: ${flaggedCount}` : `Flagged: ${flaggedCount}`}
+
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap', fontSize: '11px' }}>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', color: '#059669' }}>
+              <span style={{ width: '10px', height: '10px', borderRadius: '3px', backgroundColor: '#059669', display: 'inline-block' }} />
+              {isAr ? 'مجاب' : 'Answered'}
             </span>
-          )}
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', color: 'var(--text-muted)' }}>
+              <span style={{ width: '10px', height: '10px', borderRadius: '3px', border: '1.5px dashed var(--border-medium)', display: 'inline-block' }} />
+              {isAr ? 'غير مجاب' : 'Unanswered'}
+            </span>
+            {flaggedCount > 0 && (
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', color: '#D97706' }}>
+                <Flag size={11} fill="#D97706" />
+                {isAr ? `مُعلَّم (${flaggedCount})` : `Flagged (${flaggedCount})`}
+              </span>
+            )}
+          </div>
         </div>
 
         <div
           style={{
             display: 'flex',
             alignItems: 'center',
-            gap: '7px',
+            gap: '8px',
             overflowX: 'auto',
-            paddingBottom: '4px',
+            padding: '3px 2px 6px',
           }}
         >
           {questions.map((q, idx) => {
@@ -283,37 +329,65 @@ export const ExamSession = ({
                 key={q.id || idx}
                 type="button"
                 onClick={() => setCurrentIdx(idx)}
+                aria-label={`${isAr ? 'سؤال' : 'Question'} ${idx + 1} — ${answered ? (isAr ? 'مجاب' : 'answered') : (isAr ? 'غير مجاب' : 'unanswered')}`}
                 style={{
-                  minWidth: '38px',
-                  height: '38px',
-                  borderRadius: '10px',
+                  minWidth: '40px',
+                  height: '40px',
+                  borderRadius: '11px',
                   backgroundColor: isCurrent
                     ? 'var(--primary)'
                     : answered
-                      ? 'var(--primary-surface)'
-                      : 'var(--bg-subtle)',
-                  border: `1.5px solid ${
-                    isCurrent ? 'var(--primary)' : answered ? 'rgba(21, 136, 199, 0.45)' : 'var(--border-subtle)'
-                  }`,
-                  color: isCurrent ? '#FFFFFF' : answered ? 'var(--primary)' : 'var(--text-secondary)',
-                  fontWeight: '800',
-                  fontSize: '13px',
+                      ? '#059669'
+                      : 'transparent',
+                  border: isCurrent
+                    ? '2px solid var(--primary)'
+                    : answered
+                      ? '2px solid #059669'
+                      : flagged
+                        ? '1.5px solid #D97706'
+                        : '1.5px dashed var(--border-medium)',
+                  boxShadow: isCurrent ? '0 0 0 3px rgba(21, 136, 199, 0.25)' : 'none',
+                  color: isCurrent || answered ? '#FFFFFF' : 'var(--text-muted)',
+                  fontWeight: '900',
+                  fontSize: '13.5px',
                   cursor: 'pointer',
                   position: 'relative',
                   flexShrink: 0,
+                  transition: 'all 0.15s ease',
                 }}
               >
                 {idx + 1}
+                {answered && isCurrent && (
+                  <span
+                    style={{
+                      position: 'absolute',
+                      bottom: '-3px',
+                      insetInlineStart: '-3px',
+                      width: '14px',
+                      height: '14px',
+                      borderRadius: '50%',
+                      backgroundColor: '#059669',
+                      color: '#FFFFFF',
+                      border: '1.5px solid var(--bg-surface-elevated)',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}
+                  >
+                    <Check size={9} strokeWidth={3} />
+                  </span>
+                )}
                 {flagged && (
                   <span
                     style={{
                       position: 'absolute',
-                      top: '3px',
-                      insetInlineEnd: '3px',
-                      width: '6px',
-                      height: '6px',
+                      top: '-3px',
+                      insetInlineEnd: '-3px',
+                      width: '11px',
+                      height: '11px',
                       borderRadius: '50%',
-                      backgroundColor: '#D97706',
+                      backgroundColor: '#F59E0B',
+                      border: '1.5px solid var(--bg-surface-elevated)',
                     }}
                   />
                 )}
@@ -398,14 +472,17 @@ export const ExamSession = ({
         </div>
 
         <h3
+          dir="auto"
           style={{
             fontSize: '17px',
             fontWeight: '800',
             color: 'var(--text-primary)',
-            lineHeight: 1.6,
+            lineHeight: 1.65,
             margin: '0 0 22px 0',
             overflowWrap: 'anywhere',
             wordBreak: 'break-word',
+            unicodeBidi: 'plaintext',
+            textAlign: 'start',
           }}
         >
           {isAr ? currentQ.questionAr : currentQ.questionEn || currentQ.questionAr}
@@ -416,6 +493,9 @@ export const ExamSession = ({
           <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginBottom: '26px' }}>
             {(currentQ.optionsAr || []).map((opt, optIdx) => {
               const isSelected = currentAnswer === optIdx;
+              const optionLetter = isAr
+                ? ARABIC_OPTION_LETTERS[optIdx] || String(optIdx + 1)
+                : String.fromCharCode(65 + optIdx);
               return (
                 <button
                   key={optIdx}
@@ -423,7 +503,8 @@ export const ExamSession = ({
                   onClick={() => handleSelectAnswer(optIdx)}
                   style={{
                     width: '100%',
-                    textAlign: 'inherit',
+                    direction: isRtl ? 'rtl' : 'ltr',
+                    textAlign: 'start',
                     padding: '14px 18px',
                     borderRadius: '13px',
                     backgroundColor: isSelected ? 'var(--primary-surface)' : 'var(--bg-subtle)',
@@ -440,8 +521,8 @@ export const ExamSession = ({
                 >
                   <span
                     style={{
-                      width: '26px',
-                      height: '26px',
+                      width: '28px',
+                      height: '28px',
                       borderRadius: '50%',
                       border: `1.5px solid ${isSelected ? 'var(--primary)' : 'var(--border-medium)'}`,
                       backgroundColor: isSelected ? 'var(--primary)' : 'transparent',
@@ -449,14 +530,25 @@ export const ExamSession = ({
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
-                      fontSize: '12px',
+                      fontSize: '12.5px',
                       fontWeight: '800',
                       flexShrink: 0,
                     }}
                   >
-                    {String.fromCharCode(65 + optIdx)}
+                    {optionLetter}
                   </span>
-                  <span style={{ flex: 1, overflowWrap: 'anywhere', wordBreak: 'break-word' }}>{opt}</span>
+                  <span
+                    dir="auto"
+                    style={{
+                      flex: 1,
+                      overflowWrap: 'anywhere',
+                      wordBreak: 'break-word',
+                      unicodeBidi: 'plaintext',
+                      textAlign: 'start',
+                    }}
+                  >
+                    {opt}
+                  </span>
                 </button>
               );
             })}
@@ -737,6 +829,87 @@ export const ExamSession = ({
                   : isAr
                     ? 'تأكيد التسليم النهائي'
                     : 'Confirm Submit'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Controlled Exit Confirmation Modal (replaces accidental sidebar clicks) */}
+      {showExitConfirm && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          onClick={() => setShowExitConfirm(false)}
+          style={{
+            position: 'fixed',
+            inset: 0,
+            backgroundColor: 'rgba(6, 37, 78, 0.55)',
+            backdropFilter: 'blur(5px)',
+            zIndex: 9999,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: '20px',
+          }}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              backgroundColor: 'var(--bg-surface-elevated)',
+              border: '1px solid var(--border-medium)',
+              borderRadius: '22px',
+              maxWidth: '430px',
+              width: '100%',
+              padding: '24px',
+              boxShadow: '0 20px 45px rgba(0, 0, 0, 0.2)',
+            }}
+          >
+            <h3 style={{ fontSize: '17px', fontWeight: '900', color: 'var(--text-primary)', margin: '0 0 8px 0' }}>
+              {isAr ? 'تأكيد الخروج المؤقت من الامتحان' : 'Pause & Exit Exam View?'}
+            </h3>
+            <p style={{ fontSize: '13px', color: 'var(--text-secondary)', lineHeight: 1.6, margin: '0 0 18px 0' }}>
+              {isAr
+                ? 'تم حفظ إجاباتك الحالية تلقائياً، ولكن العداد الزمني للامتحان سيستمر في العمل على الخادم. هل تريد الخروج لقائمة الامتحانات؟'
+                : 'Your current answers are saved locally, while the server timer continues running. Return to the exam catalog?'}
+            </p>
+            <div style={{ display: 'flex', gap: '10px' }}>
+              <button
+                type="button"
+                onClick={() => setShowExitConfirm(false)}
+                style={{
+                  flex: 1,
+                  padding: '10px',
+                  borderRadius: '11px',
+                  backgroundColor: 'var(--primary)',
+                  color: '#FFFFFF',
+                  border: 'none',
+                  fontWeight: '800',
+                  fontSize: '13px',
+                  cursor: 'pointer',
+                }}
+              >
+                {isAr ? 'البقاء في الامتحان' : 'Stay in Exam'}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setShowExitConfirm(false);
+                  onExitSession?.();
+                }}
+                style={{
+                  flex: 1,
+                  padding: '10px',
+                  borderRadius: '11px',
+                  backgroundColor: 'var(--bg-subtle)',
+                  border: '1px solid var(--border-subtle)',
+                  color: 'var(--text-secondary)',
+                  fontWeight: '700',
+                  fontSize: '13px',
+                  cursor: 'pointer',
+                }}
+              >
+                {isAr ? 'نعم، خروج مؤقت' : 'Save & Exit'}
               </button>
             </div>
           </div>

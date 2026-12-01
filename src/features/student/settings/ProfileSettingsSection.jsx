@@ -210,7 +210,7 @@ export const ProfileSettingsSection = ({
               </button>
             </div>
 
-            <div style={{ flex: 1, minWidth: '220px' }}>
+            <div style={{ flex: 1, minWidth: 'min(100%, 220px)' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginBottom: '6px' }}>
                 <span style={{ fontSize: '16px', fontWeight: '800', color: 'var(--text-primary)' }}>
                   {displayName}
@@ -367,7 +367,7 @@ export const ProfileSettingsSection = ({
           title={isAr ? 'البيانات الشخصية ومعلومات التواصل' : 'Personal & Contact Details'}
           style={{ marginBottom: 0 }}
         >
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '16px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 250px), 1fr))', gap: '16px' }}>
             {/* الاسم بالكامل */}
             <div>
               <label htmlFor="student-name" style={labelStyle}>
@@ -493,7 +493,7 @@ export const ProfileSettingsSection = ({
           title={isAr ? 'المرحلة الدراسية والبيانات الأكاديمية' : 'Academic Stage & School Info'}
           style={{ marginBottom: 0 }}
         >
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '16px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 250px), 1fr))', gap: '16px' }}>
             {/* المرحلة والصف الدراسي */}
             <div>
               <label htmlFor="student-grade" style={labelStyle}>

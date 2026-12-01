@@ -455,11 +455,24 @@ export const useExam = (lang = 'ar') => {
     };
   }, [searchQuery, loadExams]);
 
+  // Notify AppShell to enter distraction-free Exam Focus Mode (hides Sidebar & top nav links) while taking an exam
+  useEffect(() => {
+    if (typeof window === 'undefined') return undefined;
+    const isTaking = examState === 'taking';
+    window.dispatchEvent(new CustomEvent('motafawweq:exam-focus', { detail: { active: isTaking } }));
+    return () => {
+      if (isTaking) {
+        window.dispatchEvent(new CustomEvent('motafawweq:exam-focus', { detail: { active: false } }));
+      }
+    };
+  }, [examState]);
+
   // Anti-cheat tab switch telemetry + instant teacher alert + accidental close warning during active exam
   useEffect(() => {
     if (examState !== 'taking') return undefined;
 
     const handleSwitchAway = () => {
+      if (submittingRef.current) return;
       const now = Date.now();
       if (now - lastSwitchReportRef.current < 900) return;
       lastSwitchReportRef.current = now;
@@ -483,6 +496,7 @@ export const useExam = (lang = 'ar') => {
       handleSwitchAway();
     };
     const onBeforeUnload = (e) => {
+      if (submittingRef.current) return;
       e.preventDefault();
       e.returnValue = '';
     };

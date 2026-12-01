@@ -146,7 +146,7 @@ export const StudyGoalsPrivacySection = ({
           <div style={{ height: '1px', backgroundColor: 'var(--border-subtle)', marginBottom: '20px' }} />
 
           {/* هدف الاختبارات الأسبوعية + الدرجة المستهدفة */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '16px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 240px), 1fr))', gap: '16px' }}>
             <div>
               <label htmlFor="weekly-exams-goal" style={{ display: 'block', fontSize: '13px', fontWeight: '600', color: 'var(--text-primary)', marginBottom: '6px' }}>
                 {isAr ? 'عدد الاختبارات المستهدف أسبوعياً' : 'Weekly Exams Target'}

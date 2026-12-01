@@ -220,7 +220,7 @@ export const BillingInvoicesList = ({ invoices = [], lang = 'ar', isRtl = true }
                 gap: '14px',
               }}
             >
-              <div style={{ display: 'flex', alignItems: 'center', gap: '14px', minWidth: '220px', flex: 1 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '14px', minWidth: 'min(100%, 220px)', flex: 1 }}>
                 <div
                   style={{
                     width: '42px',

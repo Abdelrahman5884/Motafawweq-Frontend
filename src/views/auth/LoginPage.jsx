@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate, Link, useSearchParams } from 'react-router-dom';
-import { useAuth, DEMO_PASSWORD } from '../../context/AuthContext';
+import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { 
   BookOpen, 
@@ -14,26 +14,19 @@ import { PlexusBackground } from '../../components/common/PlexusBackground';
 import { AuthSidePanel } from '../../features/auth/common';
 import { RoleSelectorTabs, LoginForm } from '../../features/auth/login';
 
+const VALID_LOGIN_ROLES = new Set(['student', 'teacher', 'parent', 'center', 'admin']);
+
 export const LoginPage = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { login } = useAuth();
   const { lang, t, isRtl } = useLanguage();
 
-  const defaultEmails = {
-    teacher: 'salma.biology@motafawweq.me',
-    student: 'omar.tarek@motafawweq.me',
-    parent: 'tarek.kady@gmail.com',
-    center: 'admin@alrowad.edu.eg'
-  };
-
   const rawRoleParam = searchParams.get('role');
-  const initialRole = defaultEmails[rawRoleParam] ? rawRoleParam : 'student';
+  const initialRole = VALID_LOGIN_ROLES.has(rawRoleParam) ? rawRoleParam : 'student';
   const [selectedRole, setSelectedRole] = useState(initialRole);
-  const [emailOrPhone, setEmailOrPhone] = useState(
-    rawRoleParam === 'admin' ? '' : (defaultEmails[initialRole] || 'omar.tarek@motafawweq.me')
-  );
-  const [password, setPassword] = useState(rawRoleParam === 'admin' ? '' : DEMO_PASSWORD);
+  const [emailOrPhone, setEmailOrPhone] = useState(() => searchParams.get('email') || '');
+  const [password, setPassword] = useState('');
   const [rememberMe, setRememberMe] = useState(true);
   const [isLoading, setIsLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
@@ -41,13 +34,6 @@ export const LoginPage = () => {
   const handleRoleTabChange = (roleKey) => {
     setSelectedRole(roleKey);
     setErrorMsg('');
-    if (defaultEmails[roleKey]) {
-      setEmailOrPhone(defaultEmails[roleKey]);
-      setPassword(DEMO_PASSWORD);
-    } else {
-      setEmailOrPhone('');
-      setPassword('');
-    }
   };
 
   const handleLoginSubmit = async (e) => {
@@ -62,7 +48,14 @@ export const LoginPage = () => {
         role: selectedRole,
         rememberMe
       });
-      navigate(targetRoute);
+      const rawRedirect = searchParams.get('redirect') || '';
+      const isSafeRedirect =
+        rawRedirect.startsWith('/') &&
+        !rawRedirect.startsWith('//') &&
+        !rawRedirect.startsWith('/login') &&
+        !rawRedirect.startsWith('/register');
+      const resolvedPrefix = targetRoute.split('/').slice(0, 2).join('/');
+      navigate(isSafeRedirect && rawRedirect.startsWith(resolvedPrefix) ? rawRedirect : targetRoute, { replace: true });
     } catch (err) {
       setErrorMsg(
         err?.message ||

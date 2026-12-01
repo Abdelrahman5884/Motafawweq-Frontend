@@ -655,7 +655,7 @@ export const SecuritySettingsSection = ({ lang, role = 'student' }) => {
             gap: '16px',
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'flex-start', gap: '12px', flex: 1, minWidth: '240px' }}>
+          <div style={{ display: 'flex', alignItems: 'flex-start', gap: '12px', flex: 1, minWidth: 'min(100%, 220px)' }}>
             <div
               style={{
                 width: '40px',
