@@ -61,6 +61,7 @@ export const StudentGroupsView = ({ defaultTab }) => {
   }, [defaultTab, location.pathname, searchParams]);
 
   const [activeTab, setActiveTab] = useState(routeTab);
+  const [revealedPasscodes, setRevealedPasscodes] = useState({});
   const [lastRouteTab, setLastRouteTab] = useState(routeTab);
   if (routeTab !== lastRouteTab) {
     setLastRouteTab(routeTab);
@@ -1206,15 +1207,33 @@ export const StudentGroupsView = ({ defaultTab }) => {
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'space-between',
-                            fontSize: '11.5px'
+                            fontSize: '11.5px',
+                            gap: '8px',
                           }}>
                             <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', fontWeight: '700', color: 'var(--text-secondary)' }}>
                               <KeyRound size={12} color="var(--primary)" />
-                              {isAr ? 'كود مرور الحضور (PIN):' : 'Attendance PIN:'}
+                              {isAr ? 'كود التحقق الشخصي (للمعلم):' : 'Personal Check-In Code:'}
                             </span>
-                            <span dir="ltr" style={{ fontFamily: 'monospace', fontWeight: '900', color: 'var(--primary)', letterSpacing: '1.5px' }}>
-                              {g.studentPasscode}
-                            </span>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setRevealedPasscodes((prev) => ({ ...prev, [g.id]: !prev[g.id] }))
+                              }
+                              style={{
+                                border: 'none',
+                                background: 'transparent',
+                                padding: 0,
+                                cursor: 'pointer',
+                                fontFamily: 'monospace',
+                                fontWeight: '900',
+                                color: 'var(--primary)',
+                                letterSpacing: '1.5px',
+                                fontSize: '11.5px',
+                              }}
+                              title={isAr ? 'اضغط للإظهار أو الإخفاء' : 'Click to show/hide'}
+                            >
+                              {revealedPasscodes[g.id] ? g.studentPasscode : '••••••'}
+                            </button>
                           </div>
                         )}
                       </div>

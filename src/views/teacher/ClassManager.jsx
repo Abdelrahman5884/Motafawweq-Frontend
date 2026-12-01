@@ -18,6 +18,7 @@ import {
 import { ClassCard, ClassQrModal, ClassFormModal } from '../../features/teacher/classes';
 import { TeacherWeeklySchedule } from '../../features/teacher/schedule';
 import { TeacherSubscriptionGate } from '../../components/teacher/TeacherSubscriptionGate';
+import { FilterToolbar, Pagination } from '../../components/common';
 import { hasTeacherFeatureAccess, TEACHER_PLANS } from '../../constants/teacherPlanFeatures';
 
 export const ClassManager = ({ defaultTab }) => {
@@ -56,6 +57,8 @@ export const ClassManager = ({ defaultTab }) => {
   const [isMobile, setIsMobile] = useState(
     () => (typeof window !== 'undefined' ? window.matchMedia('(max-width: 767px)').matches : false)
   );
+  const [groupPage, setGroupPage] = useState(1);
+  const [groupPageSize, setGroupPageSize] = useState(9);
   useEffect(() => {
     const mq = window.matchMedia('(max-width: 767px)');
     const onChange = (e) => setIsMobile(e.matches);
@@ -199,7 +202,7 @@ export const ClassManager = ({ defaultTab }) => {
                 : 'Weekly Schedule & Halls'
               : isAr
                 ? 'إدارة المجموعات والقاعات الدراسية'
-                : 'Class & Hall Management'}
+                : 'Study Groups'}
           </h1>
           <p style={{ fontSize: '13.5px', color: 'var(--text-secondary)', margin: 0, lineHeight: 1.5 }}>
             {activeTab === 'schedule'
@@ -440,76 +443,37 @@ export const ClassManager = ({ defaultTab }) => {
           </button>
         </div>
 
-        {/* Search & Center Filter (only on Groups tab when groups exist) */}
-        {activeTab === 'groups' && groups.length > 0 && (
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', flex: isMobile ? '1 1 100%' : '0 1 auto' }}>
-            {centersList.length > 1 && (
-              <select
-                value={selectedCenter}
-                onChange={(e) => setSelectedCenter(e.target.value)}
-                style={{
-                  padding: '8px 12px',
-                  borderRadius: '10px',
-                  border: '1px solid var(--border-subtle)',
-                  backgroundColor: 'var(--bg-surface)',
-                  color: 'var(--text-primary)',
-                  fontSize: '12.5px',
-                  fontWeight: '700',
-                  outline: 'none',
-                  cursor: 'pointer',
-                  fontFamily: 'inherit',
-                }}
-              >
-                <option value="all">{isAr ? 'جميع السناتر' : 'All Centers'}</option>
-                {centersList.map((c) => (
-                  <option key={c} value={c}>
-                    {c}
-                  </option>
-                ))}
-              </select>
-            )}
-
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '7px',
-                padding: '8px 12px',
-                borderRadius: '10px',
-                backgroundColor: 'var(--bg-surface)',
-                border: '1px solid var(--border-subtle)',
-                minWidth: isMobile ? '100%' : '240px',
-              }}
-            >
-              <Search size={14} color="var(--text-secondary)" />
-              <input
-                type="text"
-                placeholder={isAr ? 'ابحث باسم المجموعة أو الكود أو السنتر...' : 'Search group, code, or center...'}
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                style={{
-                  border: 'none',
-                  outline: 'none',
-                  backgroundColor: 'transparent',
-                  color: 'var(--text-primary)',
-                  fontSize: '12.5px',
-                  width: '100%',
-                  fontFamily: 'inherit',
-                }}
-              />
-              {searchQuery && (
-                <button
-                  type="button"
-                  onClick={() => setSearchQuery('')}
-                  style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', padding: '2px' }}
-                >
-                  <X size={13} />
-                </button>
-              )}
-            </div>
-          </div>
-        )}
       </div>
+
+      {/* Unified Search & Center Filter Toolbar (only on Groups tab when groups exist) */}
+      {activeTab === 'groups' && groups.length > 0 && (
+        <FilterToolbar
+          lang={lang}
+          searchValue={searchQuery}
+          onSearchChange={(val) => {
+            setSearchQuery(val);
+            setGroupPage(1);
+          }}
+          searchPlaceholder={isAr ? 'ابحث باسم المجموعة أو الكود أو السنتر...' : 'Search group, code, or center...'}
+          tabs={
+            centersList.length > 1
+              ? [
+                  { id: 'all', label: isAr ? 'جميع السناتر' : 'All Centers', count: groups.length },
+                  ...centersList.map((c) => ({
+                    id: c,
+                    label: c,
+                    count: groups.filter((g) => (g.centerName || '') === c).length,
+                  })),
+                ]
+              : []
+          }
+          activeTab={selectedCenter}
+          onTabChange={(id) => {
+            setSelectedCenter(id);
+            setGroupPage(1);
+          }}
+        />
+      )}
 
       {/* Quota Reached Upgrade Notice Banner */}
       {activeTab === 'groups' && isGroupQuotaReached && (
@@ -710,36 +674,58 @@ export const ClassManager = ({ defaultTab }) => {
           </button>
         </div>
       ) : (
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 340px), 1fr))',
-            gap: '20px',
-          }}
-        >
-          {filteredGroups.map((cls) => (
-            <ClassCard
-              key={cls.id}
-              cls={cls}
+        <>
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 340px), 1fr))',
+              gap: '20px',
+            }}
+          >
+            {filteredGroups
+              .slice(
+                (Math.min(groupPage, Math.max(1, Math.ceil(filteredGroups.length / groupPageSize))) - 1) * groupPageSize,
+                Math.min(groupPage, Math.max(1, Math.ceil(filteredGroups.length / groupPageSize))) * groupPageSize
+              )
+              .map((cls) => (
+              <ClassCard
+                key={cls.id}
+                cls={cls}
+                lang={lang}
+                isRtl={isRtl}
+                copiedCode={copiedCode}
+                enrolledCount={getGroupEnrolledCount(cls)}
+                pendingCount={getGroupPendingCount(cls)}
+                onOpenQr={() => setSelectedClassForQr(cls)}
+                onCopyCode={() => handleCopyCode(cls.joinCode)}
+                onViewRoster={() => handleOpenRoster(cls)}
+                onEdit={() => {
+                  setEditingClass(cls);
+                  setFormModalOpen(true);
+                }}
+                onDelete={() => {
+                  setDeleteError('');
+                  setDeleteConfirmClass(cls);
+                }}
+              />
+            ))}
+          </div>
+          {filteredGroups.length > 0 && (
+            <Pagination
+              currentPage={Math.min(groupPage, Math.max(1, Math.ceil(filteredGroups.length / groupPageSize)))}
+              totalPages={Math.max(1, Math.ceil(filteredGroups.length / groupPageSize))}
+              totalItems={filteredGroups.length}
+              pageSize={groupPageSize}
+              onPageChange={setGroupPage}
+              onPageSizeChange={(size) => {
+                setGroupPageSize(size);
+                setGroupPage(1);
+              }}
+              pageSizeOptions={[6, 9, 12, 24]}
               lang={lang}
-              isRtl={isRtl}
-              copiedCode={copiedCode}
-              enrolledCount={getGroupEnrolledCount(cls)}
-              pendingCount={getGroupPendingCount(cls)}
-              onOpenQr={() => setSelectedClassForQr(cls)}
-              onCopyCode={() => handleCopyCode(cls.joinCode)}
-              onViewRoster={() => handleOpenRoster(cls)}
-              onEdit={() => {
-                setEditingClass(cls);
-                setFormModalOpen(true);
-              }}
-              onDelete={() => {
-                setDeleteError('');
-                setDeleteConfirmClass(cls);
-              }}
             />
-          ))}
-        </div>
+          )}
+        </>
       )}
 
       {/* QR Code Invitation Modal */}

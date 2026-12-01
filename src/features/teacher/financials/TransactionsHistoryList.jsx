@@ -254,7 +254,7 @@ export const TransactionsHistoryList = ({ transactions = [], lang = 'ar', isRtl 
                     <span>•</span>
                     <span>{tx.date} ({tx.time})</span>
                     <span>•</span>
-                    <span style={{ fontFamily: 'var(--font-mono)' }}>رقم العملية: {tx.referenceNum || tx.id}</span>
+                    <span style={{ fontFamily: 'var(--font-mono)' }}>{isAr ? 'رقم العملية:' : 'Ref:'} {tx.referenceNum || tx.id}</span>
                   </div>
                 </div>
               </div>

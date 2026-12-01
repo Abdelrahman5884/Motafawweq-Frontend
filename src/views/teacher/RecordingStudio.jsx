@@ -167,9 +167,6 @@ export const RecordingStudio = () => {
       if (groupsRes.status === 'fulfilled' && Array.isArray(groupsRes.value?.data)) {
         const grps = groupsRes.value.data;
         setAvailableGroups(grps);
-        if (grps.length > 0) {
-          setClassGroup((prev) => prev || grps[0].code || grps[0].uuid || grps[0].id || '');
-        }
       }
 
       if (coursesRes.status === 'fulfilled' && Array.isArray(coursesRes.value?.data)) {
@@ -594,7 +591,7 @@ export const RecordingStudio = () => {
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginBottom: '6px' }}>
           <Radio size={18} color="var(--primary)" />
           <span style={{ fontSize: '12px', fontWeight: '700', color: 'var(--primary)' }}>
-            {isAr ? 'استوديو التسجيل والمواد التعليمية' : 'Recording & Materials Studio'}
+            {isAr ? 'استوديو التسجيل' : 'Recording Studio'}
           </span>
           {effectiveMaxLessons !== null && (
             <span

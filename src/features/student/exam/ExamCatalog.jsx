@@ -1056,11 +1056,11 @@ export const ExamCatalog = ({
                   {pendingExam.isMinistry
                     ? pendingRetake
                       ? isAr
-                        ? 'إعادة التدريب على نموذج الوزارة الاسترشادي'
-                        : 'Retake Official MOE Practice Exam'
+                        ? 'إعادة التدريب على نموذج المنهج الاسترشادي'
+                        : 'Retake Curriculum Practice Exam'
                       : isAr
-                        ? 'نموذج استرشادي — وزارة التربية والتعليم'
-                        : 'Official MOE Guided Practice Exam'
+                        ? 'نموذج تدريبي — منهج الوزارة الاسترشادي'
+                        : 'Curriculum Guided Practice Exam'
                     : isAr
                       ? 'تعليمات ما قبل البدء'
                       : 'Exam Guidelines'}

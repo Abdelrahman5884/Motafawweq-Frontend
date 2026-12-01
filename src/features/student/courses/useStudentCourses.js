@@ -5,7 +5,13 @@ import { studentApi } from '../../../services/studentApi';
 export function formatCourseDuration(hoursTotal, publishedDurationSeconds, lessonsCount, lang = 'ar') {
   const isAr = lang === 'ar';
   if (hoursTotal && String(hoursTotal).trim()) {
-    return String(hoursTotal).trim();
+    const raw = String(hoursTotal).trim();
+    if (isAr) return raw;
+    const minMatch = raw.match(/^([\d.]+)\s*(?:دقيقة|دقائق)/);
+    if (minMatch) return `${minMatch[1]} min`;
+    const hrMatch = raw.match(/^([\d.]+)\s*(?:ساعة|ساعات)/);
+    if (hrMatch) return `${hrMatch[1]} hrs`;
+    return raw;
   }
   const secs = Number(publishedDurationSeconds || 0);
   if (secs > 0) {

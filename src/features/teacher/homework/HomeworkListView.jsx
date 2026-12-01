@@ -1,9 +1,7 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   FileText,
   Plus,
-  Search,
-  X,
   FileCheck,
   Trash2,
   Edit3,
@@ -16,6 +14,7 @@ import {
   AlertCircle,
   RefreshCw,
 } from 'lucide-react';
+import { FilterToolbar, Pagination } from '../../../components/common';
 
 export const HomeworkListView = ({
   homeworks,
@@ -36,6 +35,9 @@ export const HomeworkListView = ({
   onOpenDetail,
   onPromptDelete,
 }) => {
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(9);
+
   const courseOptions = useMemo(() => {
     const names = new Set();
     availableCourses.forEach((c) => {
@@ -100,7 +102,7 @@ export const HomeworkListView = ({
               }}
             >
               <BookOpen size={13} />
-              <span>{isAr ? 'التطبيقات والواجبات الأسبوعية' : 'Weekly Homework & Tasks'}</span>
+              <span>{isAr ? 'تصحيح الواجبات' : 'Homework & Grading'}</span>
             </span>
           </div>
 
@@ -146,7 +148,8 @@ export const HomeworkListView = ({
         </button>
       </div>
 
-      {/* Overview Stats Ribbon */}
+      {/* Overview Stats Ribbon (only after successful fetch) */}
+      {!isLoading && !loadError && (
       <div
         style={{
           display: 'grid',
@@ -244,73 +247,46 @@ export const HomeworkListView = ({
           </div>
         </div>
       </div>
+      )}
 
-      {/* Filter & Search Bar */}
-      <div
-        className="hw-controls-row"
-        style={{
-          backgroundColor: 'var(--bg-surface-elevated)',
-          border: '1px solid var(--border-subtle)',
-          borderRadius: 'var(--radius-xl)',
-          padding: '14px 18px',
-          marginBottom: '22px',
-          boxShadow: 'var(--shadow-xs)',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          flexWrap: 'wrap',
-          gap: '12px',
+      {/* Unified Search & Filter Toolbar */}
+      {!loadError && (
+      <FilterToolbar
+        lang={isAr ? 'ar' : 'en'}
+        searchValue={searchQuery}
+        onSearchChange={(val) => {
+          onSearchChange(val);
+          setCurrentPage(1);
         }}
-      >
-        <div
-          className="hw-view1-search-box"
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '10px',
-            backgroundColor: 'var(--bg-subtle)',
-            border: '1px solid var(--border-subtle)',
-            borderRadius: '8px',
-            padding: '8px 14px',
-            flex: 1,
-            minWidth: '220px',
-            maxWidth: '440px',
-          }}
-        >
-          <Search size={15} color="var(--text-muted)" />
-          <input
-            type="text"
-            placeholder={isAr ? 'بحث في أسماء الواجبات، الحصص، أو المقررات...' : 'Search by title, lesson, or course...'}
-            value={searchQuery}
-            onChange={(e) => onSearchChange(e.target.value)}
-            style={{
-              border: 'none',
-              background: 'transparent',
-              outline: 'none',
-              color: 'var(--text-primary)',
-              fontSize: '13px',
-              width: '100%',
-              fontFamily: 'inherit',
-            }}
-          />
-          {searchQuery && (
-            <button
-              type="button"
-              onClick={() => onSearchChange('')}
-              style={{ border: 'none', background: 'transparent', color: 'var(--text-muted)', cursor: 'pointer', padding: 0 }}
-            >
-              <X size={14} />
-            </button>
-          )}
-        </div>
-
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+        searchPlaceholder={isAr ? 'بحث في أسماء الواجبات، الحصص، أو المقررات...' : 'Search by title, lesson, or course...'}
+        tabs={[
+          { id: 'all', label: isAr ? 'الكل' : 'All', count: homeworks.length },
+          {
+            id: 'pending',
+            label: isAr ? 'قيد التصحيح' : 'Pending',
+            count: homeworks.filter((h) => Number(h.pendingGrading || 0) > 0).length,
+          },
+          {
+            id: 'completed',
+            label: isAr ? 'مكتمل' : 'Completed',
+            count: homeworks.filter((h) => Number(h.pendingGrading || 0) === 0).length,
+          },
+        ]}
+        activeTab={filterStatus}
+        onTabChange={(id) => {
+          onFilterStatusChange(id);
+          setCurrentPage(1);
+        }}
+        extra={
           <select
             value={filterCourse}
-            onChange={(e) => onFilterCourseChange(e.target.value)}
+            onChange={(e) => {
+              onFilterCourseChange(e.target.value);
+              setCurrentPage(1);
+            }}
             style={{
               padding: '7px 12px',
-              borderRadius: '8px',
+              borderRadius: '10px',
               border: '1px solid var(--border-subtle)',
               backgroundColor: 'var(--bg-subtle)',
               color: 'var(--text-primary)',
@@ -327,43 +303,9 @@ export const HomeworkListView = ({
               </option>
             ))}
           </select>
-
-          <div
-            style={{
-              display: 'flex',
-              gap: '4px',
-              backgroundColor: 'var(--bg-subtle)',
-              padding: '3px',
-              borderRadius: '8px',
-              border: '1px solid var(--border-subtle)',
-            }}
-          >
-            {[
-              { id: 'all', label: isAr ? 'الكل' : 'All' },
-              { id: 'pending', label: isAr ? 'قيد التصحيح' : 'Pending' },
-              { id: 'completed', label: isAr ? 'مكتمل' : 'Completed' },
-            ].map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => onFilterStatusChange(tab.id)}
-                style={{
-                  padding: '5px 12px',
-                  borderRadius: '6px',
-                  border: 'none',
-                  backgroundColor: filterStatus === tab.id ? 'var(--primary)' : 'transparent',
-                  color: filterStatus === tab.id ? '#FFFFFF' : 'var(--text-secondary)',
-                  fontSize: '12px',
-                  fontWeight: '700',
-                  cursor: 'pointer',
-                }}
-              >
-                {tab.label}
-              </button>
-            ))}
-          </div>
-        </div>
-      </div>
+        }
+      />
+      )}
 
       {/* Error State */}
       {loadError && !isLoading && (
@@ -439,7 +381,7 @@ export const HomeworkListView = ({
             </div>
           ))}
         </div>
-      ) : (
+      ) : loadError ? null : (
         /* Homeworks Cards Grid */
         <div
           style={{
@@ -520,7 +462,12 @@ export const HomeworkListView = ({
               )}
             </div>
           ) : (
-            filteredHomeworks.map((hw) => {
+            filteredHomeworks
+              .slice(
+                (Math.min(currentPage, Math.max(1, Math.ceil(filteredHomeworks.length / pageSize))) - 1) * pageSize,
+                Math.min(currentPage, Math.max(1, Math.ceil(filteredHomeworks.length / pageSize))) * pageSize
+              )
+              .map((hw) => {
               const hasAttachment = Boolean(hw.attachmentUrl);
               const isCloud = hw.attachmentDisk === 'supabase';
               return (
@@ -719,11 +666,11 @@ export const HomeworkListView = ({
                       }}
                     >
                       <div>
-                        <div style={{ fontSize: '13.5px', fontWeight: '900', color: 'var(--text-primary)' }}>
-                          {hw.submittedCount || 0}
+                        <div style={{ fontSize: '13.5px', fontWeight: '900', color: 'var(--success)' }}>
+                          {Math.max(0, Number(hw.submittedCount || 0) - Number(hw.pendingGrading || 0))}
                         </div>
                         <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '2px' }}>
-                          {isAr ? 'المسلّمون' : 'Submitted'}
+                          {isAr ? 'تم التصحيح' : 'Graded'}
                         </div>
                       </div>
 
@@ -738,7 +685,7 @@ export const HomeworkListView = ({
                           {hw.pendingGrading || 0}
                         </div>
                         <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '2px' }}>
-                          {isAr ? 'قيد الانتظار' : 'Pending'}
+                          {isAr ? 'بانتظار التصحيح' : 'Awaiting Grading'}
                         </div>
                       </div>
 
@@ -786,6 +733,21 @@ export const HomeworkListView = ({
             })
           )}
         </div>
+      )}
+      {!isLoading && !loadError && filteredHomeworks.length > 0 && (
+        <Pagination
+          currentPage={Math.min(currentPage, Math.max(1, Math.ceil(filteredHomeworks.length / pageSize)))}
+          totalPages={Math.max(1, Math.ceil(filteredHomeworks.length / pageSize))}
+          totalItems={filteredHomeworks.length}
+          pageSize={pageSize}
+          onPageChange={setCurrentPage}
+          onPageSizeChange={(size) => {
+            setPageSize(size);
+            setCurrentPage(1);
+          }}
+          pageSizeOptions={[6, 9, 12, 24]}
+          lang={isAr ? 'ar' : 'en'}
+        />
       )}
     </div>
   );

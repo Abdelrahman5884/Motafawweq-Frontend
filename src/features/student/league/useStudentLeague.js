@@ -146,7 +146,8 @@ export const useStudentLeague = (lang = 'ar') => {
         const requested = initialLeagueParam
           ? mapped.find((l) => String(l.id) === String(initialLeagueParam))
           : null;
-        const firstTeacher = mapped.find((l) => l.category === 'teachers');
+        const firstActiveTeacher = mapped.find((l) => l.category === 'teachers' && l.isActive);
+        const firstTeacher = firstActiveTeacher || mapped.find((l) => l.category === 'teachers');
         const initialLeague = requested || firstTeacher || mapped[0] || null;
         if (initialLeague) {
           setLeagueCategory(initialLeague.category);

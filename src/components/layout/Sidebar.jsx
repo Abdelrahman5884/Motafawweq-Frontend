@@ -132,20 +132,25 @@ export const Sidebar = ({ mobileSidebarOpen, onClose, isCollapsed, onToggleColla
             items: [
               { id: 'dashboard', path: '/teacher/dashboard', label: lang === 'ar' ? 'لوحة التحكم' : 'Dashboard', icon: LayoutDashboard },
               { id: 'teacher-courses', path: '/teacher/courses', label: lang === 'ar' ? 'المقررات والمناهج' : 'Courses & Curriculum', icon: BookOpen },
-              { id: 'teacher-exams', path: '/teacher/exams', label: lang === 'ar' ? 'بنك الأسئلة والامتحانات' : 'Question Bank & Exams', icon: ClipboardList, featureKey: 'exams' },
-              { id: 'teacher-homework', path: '/teacher/homework', label: lang === 'ar' ? 'تصحيح الواجبات' : 'Homework & Grading', icon: FileText, featureKey: 'homework' },
               { id: 'recording-studio', path: '/teacher/studio', label: lang === 'ar' ? 'استوديو التسجيل' : 'Recording Studio', icon: Mic, badge: teacherPlanTier === 'pro' ? 'AI' : null },
               { id: 'lesson-workspace', path: '/teacher/workspace', label: lang === 'ar' ? 'خريطة الحصة' : 'Lesson Workspace', icon: BookMarked },
+              { id: 'teacher-exams', path: '/teacher/exams', label: lang === 'ar' ? 'بنك الأسئلة والامتحانات' : 'Question Bank & Exams', icon: ClipboardList, featureKey: 'exams' },
+              { id: 'teacher-homework', path: '/teacher/homework', label: lang === 'ar' ? 'تصحيح الواجبات' : 'Homework & Grading', icon: FileText, featureKey: 'homework' },
             ]
           },
           {
-            group: lang === 'ar' ? 'متابعة الطلاب والتقييم' : 'Students & Performance',
+            group: lang === 'ar' ? 'الطلاب والمجموعات والتقييم' : 'Students, Groups & Awards',
             items: [
+              { id: 'classes', path: '/teacher/classes', label: lang === 'ar' ? 'المجموعات الدراسية' : 'Study Groups', icon: Building2 },
+              { id: 'students', path: '/teacher/students', label: lang === 'ar' ? 'سجل الطلاب' : 'Student Roster', icon: Users },
+              { id: 'teacher-schedule', path: '/teacher/schedule', label: lang === 'ar' ? 'جدول المواعيد والقاعات' : 'Weekly Schedule', icon: Calendar, featureKey: 'schedule' },
               { id: 'teacher-league', path: '/teacher/league', label: lang === 'ar' ? 'دوري الكورس والتحدي' : 'Course League', icon: Trophy, featureKey: 'leagues' },
               { id: 'teacher-certificates', path: '/teacher/certificates', label: lang === 'ar' ? 'الشهادات المعتمدة' : 'Certificates', icon: Award, featureKey: 'certificates' },
-              { id: 'students', path: '/teacher/students', label: lang === 'ar' ? 'سجل الطلاب' : 'Student Roster', icon: Users },
-              { id: 'classes', path: '/teacher/classes', label: lang === 'ar' ? 'المجموعات والقاعات' : 'Classes & Groups', icon: Building2 },
-              { id: 'teacher-schedule', path: '/teacher/schedule', label: lang === 'ar' ? 'جدول المواعيد والقاعات' : 'Weekly Schedule', icon: Calendar, featureKey: 'schedule' },
+            ]
+          },
+          {
+            group: lang === 'ar' ? 'المالية والحساب' : 'Finance & Account',
+            items: [
               { id: 'financials', path: '/teacher/financials', label: lang === 'ar' ? 'الأرباح والمحفظة' : 'Earnings & Payouts', icon: DollarSign, featureKey: 'financials' },
               { id: 'teacher-billing', path: '/teacher/billing', label: lang === 'ar' ? 'الاشتراكات وباقات المعلم' : 'Plans & Billing', icon: CreditCard },
               {
@@ -164,15 +169,15 @@ export const Sidebar = ({ mobileSidebarOpen, onClose, isCollapsed, onToggleColla
       case 'student':
         return [
           {
-            group: lang === 'ar' ? 'الرئيسية' : 'Main',
+            group: lang === 'ar' ? 'المذاكرة والمقررات' : 'Study & Courses',
             items: [
               { id: 'student-dashboard', path: '/student/dashboard', label: lang === 'ar' ? 'الرئيسية' : 'Home', icon: LayoutDashboard },
-              { id: 'student-groups', path: '/student/groups', label: lang === 'ar' ? 'مجموعاتي الدراسية' : 'My Cohorts', icon: Building2 },
-              { id: 'student-schedule', path: '/student/schedule', label: lang === 'ar' ? 'جدول المواعيد والمذاكرة' : 'Weekly Schedule', icon: Calendar },
-              { id: 'my-lessons', path: '/student/lesson', label: lang === 'ar' ? 'حصصي' : 'My Lessons', icon: PlayCircle },
               { id: 'courses', path: '/student/courses', label: lang === 'ar' ? 'المقررات' : 'Courses', icon: BookOpen },
+              { id: 'my-lessons', path: '/student/lesson', label: lang === 'ar' ? 'حصصي' : 'My Lessons', icon: PlayCircle },
               { id: 'take-exam', path: '/student/exam', label: lang === 'ar' ? 'الاختبارات' : 'Exams', icon: ClipboardList },
               { id: 'homework', path: '/student/homework', label: lang === 'ar' ? 'الواجبات' : 'Homework', icon: FileText },
+              { id: 'student-groups', path: '/student/groups', label: lang === 'ar' ? 'مجموعاتي الدراسية' : 'My Study Groups', icon: Building2 },
+              { id: 'student-schedule', path: '/student/schedule', label: lang === 'ar' ? 'جدول المواعيد والمذاكرة' : 'Weekly Schedule', icon: Calendar },
               { id: 'league', path: '/student/league', label: lang === 'ar' ? 'الدوري' : 'League', icon: Trophy, featureKey: 'league' },
             ]
           },

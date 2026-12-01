@@ -134,7 +134,18 @@ export const ExamSubmissionsTab = ({
           },
           {
             label: isAr ? 'متوسط الدرجات' : 'Average Score',
-            value: `${meta.avgScore} / ${exam?.fullMark || 0}`,
+            value: (() => {
+              const graded = submissions.filter((s) => s.status === 'graded');
+              if (graded.length > 0) {
+                const avgPct = Math.round(
+                  graded.reduce((acc, s) => acc + Number(s.percentage ?? 0), 0) / graded.length
+                );
+                const uniqueFullMarks = new Set(graded.map((s) => Number(s.fullMark || exam?.fullMark || 0)));
+                const denom = uniqueFullMarks.size === 1 ? [...uniqueFullMarks][0] : (exam?.fullMark || 0);
+                return uniqueFullMarks.size === 1 ? `${meta.avgScore} / ${denom}` : `${avgPct}%`;
+              }
+              return `${meta.avgScore} / ${exam?.fullMark || 0}`;
+            })(),
             color: 'var(--primary)',
           },
           {

@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import {
   Play,
   Pause,
@@ -12,6 +12,21 @@ import {
   Video,
 } from 'lucide-react';
 import { isEmbedVideoUrl, toEmbedPlayerUrl } from './lessonUtils';
+import { TUNNEL_HEADERS } from '../../../services/api';
+
+const needsTunnelMediaFetch = (url) => {
+  if (!url || typeof url !== 'string') return false;
+  if (url.startsWith('blob:') || url.startsWith('data:')) return false;
+  if (url.includes('ngrok')) return true;
+  if (
+    typeof window !== 'undefined' &&
+    window.location.hostname.endsWith('.vercel.app') &&
+    url.startsWith('/api/v1/media/')
+  ) {
+    return true;
+  }
+  return false;
+};
 
 export const LessonVideoPlayer = ({
   playerRef,
@@ -51,6 +66,46 @@ export const LessonVideoPlayer = ({
   const isAudioOnlyLesson = lesson?.mediaMode === 'audio';
   const showAudioStudio =
     (mediaMode === 'audio' || isAudioOnlyLesson) && !isYoutubeOrEmbed && hasDirectMedia;
+
+  const rawDirectUrl = hasDirectMedia ? lesson?.videoUrl || '' : '';
+  const [resolvedMediaUrl, setResolvedMediaUrl] = useState(() =>
+    needsTunnelMediaFetch(rawDirectUrl) ? '' : rawDirectUrl
+  );
+
+  useEffect(() => {
+    if (!rawDirectUrl) {
+      setResolvedMediaUrl('');
+      return;
+    }
+    if (!needsTunnelMediaFetch(rawDirectUrl)) {
+      setResolvedMediaUrl(rawDirectUrl);
+      return;
+    }
+    const controller = new AbortController();
+    let objectUrl = '';
+    setResolvedMediaUrl('');
+    fetch(rawDirectUrl, { headers: TUNNEL_HEADERS, signal: controller.signal })
+      .then((res) => {
+        const ct = (res.headers.get('content-type') || '').toLowerCase();
+        if (!res.ok || ct.includes('text/html')) {
+          throw new Error('Media stream returned invalid response');
+        }
+        return res.blob();
+      })
+      .then((blob) => {
+        objectUrl = URL.createObjectURL(blob);
+        setResolvedMediaUrl(objectUrl);
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) {
+          setResolvedMediaUrl(rawDirectUrl);
+        }
+      });
+    return () => {
+      controller.abort();
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    };
+  }, [rawDirectUrl]);
 
   // Accessible keyboard shortcuts when the player wrapper is focused
   const handlePlayerKeyDown = useCallback(
@@ -130,9 +185,9 @@ export const LessonVideoPlayer = ({
 
             {/* Real HTML5 Audio element synced with custom controls */}
             <audio
-              key={`audio-${lesson.id}-${lesson.videoUrl}`}
+              key={`audio-${lesson.id}-${resolvedMediaUrl}`}
               ref={mediaElRef}
-              src={lesson.videoUrl}
+              src={resolvedMediaUrl || undefined}
               preload="metadata"
               onLoadedMetadata={(e) => onMediaLoadedMetadata?.(e.currentTarget.duration)}
               onTimeUpdate={(e) => onMediaTimeUpdate?.(e.currentTarget.currentTime)}
@@ -351,9 +406,9 @@ export const LessonVideoPlayer = ({
             />
           ) : hasDirectMedia ? (
             <video
-              key={`video-${lesson.id}-${lesson.videoUrl}`}
+              key={`video-${lesson.id}-${resolvedMediaUrl}`}
               ref={mediaElRef}
-              src={lesson.videoUrl}
+              src={resolvedMediaUrl || undefined}
               controls
               controlsList="nodownload"
               playsInline

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   ClipboardList,
   Plus,
@@ -8,8 +8,6 @@ import {
   EyeOff,
   CheckCircle2,
   TrendingUp,
-  Search,
-  X,
   Copy,
   Trash2,
   Clock,
@@ -17,6 +15,7 @@ import {
   RefreshCw,
   AlertTriangle,
 } from 'lucide-react';
+import { FilterToolbar, Pagination } from '../../../components/common';
 
 export const ExamsListView = ({
   exams = [],
@@ -39,6 +38,12 @@ export const ExamsListView = ({
   onDuplicate,
   onPromptDelete,
 }) => {
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(9);
+  const totalPages = Math.max(1, Math.ceil(filteredExams.length / pageSize));
+  const safePage = Math.min(currentPage, totalPages);
+  const paginatedExams = filteredExams.slice((safePage - 1) * pageSize, safePage * pageSize);
+
   const totalExamsCount = exams.length;
   const activeExamsCount = exams.filter((e) => e.status === 'active').length;
   const totalPendingGrading = exams.reduce((sum, e) => sum + (Number(e.pendingGradingCount) || 0), 0);
@@ -123,7 +128,7 @@ export const ExamsListView = ({
               padding: '3px 9px',
               borderRadius: '6px',
             }}>
-              {isAr ? 'بنك الأسئلة والاختبارات والتصحيح' : 'Exams & Grading Hub'}
+              {isAr ? 'بنك الأسئلة والامتحانات' : 'Question Bank & Exams'}
             </span>
           </div>
 
@@ -166,7 +171,8 @@ export const ExamsListView = ({
         </button>
       </div>
 
-      {/* Summary Strip */}
+      {/* Summary Strip (hidden on load/error so fake zeros never show) */}
+      {!isLoading && !loadError && (
       <div style={{
         display: 'grid',
         gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 230px), 1fr))',
@@ -212,86 +218,31 @@ export const ExamsListView = ({
           );
         })}
       </div>
+      )}
 
       {/* Search & Filter Strip */}
-      <div style={{
-        backgroundColor: 'var(--bg-surface-elevated)',
-        border: '1px solid var(--border-subtle)',
-        borderRadius: 'var(--radius-lg)',
-        padding: '10px 14px',
-        marginBottom: '20px',
-        boxShadow: 'var(--shadow-xs)',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        flexWrap: 'wrap',
-        gap: '10px',
-      }}>
-        <div style={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: '8px',
-          backgroundColor: 'var(--bg-subtle)',
-          border: '1px solid var(--border-subtle)',
-          borderRadius: '7px',
-          padding: '7px 12px',
-          flex: 1,
-          minWidth: '220px',
-          maxWidth: '420px',
-        }}>
-          <Search size={14} color="var(--text-muted)" />
-          <input
-            type="text"
-            placeholder={isAr ? 'بحث في أسماء الاختبارات والمقررات...' : 'Search exams or courses...'}
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            style={{
-              border: 'none',
-              background: 'transparent',
-              outline: 'none',
-              color: 'var(--text-primary)',
-              fontSize: '12.5px',
-              width: '100%',
-              fontFamily: 'inherit',
-            }}
-          />
-          {searchQuery && (
-            <button
-              type="button"
-              aria-label={isAr ? 'مسح البحث' : 'Clear search'}
-              onClick={() => setSearchQuery('')}
-              style={{ border: 'none', background: 'transparent', color: 'var(--text-muted)', cursor: 'pointer', padding: 0 }}
-            >
-              <X size={13} />
-            </button>
-          )}
-        </div>
-
-        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
-          {filterTabs.map((f) => {
-            const active = statusFilter === f.id;
-            return (
-              <button
-                key={f.id}
-                type="button"
-                onClick={() => setStatusFilter(f.id)}
-                style={{
-                  padding: '5px 10px',
-                  borderRadius: '6px',
-                  border: `1px solid ${active ? 'var(--primary)' : f.warning ? 'rgba(245, 158, 11, 0.35)' : 'var(--border-subtle)'}`,
-                  backgroundColor: active ? 'rgba(0, 102, 204, 0.1)' : f.warning ? 'rgba(245, 158, 11, 0.08)' : 'transparent',
-                  color: active ? 'var(--primary)' : f.warning ? '#D97706' : 'var(--text-secondary)',
-                  fontSize: '11.5px',
-                  fontWeight: active || f.warning ? '800' : '600',
-                  cursor: 'pointer',
-                }}
-              >
-                {f.label} ({f.count})
-              </button>
-            );
-          })}
-        </div>
-      </div>
+      {!loadError && (
+      <FilterToolbar
+        lang={isAr ? 'ar' : 'en'}
+        searchValue={searchQuery}
+        onSearchChange={(val) => {
+          setSearchQuery(val);
+          setCurrentPage(1);
+        }}
+        searchPlaceholder={isAr ? 'بحث في أسماء الاختبارات والمقررات...' : 'Search exams or courses...'}
+        tabs={filterTabs.map((f) => ({
+          id: f.id,
+          label: f.label,
+          count: f.count,
+          highlight: Boolean(f.warning),
+        }))}
+        activeTab={statusFilter}
+        onTabChange={(id) => {
+          setStatusFilter(id);
+          setCurrentPage(1);
+        }}
+      />
+      )}
 
       {/* Error State */}
       {loadError && (
@@ -358,7 +309,7 @@ export const ExamsListView = ({
             />
           ))}
         </div>
-      ) : filteredExams.length === 0 ? (
+      ) : loadError ? null : filteredExams.length === 0 ? (
         /* Empty State */
         <div style={{
           backgroundColor: 'var(--bg-surface-elevated)',
@@ -428,7 +379,7 @@ export const ExamsListView = ({
           gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 340px), 1fr))',
           gap: '16px',
         }}>
-          {filteredExams.map((exam) => {
+          {paginatedExams.map((exam) => {
             const isOpen = exam.status === 'active';
             const pendingCount = Number(exam.pendingGradingCount || 0);
             const subsCount = Number(exam.submissionsCount || 0);
@@ -690,6 +641,21 @@ export const ExamsListView = ({
             );
           })}
         </div>
+      )}
+      {!isLoading && !loadError && filteredExams.length > 0 && (
+        <Pagination
+          currentPage={safePage}
+          totalPages={totalPages}
+          totalItems={filteredExams.length}
+          pageSize={pageSize}
+          onPageChange={setCurrentPage}
+          onPageSizeChange={(size) => {
+            setPageSize(size);
+            setCurrentPage(1);
+          }}
+          pageSizeOptions={[6, 9, 12, 24]}
+          lang={isAr ? 'ar' : 'en'}
+        />
       )}
     </div>
   );

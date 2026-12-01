@@ -242,7 +242,24 @@ export const ExamPrintModal = ({ exam, printMode, setPrintMode, isAr, isDark, on
           </button>
           <button
             type="button"
-            onClick={() => window.print()}
+            onClick={() => {
+              const sheetEl = document.getElementById('exam-printable-student-sheet');
+              if (sheetEl) {
+                const win = window.open('', '_blank', 'width=900,height=750');
+                if (win) {
+                  win.document.write(
+                    `<!doctype html><html dir="${isAr ? 'rtl' : 'ltr'}" lang="${isAr ? 'ar' : 'en'}"><head><meta charset="utf-8"><title>${exam?.titleAr || 'Exam'}</title><style>body{margin:0;padding:24px;font-family:Cairo,system-ui,sans-serif;background:#fff;color:#0f172a;}@media print{body{padding:0;}}</style></head><body>${sheetEl.innerHTML}</body></html>`
+                  );
+                  win.document.close();
+                  win.focus();
+                  setTimeout(() => {
+                    win.print();
+                  }, 250);
+                  return;
+                }
+              }
+              window.print();
+            }}
             style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '8px 20px', borderRadius: '6px', border: 'none', backgroundColor: 'var(--primary)', color: '#FFFFFF', fontSize: '12.5px', fontWeight: '800', cursor: 'pointer' }}
           >
             <Printer size={14} />

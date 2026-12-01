@@ -485,7 +485,7 @@ export const HomeworkGradingDesk = ({
                   required
                   value={gradeInput}
                   onChange={(e) => onGradeInputChange(e.target.value)}
-                  placeholder={String(maxGrade)}
+                  placeholder={isAr ? `0 - ${maxGrade}` : `0 - ${maxGrade}`}
                   style={{
                     width: '104px',
                     padding: '8px 12px',
@@ -515,8 +515,8 @@ export const HomeworkGradingDesk = ({
                       padding: '4px 10px',
                       borderRadius: '6px',
                       border: '1px solid var(--border-subtle)',
-                      backgroundColor: Number(gradeInput) === p.val ? 'rgba(0, 102, 204, 0.12)' : 'var(--bg-subtle)',
-                      color: Number(gradeInput) === p.val ? 'var(--primary)' : 'var(--text-secondary)',
+                      backgroundColor: gradeInput !== '' && Number(gradeInput) === p.val ? 'rgba(0, 102, 204, 0.12)' : 'var(--bg-subtle)',
+                      color: gradeInput !== '' && Number(gradeInput) === p.val ? 'var(--primary)' : 'var(--text-secondary)',
                       fontSize: '11.5px',
                       fontWeight: '700',
                       cursor: 'pointer',

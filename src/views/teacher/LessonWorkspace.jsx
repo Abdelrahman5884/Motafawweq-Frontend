@@ -784,7 +784,7 @@ export const LessonWorkspace = () => {
       >
         <div>
           <h1 style={{ fontSize: '24px', fontWeight: '800', color: 'var(--text-primary)', margin: '0 0 4px 0' }}>
-            {isAr ? 'مكتبة الحصص والشرح' : 'Lessons & Content Workspace'}
+            {isAr ? 'خريطة الحصة' : 'Lesson Workspace'}
           </h1>
           <p style={{ fontSize: '13.5px', color: 'var(--text-secondary)', margin: 0 }}>
             {isAr

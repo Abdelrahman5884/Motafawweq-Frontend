@@ -280,6 +280,28 @@ export async function apiRequest(path, { method = 'GET', body, headers: extraHea
     });
   }
 
+  // Transparent 429 rate-limit backoff retry for safe GET requests
+  if (res.status === 429 && method.toUpperCase() === 'GET') {
+    for (let attempt = 0; attempt < 2 && res.status === 429; attempt++) {
+      const retryAfterSec = Number(res.headers.get('Retry-After'));
+      const delayMs =
+        Number.isFinite(retryAfterSec) && retryAfterSec > 0
+          ? Math.min(3000, Math.max(400, retryAfterSec * 1000))
+          : 500 * (attempt + 1);
+      await new Promise((resolve) => setTimeout(resolve, delayMs));
+      try {
+        res = await fetchWithTimeout(`${API_BASE_URL}${path}`, {
+          method,
+          headers: buildHeaders(tokenStorage.getAccessToken() || token),
+          body: serializedBody,
+          keepalive,
+        }, effectiveTimeoutMs);
+      } catch {
+        break;
+      }
+    }
+  }
+
   // Transparent 401 retry via rotating refresh token (only if this request belongs to the currently active session)
   const isStaleSessionRequest = Boolean(token) && token !== tokenStorage.getAccessToken();
   const canTryRefresh =

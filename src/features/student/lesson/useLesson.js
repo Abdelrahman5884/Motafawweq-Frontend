@@ -504,8 +504,23 @@ export const useLesson = (lang) => {
               applyLessonPayload(directTargetId, ld, ld.course?.teacherName || '');
               return;
             }
-          } catch {
-            // Fall back to course catalog discovery if target lesson id is invalid
+          } catch (err) {
+            // If an explicit lesson ID in the URL was deleted or unavailable, show a clear message instead of misleading "No Lessons"
+            if (paramLessonId && (err?.status === 404 || err?.status === 403)) {
+              if (mounted) {
+                setLessonError(
+                  err?.status === 403
+                    ? lang === 'ar'
+                      ? 'ليس لديك صلاحية الوصول إلى هذه الحصة.'
+                      : 'You do not have access to this lesson.'
+                    : lang === 'ar'
+                      ? 'هذه الحصة لم تعد متاحة أو تم حذفها من المقرر.'
+                      : 'This lesson is no longer available or has been removed.'
+                );
+              }
+              return;
+            }
+            // Fall back to course catalog discovery if cached target lesson id is stale
           }
         }
 
@@ -518,6 +533,7 @@ export const useLesson = (lang) => {
 
         const chosenCourse =
           (directCourseId && courses.find((c) => c.id === directCourseId)) ||
+          courses.find((c) => c.isEnrolled && Number(c.lessonsCount || c.totalLessons || 0) > 0) ||
           courses.find((c) => c.isEnrolled) ||
           courses[0];
 

@@ -14,6 +14,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { useTheme } from '../../context/ThemeContext';
 import { teacherApi } from '../../services/teacherApi';
+import { FilterToolbar, Pagination } from '../../components/common';
 import {
   CourseCard,
   CourseFormModal,
@@ -46,6 +47,8 @@ export const TeacherCoursesView = () => {
   }));
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
+  const [coursePage, setCoursePage] = useState(1);
+  const [coursePageSize, setCoursePageSize] = useState(9);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
 
@@ -244,6 +247,8 @@ export const TeacherCoursesView = () => {
   };
 
   const defaultSubject = isAr ? meta.defaultSubjectAr : (meta.defaultSubjectEn || meta.defaultSubjectAr);
+  const totalCoursePages = Math.max(1, Math.ceil(filteredCourses.length / coursePageSize));
+  const safeCoursePage = Math.min(coursePage, totalCoursePages);
 
   return (
     <div
@@ -279,7 +284,7 @@ export const TeacherCoursesView = () => {
               fontWeight: '800',
             }}>
               <BookOpen size={13} />
-              <span>{isAr ? 'المناهج والمقررات الأكاديمية' : 'Curriculum & Courses'}</span>
+              <span>{isAr ? 'المقررات والمناهج' : 'Courses & Curriculum'}</span>
             </span>
 
             {meta.maxCourses !== null && (
@@ -427,7 +432,7 @@ export const TeacherCoursesView = () => {
               value: courses.length.toLocaleString(),
             },
             {
-              label: isAr ? 'إجمالي الطلاب المقيدين' : 'Enrolled Students',
+              label: isAr ? 'إجمالي التسجيلات بالمقررات' : 'Total Enrollments',
               value: totalStudents.toLocaleString(),
             },
             {
@@ -465,104 +470,25 @@ export const TeacherCoursesView = () => {
       )}
 
       {/* ── SEARCH & STATUS FILTER BAR ── */}
-      <div style={{
-        backgroundColor: 'var(--bg-surface-elevated)',
-        border: '1px solid var(--border-subtle)',
-        borderRadius: 'var(--radius-xl)',
-        padding: '14px 18px',
-        marginBottom: '24px',
-        boxShadow: 'var(--shadow-xs)',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        flexWrap: 'wrap',
-        gap: '12px',
-      }}>
-        <div style={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: '10px',
-          backgroundColor: 'var(--bg-subtle)',
-          border: '1px solid var(--border-subtle)',
-          borderRadius: '8px',
-          padding: '8px 14px',
-          flex: 1,
-          minWidth: '220px',
-          maxWidth: '420px',
-        }}>
-          <Search size={15} color="var(--text-muted)" />
-          <input
-            type="text"
-            placeholder={isAr ? 'بحث في أسماء الكورسات والمواد والصفوف...' : 'Search by title, subject, or grade...'}
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            style={{
-              border: 'none',
-              background: 'transparent',
-              outline: 'none',
-              color: 'var(--text-primary)',
-              fontSize: '13px',
-              width: '100%',
-              fontFamily: 'inherit',
-            }}
-          />
-          {searchQuery && (
-            <button
-              type="button"
-              aria-label={isAr ? 'مسح البحث' : 'Clear search'}
-              onClick={() => setSearchQuery('')}
-              style={{
-                border: 'none',
-                background: 'transparent',
-                color: 'var(--text-muted)',
-                cursor: 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                padding: 0,
-              }}
-            >
-              <X size={14} />
-            </button>
-          )}
-        </div>
-
-        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
-          {STATUS_FILTERS.map((tab) => {
-            const active = statusFilter === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setStatusFilter(tab.id)}
-                style={{
-                  padding: '6px 12px',
-                  borderRadius: '8px',
-                  border: `1px solid ${active ? 'var(--primary)' : 'var(--border-subtle)'}`,
-                  backgroundColor: active ? 'rgba(0, 102, 204, 0.1)' : 'var(--bg-subtle)',
-                  color: active ? 'var(--primary)' : 'var(--text-secondary)',
-                  fontSize: '12px',
-                  fontWeight: '700',
-                  cursor: 'pointer',
-                }}
-              >
-                {isAr ? tab.labelAr : tab.labelEn}
-              </button>
-            );
-          })}
-
-          <span style={{
-            fontSize: '12px',
-            fontWeight: '700',
-            color: 'var(--text-secondary)',
-            backgroundColor: 'var(--bg-subtle)',
-            padding: '6px 12px',
-            borderRadius: '8px',
-            border: '1px solid var(--border-subtle)',
-          }}>
-            {isAr ? `${filteredCourses.length} كورس` : `${filteredCourses.length} courses`}
-          </span>
-        </div>
-      </div>
+      <FilterToolbar
+        lang={lang}
+        searchValue={searchQuery}
+        onSearchChange={(val) => {
+          setSearchQuery(val);
+          setCoursePage(1);
+        }}
+        searchPlaceholder={isAr ? 'بحث في أسماء الكورسات والمواد والصفوف...' : 'Search by title, subject, or grade...'}
+        tabs={STATUS_FILTERS.map((tab) => ({
+          id: tab.id,
+          label: isAr ? tab.labelAr : tab.labelEn,
+          count: tab.id === 'all' ? courses.length : courses.filter((c) => c.status === tab.id).length,
+        }))}
+        activeTab={statusFilter}
+        onTabChange={(id) => {
+          setStatusFilter(id);
+          setCoursePage(1);
+        }}
+      />
 
       {/* ── ERROR STATE ── */}
       {loadError && (
@@ -694,30 +620,49 @@ export const TeacherCoursesView = () => {
           )}
         </div>
       ) : (
-        /* ── COURSES GRID ── */
-        <div style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 340px), 1fr))',
-          gap: '18px',
-        }}>
-          {filteredCourses.map((course) => (
-            <CourseCard
-              key={course.uuid}
-              course={course}
-              isAr={isAr}
-              isDark={isDark}
-              isExpanded={Boolean(expandedDescriptions[course.id])}
-              onToggleDescription={toggleDescription}
-              onEdit={openEditModal}
-              onDelete={(c) => {
-                setDeleteError('');
-                setCourseToDelete(c);
+        /* ── COURSES GRID + PAGINATION ── */
+        <>
+          <div style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 340px), 1fr))',
+            gap: '18px',
+          }}>
+            {filteredCourses
+              .slice((safeCoursePage - 1) * coursePageSize, safeCoursePage * coursePageSize)
+              .map((course) => (
+              <CourseCard
+                key={course.uuid}
+                course={course}
+                isAr={isAr}
+                isDark={isDark}
+                isExpanded={Boolean(expandedDescriptions[course.id])}
+                onToggleDescription={toggleDescription}
+                onEdit={openEditModal}
+                onDelete={(c) => {
+                  setDeleteError('');
+                  setCourseToDelete(c);
+                }}
+                onOpenWorkspace={(courseId) => navigate(`/teacher/workspace?courseId=${encodeURIComponent(courseId)}`)}
+                onOpenStudio={(courseId) => navigate(`/teacher/studio?courseId=${encodeURIComponent(courseId)}`)}
+              />
+            ))}
+          </div>
+          {filteredCourses.length > 0 && (
+            <Pagination
+              currentPage={safeCoursePage}
+              totalPages={totalCoursePages}
+              totalItems={filteredCourses.length}
+              pageSize={coursePageSize}
+              onPageChange={setCoursePage}
+              onPageSizeChange={(size) => {
+                setCoursePageSize(size);
+                setCoursePage(1);
               }}
-              onOpenWorkspace={(courseId) => navigate(`/teacher/workspace?courseId=${encodeURIComponent(courseId)}`)}
-              onOpenStudio={(courseId) => navigate(`/teacher/studio?courseId=${encodeURIComponent(courseId)}`)}
+              pageSizeOptions={[6, 9, 12, 24]}
+              lang={lang}
             />
-          ))}
-        </div>
+          )}
+        </>
       )}
 
       {/* ── CREATE / EDIT COURSE MODAL ── */}

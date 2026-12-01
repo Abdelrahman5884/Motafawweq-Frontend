@@ -293,12 +293,14 @@ export const TeacherExamsView = () => {
     const defaultPts = current.length > 0 ? Math.max(1, Math.round((selectedExam.fullMark || 15) / current.length)) : 5;
     const newQ = createBlankQuestion(type, current.length + 1, defaultPts);
     newQ.questionAr = type === 'mcq'
-      ? `سؤال اختيار من متعدد جديد رقم (${current.length + 1})`
+      ? (isAr ? `سؤال اختيار من متعدد جديد رقم (${current.length + 1})` : `New Multiple Choice Question #${current.length + 1}`)
       : type === 'true_false'
-        ? `عبارة صح وخطأ جديدة رقم (${current.length + 1})`
-        : `سؤال مقالي جديد رقم (${current.length + 1})`;
+        ? (isAr ? `عبارة صح وخطأ جديدة رقم (${current.length + 1})` : `New True / False Statement #${current.length + 1}`)
+        : (isAr ? `سؤال مقالي جديد رقم (${current.length + 1})` : `New Essay Question #${current.length + 1}`);
     if (type === 'mcq') {
-      newQ.optionsAr = ['الخيار الأول', 'الخيار الثاني', 'الخيار الثالث', 'الخيار الرابع'];
+      newQ.optionsAr = isAr
+        ? ['الخيار الأول', 'الخيار الثاني', 'الخيار الثالث', 'الخيار الرابع']
+        : ['Option A', 'Option B', 'Option C', 'Option D'];
     }
     syncQuestions(selectedExam.id, [...current, newQ], isAr ? 'تمت إضافة السؤال بنجاح.' : 'Question added.');
   };
@@ -854,11 +856,13 @@ export const TeacherExamsView = () => {
               onUpdatePoints={handleUpdateQuestionPoints}
               onPromptDeleteQuestion={(q) => {
                 setDeleteError('');
+                const previewText = (q.questionAr || '').trim();
+                const truncated = previewText.length > 65 ? `${previewText.slice(0, 65)}...` : previewText;
                 setDeleteDialog({
                   isOpen: true,
                   type: 'question',
                   id: q.id,
-                  title: isAr ? `السؤال رقم (${q.number})` : `Question #${q.number}`,
+                  title: truncated || (isAr ? `السؤال رقم (${q.number})` : `Question #${q.number}`),
                 });
               }}
             />

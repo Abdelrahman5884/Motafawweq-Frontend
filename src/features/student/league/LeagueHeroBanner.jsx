@@ -2,6 +2,32 @@ import React from 'react';
 import { Crown, Flame, Clock, Users, TrendingUp, Trophy, CheckCircle2 } from 'lucide-react';
 import { LeagueAvatar } from './LeagueAvatar';
 
+const TIER_EN_MAP = {
+  diamond: 'Diamond League',
+  gold: 'Gold League',
+  silver: 'Silver League',
+  bronze: 'Bronze League',
+  'دوري ماسي': 'Diamond League',
+  'دوري ذهبي': 'Gold League',
+  'دوري فضي': 'Silver League',
+  'دوري برونزي': 'Bronze League',
+};
+
+const DURATION_EN_MAP = {
+  weekly: 'Weekly League',
+  monthly: 'Monthly League',
+  half_year: 'Half-Year League',
+  full_year: 'Annual League',
+};
+
+const formatTierLabel = (tierKey, tierLabelAr, isAr) => {
+  if (isAr) return tierLabelAr || 'دوري برونزي';
+  const byKey = TIER_EN_MAP[String(tierKey || '').toLowerCase()];
+  if (byKey) return byKey;
+  const byAr = TIER_EN_MAP[String(tierLabelAr || '').trim()];
+  return byAr || tierKey || 'Bronze League';
+};
+
 export const LeagueHeroBanner = ({ activeDetail, top1, lang = 'ar' }) => {
   const isAr = lang === 'ar';
   if (!activeDetail) return null;
@@ -71,7 +97,11 @@ export const LeagueHeroBanner = ({ activeDetail, top1, lang = 'ar' }) => {
             }}
           >
             <Crown size={14} color="#FBBF24" />
-            <span>{activeDetail.durationLabelAr || (isAr ? 'دوري المتفوقين' : 'League')}</span>
+            <span>
+              {isAr
+                ? activeDetail.durationLabelAr || 'دوري المتفوقين'
+                : DURATION_EN_MAP[activeDetail.durationType] || 'Course League'}
+            </span>
           </span>
 
           <span
@@ -163,8 +193,8 @@ export const LeagueHeroBanner = ({ activeDetail, top1, lang = 'ar' }) => {
                         ? `مركزك: #${standing.rank}`
                         : `Your Rank: #${standing.rank}`
                       : isAr
-                        ? 'ابدأ جمع النقاط للدخول في الترتيب'
-                        : 'Start earning XP to rank'}
+                        ? 'ابدأ جمع نقاط الدوري للدخول في الترتيب'
+                        : 'Start earning League pts to rank'}
                   </span>
                   <span
                     style={{
@@ -176,12 +206,12 @@ export const LeagueHeroBanner = ({ activeDetail, top1, lang = 'ar' }) => {
                       color: '#BAE6FD',
                     }}
                   >
-                    {standing.tierLabelAr}
+                    {formatTierLabel(standing.tier, standing.tierLabelAr, isAr)}
                   </span>
                 </div>
 
                 <span style={{ fontSize: '14px', fontWeight: '900', color: '#FFFFFF' }}>
-                  {Number(standing.xpPoints || 0).toLocaleString()} XP
+                  {Number(standing.xpPoints || 0).toLocaleString()} {isAr ? 'نقطة دوري' : 'League pts'}
                 </span>
               </div>
 
@@ -204,22 +234,22 @@ export const LeagueHeroBanner = ({ activeDetail, top1, lang = 'ar' }) => {
                       <TrendingUp size={12} color="#38BDF8" />
                       <span>
                         {isAr
-                          ? `متبقي ${Number(standing.xpToNextTier || 0).toLocaleString()} نقطة للترقية إلى ${standing.nextTierLabelAr}`
-                          : `${Number(standing.xpToNextTier || 0).toLocaleString()} XP to ${standing.nextTierLabelAr}`}
+                          ? `متبقي ${Number(standing.xpToNextTier || 0).toLocaleString()} نقطة دوري للترقية إلى ${standing.nextTierLabelAr}`
+                          : `${Number(standing.xpToNextTier || 0).toLocaleString()} League pts to ${formatTierLabel(standing.nextTier, standing.nextTierLabelAr, false)}`}
                       </span>
                     </span>
                   ) : (
                     <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', color: '#6EE7B7' }}>
                       <CheckCircle2 size={12} />
-                      <span>{isAr ? 'أعلى مستوى في الدوري (الدوري الماسي)' : 'Highest Tier Reached (Diamond)'}</span>
+                      <span>{isAr ? 'أعلى مستوى في الدوري (الدوري الماسي)' : 'Highest Tier Reached (Diamond League)'}</span>
                     </span>
                   )}
 
                   {standing.rank > 1 && standing.xpToFirst > 0 && (
                     <span style={{ color: '#FDE68A', fontWeight: '700' }}>
                       {isAr
-                        ? `فارق الصدارة: ${Number(standing.xpToFirst).toLocaleString()} XP`
-                        : `${Number(standing.xpToFirst).toLocaleString()} XP behind #1`}
+                        ? `فارق الصدارة: ${Number(standing.xpToFirst).toLocaleString()} نقطة دوري`
+                        : `${Number(standing.xpToFirst).toLocaleString()} League pts behind #1`}
                     </span>
                   )}
                 </div>

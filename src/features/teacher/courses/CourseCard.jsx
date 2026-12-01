@@ -306,7 +306,15 @@ export const CourseCard = ({
               color: 'var(--text-primary)',
               fontFamily: 'var(--font-heading)',
             }}>
-              {course.hoursTotal}
+              {(() => {
+                const raw = String(course.hoursTotal || '').trim();
+                if (isAr || !raw) return raw || (isAr ? '0 ساعة' : '0 hrs');
+                const minMatch = raw.match(/^([\d.]+)\s*(?:دقيقة|دقائق)/);
+                if (minMatch) return `${minMatch[1]} min`;
+                const hrMatch = raw.match(/^([\d.]+)\s*(?:ساعة|ساعات)/);
+                if (hrMatch) return `${hrMatch[1]} hrs`;
+                return raw;
+              })()}
             </div>
             <div style={{ fontSize: '10.5px', color: 'var(--text-muted)', marginTop: '2px' }}>
               {isAr ? 'ساعات الشرح' : 'Duration'}
