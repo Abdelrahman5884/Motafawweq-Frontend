@@ -1,7 +1,8 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { CheckCircle2, Search, X, AlertCircle, RefreshCw, FileText } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { useSetBreadcrumbs } from '../../context/BreadcrumbContext';
+import { Pagination } from '../../components/common';
 import { SPage } from '../../components/student/ui';
 import '../../features/student/homework/homework.css';
 import {
@@ -14,6 +15,22 @@ export const StudentHomeworkView = () => {
   const { lang, isRtl } = useLanguage();
   const isAr = lang === 'ar';
   const hw = useStudentHomework(lang);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(9);
+
+  const filterKey = `${hw.filterTab}|${hw.searchQuery}`;
+  const [prevFilterKey, setPrevFilterKey] = useState(filterKey);
+  if (filterKey !== prevFilterKey) {
+    setPrevFilterKey(filterKey);
+    setCurrentPage(1);
+  }
+
+  const totalPages = Math.max(1, Math.ceil(hw.filteredList.length / pageSize));
+  const safePage = Math.min(currentPage, totalPages);
+  const paginatedList = useMemo(
+    () => hw.filteredList.slice((safePage - 1) * pageSize, safePage * pageSize),
+    [hw.filteredList, safePage, pageSize]
+  );
 
   const breadcrumbs = useMemo(
     () => [
@@ -345,23 +362,38 @@ export const StudentHomeworkView = () => {
             )}
           </div>
         ) : (
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 310px), 1fr))',
-              gap: '20px',
-              animation: 'hwTabFadeIn 0.2s ease',
-            }}
-          >
-            {hw.filteredList.map((item) => (
-              <HomeworkCard
-                key={item.id}
-                hw={item}
-                handleOpenHw={hw.openHomework}
-                lang={lang}
-              />
-            ))}
-          </div>
+          <>
+            <div
+              style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 310px), 1fr))',
+                gap: '20px',
+                animation: 'hwTabFadeIn 0.2s ease',
+              }}
+            >
+              {paginatedList.map((item) => (
+                <HomeworkCard
+                  key={item.id}
+                  hw={item}
+                  handleOpenHw={hw.openHomework}
+                  lang={lang}
+                />
+              ))}
+            </div>
+            <Pagination
+              currentPage={safePage}
+              totalPages={totalPages}
+              totalItems={hw.filteredList.length}
+              pageSize={pageSize}
+              onPageChange={setCurrentPage}
+              onPageSizeChange={(size) => {
+                setPageSize(size);
+                setCurrentPage(1);
+              }}
+              pageSizeOptions={[6, 9, 12, 24]}
+              lang={lang}
+            />
+          </>
         )}
 
         {/* Homework Details, Preview, Submission & Evaluation Modal */}

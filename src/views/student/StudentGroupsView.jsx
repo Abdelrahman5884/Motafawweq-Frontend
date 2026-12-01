@@ -33,6 +33,7 @@ import { ClassQrModal } from '../../features/teacher/classes/ClassQrModal';
 import { StudentWeeklySchedule } from '../../features/student/schedule';
 import { StudentCenterQrPassModal } from '../../components/student/StudentCenterQrPassModal';
 import { StudentGroupMembersModal } from '../../components/student/StudentGroupMembersModal';
+import { Pagination } from '../../components/common';
 
 export const StudentGroupsView = ({ defaultTab }) => {
   const navigate = useNavigate();
@@ -158,6 +159,22 @@ export const StudentGroupsView = ({ defaultTab }) => {
       );
     });
   }, [studentGroups, statusFilter, searchQuery]);
+
+  const [groupPage, setGroupPage] = useState(1);
+  const [groupPageSize, setGroupPageSize] = useState(9);
+  const groupFilterKey = `${statusFilter}|${searchQuery}`;
+  const [prevGroupFilterKey, setPrevGroupFilterKey] = useState(groupFilterKey);
+  if (groupFilterKey !== prevGroupFilterKey) {
+    setPrevGroupFilterKey(groupFilterKey);
+    setGroupPage(1);
+  }
+
+  const totalGroupPages = Math.max(1, Math.ceil(filteredGroups.length / groupPageSize));
+  const safeGroupPage = Math.min(groupPage, totalGroupPages);
+  const paginatedGroups = useMemo(
+    () => filteredGroups.slice((safeGroupPage - 1) * groupPageSize, safeGroupPage * groupPageSize),
+    [filteredGroups, safeGroupPage, groupPageSize]
+  );
 
   // Today's session calculation
   const todayDayKey = useMemo(() => {
@@ -978,12 +995,13 @@ export const StudentGroupsView = ({ defaultTab }) => {
               {isAr ? 'لا توجد مجموعات تطابق معايير البحث الحالية.' : 'No cohorts match your current filter.'}
             </div>
           ) : (
-            <div style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 340px), 1fr))',
-              gap: '20px'
-            }}>
-              {filteredGroups.map((g) => {
+            <>
+              <div style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 340px), 1fr))',
+                gap: '20px'
+              }}>
+                {paginatedGroups.map((g) => {
                 const isCopied = copiedGroupId === g.id;
                 const priceDisplay = Number(g.priceEgp || 0) > 0
                   ? `${g.priceEgp} ${isAr ? 'ج.م / شهرياً' : 'EGP / mo'}`
@@ -1361,7 +1379,21 @@ export const StudentGroupsView = ({ defaultTab }) => {
                   </div>
                 );
               })}
-            </div>
+              </div>
+              <Pagination
+                currentPage={safeGroupPage}
+                totalPages={totalGroupPages}
+                totalItems={filteredGroups.length}
+                pageSize={groupPageSize}
+                onPageChange={setGroupPage}
+                onPageSizeChange={(size) => {
+                  setGroupPageSize(size);
+                  setGroupPage(1);
+                }}
+                pageSizeOptions={[6, 9, 12, 24]}
+                lang={lang}
+              />
+            </>
           )}
         </>
       )}

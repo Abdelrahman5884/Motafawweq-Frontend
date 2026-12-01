@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Clock,
   FileText,
@@ -17,6 +17,7 @@ import {
   RotateCcw,
 } from 'lucide-react';
 import { formatExamTimer } from './useExam';
+import { Pagination } from '../../../components/common';
 
 export const ExamCatalog = ({
   examsList = [],
@@ -48,6 +49,19 @@ export const ExamCatalog = ({
   lang = 'ar',
 }) => {
   const isAr = lang === 'ar';
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(9);
+
+  const filterKey = `${sourceFilter}|${statusFilter}|${searchQuery}`;
+  const [lastFilterKey, setLastFilterKey] = useState(filterKey);
+  if (filterKey !== lastFilterKey) {
+    setLastFilterKey(filterKey);
+    if (currentPage !== 1) setCurrentPage(1);
+  }
+
+  const totalPages = Math.max(1, Math.ceil(filteredExams.length / pageSize));
+  const safePage = Math.min(currentPage, totalPages);
+  const paginatedExams = filteredExams.slice((safePage - 1) * pageSize, safePage * pageSize);
 
   useEffect(() => {
     if (!pendingExam) return undefined;
@@ -517,6 +531,7 @@ export const ExamCatalog = ({
           )}
         </div>
       ) : (
+        <>
         <div
           style={{
             display: 'grid',
@@ -524,7 +539,7 @@ export const ExamCatalog = ({
             gap: '20px',
           }}
         >
-          {filteredExams.map((exam) => {
+          {paginatedExams.map((exam) => {
             const isReady = exam.status === 'ready';
             const isInProgress = exam.status === 'in_progress';
             const isGraded = exam.status === 'graded';
@@ -1016,6 +1031,20 @@ export const ExamCatalog = ({
             );
           })}
         </div>
+        <Pagination
+          currentPage={safePage}
+          totalPages={totalPages}
+          totalItems={filteredExams.length}
+          pageSize={pageSize}
+          onPageChange={setCurrentPage}
+          onPageSizeChange={(size) => {
+            setPageSize(size);
+            setCurrentPage(1);
+          }}
+          pageSizeOptions={[6, 9, 12, 24]}
+          lang={lang}
+        />
+        </>
       )}
 
       {/* Pre-Exam Instructions & Confirmation Modal */}
