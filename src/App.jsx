@@ -272,8 +272,8 @@ function AppShell({ children }) {
           />
         )}
 
-        {/* Email OTP Verification / Pending Approval Banner */}
-        {!isAuthRoute && <EmailVerificationBanner />}
+        {/* Email OTP Verification / Pending Approval Banner on public pages (protected portals show dedicated Gate) */}
+        {!isAuthRoute && isFullPage && <EmailVerificationBanner />}
 
         {copiedOtpModal && (
           <div

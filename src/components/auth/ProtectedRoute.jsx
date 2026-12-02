@@ -2,6 +2,7 @@ import React from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
+import { EmailVerificationBanner } from '../../features/auth/common';
 
 /**
  * Guards authenticated portal routes (/student/*, /teacher/*, /parent/*, /center/*).
@@ -71,6 +72,10 @@ export const ProtectedRoute = ({ allowedRoles = null, children }) => {
   if (Array.isArray(allowedRoles) && allowedRoles.length > 0 && !allowedRoles.includes(currentRole)) {
     const fallbackRoute = currentUser?.defaultRoute || `/${currentRole || 'student'}/dashboard`;
     return <Navigate to={fallbackRoute} replace />;
+  }
+
+  if (currentUser?.email_verified === false || currentUser?.status === 'pending') {
+    return <EmailVerificationBanner variant="gate" />;
   }
 
   return children;

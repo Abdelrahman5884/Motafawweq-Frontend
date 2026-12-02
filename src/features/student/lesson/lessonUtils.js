@@ -46,49 +46,69 @@ export function formatDurationDisplay(rawFmt, durationSec = 0, lang = 'ar') {
   return `${secs}s`;
 }
 
+const ALLOWED_YT_HOSTS = new Set(['youtube.com', 'www.youtube.com', 'm.youtube.com', 'youtu.be']);
+const ALLOWED_VIMEO_HOSTS = new Set(['vimeo.com', 'www.vimeo.com', 'player.vimeo.com']);
+
+function parseSafeHttpsUrl(rawUrl) {
+  try {
+    const parsed = new URL(String(rawUrl || '').trim());
+    if (parsed.protocol !== 'https:') return null;
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
 export function isEmbedVideoUrl(lesson) {
   if (!lesson) return false;
-  if (lesson.isYoutube) return true;
-  const candidate = String(lesson.embedUrl || lesson.videoUrl || '').toLowerCase();
-  return (
-    candidate.includes('youtube.com') ||
-    candidate.includes('youtu.be') ||
-    candidate.includes('vimeo.com')
-  );
+  const candidate = String(lesson.embedUrl || lesson.videoUrl || '').trim();
+  const parsed = parseSafeHttpsUrl(candidate);
+  if (!parsed) return false;
+  const host = parsed.hostname.toLowerCase();
+  return ALLOWED_YT_HOSTS.has(host) || ALLOWED_VIMEO_HOSTS.has(host);
 }
 
 /**
  * Convert YouTube / Vimeo URLs into clean embed URLs with optional start-time jump support.
+ * Returns '' for any non-allowlisted host so untrusted URLs are never rendered inside an iframe.
  */
 export function toEmbedPlayerUrl(rawUrl = '', startSec = 0) {
-  if (!rawUrl) return '';
+  const parsed = parseSafeHttpsUrl(rawUrl);
+  if (!parsed) return '';
+  const host = parsed.hostname.toLowerCase();
   const safeStart = Math.max(0, Math.floor(Number(startSec) || 0));
 
-  // Extract YouTube video ID from /embed/, watch?v=, youtu.be/, /shorts/, /live/
-  const ytMatch =
-    rawUrl.match(/youtube\.com\/embed\/([^?&#/]+)/i) ||
-    rawUrl.match(/[?&]v=([^&#]+)/i) ||
-    rawUrl.match(/youtu\.be\/([^?&#/]+)/i) ||
-    rawUrl.match(/youtube\.com\/shorts\/([^?&#/]+)/i) ||
-    rawUrl.match(/youtube\.com\/live\/([^?&#/]+)/i);
-
-  if (ytMatch?.[1]) {
-    const params = new URLSearchParams({ rel: '0', modestbranding: '1' });
-    if (safeStart > 0) {
-      params.set('start', String(safeStart));
-      params.set('autoplay', '1');
+  if (ALLOWED_YT_HOSTS.has(host)) {
+    let videoId = '';
+    if (host === 'youtu.be') {
+      videoId = parsed.pathname.replace(/^\/+/, '').split('/')[0] || '';
+    } else if (parsed.pathname.startsWith('/embed/') || parsed.pathname.startsWith('/shorts/') || parsed.pathname.startsWith('/live/')) {
+      videoId = parsed.pathname.split('/')[2] || '';
+    } else {
+      videoId = parsed.searchParams.get('v') || '';
     }
-    return `https://www.youtube.com/embed/${ytMatch[1]}?${params.toString()}`;
+
+    if (/^[a-zA-Z0-9_-]{6,20}$/.test(videoId)) {
+      const params = new URLSearchParams({ rel: '0', modestbranding: '1' });
+      if (safeStart > 0) {
+        params.set('start', String(safeStart));
+        params.set('autoplay', '1');
+      }
+      return `https://www.youtube.com/embed/${videoId}?${params.toString()}`;
+    }
+    return '';
   }
 
-  // Vimeo embed support
-  const vimeoMatch = rawUrl.match(/vimeo\.com\/(?:video\/)?(\d+)/i);
-  if (vimeoMatch?.[1]) {
-    const hash = safeStart > 0 ? `#t=${safeStart}s` : '';
-    return `https://player.vimeo.com/video/${vimeoMatch[1]}${hash}`;
+  if (ALLOWED_VIMEO_HOSTS.has(host)) {
+    const vimeoMatch = parsed.pathname.match(/^\/(?:video\/)?(\d{5,15})(?:\/|$)/);
+    if (vimeoMatch?.[1]) {
+      const hash = safeStart > 0 ? `#t=${safeStart}s` : '';
+      return `https://player.vimeo.com/video/${vimeoMatch[1]}${hash}`;
+    }
+    return '';
   }
 
-  return rawUrl;
+  return '';
 }
 
 export function readScopedJson(key, fallback) {

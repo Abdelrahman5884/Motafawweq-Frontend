@@ -247,8 +247,14 @@ export const ExamPrintModal = ({ exam, printMode, setPrintMode, isAr, isDark, on
               if (sheetEl) {
                 const win = window.open('', '_blank', 'width=900,height=750');
                 if (win) {
+                  const safeTitle = String(exam?.titleAr || 'Exam')
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#39;');
                   win.document.write(
-                    `<!doctype html><html dir="${isAr ? 'rtl' : 'ltr'}" lang="${isAr ? 'ar' : 'en'}"><head><meta charset="utf-8"><title>${exam?.titleAr || 'Exam'}</title><style>body{margin:0;padding:24px;font-family:Cairo,system-ui,sans-serif;background:#fff;color:#0f172a;}@media print{body{padding:0;}}</style></head><body>${sheetEl.innerHTML}</body></html>`
+                    `<!doctype html><html dir="${isAr ? 'rtl' : 'ltr'}" lang="${isAr ? 'ar' : 'en'}"><head><meta charset="utf-8"><title>${safeTitle}</title><style>body{margin:0;padding:24px;font-family:Cairo,system-ui,sans-serif;background:#fff;color:#0f172a;}@media print{body{padding:0;}}</style></head><body>${sheetEl.innerHTML}</body></html>`
                   );
                   win.document.close();
                   win.focus();

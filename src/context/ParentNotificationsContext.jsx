@@ -35,7 +35,12 @@ function prependUniqueItems(existing, incoming, maxItems = 25) {
 
 export const ParentNotificationsProvider = ({ children }) => {
   const { isAuthenticated, currentRole, currentUser } = useAuth();
-  const isParent = Boolean(isAuthenticated && currentRole === 'parent');
+  const isParent = Boolean(
+    isAuthenticated &&
+    currentRole === 'parent' &&
+    currentUser?.email_verified !== false &&
+    currentUser?.status !== 'pending'
+  );
   const parentSessionKey = isParent ? String(currentUser?.id || currentUser?.email || 'parent') : '';
 
   const [soundEnabled, setSoundEnabled] = useState(() =>
