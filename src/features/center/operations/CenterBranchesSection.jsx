@@ -173,7 +173,7 @@ export const CenterBranchesSection = ({
         <div
           style={{
             display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fill, minmax(340px, 1fr))',
+            gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 280px), 1fr))',
             gap: '16px',
           }}
         >
@@ -293,7 +293,7 @@ export const CenterBranchesSection = ({
                   <div
                     style={{
                       display: 'grid',
-                      gridTemplateColumns: 'repeat(3, 1fr)',
+                      gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 85px), 1fr))',
                       gap: '8px',
                       backgroundColor: 'var(--bg-app)',
                       padding: '12px 8px',
@@ -594,7 +594,7 @@ const BranchFormModal = ({
             />
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+          <div className="mobile-stack-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
             <div>
               <label style={{ display: 'block', fontSize: '12.5px', fontWeight: '700', marginBottom: '5px' }}>
                 {isAr ? 'مدير الفرع' : 'Branch Manager'}

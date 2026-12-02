@@ -135,7 +135,7 @@ export const StudentLeagueDetailModal = ({
         </p>
 
         {/* Primary Metrics Grid (100% real data — zero fake fallbacks) */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '8px', marginBottom: '12px' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 90px), 1fr))', gap: '8px', marginBottom: '12px' }}>
           <div style={{ padding: '10px 6px', borderRadius: '12px', backgroundColor: 'var(--bg-subtle)' }}>
             <div style={{ fontSize: '15.5px', fontWeight: '900', color: 'var(--primary)' }}>
               {score.toLocaleString()}
@@ -174,7 +174,7 @@ export const StudentLeagueDetailModal = ({
             color: 'var(--text-secondary)',
             marginBottom: '18px',
             display: 'grid',
-            gridTemplateColumns: 'repeat(3, 1fr)',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 90px), 1fr))',
             gap: '6px',
           }}
         >

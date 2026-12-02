@@ -1,4 +1,4 @@
-﻿import React, { useState } from 'react';
+import React, { useState } from 'react';
 import {
   Plus,
   Check,
@@ -198,7 +198,7 @@ export const PayoutsSection = ({
               </button>
             </div>
             <form onSubmit={handleSubmitCreate} style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+              <div className="mobile-stack-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
                 <div>
                   <label style={{ display: 'block', fontSize: '12px', fontWeight: '800', marginBottom: '4px' }}>{isAr ? 'نوع المستفيد' : 'Recipient Type'}</label>
                   <select value={newPayout.recipientType} onChange={(e) => setNewPayout({ ...newPayout, recipientType: e.target.value })} style={{ width: '100%', padding: '9px', borderRadius: '10px', border: '1px solid var(--border-subtle)', backgroundColor: 'var(--bg-subtle)', color: 'var(--text-primary)' }}>
@@ -220,7 +220,7 @@ export const PayoutsSection = ({
                 <label style={{ display: 'block', fontSize: '12px', fontWeight: '800', marginBottom: '4px' }}>{isAr ? 'اسم المستفيد *' : 'Recipient Name *'}</label>
                 <input type="text" required value={newPayout.recipientNameAr} onChange={(e) => setNewPayout({ ...newPayout, recipientNameAr: e.target.value })} placeholder="أ. محمد عبد الرحمن" style={{ width: '100%', padding: '10px 12px', borderRadius: '10px', border: '1px solid var(--border-subtle)', backgroundColor: 'var(--bg-subtle)', color: 'var(--text-primary)', boxSizing: 'border-box' }} />
               </div>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+              <div className="mobile-stack-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
                 <div>
                   <label style={{ display: 'block', fontSize: '12px', fontWeight: '800', marginBottom: '4px' }}>{isAr ? 'المبلغ (ج.م) *' : 'Amount (EGP) *'}</label>
                   <input type="number" min="1" required value={newPayout.amountEgp} onChange={(e) => setNewPayout({ ...newPayout, amountEgp: e.target.value })} style={{ width: '100%', padding: '10px 12px', borderRadius: '10px', border: '1px solid var(--border-subtle)', backgroundColor: 'var(--bg-subtle)', color: 'var(--text-primary)', fontWeight: '800', boxSizing: 'border-box' }} />
@@ -422,7 +422,7 @@ export const CouponsSection = ({
                 />
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+              <div className="mobile-stack-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
                 <div>
                   <label style={{ display: 'block', fontSize: '12px', fontWeight: '800', marginBottom: '4px' }}>{isAr ? 'نسبة الخصم (%)' : 'Discount (%)'}</label>
                   <input type="number" min="1" max="100" required value={newCoupon.discountPercent} onChange={(e) => setNewCoupon({ ...newCoupon, discountPercent: Number(e.target.value) })} style={{ width: '100%', padding: '10px 12px', borderRadius: '10px', border: '1px solid var(--border-subtle)', backgroundColor: 'var(--bg-subtle)', color: 'var(--text-primary)', boxSizing: 'border-box' }} />

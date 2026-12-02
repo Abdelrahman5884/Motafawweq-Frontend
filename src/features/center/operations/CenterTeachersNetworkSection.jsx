@@ -1047,7 +1047,7 @@ const TeacherFormModal = ({
             />
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+          <div className="mobile-stack-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
             <div>
               <label style={{ display: 'block', fontSize: '12.5px', fontWeight: '700', marginBottom: '5px' }}>
                 {isAr ? 'المادة والتخصص *' : 'Subject *'}
@@ -1120,6 +1120,7 @@ const TeacherFormModal = ({
           </div>
 
           <div
+            className="mobile-stack-grid"
             style={{
               display: 'grid',
               gridTemplateColumns: mode === 'edit' && !lockPlatformStatus ? '1fr 1fr 1fr' : '1fr 1fr',

@@ -687,7 +687,7 @@ export const PlanEditorModal = ({
                 </div>
 
                 {/* Role Pill Selector */}
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '8px' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 95px), 1fr))', gap: '8px' }}>
                   {[
                     { id: 'student', labelAr: 'الطلاب', labelEn: 'Student', icon: Users },
                     { id: 'teacher', labelAr: 'المعلمون', labelEn: 'Teacher', icon: GraduationCap },

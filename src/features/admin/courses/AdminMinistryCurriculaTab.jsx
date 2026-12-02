@@ -718,7 +718,7 @@ export const AdminMinistryCurriculaTab = ({ lang = 'ar', isRtl = true, showToast
                 <div
                   style={{
                     display: 'grid',
-                    gridTemplateColumns: 'repeat(3, 1fr)',
+                    gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 85px), 1fr))',
                     gap: '6px',
                     padding: '10px 12px',
                     borderRadius: '12px',

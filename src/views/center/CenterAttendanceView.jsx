@@ -241,7 +241,7 @@ export const CenterAttendanceView = () => {
       {/* Main Grid: Scanner on Left/Top, Live Feed on Right */}
       <div style={{
         display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fit, minmax(360px, 1fr))',
+        gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))',
         gap: '24px',
         marginBottom: '28px'
       }}>
@@ -400,7 +400,7 @@ export const CenterAttendanceView = () => {
               </div>
 
               {lastScanResult.success && lastScanResult.group && (
-                <div style={{
+                <div className="mobile-stack-grid" style={{
                   backgroundColor: 'var(--bg-surface)',
                   padding: '12px',
                   borderRadius: 'var(--radius-md)',
@@ -428,7 +428,7 @@ export const CenterAttendanceView = () => {
                       {lastScanResult.record?.hallName || lastScanResult.slot?.hall || 'القاعة 1'}
                     </span>
                   </div>
-                  <div style={{ gridColumn: 'span 2', display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderTop: '1px solid var(--border-subtle)', paddingTop: '6px', marginTop: '2px' }}>
+                  <div style={{ gridColumn: '1 / -1', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '6px', borderTop: '1px solid var(--border-subtle)', paddingTop: '6px', marginTop: '2px' }}>
                     <span style={{ color: 'var(--text-secondary)' }}>حالة الاشتراك المالي:</span>
                     <span style={{
                       fontWeight: '700',
@@ -460,7 +460,7 @@ export const CenterAttendanceView = () => {
               {lang === 'ar' ? 'مؤشرات الحضور لليوم الحالي' : 'Today Attendance Operations'}
             </h3>
 
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '12px', marginBottom: '16px' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 95px), 1fr))', gap: '12px', marginBottom: '16px' }}>
               <div style={{
                 padding: '12px',
                 borderRadius: 'var(--radius-md)',

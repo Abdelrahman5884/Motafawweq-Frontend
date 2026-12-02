@@ -516,7 +516,7 @@ export const CenterAddStudentModal = ({
               />
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+            <div className="mobile-stack-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
               <div>
                 <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', marginBottom: '4px' }}>
                   {isAr ? 'رقم هاتف الطالب *' : 'Student Phone *'}
@@ -565,7 +565,7 @@ export const CenterAddStudentModal = ({
               </div>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+            <div className="mobile-stack-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
               <div>
                 <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', marginBottom: '4px' }}>
                   {isAr ? 'اسم ولي الأمر' : 'Guardian Name'}
@@ -609,7 +609,7 @@ export const CenterAddStudentModal = ({
               </div>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: paymentStatus === 'paid' ? '1fr' : '1fr 1fr', gap: '10px' }}>
+            <div className="mobile-stack-grid" style={{ display: 'grid', gridTemplateColumns: paymentStatus === 'paid' ? '1fr' : '1fr 1fr', gap: '10px' }}>
               <div>
                 <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', marginBottom: '4px' }}>
                   {isAr ? 'حالة سداد الاشتراك' : 'Payment Status'}

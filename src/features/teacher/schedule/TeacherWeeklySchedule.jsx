@@ -1162,7 +1162,7 @@ export const TeacherWeeklySchedule = ({ onOpenQr, onEditClass, onAddNewClass }) 
               )}
             </div>
           ) : (
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '16px' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))', gap: '16px' }}>
               {selectedDaySessions.map((session, sIdx) => {
                 const group = session.group;
                 return (
@@ -1240,7 +1240,7 @@ export const TeacherWeeklySchedule = ({ onOpenQr, onEditClass, onAddNewClass }) 
                     </div>
 
                     {/* Location & Attendance info */}
-                    <div style={{
+                    <div className="mobile-stack-grid" style={{
                       backgroundColor: 'var(--bg-subtle)',
                       padding: '12px',
                       borderRadius: '10px',
@@ -1688,7 +1688,7 @@ export const TeacherWeeklySchedule = ({ onOpenQr, onEditClass, onAddNewClass }) 
                 />
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+              <div className="mobile-stack-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
                 <div>
                   <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: 'var(--text-primary)', marginBottom: '4px' }}>
                     {isAr ? 'وقت التنبيه' : 'Alert Time'}

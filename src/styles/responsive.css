@@ -157,10 +157,25 @@ img, video, canvas, svg {
   }
 }
 
-/* Mobile-friendly utility class for 2-column forms/cards that should stack on phones */
+/* Narrow phones (<= 430px): keep compact navbar controls within 360px cleanly */
+@media (max-width: 430px) {
+  .navbar-container,
+  .navbar-container.navbar-dashboard {
+    padding: 0 10px !important;
+    gap: 6px !important;
+  }
+  .navbar-brand-text {
+    font-size: 13.5px !important;
+  }
+}
+
+/* Mobile-friendly utility class for 2-column / 3-column / 4-column forms & grids that should stack on phones */
 @media (max-width: 767px) {
   .mobile-stack-grid {
     grid-template-columns: 1fr !important;
+  }
+  .mobile-grid-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
   }
   .mobile-scroll-x {
     overflow-x: auto !important;

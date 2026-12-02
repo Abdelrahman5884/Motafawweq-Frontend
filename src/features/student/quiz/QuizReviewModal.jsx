@@ -22,14 +22,17 @@ export const QuizReviewModal = ({
       justifyContent: 'center',
       padding: '20px'
     }}>
-      <div style={{
-        backgroundColor: 'var(--bg-surface-elevated)',
-        border: '1.5px solid var(--border-medium)',
-        borderRadius: '24px',
-        maxWidth: '520px',
-        width: '100%',
-        padding: '28px'
-      }}>
+      <div
+        className="responsive-modal-box"
+        style={{
+          backgroundColor: 'var(--bg-surface-elevated)',
+          border: '1.5px solid var(--border-medium)',
+          borderRadius: '24px',
+          maxWidth: '520px',
+          width: '100%',
+          padding: '28px'
+        }}
+      >
         <h3 style={{ fontSize: '18px', fontWeight: '900', color: 'var(--text-primary)', marginBottom: '8px' }}>
           {lang === 'ar' ? 'مراجعة إجابات الكويز قبل التسليم' : 'Review Answers'}
         </h3>
@@ -39,7 +42,7 @@ export const QuizReviewModal = ({
             : `You answered ${Object.keys(selectedAnswers).length} of ${totalQuestions} questions.`}
         </p>
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(6, 1fr)', gap: '8px', marginBottom: '24px' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(46px, 1fr))', gap: '8px', marginBottom: '24px' }}>
           {Array.from({ length: totalQuestions }).map((_, idx) => (
             <div
               key={idx}

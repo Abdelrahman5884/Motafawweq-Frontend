@@ -45,8 +45,9 @@ export const FilterToolbar = ({
         <div
           style={{
             position: 'relative',
-            flex: '1 1 240px',
-            minWidth: '200px',
+            flex: '1 1 200px',
+            minWidth: 0,
+            width: '100%',
             maxWidth: '400px',
           }}
         >
@@ -115,6 +116,7 @@ export const FilterToolbar = ({
             alignItems: 'center',
             gap: '10px',
             flexWrap: 'wrap',
+            maxWidth: '100%',
           }}
         >
           {tabs.length > 0 && (
@@ -129,6 +131,7 @@ export const FilterToolbar = ({
                 backgroundColor: 'var(--bg-subtle)',
                 border: '1px solid var(--border-subtle)',
                 flexWrap: 'wrap',
+                maxWidth: '100%',
               }}
             >
               {tabs.map((tab) => {

@@ -741,7 +741,7 @@ export const AdminDashboard = () => {
                   </div>
 
                   {/* 3 Clean Operational Tiles */}
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: '10px', marginBottom: '14px' }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 100px), 1fr))', gap: '10px', marginBottom: '14px' }}>
                     <div style={{ padding: '12px', borderRadius: '13px', backgroundColor: 'var(--bg-subtle)', border: '1px solid var(--border-subtle)' }}>
                       <div style={{ fontSize: '11px', color: 'var(--text-secondary)', marginBottom: '4px' }}>
                         {isAr ? 'دقائق الصوت' : 'Audio Mins'}
@@ -769,7 +769,7 @@ export const AdminDashboard = () => {
                   </div>
 
                   {/* Quick Command Shortcuts */}
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: '8px' }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 105px), 1fr))', gap: '8px' }}>
                     {[
                       { tab: 'users', labelAr: 'توثيق المعلمين', labelEn: 'Verify KYC', icon: ShieldCheck },
                       { tab: 'financials', labelAr: 'إدارة الباقات', labelEn: 'Pricing Tiers', icon: DollarSign },

@@ -495,6 +495,7 @@ export const MinistryLessonEditorModal = ({
             {attachments.map((att, idx) => (
               <div
                 key={att.id || idx}
+                className="mobile-stack-grid"
                 style={{
                   display: 'grid',
                   gridTemplateColumns: '1fr 125px 1.2fr auto',

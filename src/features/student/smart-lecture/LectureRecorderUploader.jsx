@@ -696,13 +696,16 @@ export const LectureRecorderUploader = ({
       )}
 
       {/* Custom Lecture Title + Language Row */}
-      <div style={{
-        display: 'grid',
-        gridTemplateColumns: 'minmax(0, 1fr) minmax(190px, 240px)',
-        gap: '12px',
-        marginTop: '14px',
-        marginBottom: '14px',
-      }}>
+      <div
+        className="mobile-stack-grid"
+        style={{
+          display: 'grid',
+          gridTemplateColumns: 'minmax(0, 1fr) minmax(190px, 240px)',
+          gap: '12px',
+          marginTop: '14px',
+          marginBottom: '14px',
+        }}
+      >
         <div style={{
           backgroundColor: 'var(--bg-main)',
           border: '1px solid var(--border-subtle)',

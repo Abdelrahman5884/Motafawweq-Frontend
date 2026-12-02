@@ -648,7 +648,7 @@ export const LandingPage = () => {
 
         <div style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 260px), 1fr))',
           gap: '20px'
         }}>
           {/* Card 1: Teachers */}
@@ -859,7 +859,7 @@ export const LandingPage = () => {
 
           <div style={{
             display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))',
             gap: '24px'
           }}>
             {/* Stage 1: Primary */}
@@ -1126,7 +1126,7 @@ export const LandingPage = () => {
           </p>
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(270px, 1fr))', gap: '18px' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 270px), 1fr))', gap: '18px' }}>
           {/* Review 1 */}
           <div className="card landing-testimonial-card" style={{ padding: '22px' }}>
             <div style={{ display: 'flex', gap: '4px', color: '#F59E0B', marginBottom: '12px' }}>

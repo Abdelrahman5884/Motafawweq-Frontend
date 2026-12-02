@@ -334,7 +334,7 @@ export const WeakAreasHub = () => {
 
           {/* Per-Concept Root-Cause Diagnosis Cards */}
           {Array.isArray(coachReport.diagnoses) && coachReport.diagnoses.length > 0 && (
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '14px' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 260px), 1fr))', gap: '14px' }}>
               {coachReport.diagnoses.map((d) => {
                 const sev = SEVERITY_STYLES[d.severity] || SEVERITY_STYLES.high;
                 return (

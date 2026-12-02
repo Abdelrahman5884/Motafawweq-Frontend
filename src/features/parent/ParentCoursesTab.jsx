@@ -79,7 +79,7 @@ export const ParentCoursesTab = ({ coursesData, lang }) => {
             : 'Once the student enrolls in a course or study group, progress details will appear here automatically.'}
         />
       ) : (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(310px, 1fr))', gap: '18px' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))', gap: '18px' }}>
           {filteredItems.map((c) => {
             const isGroup = c.source === 'group';
             const unitLabel = isGroup

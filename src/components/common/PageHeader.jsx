@@ -7,6 +7,7 @@ import React from 'react';
 export const PageWrapper = ({ children, maxWidth = 1100, id }) => (
   <div
     id={id}
+    className="responsive-container"
     style={{
       maxWidth: `${maxWidth}px`,
       margin: '0 auto',
@@ -32,7 +33,7 @@ export const PageHeader = ({ title, subtitle, action, breadcrumb, id }) => (
       flexWrap: 'wrap',
     }}
   >
-    <div>
+    <div style={{ minWidth: 0, flex: '1 1 240px' }}>
       {breadcrumb && (
         <div style={{
           fontSize: '12px',
@@ -44,7 +45,7 @@ export const PageHeader = ({ title, subtitle, action, breadcrumb, id }) => (
         </div>
       )}
       <h1 style={{
-        fontSize: '24px',
+        fontSize: 'clamp(19px, 5vw, 24px)',
         fontWeight: '800',
         color: 'var(--text-primary)',
         margin: 0,
@@ -66,7 +67,7 @@ export const PageHeader = ({ title, subtitle, action, breadcrumb, id }) => (
       )}
     </div>
     {action && (
-      <div style={{ flexShrink: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
+      <div style={{ flexShrink: 0, display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', maxWidth: '100%' }}>
         {action}
       </div>
     )}
@@ -81,6 +82,7 @@ export const Section = ({ title, action, children, gap = 12, style = {}, id }) =
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
+        flexWrap: 'wrap',
         marginBottom: '14px',
         gap: '12px',
       }}>

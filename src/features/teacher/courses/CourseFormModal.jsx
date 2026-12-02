@@ -238,7 +238,7 @@ export const CourseFormModal = ({
           </div>
 
           {/* Stage & Grade */}
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+          <div className="mobile-stack-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
             <div>
               <label style={LABEL_STYLE}>
                 {isAr ? 'المرحلة الدراسية:' : 'Stage:'}
@@ -273,7 +273,7 @@ export const CourseFormModal = ({
           </div>
 
           {/* Subject & Status */}
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+          <div className="mobile-stack-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
             <div>
               <label style={LABEL_STYLE}>
                 {isAr ? 'المادة الدراسية:' : 'Subject:'}
@@ -456,7 +456,7 @@ export const CourseFormModal = ({
 
           {/* Edit-only Duration & Lessons fields */}
           {isEdit && (
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+            <div className="mobile-stack-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
               <div>
                 <label style={LABEL_STYLE}>
                   {isAr ? 'عدد الحصص:' : 'Lessons Count:'}

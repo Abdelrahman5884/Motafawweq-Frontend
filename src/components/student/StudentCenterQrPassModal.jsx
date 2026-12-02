@@ -479,7 +479,7 @@ export const StudentCenterQrPassModal = ({
             </div>
 
             {/* Key Credentials Strip */}
-            <div style={{
+            <div className="mobile-stack-grid" style={{
               display: 'grid',
               gridTemplateColumns: activePasscode ? '1fr 1fr' : '1fr',
               gap: '8px',
@@ -734,7 +734,7 @@ export const StudentCenterQrPassModal = ({
         {/* Action Buttons: Gorgeous Print + PNG Export + Copy */}
         <div style={{
           display: 'grid',
-          gridTemplateColumns: '1fr 1fr',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 145px), 1fr))',
           gap: '10px',
           marginTop: '18px'
         }}>

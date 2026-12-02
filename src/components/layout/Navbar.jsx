@@ -146,13 +146,13 @@ export const Navbar = ({ mobileSidebarOpen, setMobileSidebarOpen, isFullPage, ha
             </button>
 
             {/* Mobile Compact Logo */}
-            <div className="mobile-only" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <div className="mobile-only" style={{ display: 'flex', alignItems: 'center', gap: '6px', minWidth: 0 }}>
               <img
                 src={isDark ? '/logo-dark.png' : '/logo-light.png'}
                 alt="متفوّق"
-                style={{ width: '28px', height: '28px', objectFit: 'contain' }}
+                style={{ width: '26px', height: '26px', objectFit: 'contain', flexShrink: 0 }}
               />
-              <span style={{ fontSize: '15px', fontWeight: '800', color: 'var(--text-primary)' }}>
+              <span className="navbar-brand-text" style={{ fontSize: '14.5px', fontWeight: '800', color: 'var(--text-primary)', whiteSpace: 'nowrap' }}>
                 {lang === 'ar' ? 'متفوّق' : 'Motafawweq'}
               </span>
             </div>
@@ -700,7 +700,7 @@ export const Navbar = ({ mobileSidebarOpen, setMobileSidebarOpen, isFullPage, ha
                 </button>
               </div>
             ) : (
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '10px' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 130px), 1fr))', gap: '10px' }}>
                 <Link
                   to="/login"
                   onClick={() => setMobileMenuOpen(false)}

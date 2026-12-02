@@ -769,7 +769,7 @@ export const PricingPage = () => {
           </p>
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(380px, 1fr))', gap: '20px' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))', gap: '20px' }}>
           {[
             {
               qAr: 'ما الفرق الرئيسي بين باقة السنتر بلس (200 ج.م) والبرو (400 ج.م)؟',

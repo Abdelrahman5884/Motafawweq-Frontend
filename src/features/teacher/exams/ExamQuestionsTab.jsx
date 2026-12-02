@@ -348,7 +348,7 @@ export const ExamQuestionsTab = ({
               {/* Edit Mode vs Display Mode */}
               {isEditing ? (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 110px', gap: '10px' }}>
+                  <div className="mobile-stack-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 110px', gap: '10px' }}>
                     <div>
                       <label style={{ fontSize: '11.5px', fontWeight: '700', color: 'var(--text-secondary)', display: 'block', marginBottom: '4px' }}>
                         {isAr ? 'نص السؤال:' : 'Question Text:'}

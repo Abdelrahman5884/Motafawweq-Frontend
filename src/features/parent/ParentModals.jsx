@@ -294,7 +294,7 @@ export const ContactCenterModal = ({
         )}
 
         <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-          <div style={{ display: 'grid', gridTemplateColumns: teachers.length > 0 ? '1fr 1fr' : '1fr', gap: '10px' }}>
+          <div className="mobile-stack-grid" style={{ display: 'grid', gridTemplateColumns: teachers.length > 0 ? '1fr 1fr' : '1fr', gap: '10px' }}>
             <div>
               <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', marginBottom: '6px' }}>
                 {lang === 'ar' ? 'الجهة المستلمة' : 'Recipient'}

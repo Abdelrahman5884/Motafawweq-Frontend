@@ -31,12 +31,13 @@ export const Modal = ({ children, onClose, maxWidth = 520, id }) => {
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        padding: '20px',
+        padding: '12px',
         animation: 'fadeIn 0.15s ease',
       }}
     >
       <div
         id={id}
+        className="responsive-modal-box"
         onClick={(e) => e.stopPropagation()}
         style={{
           backgroundColor: 'var(--bg-surface)',
@@ -44,7 +45,7 @@ export const Modal = ({ children, onClose, maxWidth = 520, id }) => {
           borderRadius: 'var(--radius-lg)',
           maxWidth: `${maxWidth}px`,
           width: '100%',
-          padding: '28px',
+          padding: '24px',
           boxShadow: 'var(--shadow-lg)',
           animation: 'slideUp 0.2s cubic-bezier(0.16, 1, 0.3, 1)',
           maxHeight: '90vh',
@@ -103,6 +104,7 @@ export const ModalFooter = ({ children }) => (
   <div style={{
     display: 'flex',
     justifyContent: 'flex-end',
+    flexWrap: 'wrap',
     gap: '10px',
     marginTop: '24px',
     paddingTop: '16px',

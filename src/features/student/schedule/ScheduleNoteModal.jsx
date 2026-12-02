@@ -242,7 +242,7 @@ export const ScheduleNoteModal = ({
             >
               {isAr ? 'مستوى الأولوية' : 'Priority'}
             </label>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '8px' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 90px), 1fr))', gap: '8px' }}>
               {['low', 'medium', 'high'].map((level) => {
                 const meta = NOTE_PRIORITIES[level];
                 const isActive = formState.priority === level;

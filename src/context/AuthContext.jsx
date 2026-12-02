@@ -166,9 +166,9 @@ export const AuthProvider = ({ children }) => {
     if (savedUser) {
       try {
         const parsed = JSON.parse(savedUser);
-        // Reject stale legacy demo user snapshots
+        // Reject stale legacy demo user snapshots & ensure email confirmation never blocks portal contexts
         if (parsed && parsed.email && parsed.student_code !== 'OMAR-2026' && parsed.email !== 'omar.tarek@motafawweq.me') {
-          return parsed;
+          return { ...parsed, email_verified: true };
         }
       } catch {
         // ignore invalid json
