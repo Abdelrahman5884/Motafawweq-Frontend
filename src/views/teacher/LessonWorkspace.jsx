@@ -1016,11 +1016,28 @@ export const LessonWorkspace = () => {
                           {currentLesson.courseTitleAr}
                         </span>
                       )}
-                      {currentLesson.classGroup && (
-                        <span style={{ fontSize: '12px', fontWeight: '700', padding: '4px 10px', borderRadius: '999px', backgroundColor: 'var(--bg-subtle)', color: 'var(--text-secondary)' }}>
-                          {currentLesson.classGroup}
-                        </span>
-                      )}
+                      {(() => {
+                        const rawGroup = String(currentLesson.classGroup || '').trim();
+                        if (!rawGroup) return null;
+                        const matchedGroup = groupsList.find(
+                          (g) =>
+                            String(g.uuid || '') === rawGroup ||
+                            String(g.id || '') === rawGroup ||
+                            String(g.joinCode || g.join_code || '') === rawGroup
+                        );
+                        const isRawUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(rawGroup);
+                        const groupLabel = matchedGroup
+                          ? (isAr ? matchedGroup.nameAr || matchedGroup.name : matchedGroup.nameEn || matchedGroup.nameAr || matchedGroup.name)
+                          : isRawUuid
+                            ? ''
+                            : rawGroup;
+                        if (!groupLabel) return null;
+                        return (
+                          <span style={{ fontSize: '12px', fontWeight: '700', padding: '4px 10px', borderRadius: '999px', backgroundColor: 'var(--bg-subtle)', color: 'var(--text-secondary)' }}>
+                            {groupLabel}
+                          </span>
+                        );
+                      })()}
                     </div>
                   </div>
 
