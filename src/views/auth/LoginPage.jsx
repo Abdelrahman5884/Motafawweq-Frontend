@@ -10,8 +10,6 @@ import {
   ArrowRight, 
   ArrowLeft 
 } from 'lucide-react';
-import { PlexusBackground } from '../../components/common/PlexusBackground';
-import { AuthSidePanel } from '../../features/auth/common';
 import { RoleSelectorTabs, LoginForm } from '../../features/auth/login';
 
 const VALID_LOGIN_ROLES = new Set(['student', 'teacher', 'parent', 'center', 'admin']);
@@ -74,49 +72,9 @@ export const LoginPage = () => {
     { id: 'center', label: lang === 'ar' ? 'سنتر' : 'Center', icon: Building2 }
   ];
 
-  const roleCharacters = {
-    student: {
-      img: '/characters/student.png',
-      title: lang === 'ar' ? 'طالب متفوق' : 'Top Student',
-      quote: lang === 'ar' ? 'جاهز تبدأ مذاكرة وتختبر نفسك بالذكاء الاصطناعي؟ انطلق الآن!' : 'Ready to study smart and test yourself with AI? Let\'s go!',
-      badge: lang === 'ar' ? 'حساب الطالب' : 'Student'
-    },
-    teacher: {
-      img: '/characters/teacher.png',
-      title: lang === 'ar' ? 'معلم مبدع' : 'Master Educator',
-      quote: lang === 'ar' ? 'حوّل شرحك لمذكرات واختبارات تفاعلية في ثوانٍ معدودة.' : 'Turn your lectures into interactive notes and smart exams in seconds.',
-      badge: lang === 'ar' ? 'حساب المعلم' : 'Teacher'
-    },
-    parent: {
-      img: '/characters/parent.png',
-      title: lang === 'ar' ? 'ولي أمر مهتم' : 'Caring Parent',
-      quote: lang === 'ar' ? 'تابع مستوى أولادك وتقارير الدرجات والتحصيل أولاً بأول.' : 'Track your children\'s grades and real-time learning progress.',
-      badge: lang === 'ar' ? 'حساب ولي الأمر' : 'Parent'
-    },
-    center: {
-      img: '/characters/teacher.png',
-      title: lang === 'ar' ? 'إدارة السنتر' : 'Center Manager',
-      quote: lang === 'ar' ? 'تحكم كامل في القاعات، الطلاب، الاشتراكات ونظام الحضور الذكي.' : 'Complete control over halls, students, subscriptions, and smart attendance.',
-      badge: lang === 'ar' ? 'حساب السنتر' : 'Center'
-    },
-    admin: {
-      img: '/characters/teacher.png',
-      title: lang === 'ar' ? 'مشرف عام المنصة' : 'Platform Administrator',
-      quote: lang === 'ar' ? 'التحكم الشامل في أبطال الكؤوس، وتوثيق المعلمين، والعمليات التعليمية والمالية.' : 'Comprehensive oversight of top champions, tutor verification, academics, and platform finances.',
-      badge: lang === 'ar' ? 'حساب المشرف' : 'Administrator'
-    }
-  };
-
-  const activeChar = roleCharacters[selectedRole] || roleCharacters.student;
-
   return (
     <div className="auth-page-container">
-      <PlexusBackground />
-
       <div className="auth-split-card">
-        {/* Reusable Side Panel with Orbital Logo & Character */}
-        <AuthSidePanel activeChar={activeChar} charKey={selectedRole} />
-
         {/* Form Panel */}
         <div className="auth-split-form">
           <div style={{ textAlign: 'center', marginBottom: '20px' }}>

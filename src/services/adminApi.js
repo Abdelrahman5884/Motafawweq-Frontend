@@ -334,6 +334,8 @@ export const publicPlatformApi = {
   pricingPlans: (role = null) =>
     apiGet(`/public/pricing-plans${buildQuery({ role })}`, { skipAuthRefresh: true }),
   status: () => apiGet('/public/status', { skipAuthRefresh: true }),
+  marketplace: (params = {}) =>
+    apiGet(`/public/marketplace${buildQuery(params)}`, { skipAuthRefresh: true }),
 };
 
 export default adminApi;

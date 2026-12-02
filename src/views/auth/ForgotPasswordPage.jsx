@@ -3,8 +3,6 @@ import { Link, useSearchParams, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { ArrowRight, ArrowLeft } from 'lucide-react';
-import { PlexusBackground } from '../../components/common/PlexusBackground';
-import { AuthSidePanel } from '../../features/auth/common';
 import {
   ForgotPasswordStep1Request,
   ForgotPasswordStep2Otp,
@@ -17,27 +15,6 @@ export const ForgotPasswordPage = () => {
   const { lang, isRtl } = useLanguage();
   const [searchParams, setSearchParams] = useSearchParams();
   const location = useLocation();
-
-  const role = searchParams.get('role') || location.state?.role || localStorage.getItem('motafawweq_role') || 'student';
-
-  const roleCharacters = {
-    student: '/characters/student.png',
-    teacher: '/characters/teacher.png',
-    parent: '/characters/parent.png',
-    center: '/characters/teacher.png',
-    admin: '/characters/teacher.png'
-  };
-
-  const roleBadgeLabels = {
-    student: lang === 'ar' ? 'حساب الطالب' : 'Student Account',
-    teacher: lang === 'ar' ? 'حساب المعلم' : 'Teacher Account',
-    parent: lang === 'ar' ? 'حساب ولي الأمر' : 'Parent Account',
-    center: lang === 'ar' ? 'حساب إدارة السنتر' : 'Center Manager',
-    admin: lang === 'ar' ? 'إدارة المنصة' : 'Platform Admin'
-  };
-
-  const characterImg = roleCharacters[role] || '/characters/student.png';
-  const roleBadge = roleBadgeLabels[role] || roleBadgeLabels.student;
 
   const [step, setStep] = useState(1); // 1: request, 2: verify OTP, 3: set new password, 4: success
   const [emailOrPhone, setEmailOrPhone] = useState(() => {
@@ -218,49 +195,9 @@ export const ForgotPasswordPage = () => {
     }
   };
 
-  const stepInfo = {
-    1: {
-      img: characterImg,
-      badge: `${roleBadge} • ${lang === 'ar' ? 'استعادة الحساب' : 'Recovery'}`,
-      title: lang === 'ar' ? 'لا تقلق.. سنساعدك!' : 'Don\'t worry, we\'ve got you!',
-      quote: lang === 'ar' ? 'أدخل بريدك المسجل وسنرسل لك كود التحقق فوراً.' : 'Enter your registered email to receive your OTP code.'
-    },
-    2: {
-      img: characterImg,
-      badge: `${roleBadge} • ${lang === 'ar' ? 'تأكيد الهوية' : 'Verification'}`,
-      title: lang === 'ar' ? 'كود التحقق في الطريق' : 'OTP on the way',
-      quote: lang === 'ar' ? 'أدخل رمز الأمان المكون من 6 أرقام لتأكيد ملكية الحساب.' : 'Enter the 6-digit security code to verify your account.'
-    },
-    3: {
-      img: characterImg,
-      badge: `${roleBadge} • ${lang === 'ar' ? 'كلمة مرور جديدة' : 'New Password'}`,
-      title: lang === 'ar' ? 'اختر كلمة سر قوية' : 'Choose Strong Password',
-      quote: lang === 'ar' ? 'احرص على استخدام 10 أحرف تشمل حروفاً كبيرة وصغيرة وأرقاماً ورمزاً خاصاً.' : 'Ensure strong security with 10+ chars, upper/lower case, numbers & symbols.'
-    },
-    4: {
-      img: characterImg,
-      badge: `${roleBadge} • ${lang === 'ar' ? 'تم بنجاح' : 'Success'}`,
-      title: role === 'student'
-        ? (lang === 'ar' ? 'أهلاً بعودتك يا بطل!' : 'Welcome Back!')
-        : role === 'teacher'
-        ? (lang === 'ar' ? 'أهلاً بعودتك يا أستاذنا!' : 'Welcome Back, Educator!')
-        : role === 'parent'
-        ? (lang === 'ar' ? 'أهلاً بعودتك يا فندم!' : 'Welcome Back, Parent!')
-        : (lang === 'ar' ? 'تمت استعادة الحساب بنجاح!' : 'Account Restored!'),
-      quote: lang === 'ar' ? 'تم تعيين كلمة المرور بنجاح وإبطال الجلسات القديمة. يمكنك الآن تسجيل الدخول مباشرة.' : 'Password reset successfully. You can now login.'
-    }
-  };
-
-  const activeChar = stepInfo[step] || stepInfo[1];
-
   return (
     <div className="auth-page-container">
-      <PlexusBackground />
-
       <div className="auth-split-card">
-        {/* Reusable Side Panel with Role-Consistent Character */}
-        <AuthSidePanel activeChar={activeChar} charKey={`${role}-step-${step}`} />
-
         {/* Form Panel */}
         <div className="auth-split-form">
           {step === 1 && (

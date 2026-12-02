@@ -12,7 +12,6 @@ import {
   CheckCircle2, 
   ArrowRight,
   ArrowLeft,
-  Shield,
   Layers,
   GraduationCap,
   Users,
@@ -25,14 +24,11 @@ import {
   Search,
   Bell,
   Target,
-  Clock,
   BookOpen,
   HelpCircle,
-  TrendingUp,
-  Cpu,
   Check,
   Sliders,
-  ExternalLink
+  Settings
 } from 'lucide-react';
 
 export const FeaturesPage = () => {

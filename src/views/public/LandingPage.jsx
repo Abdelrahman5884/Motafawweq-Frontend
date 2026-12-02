@@ -40,7 +40,6 @@ import {
   Trophy
 } from 'lucide-react';
 
-import { PlexusBackground } from '../../components/common/PlexusBackground';
 import { MonthlyChampionsSlider } from '../../components/landing/MonthlyChampionsSlider';
 
 export const LandingPage = () => {
@@ -158,11 +157,8 @@ export const LandingPage = () => {
   return (
     <div style={{ position: 'relative', backgroundColor: 'var(--bg-app)', color: 'var(--text-primary)', overflow: 'hidden' }}>
 
-      {/* ── Interactive Neural / Spiderweb Constellation Canvas Background ── */}
-      <PlexusBackground />
-
       {/* =========================================================================
-          HERO SECTION with Animated Cyber Grid, Light Beams & Particles
+          HERO SECTION
          ========================================================================= */}
       <section style={{
         position: 'relative',
@@ -177,43 +173,7 @@ export const LandingPage = () => {
         {/* Sweeping Light Beam */}
         <div className="hero-light-beam" />
 
-        {/* Floating Twinkling Sparkles */}
-        <div className="sparkle-particle" style={{ top: '18%', left: '22%', width: '4px', height: '4px', animationDelay: '0.2s' }} />
-        <div className="sparkle-particle" style={{ top: '28%', right: '18%', width: '5px', height: '5px', animationDelay: '1.2s' }} />
-        <div className="sparkle-particle" style={{ top: '65%', left: '15%', width: '3px', height: '3px', animationDelay: '2.1s' }} />
-        <div className="sparkle-particle" style={{ top: '75%', right: '25%', width: '4px', height: '4px', animationDelay: '0.8s' }} />
-        <div className="sparkle-particle" style={{ top: '42%', left: '80%', width: '5px', height: '5px', animationDelay: '1.7s' }} />
-
         <div style={{ maxWidth: '1240px', margin: '0 auto', position: 'relative', zIndex: 10 }}>
-          {/* Floating EdTech Badge */}
-          <div className="landing-hero-badge" style={{ display: 'flex', justifyContent: 'center', marginBottom: '28px' }}>
-            <div style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '8px',
-              padding: '8px 20px',
-              borderRadius: 'var(--radius-full)',
-              backgroundColor: 'var(--bg-surface-elevated, var(--bg-surface))',
-              border: '1px solid var(--border-medium)',
-              boxShadow: '0 4px 16px rgba(21, 136, 199, 0.12)',
-              backdropFilter: 'blur(12px)'
-            }}>
-              <span style={{
-                width: '8px',
-                height: '8px',
-                borderRadius: '50%',
-                backgroundColor: 'var(--primary)',
-                boxShadow: '0 0 10px var(--primary)'
-              }} />
-              <Sparkles size={15} color="var(--primary)" />
-              <span style={{ fontSize: '13px', fontWeight: '700', color: 'var(--text-primary)' }}>
-                {lang === 'ar'
-                  ? '🇪🇬 المنصة التعليمية المتكاملة لجميع المراحل الدراسية في مصر'
-                  : 'Egypt\'s Premier Educational Platform for All Academic Stages'}
-              </span>
-            </div>
-          </div>
-
           {/* 2-Column Hero Grid: Text & CTAs on right, Monthly Champions Slider on left */}
           <div className="landing-hero-2col">
             {/* Text & Action Column */}

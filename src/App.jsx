@@ -107,7 +107,7 @@ function JoinGroupRedirect() {
 function AppShell({ children }) {
   const location = useLocation();
   const navigate = useNavigate();
-  const { setRouterNavigator, isVerifiedAdmin } = useAuth();
+  const { setRouterNavigator } = useAuth();
   const { isRtl, lang } = useLanguage();
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
@@ -218,11 +218,9 @@ function AppShell({ children }) {
   ];
 
   const authRoutes = ['/login', '/register', '/forgot-password'];
-  const isAdminRoute = location.pathname.startsWith('/admin');
-  const isLockedAdminVault = isAdminRoute && !isVerifiedAdmin;
-  const isAuthRoute = authRoutes.includes(location.pathname) || isLockedAdminVault;
+  const isAuthRoute = authRoutes.includes(location.pathname);
   const isVerifyRoute = location.pathname === '/verify' || location.pathname.startsWith('/verify/');
-  const isFullPage = fullPageRoutes.includes(location.pathname) || isVerifyRoute || isLockedAdminVault;
+  const isFullPage = fullPageRoutes.includes(location.pathname) || isVerifyRoute;
   const hasSidebar = !isFullPage && !isAuthRoute && !isExamFocusMode;
 
   // Sidebar pixel width (used for margin offset)

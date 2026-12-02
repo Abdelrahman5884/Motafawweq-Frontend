@@ -11,8 +11,6 @@ import {
   ArrowRight, 
   ArrowLeft 
 } from 'lucide-react';
-import { PlexusBackground } from '../../components/common/PlexusBackground';
-import { AuthSidePanel } from '../../features/auth/common';
 import { RoleSelectorTabs } from '../../features/auth/login';
 import { RegisterForm } from '../../features/auth/register';
 
@@ -101,43 +99,9 @@ export const RegisterPage = () => {
     { id: 'center', label: lang === 'ar' ? 'سنتر' : 'Center', icon: Building2 }
   ];
 
-  const roleCharacters = {
-    student: {
-      img: '/characters/student.png',
-      title: lang === 'ar' ? 'انضم كطالب متفوّق' : 'Join as a Student',
-      quote: lang === 'ar' ? 'سجل الآن واستمتع بمذاكرة ذكية، بنوك أسئلة واختبارات تفاعلية مستمرة.' : 'Sign up and enjoy AI-powered study guides, interactive questions & instant grading.',
-      badge: lang === 'ar' ? 'حساب طالب جديد' : 'New Student'
-    },
-    teacher: {
-      img: '/characters/teacher.png',
-      title: lang === 'ar' ? 'انضم كمعلّم مبدع' : 'Join as an Educator',
-      quote: lang === 'ar' ? 'ابدأ رحلة التدريس الذكي، تحويل الحصص لملازم وإدارة مجموعاتك بسهولة.' : 'Start smart teaching, generate handouts from your lectures and manage groups effortlessly.',
-      badge: lang === 'ar' ? 'حساب معلّم جديد' : 'New Educator'
-    },
-    parent: {
-      img: '/characters/parent.png',
-      title: lang === 'ar' ? 'انضم كولي أمر' : 'Join as a Parent',
-      quote: lang === 'ar' ? 'تابع مسيرة أولادك التعليمية وابقَ على اطلاع دائم بدرجاتهم ومستواهم.' : 'Stay connected to your children\'s academic performance with real-time insight.',
-      badge: lang === 'ar' ? 'حساب ولي أمر' : 'New Parent'
-    },
-    center: {
-      img: '/characters/teacher.png',
-      title: lang === 'ar' ? 'تسجيل سنتر تعليمي' : 'Register a Center',
-      quote: lang === 'ar' ? 'نظام متكامل لإدارة الحجوزات، القاعات، المدرسين، والباركود الذكي.' : 'A unified platform for managing halls, teachers, attendance & smart barcodes.',
-      badge: lang === 'ar' ? 'حساب سنتر' : 'New Center'
-    }
-  };
-
-  const activeChar = roleCharacters[role] || roleCharacters.student;
-
   return (
     <div className="auth-page-container">
-      <PlexusBackground />
-
-      <div className="auth-split-card">
-        {/* Reusable Side Panel */}
-        <AuthSidePanel activeChar={activeChar} charKey={role} />
-
+      <div className="auth-split-card" style={{ maxWidth: '580px' }}>
         {/* Form Panel */}
         <div className="auth-split-form">
           <div style={{ textAlign: 'center', marginBottom: '20px' }}>

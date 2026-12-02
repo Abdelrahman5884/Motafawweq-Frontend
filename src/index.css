@@ -173,18 +173,18 @@
   }
 }
 
-/* ── Unified Modern Split Auth Card Layout ── */
+/* ── Unified Modern Centered Auth Card Layout ── */
 .auth-split-card {
   display: flex;
   background: var(--bg-surface-elevated);
   border: 1px solid var(--border-medium);
-  border-radius: 28px;
+  border-radius: 24px;
   box-shadow: var(--shadow-lg);
   backdrop-filter: blur(24px);
   overflow: hidden;
-  max-width: 1020px;
+  max-width: 500px;
   width: 100%;
-  min-height: 620px;
+  min-height: auto;
   position: relative;
   z-index: 10;
   margin: 0 auto;

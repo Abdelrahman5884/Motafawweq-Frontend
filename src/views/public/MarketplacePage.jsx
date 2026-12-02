@@ -1,337 +1,849 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
+import {
+  Star,
+  MapPin,
+  Users,
+  BookOpen,
+  CheckCircle2,
+  ArrowRight,
+  RefreshCw,
+  Video,
+  Layers,
+  X,
+  GraduationCap,
+  Calendar,
+  AlertCircle,
+} from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
-import { 
-  Search, 
-  Star, 
-  MapPin, 
-  Users, 
-  BookOpen, 
-  CheckCircle2, 
-  ArrowRight, 
-  Sparkles,
-  Filter
-} from 'lucide-react';
+import { publicPlatformApi } from '../../services/adminApi';
+import { Avatar, FilterToolbar, Pagination } from '../../components/common';
 
 export const MarketplacePage = () => {
-  const { navigate, switchRole } = useAuth();
+  const routerNavigate = useNavigate();
+  const { isAuthenticated, currentRole } = useAuth();
   const { lang, isRtl } = useLanguage();
-  const [selectedSubject, setSelectedSubject] = useState('all');
+  const isAr = lang === 'ar';
+
+  const [teachers, setTeachers] = useState([]);
+  const [availableGrades, setAvailableGrades] = useState([]);
+  const [stats, setStats] = useState({ totalTeachers: 0, totalCourses: 0, totalStudents: 0 });
+  const [meta, setMeta] = useState({ current_page: 1, last_page: 1, per_page: 12, total: 0 });
+
+  const [searchInput, setSearchInput] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
   const [selectedGrade, setSelectedGrade] = useState('all');
-  const [searchQuery, setSearchQuery] = useState('');
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(12);
+  const [reloadTick, setReloadTick] = useState(0);
 
-  const teachers = [
-    {
-      id: 'tch-salma',
-      name: 'Dr. Salma El-Sayed',
-      nameAr: 'د. سلمى السيد',
-      subject: 'Biology',
-      subjectAr: 'الأحياء - الثانوية العامة',
-      grade: '3rd Secondary',
-      gradeAr: 'الصف الثالث الثانوي',
-      avatar: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=150&auto=format&fit=crop&q=80',
-      rating: 4.96,
-      reviewsCount: 420,
-      studentsCount: 3840,
-      city: 'Cairo & Giza (Dokki)',
-      cityAr: 'القاهرة والجيزة (الدقي والمهندسين)',
-      priceEgp: 250,
-      tag: lang === 'ar' ? 'الأعلى تقييماً في الأحياء' : 'Top Rated Biology Tutor',
-      featured: true,
-      hasDemoLesson: true
-    },
-    {
-      id: 'tch-hany',
-      name: 'Dr. Hany El-Shennawy',
-      nameAr: 'د. هاني الشناوي',
-      subject: 'Physics',
-      subjectAr: 'الفيزياء الحديثة والكلاسيكية',
-      grade: '3rd Secondary',
-      gradeAr: 'الصف الثالث الثانوي',
-      avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
-      rating: 4.92,
-      reviewsCount: 380,
-      studentsCount: 2950,
-      city: 'Alexandria (Smouha)',
-      cityAr: 'الإسكندرية (سموحة ولوران)',
-      priceEgp: 280,
-      tag: lang === 'ar' ? 'مؤلف سلسلة العملاق' : 'Renowned Physics Lecturer'
-    },
-    {
-      id: 'tch-rady',
-      name: 'Mr. Mahmoud Rady',
-      nameAr: 'أ. محمود راضي',
-      subject: 'Chemistry',
-      subjectAr: 'الكيمياء العضوية والكهربية',
-      grade: '3rd Secondary',
-      gradeAr: 'الصف الثالث الثانوي',
-      avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80',
-      rating: 4.88,
-      reviewsCount: 290,
-      studentsCount: 2150,
-      city: 'Nasr City & Heliopolis',
-      cityAr: 'مدينة نصر ومصر الجديدة',
-      priceEgp: 240,
-      tag: lang === 'ar' ? 'خبير الكيمياء العضوية' : 'Organic Chemistry Specialist'
-    },
-    {
-      id: 'tch-adel',
-      name: 'Eng. Ahmed Adel',
-      nameAr: 'م. أحمد عادل',
-      subject: 'Pure & Applied Math',
-      subjectAr: 'الرياضيات البحتة والتطبيقية',
-      grade: '2nd & 3rd Secondary',
-      gradeAr: 'الصف الثاني والثالث الثانوي',
-      avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&auto=format&fit=crop&q=80',
-      rating: 4.94,
-      reviewsCount: 310,
-      studentsCount: 1980,
-      city: 'Mansoura & Online',
-      cityAr: 'المنصورة وسناتر الأونلاين',
-      priceEgp: 220,
-      tag: lang === 'ar' ? 'حلول ذكية للتفاضل والتكامل' : 'Calculus Master'
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [previewTeacher, setPreviewTeacher] = useState(null);
+
+  const reqSeqRef = useRef(0);
+
+  // Debounce search input cleanly
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      setDebouncedSearch(searchInput.trim());
+    }, 280);
+    return () => window.clearTimeout(timer);
+  }, [searchInput]);
+
+  // Fetch real database-backed marketplace data
+  useEffect(() => {
+    const seq = ++reqSeqRef.current;
+    let active = true;
+
+    const params = {
+      page,
+      per_page: pageSize,
+    };
+    if (debouncedSearch) params.search = debouncedSearch;
+    if (selectedGrade !== 'all') params.grade = selectedGrade;
+
+    publicPlatformApi
+      .marketplace(params)
+      .then((res) => {
+        if (!active || seq !== reqSeqRef.current) return;
+        const payload = res?.data || {};
+        setTeachers(Array.isArray(payload.items) ? payload.items : []);
+        setAvailableGrades(Array.isArray(payload.filters?.grades) ? payload.filters.grades : []);
+        setStats(payload.stats || { totalTeachers: 0, totalCourses: 0, totalStudents: 0 });
+        setMeta(
+          payload.meta ||
+            res?.meta || {
+              current_page: page,
+              last_page: 1,
+              per_page: pageSize,
+              total: Array.isArray(payload.items) ? payload.items.length : 0,
+            }
+        );
+        setError('');
+      })
+      .catch((err) => {
+        if (!active || seq !== reqSeqRef.current) return;
+        setError(
+          err?.message ||
+            (isAr
+              ? 'تعذر تحميل قائمة المعلمين والمقررات حالياً. يرجى المحاولة مرة أخرى.'
+              : 'Unable to load tutors and courses right now. Please try again.')
+        );
+      })
+      .finally(() => {
+        if (active && seq === reqSeqRef.current) {
+          setLoading(false);
+        }
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [debouncedSearch, selectedGrade, page, pageSize, reloadTick, isAr]);
+
+  const handleRetry = () => {
+    setLoading(true);
+    setError('');
+    setReloadTick((n) => n + 1);
+  };
+
+  const handleResetFilters = () => {
+    setLoading(true);
+    setSearchInput('');
+    setDebouncedSearch('');
+    setSelectedGrade('all');
+    setPage(1);
+  };
+
+  const handleExploreCourses = () => {
+    setPreviewTeacher(null);
+    if (isAuthenticated && currentRole === 'student') {
+      routerNavigate('/student/courses');
+    } else if (isAuthenticated) {
+      routerNavigate('/login?role=student&redirect=/student/courses');
+    } else {
+      routerNavigate('/register');
     }
-  ];
+  };
 
-  const filteredTeachers = teachers.filter(tch => {
-    const matchesSubject = selectedSubject === 'all' || tch.subject.toLowerCase() === selectedSubject.toLowerCase();
-    const matchesQuery = !searchQuery || 
-      tch.name.toLowerCase().includes(searchQuery.toLowerCase()) || 
-      tch.nameAr.includes(searchQuery) ||
-      tch.subjectAr.includes(searchQuery);
-    return matchesSubject && matchesQuery;
-  });
+  const hasActiveFilters = Boolean(debouncedSearch) || selectedGrade !== 'all';
 
   return (
-    <div style={{
-      maxWidth: 'var(--max-content-width)',
-      margin: '0 auto',
-      padding: '50px 24px 100px'
-    }}>
+    <div
+      style={{
+        maxWidth: 'var(--max-content-width, 1240px)',
+        margin: '0 auto',
+        padding: '44px 24px 96px',
+        direction: isRtl ? 'rtl' : 'ltr',
+        fontFamily: isRtl ? 'var(--font-arabic, "Cairo", sans-serif)' : 'var(--font-heading, "Outfit", sans-serif)',
+      }}
+    >
       {/* Header */}
-      <div style={{ marginBottom: '36px' }}>
-        <h1 style={{
-          fontSize: '32px',
-          fontWeight: '800',
-          color: 'var(--text-primary)',
-          marginBottom: '8px',
-          fontFamily: isRtl ? 'var(--font-arabic)' : 'var(--font-heading)'
-        }}>
-          {lang === 'ar' ? 'سوق نخبة معلمي الثانوية العامة 🇪🇬' : 'Top Verified Egyptian Tutors'}
-        </h1>
-        <p style={{ fontSize: '15px', color: 'var(--text-secondary)' }}>
-          {lang === 'ar' 
-            ? 'تصفح كبار المعلمين المعتمدين، جرب عينة من خرائطهم المعرفية وحصصهم المسجلة، وانضم لمجموعاتهم حضورياً أو أونلاين.'
-            : 'Explore top teachers, preview their interactive lesson knowledge maps, and book seats in halls or online.'}
-        </p>
-      </div>
-
-      {/* Filter and Search Bar */}
-      <div style={{
-        display: 'flex',
-        alignItems: 'center',
-        gap: '12px',
-        flexWrap: 'wrap',
-        marginBottom: '32px',
-        backgroundColor: 'var(--bg-surface-elevated)',
-        padding: '16px',
-        borderRadius: 'var(--radius-lg)',
-        border: '1px solid var(--border-medium)'
-      }}>
-        {/* Search */}
-        <div style={{
-          flex: 1,
-          minWidth: '220px',
+      <div
+        style={{
           display: 'flex',
-          alignItems: 'center',
-          gap: '8px',
-          backgroundColor: 'var(--bg-subtle)',
-          padding: '8px 14px',
-          borderRadius: 'var(--radius-md)',
-          border: '1px solid var(--border-subtle)'
-        }}>
-          <Search size={16} color="var(--text-muted)" />
-          <input
-            type="text"
-            placeholder={lang === 'ar' ? 'ابحث باسم المدرس، المادة، أو المحافظة...' : 'Search by tutor name, subject, or city...'}
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
+          alignItems: 'flex-end',
+          justifyContent: 'space-between',
+          flexWrap: 'wrap',
+          gap: '16px',
+          marginBottom: '28px',
+        }}
+      >
+        <div>
+          <h1
             style={{
-              border: 'none',
-              outline: 'none',
-              backgroundColor: 'transparent',
-              fontSize: '13px',
+              fontSize: 'clamp(24px, 3.2vw, 32px)',
+              fontWeight: '900',
               color: 'var(--text-primary)',
-              width: '100%',
-              fontFamily: isRtl ? 'var(--font-arabic)' : 'var(--font-latin)'
-            }}
-          />
-        </div>
-
-        {/* Subject Filter */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-          {[
-            { id: 'all', label: lang === 'ar' ? 'جميع المواد' : 'All Subjects' },
-            { id: 'biology', label: lang === 'ar' ? 'أحياء' : 'Biology' },
-            { id: 'physics', label: lang === 'ar' ? 'فيزياء' : 'Physics' },
-            { id: 'chemistry', label: lang === 'ar' ? 'كيمياء' : 'Chemistry' }
-          ].map(btn => (
-            <button
-              key={btn.id}
-              onClick={() => setSelectedSubject(btn.id)}
-              style={{
-                padding: '8px 14px',
-                borderRadius: 'var(--radius-md)',
-                border: 'none',
-                backgroundColor: selectedSubject === btn.id ? 'var(--primary)' : 'var(--bg-subtle)',
-                color: selectedSubject === btn.id ? '#FFFFFF' : 'var(--text-secondary)',
-                fontSize: '12.5px',
-                fontWeight: '600',
-                cursor: 'pointer',
-                transition: 'all 0.15s ease'
-              }}
-            >
-              {btn.label}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* Teachers Cards Grid */}
-      <div style={{
-        display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))',
-        gap: '24px'
-      }}>
-        {filteredTeachers.map(tch => (
-          <div
-            key={tch.id}
-            style={{
-              backgroundColor: 'var(--bg-surface-elevated)',
-              border: tch.featured ? '2px solid var(--primary)' : '1px solid var(--border-medium)',
-              borderRadius: 'var(--radius-xl)',
-              padding: '24px',
-              boxShadow: 'var(--shadow-sm)',
-              display: 'flex',
-              flexDirection: 'column',
-              justifyContent: 'space-between',
-              transition: 'transform 0.2s ease, box-shadow 0.2s ease'
-            }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.transform = 'translateY(-3px)';
-              e.currentTarget.style.boxShadow = 'var(--shadow-md)';
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.transform = 'translateY(0)';
-              e.currentTarget.style.boxShadow = 'var(--shadow-sm)';
+              margin: '0 0 8px',
             }}
           >
-            <div>
-              {/* Avatar & Header */}
-              <div style={{ display: 'flex', alignItems: 'center', gap: '14px', marginBottom: '16px' }}>
-                <img
-                  src={tch.avatar}
-                  alt={tch.name}
+            {isAr ? 'دليل المعلمين والمقررات المعتمدة' : 'Verified Tutors & Courses Directory'}
+          </h1>
+          <p style={{ fontSize: '14.5px', color: 'var(--text-secondary)', margin: 0, maxWidth: '680px', lineHeight: 1.6 }}>
+            {isAr
+              ? 'تصفح المعلمين المسجلين على المنصة، استعرض مقرراتهم المنشورة ومجموعاتهم الدراسية، وانضم مباشرة لحساب الطالب.'
+              : 'Browse active teachers on Motafawweq, inspect their published courses and cohorts, and enroll directly from your student portal.'}
+          </p>
+        </div>
+
+        {/* Live Platform Totals */}
+        {!loading && !error && (
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+            <span
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '6px',
+                padding: '7px 13px',
+                borderRadius: '12px',
+                backgroundColor: 'var(--bg-surface-elevated)',
+                border: '1px solid var(--border-subtle)',
+                fontSize: '12.5px',
+                fontWeight: '800',
+                color: 'var(--text-primary)',
+              }}
+            >
+              <GraduationCap size={15} color="var(--primary)" />
+              <span>
+                {stats.totalTeachers} {isAr ? 'معلم' : 'Tutors'}
+              </span>
+            </span>
+            <span
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '6px',
+                padding: '7px 13px',
+                borderRadius: '12px',
+                backgroundColor: 'var(--bg-surface-elevated)',
+                border: '1px solid var(--border-subtle)',
+                fontSize: '12.5px',
+                fontWeight: '800',
+                color: 'var(--text-primary)',
+              }}
+            >
+              <BookOpen size={15} color="var(--primary)" />
+              <span>
+                {stats.totalCourses} {isAr ? 'مقرر منشور' : 'Courses'}
+              </span>
+            </span>
+            <span
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '6px',
+                padding: '7px 13px',
+                borderRadius: '12px',
+                backgroundColor: 'var(--bg-surface-elevated)',
+                border: '1px solid var(--border-subtle)',
+                fontSize: '12.5px',
+                fontWeight: '800',
+                color: 'var(--text-primary)',
+              }}
+            >
+              <Users size={15} color="#10B981" />
+              <span>
+                {stats.totalStudents.toLocaleString()} {isAr ? 'طالب مسجل' : 'Students'}
+              </span>
+            </span>
+          </div>
+        )}
+      </div>
+
+      {/* Unified Filter & Search Toolbar */}
+      <FilterToolbar
+        searchValue={searchInput}
+        onSearchChange={(val) => {
+          setSearchInput(val);
+          setPage(1);
+          setLoading(true);
+        }}
+        searchPlaceholder={
+          isAr
+            ? 'ابحث باسم المعلم، المادة، المقرر، أو السنتر...'
+            : 'Search by tutor name, subject, course, or center...'
+        }
+        lang={lang}
+        extra={
+          availableGrades.length > 0 ? (
+            <select
+              value={selectedGrade}
+              onChange={(e) => {
+                setSelectedGrade(e.target.value);
+                setPage(1);
+                setLoading(true);
+              }}
+              aria-label={isAr ? 'الصف الدراسي' : 'Grade'}
+              style={{
+                padding: '8px 12px',
+                borderRadius: '11px',
+                border: '1px solid var(--border-subtle)',
+                backgroundColor: 'var(--bg-subtle)',
+                color: 'var(--text-primary)',
+                fontSize: '12.5px',
+                fontWeight: '700',
+                fontFamily: 'inherit',
+                cursor: 'pointer',
+              }}
+            >
+              <option value="all">{isAr ? 'كل الصفوف الدراسية' : 'All Grades'}</option>
+              {availableGrades.map((g) => (
+                <option key={g} value={g}>
+                  {g}
+                </option>
+              ))}
+            </select>
+          ) : null
+        }
+      />
+
+      {/* Content Area */}
+      {loading ? (
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fill, minmax(290px, 1fr))',
+            gap: '22px',
+          }}
+        >
+          {[1, 2, 3, 4, 5, 6].map((n) => (
+            <div
+              key={n}
+              style={{
+                height: '290px',
+                borderRadius: '20px',
+                backgroundColor: 'var(--bg-surface-elevated)',
+                border: '1px solid var(--border-subtle)',
+                opacity: 0.65,
+              }}
+            />
+          ))}
+        </div>
+      ) : error ? (
+        <div
+          style={{
+            backgroundColor: 'var(--bg-surface-elevated)',
+            border: '1px solid rgba(239, 68, 68, 0.28)',
+            borderRadius: '20px',
+            padding: '44px 24px',
+            textAlign: 'center',
+          }}
+        >
+          <AlertCircle size={36} color="#EF4444" style={{ margin: '0 auto 12px' }} />
+          <div style={{ fontSize: '15px', fontWeight: '800', color: 'var(--text-primary)', marginBottom: '12px' }}>
+            {error}
+          </div>
+          <button
+            type="button"
+            onClick={handleRetry}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '6px',
+              padding: '9px 18px',
+              borderRadius: '11px',
+              border: 'none',
+              backgroundColor: 'var(--primary)',
+              color: '#FFFFFF',
+              fontSize: '13px',
+              fontWeight: '800',
+              cursor: 'pointer',
+            }}
+          >
+            <RefreshCw size={14} />
+            <span>{isAr ? 'إعادة المحاولة' : 'Try Again'}</span>
+          </button>
+        </div>
+      ) : teachers.length === 0 ? (
+        <div
+          style={{
+            backgroundColor: 'var(--bg-surface-elevated)',
+            border: '1px solid var(--border-subtle)',
+            borderRadius: '20px',
+            padding: '52px 24px',
+            textAlign: 'center',
+          }}
+        >
+          <GraduationCap size={40} color="var(--primary)" style={{ margin: '0 auto 12px', opacity: 0.65 }} />
+          <h3 style={{ fontSize: '17px', fontWeight: '800', color: 'var(--text-primary)', margin: '0 0 8px' }}>
+            {hasActiveFilters
+              ? isAr
+                ? 'لا يوجد معلمون مطابقون لخيارات البحث الحالية'
+                : 'No tutors match your current filters'
+              : isAr
+                ? 'لا يوجد معلمون منشورون في السوق بعد'
+                : 'No teachers listed in the directory yet'}
+          </h3>
+          <p style={{ fontSize: '13.5px', color: 'var(--text-secondary)', margin: '0 auto 18px', maxWidth: '460px' }}>
+            {hasActiveFilters
+              ? isAr
+                ? 'جرب تغيير كلمات البحث أو مسح الفلاتر لعرض جميع المعلمين المتاحين.'
+                : 'Try adjusting your search keywords or resetting filters to view all available tutors.'
+              : isAr
+                ? 'بمجرد تسجيل المعلمين وتفعيل حساباتهم ونشر مقرراتهم ستظهر هنا تلقائياً ببيانات حقيقية.'
+                : 'Once teachers register, verify their accounts, and publish courses, they will appear here automatically.'}
+          </p>
+          {hasActiveFilters ? (
+            <button
+              type="button"
+              onClick={handleResetFilters}
+              style={{
+                padding: '9px 18px',
+                borderRadius: '11px',
+                border: '1px solid var(--border-medium)',
+                backgroundColor: 'var(--bg-subtle)',
+                color: 'var(--primary)',
+                fontSize: '13px',
+                fontWeight: '800',
+                cursor: 'pointer',
+              }}
+            >
+              {isAr ? 'إعادة ضبط الفلاتر' : 'Reset Filters'}
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => routerNavigate('/register')}
+              style={{
+                padding: '10px 20px',
+                borderRadius: '11px',
+                border: 'none',
+                backgroundColor: 'var(--primary)',
+                color: '#FFFFFF',
+                fontSize: '13px',
+                fontWeight: '800',
+                cursor: 'pointer',
+              }}
+            >
+              {isAr ? 'سجّل كمعلم الآن' : 'Register as a Teacher'}
+            </button>
+          )}
+        </div>
+      ) : (
+        <>
+          {/* Real Teachers Grid */}
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fill, minmax(295px, 1fr))',
+              gap: '22px',
+              marginBottom: '26px',
+            }}
+          >
+            {teachers.map((tch) => {
+              const displayName = isAr ? tch.nameAr : tch.nameEn || tch.nameAr;
+              const displaySubject = isAr
+                ? tch.subjectAr || 'مواد دراسية متنوعة'
+                : tch.subjectEn || tch.subjectAr || 'General Subjects';
+              const locationLabel =
+                tch.locations?.length > 0
+                  ? tch.locations.slice(0, 2).join(' • ')
+                  : isAr
+                    ? 'أونلاين عبر المنصة'
+                    : 'Online via Motafawweq';
+
+              return (
+                <div
+                  key={tch.id}
                   style={{
-                    width: '60px',
-                    height: '60px',
-                    borderRadius: '50%',
-                    objectFit: 'cover',
-                    border: '2px solid var(--primary-light)'
+                    backgroundColor: 'var(--bg-surface-elevated)',
+                    border: tch.featured ? '1.5px solid var(--primary)' : '1px solid var(--border-subtle)',
+                    borderRadius: '20px',
+                    padding: '22px',
+                    boxShadow: 'var(--shadow-sm)',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    justifyContent: 'space-between',
+                    gap: '16px',
                   }}
+                >
+                  <div>
+                    {/* Avatar & Identity */}
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '14px' }}>
+                      <Avatar src={tch.avatar} name={displayName} size={56} />
+                      <div style={{ minWidth: 0, flex: 1 }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                          <h3
+                            style={{
+                              fontSize: '16px',
+                              fontWeight: '800',
+                              color: 'var(--text-primary)',
+                              margin: 0,
+                              whiteSpace: 'nowrap',
+                              overflow: 'hidden',
+                              textOverflow: 'ellipsis',
+                            }}
+                          >
+                            {displayName}
+                          </h3>
+                          {tch.isVerified && (
+                            <CheckCircle2
+                              size={16}
+                              color="var(--primary)"
+                              title={isAr ? 'معلم موثق' : 'Verified Educator'}
+                            />
+                          )}
+                        </div>
+                        <div style={{ fontSize: '12.5px', color: 'var(--primary)', fontWeight: '700', marginTop: '2px' }}>
+                          {displaySubject}
+                        </div>
+                        {tch.gradeAr && (
+                          <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginTop: '2px' }}>
+                            {tch.gradeAr}
+                            {tch.grades?.length > 1 ? ` (+${tch.grades.length - 1})` : ''}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Title / Bio snippet if present */}
+                    {(tch.titleAr || tch.bioAr) && (
+                      <p
+                        style={{
+                          margin: '0 0 14px',
+                          fontSize: '12.5px',
+                          color: 'var(--text-secondary)',
+                          lineHeight: 1.55,
+                          display: '-webkit-box',
+                          WebkitLineClamp: 2,
+                          WebkitBoxOrient: 'vertical',
+                          overflow: 'hidden',
+                        }}
+                      >
+                        {isAr ? tch.titleAr || tch.bioAr : tch.titleEn || tch.bioEn || tch.titleAr || tch.bioAr}
+                      </p>
+                    )}
+
+                    {/* Real Metrics */}
+                    <div
+                      style={{
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: '7px',
+                        fontSize: '12.5px',
+                        color: 'var(--text-secondary)',
+                      }}
+                    >
+                      {tch.rating !== null && (
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                          <Star size={14} color="#F59E0B" fill="#F59E0B" />
+                          <span style={{ fontWeight: '800', color: 'var(--text-primary)' }}>{tch.rating}</span>
+                          <span>
+                            ({tch.reviewsCount} {isAr ? 'تقييم' : 'reviews'})
+                          </span>
+                        </div>
+                      )}
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                        <Users size={14} color="var(--text-muted)" />
+                        <span>
+                          {tch.studentsCount.toLocaleString()} {isAr ? 'طالب مسجل' : 'enrolled students'}
+                        </span>
+                      </div>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                        <BookOpen size={14} color="var(--text-muted)" />
+                        <span>
+                          {tch.coursesCount} {isAr ? 'مقرر' : 'courses'} • {tch.lessonsCount}{' '}
+                          {isAr ? 'حصة' : 'lessons'} • {tch.groupsCount} {isAr ? 'مجموعة' : 'groups'}
+                        </span>
+                      </div>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                        <MapPin size={14} color="var(--text-muted)" />
+                        <span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                          {locationLabel}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Price & Action */}
+                  <div
+                    style={{
+                      paddingTop: '14px',
+                      borderTop: '1px solid var(--border-subtle)',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      gap: '12px',
+                    }}
+                  >
+                    <div>
+                      <div style={{ fontSize: '10.5px', color: 'var(--text-muted)', fontWeight: '600' }}>
+                        {tch.minPriceEgp === null
+                          ? isAr
+                            ? 'المقررات'
+                            : 'Courses'
+                          : tch.minPriceEgp === 0
+                            ? isAr
+                              ? 'التكلفة'
+                              : 'Pricing'
+                            : isAr
+                              ? 'تبدأ من'
+                              : 'Starting from'}
+                      </div>
+                      <div style={{ fontSize: '16.5px', fontWeight: '900', color: 'var(--text-primary)' }}>
+                        {tch.minPriceEgp === null
+                          ? isAr
+                            ? 'قريباً'
+                            : 'Coming soon'
+                          : tch.minPriceEgp === 0
+                            ? isAr
+                              ? 'مجاني'
+                              : 'Free'
+                            : `${Number(tch.minPriceEgp).toLocaleString()} ${isAr ? 'ج.م' : 'EGP'}`}
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => setPreviewTeacher(tch)}
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '6px',
+                        padding: '9px 15px',
+                        borderRadius: '11px',
+                        backgroundColor: 'var(--primary)',
+                        color: '#FFFFFF',
+                        border: 'none',
+                        fontSize: '12.5px',
+                        fontWeight: '800',
+                        cursor: 'pointer',
+                      }}
+                    >
+                      <span>{isAr ? 'عرض التفاصيل' : 'View Details'}</span>
+                      <ArrowRight size={13} style={{ transform: isRtl ? 'rotate(180deg)' : 'none' }} />
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Unified Server-Backed Pagination */}
+          <Pagination
+            currentPage={Number(meta.current_page || page)}
+            totalPages={Math.max(1, Number(meta.last_page || 1))}
+            totalItems={Number(meta.total ?? teachers.length)}
+            pageSize={pageSize}
+            onPageChange={(nextPage) => {
+              setLoading(true);
+              setPage(nextPage);
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            onPageSizeChange={(nextSize) => {
+              setLoading(true);
+              setPageSize(nextSize);
+              setPage(1);
+            }}
+            pageSizeOptions={[12, 24, 48]}
+            lang={lang}
+          />
+        </>
+      )}
+
+      {/* Teacher Details Modal (Real Courses & Active Cohorts) */}
+      {previewTeacher && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          onClick={() => setPreviewTeacher(null)}
+          style={{
+            position: 'fixed',
+            inset: 0,
+            zIndex: 1200,
+            backgroundColor: 'rgba(15, 23, 42, 0.55)',
+            backdropFilter: 'blur(4px)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: '20px',
+          }}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              width: '100%',
+              maxWidth: '620px',
+              maxHeight: '86vh',
+              overflowY: 'auto',
+              backgroundColor: 'var(--bg-surface)',
+              border: '1px solid var(--border-subtle)',
+              borderRadius: '22px',
+              padding: '26px',
+              boxShadow: '0 24px 60px rgba(15, 23, 42, 0.25)',
+              direction: isRtl ? 'rtl' : 'ltr',
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', marginBottom: '18px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                <Avatar
+                  src={previewTeacher.avatar}
+                  name={isAr ? previewTeacher.nameAr : previewTeacher.nameEn || previewTeacher.nameAr}
+                  size={54}
                 />
                 <div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                    <h3 style={{ fontSize: '16px', fontWeight: '800', color: 'var(--text-primary)', margin: 0 }}>
-                      {lang === 'ar' ? tch.nameAr : tch.name}
-                    </h3>
-                    <CheckCircle2 size={16} color="var(--primary)" />
+                    <h2 style={{ margin: 0, fontSize: '18px', fontWeight: '900', color: 'var(--text-primary)' }}>
+                      {isAr ? previewTeacher.nameAr : previewTeacher.nameEn || previewTeacher.nameAr}
+                    </h2>
+                    {previewTeacher.isVerified && <CheckCircle2 size={16} color="var(--primary)" />}
                   </div>
-                  <div style={{ fontSize: '12px', color: 'var(--primary)', fontWeight: '600', marginTop: '2px' }}>
-                    {lang === 'ar' ? tch.subjectAr : tch.subject}
+                  <div style={{ fontSize: '13px', color: 'var(--primary)', fontWeight: '700' }}>
+                    {isAr ? previewTeacher.subjectAr || 'معلم بالمنصة' : previewTeacher.subjectEn || previewTeacher.subjectAr || 'Platform Tutor'}
                   </div>
-                  <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
-                    {lang === 'ar' ? tch.gradeAr : tch.grade}
-                  </div>
-                </div>
-              </div>
-
-              {/* Tag pill */}
-              <div style={{
-                display: 'inline-block',
-                padding: '4px 10px',
-                borderRadius: 'var(--radius-full)',
-                backgroundColor: 'var(--primary-surface)',
-                color: 'var(--primary)',
-                fontSize: '11px',
-                fontWeight: '700',
-                marginBottom: '16px'
-              }}>
-                {tch.tag}
-              </div>
-
-              {/* Key Details */}
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '20px', fontSize: '12.5px', color: 'var(--text-secondary)' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                  <Star size={14} color="#F59E0B" fill="#F59E0B" />
-                  <span style={{ fontWeight: '700', color: 'var(--text-primary)' }}>{tch.rating}</span>
-                  <span>({tch.reviewsCount} {lang === 'ar' ? 'تقييم طالب' : 'reviews'})</span>
-                </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                  <Users size={14} color="var(--text-muted)" />
-                  <span>{tch.studentsCount.toLocaleString()} {lang === 'ar' ? 'طالب مسجل' : 'students enrolled'}</span>
-                </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                  <MapPin size={14} color="var(--text-muted)" />
-                  <span>{lang === 'ar' ? tch.cityAr : tch.city}</span>
-                </div>
-              </div>
-            </div>
-
-            {/* Price & Action */}
-            <div style={{
-              paddingTop: '16px',
-              borderTop: '1px solid var(--border-subtle)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              gap: '12px'
-            }}>
-              <div>
-                <div style={{ fontSize: '10px', color: 'var(--text-muted)' }}>
-                  {lang === 'ar' ? 'الاشتراك الشهري' : 'Monthly Fee'}
-                </div>
-                <div style={{ fontSize: '18px', fontWeight: '800', color: 'var(--text-primary)' }}>
-                  {tch.priceEgp} <span style={{ fontSize: '12px', fontWeight: '600' }}>{lang === 'ar' ? 'ج.م' : 'EGP'}</span>
                 </div>
               </div>
 
               <button
-                onClick={() => {
-                  switchRole('teacher');
-                  navigate('/teacher/workspace');
-                }}
+                type="button"
+                onClick={() => setPreviewTeacher(null)}
+                aria-label={isAr ? 'إغلاق' : 'Close'}
                 style={{
+                  width: '34px',
+                  height: '34px',
+                  borderRadius: '10px',
+                  border: '1px solid var(--border-subtle)',
+                  backgroundColor: 'var(--bg-subtle)',
+                  color: 'var(--text-secondary)',
                   display: 'flex',
                   alignItems: 'center',
-                  gap: '6px',
-                  padding: '9px 16px',
-                  borderRadius: 'var(--radius-md)',
-                  backgroundColor: 'var(--primary)',
-                  color: '#FFFFFF',
-                  border: 'none',
-                  fontSize: '12.5px',
-                  fontWeight: '700',
-                  cursor: 'pointer'
+                  justifyContent: 'center',
+                  cursor: 'pointer',
                 }}
               >
-                <span>{lang === 'ar' ? 'معاينة الحصص' : 'Preview Lessons'}</span>
-                <ArrowRight size={13} style={{ transform: isRtl ? 'rotate(180deg)' : 'none' }} />
+                <X size={16} />
+              </button>
+            </div>
+
+            {(previewTeacher.bioAr || previewTeacher.bioEn) && (
+              <p style={{ margin: '0 0 18px', fontSize: '13.5px', color: 'var(--text-secondary)', lineHeight: 1.65 }}>
+                {isAr ? previewTeacher.bioAr : previewTeacher.bioEn || previewTeacher.bioAr}
+              </p>
+            )}
+
+            {/* Published Courses */}
+            <div style={{ marginBottom: '18px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '7px', fontSize: '13.5px', fontWeight: '800', color: 'var(--text-primary)', marginBottom: '10px' }}>
+                <Layers size={15} color="var(--primary)" />
+                <span>
+                  {isAr ? `المقررات المنشورة (${previewTeacher.coursesCount})` : `Published Courses (${previewTeacher.coursesCount})`}
+                </span>
+              </div>
+
+              {previewTeacher.courses?.length > 0 ? (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                  {previewTeacher.courses.map((c) => (
+                    <div
+                      key={c.id}
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        gap: '10px',
+                        padding: '11px 14px',
+                        borderRadius: '12px',
+                        backgroundColor: 'var(--bg-subtle)',
+                        border: '1px solid var(--border-subtle)',
+                      }}
+                    >
+                      <div>
+                        <div style={{ fontSize: '13.5px', fontWeight: '800', color: 'var(--text-primary)' }}>
+                          {isAr ? c.titleAr : c.titleEn || c.titleAr}
+                        </div>
+                        <div style={{ fontSize: '11.5px', color: 'var(--text-secondary)', marginTop: '2px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                          {c.gradeAr && <span>{c.gradeAr}</span>}
+                          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                            <Video size={12} /> {c.lessonsCount} {isAr ? 'حصة' : 'lessons'}
+                          </span>
+                        </div>
+                      </div>
+                      <span style={{ fontSize: '13px', fontWeight: '900', color: 'var(--primary)', whiteSpace: 'nowrap' }}>
+                        {c.price <= 0 ? (isAr ? 'مجاني' : 'Free') : `${Number(c.price).toLocaleString()} ${isAr ? 'ج.م' : 'EGP'}`}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div style={{ fontSize: '12.5px', color: 'var(--text-muted)', padding: '10px 12px', borderRadius: '10px', backgroundColor: 'var(--bg-subtle)' }}>
+                  {isAr ? 'لا توجد مقررات منشورة حالياً لهذا المعلم.' : 'No published courses yet for this tutor.'}
+                </div>
+              )}
+            </div>
+
+            {/* Active Groups */}
+            {previewTeacher.groups?.length > 0 && (
+              <div style={{ marginBottom: '20px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '7px', fontSize: '13.5px', fontWeight: '800', color: 'var(--text-primary)', marginBottom: '10px' }}>
+                  <Calendar size={15} color="#10B981" />
+                  <span>
+                    {isAr ? `المجموعات النشطة (${previewTeacher.groupsCount})` : `Active Study Groups (${previewTeacher.groupsCount})`}
+                  </span>
+                </div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                  {previewTeacher.groups.map((g) => (
+                    <div
+                      key={g.id}
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        gap: '10px',
+                        padding: '10px 14px',
+                        borderRadius: '12px',
+                        backgroundColor: 'var(--bg-subtle)',
+                        border: '1px solid var(--border-subtle)',
+                        fontSize: '12.5px',
+                      }}
+                    >
+                      <div>
+                        <div style={{ fontWeight: '800', color: 'var(--text-primary)' }}>{g.nameAr}</div>
+                        <div style={{ color: 'var(--text-secondary)', fontSize: '11.5px' }}>
+                          {[g.centerName, g.scheduleAr].filter(Boolean).join(' • ')}
+                        </div>
+                      </div>
+                      {g.priceEgp > 0 && (
+                        <span style={{ fontWeight: '800', color: 'var(--text-primary)', whiteSpace: 'nowrap' }}>
+                          {Number(g.priceEgp).toLocaleString()} {isAr ? 'ج.م' : 'EGP'}
+                        </span>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', paddingTop: '12px', borderTop: '1px solid var(--border-subtle)' }}>
+              <button
+                type="button"
+                onClick={() => setPreviewTeacher(null)}
+                style={{
+                  padding: '10px 16px',
+                  borderRadius: '11px',
+                  border: '1px solid var(--border-subtle)',
+                  backgroundColor: 'transparent',
+                  color: 'var(--text-secondary)',
+                  fontSize: '13px',
+                  fontWeight: '700',
+                  cursor: 'pointer',
+                }}
+              >
+                {isAr ? 'إغلاق' : 'Close'}
+              </button>
+              <button
+                type="button"
+                onClick={handleExploreCourses}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  padding: '10px 18px',
+                  borderRadius: '11px',
+                  border: 'none',
+                  backgroundColor: 'var(--primary)',
+                  color: '#FFFFFF',
+                  fontSize: '13px',
+                  fontWeight: '800',
+                  cursor: 'pointer',
+                }}
+              >
+                <span>
+                  {isAuthenticated && currentRole === 'student'
+                    ? isAr
+                      ? 'الانتقال لكتالوج المقررات والاشتراك'
+                      : 'Go to Student Course Catalog'
+                    : isAr
+                      ? 'إنشاء حساب طالب للاشتراك'
+                      : 'Sign Up as Student to Enroll'}
+                </span>
+                <ArrowRight size={14} style={{ transform: isRtl ? 'rotate(180deg)' : 'none' }} />
               </button>
             </div>
           </div>
-        ))}
-      </div>
+        </div>
+      )}
     </div>
   );
 };
