@@ -74,7 +74,7 @@ export const ProtectedRoute = ({ allowedRoles = null, children }) => {
     return <Navigate to={fallbackRoute} replace />;
   }
 
-  if (currentUser?.email_verified === false || currentUser?.status === 'pending') {
+  if (currentUser?.status === 'pending') {
     return <EmailVerificationBanner variant="gate" />;
   }
 

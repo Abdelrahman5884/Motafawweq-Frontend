@@ -66,7 +66,7 @@ export const EmailVerificationBanner = ({ variant = 'banner' }) => {
 
   if (!isAuthenticated || !currentUser) return null;
 
-  const isUnverified = currentUser.email_verified === false;
+  const isUnverified = false;
   const isPendingApproval = currentUser.status === 'pending';
 
   if (!isUnverified && !isPendingApproval) return null;

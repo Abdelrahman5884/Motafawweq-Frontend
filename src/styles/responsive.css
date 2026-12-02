@@ -4,10 +4,20 @@
  * Tablet (641px - 1024px), and Desktop (>1024px).
  */
 
-/* Prevent horizontal viewport overflow on phones */
+/* Prevent horizontal viewport overflow on phones while preserving position: sticky */
 html, body {
   max-width: 100vw;
   overflow-x: hidden;
+  overflow-x: clip;
+  -webkit-text-size-adjust: 100%;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+img, video, canvas, svg {
+  max-width: 100%;
 }
 
 /* Touch momentum scrolling for iOS & modern mobile devices */
@@ -113,6 +123,48 @@ html, body {
   .monthly-champions-slider-container {
     max-width: 100% !important;
     padding: 4px !important;
+  }
+
+  /* Notification Bell Popover: full-width centered below mobile navbar (prevents RTL/LTR edge clipping) */
+  .notif-bell-popover {
+    position: fixed !important;
+    top: 64px !important;
+    left: 12px !important;
+    right: 12px !important;
+    width: auto !important;
+    max-width: calc(100vw - 24px) !important;
+    max-height: calc(100dvh - 80px) !important;
+  }
+
+  /* Mobile sidebar drawer safe-area and guaranteed full width */
+  .app-sidebar.sidebar-mobile-open {
+    width: min(84vw, 280px) !important;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  /* Prevent iOS Safari auto-zoom when focusing inputs */
+  input[type="text"],
+  input[type="email"],
+  input[type="password"],
+  input[type="tel"],
+  input[type="search"],
+  input[type="number"],
+  input[type="date"],
+  input[type="time"],
+  select,
+  textarea {
+    font-size: max(16px, 1em);
+  }
+}
+
+/* Mobile-friendly utility class for 2-column forms/cards that should stack on phones */
+@media (max-width: 767px) {
+  .mobile-stack-grid {
+    grid-template-columns: 1fr !important;
+  }
+  .mobile-scroll-x {
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch !important;
   }
 }
 

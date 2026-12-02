@@ -1,5 +1,5 @@
 import React from 'react';
-import { useLocation, Link } from 'react-router-dom';
+import { useLocation, useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useStudentActivity } from '../../context/StudentActivityContext';
 import { useStudentNotifications } from '../../hooks/useStudentNotifications';
@@ -43,7 +43,8 @@ import {
   Target,
   Megaphone,
   Bell,
-  Lock
+  Lock,
+  LogOut
 } from 'lucide-react';
 import {
   hasStudentFeatureAccess,
@@ -59,7 +60,9 @@ import { CENTER_PLANS, normalizeCenterPlanTier } from '../../constants/centerPla
 
 export const Sidebar = ({ mobileSidebarOpen, onClose, isCollapsed, onToggleCollapse }) => {
   const location = useLocation();
-  const { currentRole, currentUser, studentPlanTier, teacherPlanTier, centerPlanTier } = useAuth();
+  const navigate = useNavigate();
+  const { currentRole, currentUser, isAuthenticated, logout, studentPlanTier, teacherPlanTier, centerPlanTier } = useAuth();
+  const effectiveCollapsed = Boolean(isCollapsed && !mobileSidebarOpen);
   const activeCenterPlan = CENTER_PLANS[normalizeCenterPlanTier(centerPlanTier)] || CENTER_PLANS.free;
   const { streakDays: liveStreakDays, hydrated: activityHydrated } = useStudentActivity();
   const { unreadCount: unreadNotificationsCount } = useStudentNotifications();
@@ -278,7 +281,7 @@ export const Sidebar = ({ mobileSidebarOpen, onClose, isCollapsed, onToggleColla
     if (onClose) onClose();
   };
 
-  const currentWidth = isCollapsed ? '76px' : '260px';
+  const currentWidth = effectiveCollapsed ? '76px' : '260px';
 
   const renderNavItem = (item) => {
     const ItemIcon = item.icon;
@@ -328,7 +331,7 @@ export const Sidebar = ({ mobileSidebarOpen, onClose, isCollapsed, onToggleColla
               size={18}
               style={{ flexShrink: 0 }}
             />
-            {isCollapsed && isLocked && (
+            {effectiveCollapsed && isLocked && (
               <span
                 aria-hidden="true"
                 style={{
@@ -350,7 +353,7 @@ export const Sidebar = ({ mobileSidebarOpen, onClose, isCollapsed, onToggleColla
               </span>
             )}
           </span>
-          {!isCollapsed && (
+          {!effectiveCollapsed && (
             <span style={{
               whiteSpace: 'nowrap',
               overflow: 'hidden',
@@ -360,7 +363,7 @@ export const Sidebar = ({ mobileSidebarOpen, onClose, isCollapsed, onToggleColla
               {item.label}
             </span>
           )}
-          {!isCollapsed && isLocked && requiredPlan && (
+          {!effectiveCollapsed && isLocked && requiredPlan && (
             <span
               style={{
                 display: 'inline-flex',
@@ -388,7 +391,7 @@ export const Sidebar = ({ mobileSidebarOpen, onClose, isCollapsed, onToggleColla
               <span>{lang === 'ar' ? requiredPlan.shortAr : requiredPlan.shortEn}</span>
             </span>
           )}
-          {!isCollapsed && !isLocked && item.badge && (
+          {!effectiveCollapsed && !isLocked && item.badge && (
             <span
               className="sidebar-badge-ai"
             >
@@ -398,7 +401,7 @@ export const Sidebar = ({ mobileSidebarOpen, onClose, isCollapsed, onToggleColla
         </Link>
 
         {/* High-Performance Floating Tooltip in Collapsed Mode */}
-        {isCollapsed && (
+        {effectiveCollapsed && (
           <div className="sidebar-tooltip">
             <span>{item.label}</span>
             {isLocked && requiredPlan ? (
@@ -433,7 +436,7 @@ export const Sidebar = ({ mobileSidebarOpen, onClose, isCollapsed, onToggleColla
 
   return (
     <aside
-      className={`app-sidebar ${mobileSidebarOpen ? 'sidebar-mobile-open' : ''} ${isCollapsed ? 'sidebar-collapsed' : ''}`}
+      className={`app-sidebar ${mobileSidebarOpen ? 'sidebar-mobile-open' : ''} ${effectiveCollapsed ? 'sidebar-collapsed' : ''}`}
       style={{
         position: 'fixed',
         top: 0,
@@ -441,6 +444,7 @@ export const Sidebar = ({ mobileSidebarOpen, onClose, isCollapsed, onToggleColla
         left: isRtl ? undefined : 0,
         bottom: 0,
         width: currentWidth,
+        maxWidth: '86vw',
         display: 'flex',
         flexDirection: 'column',
         zIndex: 1002,
@@ -450,7 +454,7 @@ export const Sidebar = ({ mobileSidebarOpen, onClose, isCollapsed, onToggleColla
     >
       {/* ── Brand Header ── */}
       <div className="sidebar-brand-wrapper">
-        {!isCollapsed ? (
+        {!effectiveCollapsed ? (
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
             <Link
               to="/"
@@ -579,7 +583,7 @@ export const Sidebar = ({ mobileSidebarOpen, onClose, isCollapsed, onToggleColla
 
       {/* ── User Profile Mini-Card ── */}
       {currentUser && (
-        !isCollapsed ? (
+        !effectiveCollapsed ? (
           <Link
             to={profileSettingsPath}
             onClick={handleLinkClick}
@@ -697,7 +701,7 @@ export const Sidebar = ({ mobileSidebarOpen, onClose, isCollapsed, onToggleColla
         className="sidebar-nav-scroll"
         style={{
           flex: 1,
-          padding: isCollapsed ? '10px 8px' : '10px 10px',
+          padding: effectiveCollapsed ? '10px 8px' : '10px 10px',
           display: 'flex',
           flexDirection: 'column',
           gap: '2px',
@@ -708,12 +712,12 @@ export const Sidebar = ({ mobileSidebarOpen, onClose, isCollapsed, onToggleColla
         {isGrouped ? (
           menuItems.map((group, gi) => (
             <div key={gi} style={{ marginBottom: '8px' }}>
-              {!isCollapsed && (
+              {!effectiveCollapsed && (
                 <div className="sidebar-group-title">
                   {group.group}
                 </div>
               )}
-              {isCollapsed && gi > 0 && (
+              {effectiveCollapsed && gi > 0 && (
                 <div style={{ height: '1px', backgroundColor: 'var(--border-subtle)', margin: '8px 4px' }} />
               )}
               {group.items.map(renderNavItem)}
@@ -733,20 +737,51 @@ export const Sidebar = ({ mobileSidebarOpen, onClose, isCollapsed, onToggleColla
             onClick={handleLinkClick}
             className="sidebar-nav-item"
             style={{
-              padding: isCollapsed ? '8px' : '8px 12px',
+              padding: effectiveCollapsed ? '8px' : '8px 12px',
               fontSize: '12.5px',
-              justifyContent: isCollapsed ? 'center' : 'flex-start'
+              justifyContent: effectiveCollapsed ? 'center' : 'flex-start'
             }}
           >
             <Compass size={17} style={{ flexShrink: 0 }} />
-            {!isCollapsed && <span>{lang === 'ar' ? 'الموقع الرئيسي' : 'Main Website'}</span>}
+            {!effectiveCollapsed && <span>{lang === 'ar' ? 'الموقع الرئيسي' : 'Main Website'}</span>}
           </Link>
-          {isCollapsed && (
+          {effectiveCollapsed && (
             <div className="sidebar-tooltip">
               <span>{lang === 'ar' ? 'الموقع الرئيسي' : 'Main Website'}</span>
             </div>
           )}
         </div>
+
+        {/* Mobile Logout Action (Navbar hides desktop logout button on <= 991px) */}
+        {isAuthenticated && (
+          <div className="sidebar-item-wrapper mobile-only">
+            <button
+              type="button"
+              onClick={() => {
+                if (onClose) onClose();
+                logout();
+                navigate('/login');
+              }}
+              className="sidebar-nav-item"
+              style={{
+                width: '100%',
+                padding: '9px 12px',
+                borderRadius: '10px',
+                border: '1px solid rgba(239, 68, 68, 0.22)',
+                backgroundColor: 'rgba(239, 68, 68, 0.06)',
+                color: '#DC2626',
+                fontSize: '12.5px',
+                fontWeight: '700',
+                cursor: 'pointer',
+                justifyContent: 'flex-start',
+                gap: '10px'
+              }}
+            >
+              <LogOut size={16} style={{ flexShrink: 0 }} />
+              <span>{lang === 'ar' ? 'تسجيل الخروج' : 'Sign Out'}</span>
+            </button>
+          </div>
+        )}
 
         {/* Desktop collapse toggle */}
         <div className="sidebar-item-wrapper desktop-only">
