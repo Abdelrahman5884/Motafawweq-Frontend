@@ -32,7 +32,12 @@ function prependUniqueItems(existing, incoming, maxItems = 25) {
 
 export const StudentNotificationsProvider = ({ children }) => {
   const { isAuthenticated, currentRole, currentUser } = useAuth();
-  const isStudent = Boolean(isAuthenticated && currentRole === 'student');
+  const isStudent = Boolean(
+    isAuthenticated &&
+    currentRole === 'student' &&
+    currentUser?.email_verified !== false &&
+    currentUser?.status !== 'pending'
+  );
   const studentSessionKey = isStudent ? String(currentUser?.id || currentUser?.email || 'student') : '';
 
   const [soundEnabled, setSoundEnabled] = useState(() => getSavedNotificationSoundEnabled());

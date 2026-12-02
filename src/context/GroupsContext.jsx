@@ -92,7 +92,12 @@ export const GroupsProvider = ({ children }) => {
   const isTeacherRole = currentUser?.role === 'teacher';
   const isCenterRole = currentUser?.role === 'center';
   const canUseTeacherSchedule = isTeacherRole && hasTeacherFeatureAccess(teacherPlanTier, 'schedule');
-  const activeUserId = isAuthenticated && hasToken && currentUser?.id ? String(currentUser.id) : '';
+  const isAccountVerifiedAndActive = Boolean(
+    currentUser?.email_verified !== false && currentUser?.status !== 'pending'
+  );
+  const activeUserId = isAuthenticated && hasToken && currentUser?.id && isAccountVerifiedAndActive
+    ? String(currentUser.id)
+    : '';
   const studySessionsStorageKey = activeUserId ? `motafawweq_student_study_sessions_${activeUserId}` : '';
 
   const [groups, setGroups] = useState([]);

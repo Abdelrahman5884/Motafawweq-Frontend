@@ -186,40 +186,23 @@ export const RegisterRoleFields = ({
             type="tel"
             value={parentPhone || ''}
             onChange={(e) => setParentPhone && setParentPhone(e.target.value)}
-            placeholder="012 3456 7890"
+            placeholder="01234567890"
             dir="ltr"
             style={{
               width: '100%',
               padding: '10px 12px',
               borderRadius: 'var(--radius-md)',
-              border: '1px solid var(--border-medium)',
+              border: fieldErrors.parent_phone ? '1px solid var(--error, #dc2626)' : '1px solid var(--border-medium)',
               backgroundColor: 'var(--bg-subtle)',
               color: 'var(--text-primary)',
               fontSize: '13px'
             }}
           />
-        </div>
-
-        {/* كود السنتر أو المدرس */}
-        <div style={{ gridColumn: '1 / -1' }}>
-          <label style={{ display: 'block', fontSize: '12px', fontWeight: '600', color: 'var(--text-secondary)', marginBottom: '5px' }}>
-            {t('centerCodeLabel')}
-          </label>
-          <input
-            type="text"
-            value={studentCode}
-            onChange={(e) => setStudentCode(e.target.value)}
-            placeholder={lang === 'ar' ? 'ROWAD-301' : 'ROWAD-301'}
-            style={{
-              width: '100%',
-              padding: '10px 12px',
-              borderRadius: 'var(--radius-md)',
-              border: '1px solid var(--border-medium)',
-              backgroundColor: 'var(--bg-subtle)',
-              color: 'var(--text-primary)',
-              fontSize: '13px'
-            }}
-          />
+          {fieldErrors.parent_phone && (
+            <span style={{ fontSize: '11.5px', color: 'var(--error, #dc2626)', marginTop: '4px', display: 'block' }}>
+              {fieldErrors.parent_phone}
+            </span>
+          )}
         </div>
       </div>
     );
@@ -288,7 +271,7 @@ export const RegisterRoleFields = ({
           required
           value={studentCode}
           onChange={(e) => setStudentCode(e.target.value.toUpperCase())}
-          placeholder="OMAR-2026"
+          placeholder="MTF-XXXXXX"
           dir="ltr"
           style={{
             width: '100%',
@@ -309,8 +292,8 @@ export const RegisterRoleFields = ({
         ) : (
           <span style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '4px', display: 'block' }}>
             {lang === 'ar'
-              ? 'يمكن للطالب العثور على الكود الخاص به داخل صفحة الإعدادات في حسابه (للتجربة استخدم: OMAR-2026).'
-              : 'Your child can find their unique Student Code in their Account Settings (Demo code: OMAR-2026).'}
+              ? 'يمكن للطالب العثور على الكود الخاص به داخل صفحة الإعدادات في حسابه.'
+              : 'Your child can find their unique Student Code in their Account Settings.'}
           </span>
         )}
       </div>

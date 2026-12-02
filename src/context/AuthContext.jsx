@@ -411,6 +411,7 @@ export const AuthProvider = ({ children }) => {
     const role = userData.role || 'student';
     const grade = userData.grade || '3rd Secondary (Thanawya Amma)';
     const track = userData.track || 'علمي علوم';
+    const cleanPhone = (val) => String(val || '').replace(/[\s\-().]+/g, '').trim();
 
     const payload = {
       name: String(userData.fullName || '').trim(),
@@ -420,8 +421,27 @@ export const AuthProvider = ({ children }) => {
       role,
     };
 
-    if (userData.phone && String(userData.phone).trim()) {
-      payload.phone = String(userData.phone).trim();
+    const normalizedPhone = cleanPhone(userData.phone);
+    if (normalizedPhone) {
+      payload.phone = normalizedPhone;
+    }
+
+    if (role === 'student') {
+      if (grade) payload.grade = String(grade).trim();
+      if (track) payload.track = String(track).trim();
+      const cleanGov = String(userData.governorate || '').trim();
+      if (cleanGov) payload.governorate = cleanGov;
+      const normalizedParentPhone = cleanPhone(userData.parentPhone);
+      if (normalizedParentPhone) payload.parent_phone = normalizedParentPhone;
+    }
+
+    if (role === 'teacher') {
+      const cleanSubject = String(userData.subject || '').trim();
+      const cleanCenterName = String(userData.centerName || '').trim();
+      const cleanGov = String(userData.governorate || '').trim();
+      if (cleanSubject) payload.subject = cleanSubject;
+      if (cleanCenterName) payload.center_name = cleanCenterName;
+      if (cleanGov) payload.governorate = cleanGov;
     }
 
     if (role === 'parent') {
@@ -442,10 +462,9 @@ export const AuthProvider = ({ children }) => {
       grade,
       track,
       governorate: userData.governorate || '',
-      parentPhone: userData.parentPhone || '',
+      parentPhone: cleanPhone(userData.parentPhone),
       subject: userData.subject || '',
       center: userData.centerName || userData.center || '',
-      studentCode: userData.studentCode || '',
     };
 
     const user = applyAuthenticatedSession(response.data.user, response.data.tokens, true, extraMetadata);
@@ -520,16 +539,12 @@ export const AuthProvider = ({ children }) => {
   };
 
   const completePasswordReset = async ({ email, code, newPassword, confirmPassword }) => {
-    try {
-      await authService.resetPassword({
-        email: email || otpTargetEmail,
-        code,
-        password: newPassword,
-        password_confirmation: confirmPassword ?? newPassword,
-      });
-    } catch (err) {
-      console.warn('Backend reset password error, falling back:', err?.message);
-    }
+    await authService.resetPassword({
+      email: String(email || otpTargetEmail).trim().toLowerCase(),
+      code: String(code || '').trim(),
+      password: newPassword,
+      password_confirmation: confirmPassword ?? newPassword,
+    });
     return true;
   };
 

@@ -35,7 +35,12 @@ function prependUniqueItems(existing, incoming, maxItems = 25) {
 
 export const TeacherNotificationsProvider = ({ children }) => {
   const { isAuthenticated, currentRole, currentUser } = useAuth();
-  const isTeacher = Boolean(isAuthenticated && currentRole === 'teacher');
+  const isTeacher = Boolean(
+    isAuthenticated &&
+    currentRole === 'teacher' &&
+    currentUser?.email_verified !== false &&
+    currentUser?.status !== 'pending'
+  );
   const teacherSessionKey = isTeacher ? String(currentUser?.id || currentUser?.email || 'teacher') : '';
 
   const [soundEnabled, setSoundEnabled] = useState(() =>

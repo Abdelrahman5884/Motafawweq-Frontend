@@ -35,7 +35,12 @@ function prependUniqueItems(existing, incoming, maxItems = 25) {
 
 export const CenterNotificationsProvider = ({ children }) => {
   const { isAuthenticated, currentRole, currentUser } = useAuth();
-  const isCenter = Boolean(isAuthenticated && currentRole === 'center');
+  const isCenter = Boolean(
+    isAuthenticated &&
+    currentRole === 'center' &&
+    currentUser?.email_verified !== false &&
+    currentUser?.status !== 'pending'
+  );
   const centerSessionKey = isCenter ? String(currentUser?.id || currentUser?.email || 'center') : '';
 
   const [soundEnabled, setSoundEnabled] = useState(() =>
