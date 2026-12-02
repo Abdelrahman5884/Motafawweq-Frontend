@@ -107,6 +107,7 @@ export const ExamSubmissionsTab = ({
 
   const pendingSubmissionsCount = submissions.filter((s) => s.status === 'submitted').length;
   const gradedSubmissionsCount = submissions.filter((s) => s.status === 'graded').length;
+  const submittedCount = submissions.filter((s) => s.status !== 'in_progress' && Boolean(s.submittedAt)).length;
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
@@ -119,7 +120,7 @@ export const ExamSubmissionsTab = ({
         {[
           {
             label: isAr ? 'إجمالي التسليمات' : 'Total Submitted',
-            value: submissions.length.toLocaleString(),
+            value: submittedCount.toLocaleString(),
             color: 'var(--text-primary)',
           },
           {
@@ -335,15 +336,22 @@ export const ExamSubmissionsTab = ({
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
           {filteredSubmissions.map((sub) => {
-            const isPending = sub.status === 'submitted';
-            const isGraded = sub.status === 'graded';
+            const isInProgress = sub.status === 'in_progress' || !sub.submittedAt;
+            const isPending = !isInProgress && sub.status === 'submitted';
+            const isGraded = !isInProgress && sub.status === 'graded';
 
             return (
               <div
                 key={sub.id}
                 style={{
                   backgroundColor: 'var(--bg-surface-elevated)',
-                  border: `1px solid ${isPending ? 'rgba(245, 158, 11, 0.45)' : 'var(--border-subtle)'}`,
+                  border: `1px solid ${
+                    isPending
+                      ? 'rgba(245, 158, 11, 0.45)'
+                      : isInProgress
+                        ? 'rgba(59, 130, 246, 0.35)'
+                        : 'var(--border-subtle)'
+                  }`,
                   borderRadius: 'var(--radius-lg)',
                   padding: '14px 18px',
                   boxShadow: 'var(--shadow-xs)',
@@ -381,30 +389,33 @@ export const ExamSubmissionsTab = ({
                       )}
                     </div>
                     <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginTop: '2px' }}>
-                      {isAr ? 'تاريخ التسليم: ' : 'Submitted: '}
-                      {formatExamDateTime(sub.submittedAt, isAr)}
+                      {isInProgress
+                        ? (isAr ? 'جاري الحل الآن — لم يُسلّم بعد' : 'In progress — not yet submitted')
+                        : `${isAr ? 'تاريخ التسليم: ' : 'Submitted: '}${formatExamDateTime(sub.submittedAt, isAr)}`}
                     </div>
                   </div>
                 </div>
 
                 {/* Score & Status Badges */}
                 <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
-                  <div style={{
-                    padding: '6px 12px',
-                    borderRadius: '8px',
-                    backgroundColor: 'var(--bg-subtle)',
-                    border: '1px solid var(--border-subtle)',
-                    textAlign: 'center',
-                  }}>
-                    <div style={{ fontSize: '14px', fontWeight: '900', color: 'var(--text-primary)', fontFamily: 'var(--font-heading)' }}>
-                      {sub.score} <span style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: '600' }}>/ {sub.fullMark}</span>
+                  {!isInProgress && (
+                    <div style={{
+                      padding: '6px 12px',
+                      borderRadius: '8px',
+                      backgroundColor: 'var(--bg-subtle)',
+                      border: '1px solid var(--border-subtle)',
+                      textAlign: 'center',
+                    }}>
+                      <div style={{ fontSize: '14px', fontWeight: '900', color: 'var(--text-primary)', fontFamily: 'var(--font-heading)' }}>
+                        {sub.score} <span style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: '600' }}>/ {sub.fullMark}</span>
+                      </div>
+                      <div style={{ fontSize: '10.5px', fontWeight: '700', color: isGraded ? (sub.isPassed ? 'var(--success)' : '#EF4444') : '#D97706' }}>
+                        {isPending
+                          ? (isAr ? 'درجة مبدئية' : 'Preliminary')
+                          : `${sub.percentage}% • ${sub.isPassed ? (isAr ? 'ناجح' : 'Passed') : (isAr ? 'راسب' : 'Failed')}`}
+                      </div>
                     </div>
-                    <div style={{ fontSize: '10.5px', fontWeight: '700', color: isGraded ? (sub.isPassed ? 'var(--success)' : '#EF4444') : '#D97706' }}>
-                      {isPending
-                        ? (isAr ? 'درجة مبدئية' : 'Preliminary')
-                        : `${sub.percentage}% • ${sub.isPassed ? (isAr ? 'ناجح' : 'Passed') : (isAr ? 'راسب' : 'Failed')}`}
-                    </div>
-                  </div>
+                  )}
 
                   <span style={{
                     display: 'inline-flex',
@@ -414,44 +425,56 @@ export const ExamSubmissionsTab = ({
                     fontWeight: '800',
                     padding: '5px 10px',
                     borderRadius: '7px',
-                    backgroundColor: isPending
-                      ? (isDark ? 'rgba(245, 158, 11, 0.16)' : '#FFFBEB')
-                      : (isDark ? 'rgba(16, 185, 129, 0.15)' : '#ECFDF5'),
-                    color: isPending ? '#D97706' : 'var(--success)',
-                    border: `1px solid ${isPending ? 'rgba(245, 158, 11, 0.35)' : 'rgba(16, 185, 129, 0.3)'}`,
+                    backgroundColor: isInProgress
+                      ? (isDark ? 'rgba(59, 130, 246, 0.16)' : '#EFF6FF')
+                      : isPending
+                        ? (isDark ? 'rgba(245, 158, 11, 0.16)' : '#FFFBEB')
+                        : (isDark ? 'rgba(16, 185, 129, 0.15)' : '#ECFDF5'),
+                    color: isInProgress ? '#2563EB' : isPending ? '#D97706' : 'var(--success)',
+                    border: `1px solid ${
+                      isInProgress
+                        ? 'rgba(59, 130, 246, 0.35)'
+                        : isPending
+                          ? 'rgba(245, 158, 11, 0.35)'
+                          : 'rgba(16, 185, 129, 0.3)'
+                    }`,
                   }}>
-                    {isPending ? <Clock size={12} /> : <CheckCircle2 size={12} />}
+                    {isInProgress || isPending ? <Clock size={12} /> : <CheckCircle2 size={12} />}
                     <span>
-                      {isPending
-                        ? (isAr ? 'بانتظار التصحيح والاعتماد' : 'Pending Review')
-                        : (isAr ? 'معتمد ومصحح' : 'Approved')}
+                      {isInProgress
+                        ? (isAr ? 'جاري الحل' : 'In Progress')
+                        : isPending
+                          ? (isAr ? 'بانتظار التصحيح والاعتماد' : 'Pending Review')
+                          : (isAr ? 'معتمد ومصحح' : 'Approved')}
                     </span>
                   </span>
 
-                  <button
-                    type="button"
-                    onClick={() => onOpenGradeModal(sub.id)}
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '6px',
-                      padding: '8px 14px',
-                      borderRadius: '8px',
-                      border: 'none',
-                      backgroundColor: isPending ? '#D97706' : 'var(--primary)',
-                      color: '#FFFFFF',
-                      fontSize: '12px',
-                      fontWeight: '800',
-                      cursor: 'pointer',
-                    }}
-                  >
-                    {isPending ? <FileCheck size={14} /> : <Award size={14} />}
-                    <span>
-                      {isPending
-                        ? (isAr ? 'مراجعة وتصحيح واعتماد' : 'Review & Approve')
-                        : (isAr ? 'عرض / تعديل الدرجة' : 'Review / Edit')}
-                    </span>
-                  </button>
+                  {!isInProgress && (
+                    <button
+                      type="button"
+                      onClick={() => onOpenGradeModal(sub.id)}
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '6px',
+                        padding: '8px 14px',
+                        borderRadius: '8px',
+                        border: 'none',
+                        backgroundColor: isPending ? '#D97706' : 'var(--primary)',
+                        color: '#FFFFFF',
+                        fontSize: '12px',
+                        fontWeight: '800',
+                        cursor: 'pointer',
+                      }}
+                    >
+                      {isPending ? <FileCheck size={14} /> : <Award size={14} />}
+                      <span>
+                        {isPending
+                          ? (isAr ? 'مراجعة وتصحيح واعتماد' : 'Review & Approve')
+                          : (isAr ? 'عرض / تعديل الدرجة' : 'Review / Edit')}
+                      </span>
+                    </button>
+                  )}
                 </div>
               </div>
             );

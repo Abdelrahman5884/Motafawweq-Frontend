@@ -231,7 +231,9 @@ export const GroupsProvider = ({ children }) => {
             phone: currentUser?.phone || '',
             barcode: g.studentBarcode || null,
             passcode: g.studentPasscode || null,
-            attendanceRate: Number(g.attendanceRate ?? 100),
+            attendanceRate: Number(g.totalSessions ?? 0) > 0 && g.attendanceRate !== null && g.attendanceRate !== undefined
+              ? Number(g.attendanceRate)
+              : null,
             attendedSessions: Number(g.attendedSessions ?? 0),
             totalSessions: Number(g.totalSessions ?? 0),
           };
@@ -293,7 +295,9 @@ export const GroupsProvider = ({ children }) => {
             ),
             studentBarcode: g.studentBarcode || null,
             studentPasscode: g.studentPasscode || null,
-            attendanceRate: Number(g.attendanceRate ?? 100),
+            attendanceRate: Number(g.totalSessions ?? 0) > 0 && g.attendanceRate !== null && g.attendanceRate !== undefined
+              ? Number(g.attendanceRate)
+              : null,
             attendedSessions: Number(g.attendedSessions ?? 0),
             totalSessions: Number(g.totalSessions ?? 0),
             enrolledAt: g.enrolledAt || null,
@@ -631,7 +635,8 @@ export const GroupsProvider = ({ children }) => {
 
       setGroups((prev) => [createdObj, ...prev]);
       setActiveGroupId(createdObj.id);
-      showToast('تم إنشاء المجموعة وإضافتها بنجاح!');
+      const isEnUi = typeof window !== 'undefined' && window.localStorage?.getItem('motafawweq_lang') === 'en';
+      showToast(isEnUi ? 'Study group created successfully!' : 'تم إنشاء المجموعة وإضافتها بنجاح!');
       return createdObj;
     } catch (err) {
       const firstErr = err?.errors ? Object.values(err.errors)[0]?.[0] : null;
@@ -708,7 +713,8 @@ export const GroupsProvider = ({ children }) => {
       const updatedObj = normalizeTeacherGroup(res?.data || {}, { ...existing, ...updatedData, scheduleSlots: slots });
 
       setGroups((prev) => prev.map((g) => (g.id === groupId ? updatedObj : g)));
-      showToast('تم حفظ تعديلات المجموعة بنجاح!');
+      const isEnUi = typeof window !== 'undefined' && window.localStorage?.getItem('motafawweq_lang') === 'en';
+      showToast(isEnUi ? 'Study group updated successfully!' : 'تم حفظ تعديلات المجموعة بنجاح!');
       return updatedObj;
     } catch (err) {
       const firstErr = err?.errors ? Object.values(err.errors)[0]?.[0] : null;

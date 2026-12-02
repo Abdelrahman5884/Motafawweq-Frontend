@@ -9,22 +9,23 @@ import {
   Copy,
   Check,
   Ban,
-  ChevronLeft,
-  ChevronRight,
   Plus,
 } from 'lucide-react';
+import { Pagination } from '../../../components/common';
 import { Avatar } from '../../../components/common/Avatar';
 import { formatCertScore, resolveLiveVerifyUrl } from './certificateHelpers';
 
 export const CertificatesTable = ({
   certificates,
   pagination,
+  pageSize = 10,
   sharingRowId,
   hasActiveFilters,
   onPreview,
   onShareImage,
   onRevoke,
   onPageChange,
+  onPageSizeChange,
   onResetFilters,
   onOpenIssue,
   lang,
@@ -164,83 +165,23 @@ export const CertificatesTable = ({
     );
   };
 
-  const renderPagination = () => {
-    const currentPage = Number(pagination?.current_page || 1);
-    const lastPage = Number(pagination?.last_page || 1);
-    if (lastPage <= 1) return null;
-
-    return (
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          padding: '14px 18px',
-          borderTop: '1px solid var(--border-subtle)',
-          backgroundColor: 'var(--bg-surface)',
-          borderRadius: isMobile ? '14px' : '0',
-          marginTop: isMobile ? '12px' : 0,
-          border: isMobile ? '1px solid var(--border-subtle)' : undefined,
-          flexWrap: 'wrap',
-          gap: '10px',
-        }}
-      >
-        <span style={{ fontSize: '12px', color: 'var(--text-secondary)', fontWeight: '700' }}>
-          {isAr
-            ? `صفحة ${currentPage} من ${lastPage} (${Number(pagination?.total || 0)} شهادة)`
-            : `Page ${currentPage} of ${lastPage} (${Number(pagination?.total || 0)} total)`}
-        </span>
-
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <button
-            type="button"
-            disabled={currentPage <= 1}
-            onClick={() => onPageChange(currentPage - 1)}
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '4px',
-              padding: '6px 12px',
-              borderRadius: '9px',
-              border: '1px solid var(--border-medium)',
-              backgroundColor: 'var(--bg-subtle)',
-              color: 'var(--text-primary)',
-              fontSize: '12px',
-              fontWeight: '700',
-              cursor: currentPage <= 1 ? 'not-allowed' : 'pointer',
-              opacity: currentPage <= 1 ? 0.5 : 1,
-            }}
-          >
-            {isRtl ? <ChevronRight size={14} /> : <ChevronLeft size={14} />}
-            <span>{isAr ? 'السابق' : 'Previous'}</span>
-          </button>
-
-          <button
-            type="button"
-            disabled={currentPage >= lastPage}
-            onClick={() => onPageChange(currentPage + 1)}
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '4px',
-              padding: '6px 12px',
-              borderRadius: '9px',
-              border: '1px solid var(--border-medium)',
-              backgroundColor: 'var(--bg-subtle)',
-              color: 'var(--text-primary)',
-              fontSize: '12px',
-              fontWeight: '700',
-              cursor: currentPage >= lastPage ? 'not-allowed' : 'pointer',
-              opacity: currentPage >= lastPage ? 0.5 : 1,
-            }}
-          >
-            <span>{isAr ? 'التالي' : 'Next'}</span>
-            {isRtl ? <ChevronLeft size={14} /> : <ChevronRight size={14} />}
-          </button>
-        </div>
-      </div>
-    );
-  };
+  const renderPagination = () => (
+    <Pagination
+      currentPage={Number(pagination?.current_page || 1)}
+      totalPages={Number(pagination?.last_page || 1)}
+      totalItems={Number(pagination?.total ?? certificates.length)}
+      pageSize={pageSize}
+      onPageChange={onPageChange}
+      onPageSizeChange={onPageSizeChange}
+      pageSizeOptions={[10, 20, 50]}
+      lang={lang}
+      style={
+        isMobile
+          ? { marginTop: '12px' }
+          : { borderRadius: 0, borderLeft: 'none', borderRight: 'none', borderBottom: 'none' }
+      }
+    />
+  );
 
   if (isMobile) {
     return (
@@ -308,10 +249,10 @@ export const CertificatesTable = ({
                       marginBottom: '4px',
                     }}
                   >
-                    {cert.honorsTitleAr}
+                    {isAr ? cert.honorsTitleAr : (cert.honorsTitleEn || cert.honorsTitleAr)}
                   </div>
                   <div style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>
-                    {cert.courseNameAr}
+                    {isAr ? cert.courseNameAr : (cert.courseNameEn || cert.courseNameAr)}
                   </div>
                 </div>
 
@@ -508,10 +449,10 @@ export const CertificatesTable = ({
                         marginBottom: '4px',
                       }}
                     >
-                      {cert.honorsTitleAr}
+                      {isAr ? cert.honorsTitleAr : (cert.honorsTitleEn || cert.honorsTitleAr)}
                     </div>
                     <div style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>
-                      {cert.courseNameAr}
+                      {isAr ? cert.courseNameAr : (cert.courseNameEn || cert.courseNameAr)}
                     </div>
                   </td>
 

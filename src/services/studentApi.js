@@ -97,6 +97,18 @@ export const studentApi = {
     updateNote: (noteUuid, data) =>
       apiPut(`/student/lessons/notes/${noteUuid}`, data),
     deleteNote: (noteUuid) => apiDelete(`/student/lessons/notes/${noteUuid}`),
+    uploadAttachment: (lessonUuid, { file, title = '', caption = '' }) => {
+      const formData = new FormData();
+      formData.append('file', file);
+      if (title.trim()) formData.append('title', title.trim());
+      if (caption.trim()) formData.append('caption', caption.trim());
+      return apiRequest(`/student/lessons/${lessonUuid}/attachments`, {
+        method: 'POST',
+        body: formData,
+      });
+    },
+    deleteAttachment: (lessonUuid, attachmentUuid) =>
+      apiDelete(`/student/lessons/${lessonUuid}/attachments/${attachmentUuid}`),
   },
 
   // Phase 5: Exams, Timed Attempts & Mistake Bank

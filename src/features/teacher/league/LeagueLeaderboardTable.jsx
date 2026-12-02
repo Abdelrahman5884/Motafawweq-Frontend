@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   Layers,
   UserPlus,
@@ -13,6 +13,7 @@ import {
   Flame,
 } from 'lucide-react';
 import { Avatar } from '../../../components/common/Avatar';
+import { Pagination } from '../../../components/common';
 import { LEAGUE_TIERS, TIER_MAP } from './leagueConstants';
 
 export const LeagueLeaderboardTable = ({
@@ -65,6 +66,22 @@ export const LeagueLeaderboardTable = ({
     }
     return list;
   }, [allParticipants, searchQuery, tierFilter]);
+
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+  const filterKey = `${league?.id || ''}|${searchQuery}|${tierFilter}`;
+  const [prevFilterKey, setPrevFilterKey] = useState(filterKey);
+  if (filterKey !== prevFilterKey) {
+    setPrevFilterKey(filterKey);
+    setCurrentPage(1);
+  }
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+  const safePage = Math.min(currentPage, totalPages);
+  const paginatedParticipants = useMemo(
+    () => filtered.slice((safePage - 1) * pageSize, safePage * pageSize),
+    [filtered, safePage, pageSize]
+  );
 
   const filterTabs = [
     { id: 'all', label: isAr ? 'الكل' : 'All' },
@@ -325,8 +342,9 @@ export const LeagueLeaderboardTable = ({
           </button>
         </div>
       ) : (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-          {filtered.map((st) => {
+        <>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+            {paginatedParticipants.map((st) => {
             const isTop3 = Number(st.rank) <= 3;
             const tierMeta = TIER_MAP[st.tier] || TIER_MAP.Bronze;
             const perfectExams = Number(st.perfectExams ?? 0);
@@ -561,7 +579,22 @@ export const LeagueLeaderboardTable = ({
               </div>
             );
           })}
-        </div>
+          </div>
+          <Pagination
+            currentPage={safePage}
+            totalPages={totalPages}
+            totalItems={filtered.length}
+            pageSize={pageSize}
+            onPageChange={setCurrentPage}
+            onPageSizeChange={(size) => {
+              setPageSize(size);
+              setCurrentPage(1);
+            }}
+            pageSizeOptions={[10, 20, 50]}
+            lang={lang}
+            style={{ marginTop: '14px' }}
+          />
+        </>
       )}
     </div>
   );

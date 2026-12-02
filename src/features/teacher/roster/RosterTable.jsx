@@ -5,14 +5,15 @@ import {
   Trash2,
   Users,
   AlertCircle,
-  ChevronLeft,
-  ChevronRight,
   Copy,
   Check,
   Loader2,
   UserPlus,
+  Eye,
+  EyeOff,
 } from 'lucide-react';
 import { Avatar } from '../../../components/common/Avatar';
+import { Pagination } from '../../../components/common';
 import { useGroups } from '../../../context/GroupsContext';
 import { AttendanceActionButtons } from './AttendanceActionButtons';
 
@@ -76,8 +77,14 @@ export const RosterTable = ({
   const [isDeleting, setIsDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState('');
   const [copiedCodeId, setCopiedCodeId] = useState(null);
+  const [revealedPins, setRevealedPins] = useState({});
   const [busyAttendanceMap, setBusyAttendanceMap] = useState({});
   const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+
+  const toggleRevealPin = (studentId) => {
+    setRevealedPins((prev) => ({ ...prev, [studentId]: !prev[studentId] }));
+  };
 
   const handleMarkAttendance = useCallback(
     async (studentId, targetStatus) => {
@@ -96,7 +103,6 @@ export const RosterTable = ({
     [groupId, attendanceDate, toggleStudentAttendance]
   );
 
-  const pageSize = 10;
   const totalPages = Math.max(1, Math.ceil(students.length / pageSize));
   const safePage = Math.min(currentPage, totalPages);
   const paginatedStudents = students.slice((safePage - 1) * pageSize, safePage * pageSize);
@@ -199,74 +205,22 @@ export const RosterTable = ({
     );
   }
 
-  const renderPagination = () => {
-    if (totalPages <= 1) return null;
-    return (
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          padding: '12px 18px',
-          borderTop: isMobile ? undefined : '1px solid var(--border-subtle)',
-          border: isMobile ? '1px solid var(--border-subtle)' : undefined,
-          borderRadius: isMobile ? '12px' : 0,
-          marginTop: isMobile ? '12px' : 0,
-          backgroundColor: 'var(--bg-subtle)',
-          fontSize: '12px',
-          color: 'var(--text-secondary)',
-          flexWrap: 'wrap',
-          gap: '8px',
-        }}
-      >
-        <div>
-          {isAr
-            ? `عرض ${(safePage - 1) * pageSize + 1} - ${Math.min(safePage * pageSize, students.length)} من أصل ${students.length} طالب`
-            : `Showing ${(safePage - 1) * pageSize + 1} - ${Math.min(safePage * pageSize, students.length)} of ${students.length}`}
-        </div>
-
-        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-          <button
-            type="button"
-            disabled={safePage === 1}
-            onClick={() => setCurrentPage(Math.max(1, safePage - 1))}
-            style={{
-              border: '1px solid var(--border-medium)',
-              borderRadius: '7px',
-              backgroundColor: 'var(--bg-surface)',
-              color: 'var(--text-primary)',
-              padding: '4px 8px',
-              cursor: safePage === 1 ? 'not-allowed' : 'pointer',
-              opacity: safePage === 1 ? 0.5 : 1,
-            }}
-          >
-            <ChevronRight size={14} style={{ transform: isRtl ? 'none' : 'rotate(180deg)' }} />
-          </button>
-
-          <span style={{ fontWeight: '800', padding: '0 6px' }}>
-            {safePage} / {totalPages}
-          </span>
-
-          <button
-            type="button"
-            disabled={safePage === totalPages}
-            onClick={() => setCurrentPage(Math.min(totalPages, safePage + 1))}
-            style={{
-              border: '1px solid var(--border-medium)',
-              borderRadius: '7px',
-              backgroundColor: 'var(--bg-surface)',
-              color: 'var(--text-primary)',
-              padding: '4px 8px',
-              cursor: safePage === totalPages ? 'not-allowed' : 'pointer',
-              opacity: safePage === totalPages ? 0.5 : 1,
-            }}
-          >
-            <ChevronLeft size={14} style={{ transform: isRtl ? 'none' : 'rotate(180deg)' }} />
-          </button>
-        </div>
-      </div>
-    );
-  };
+  const renderPagination = () => (
+    <Pagination
+      currentPage={safePage}
+      totalPages={totalPages}
+      totalItems={students.length}
+      pageSize={pageSize}
+      onPageChange={setCurrentPage}
+      onPageSizeChange={(size) => {
+        setPageSize(size);
+        setCurrentPage(1);
+      }}
+      pageSizeOptions={[10, 20, 50]}
+      lang={lang}
+      style={isMobile ? { marginTop: '12px' } : { borderRadius: 0, borderLeft: 'none', borderRight: 'none', borderBottom: 'none' }}
+    />
+  );
 
   return (
     <div>
@@ -314,25 +268,58 @@ export const RosterTable = ({
                           {streakDays} {isAr ? 'يوم' : 'd'}
                         </span>
                         {(s.studentPasscode || s.studentBarcode) && (
-                          <button
-                            type="button"
-                            onClick={() => handleCopyBarcode(s)}
-                            style={{
-                              display: 'inline-flex',
-                              alignItems: 'center',
-                              gap: '3px',
-                              border: 'none',
-                              background: 'transparent',
-                              padding: 0,
-                              color: isCopied ? '#10B981' : 'var(--text-secondary)',
-                              fontFamily: 'monospace',
-                              fontSize: '11px',
-                              cursor: 'pointer',
-                            }}
-                          >
-                            <span>• {s.studentPasscode ? `PIN: ${s.studentPasscode}` : s.studentBarcode}</span>
-                            {isCopied ? <Check size={11} /> : <Copy size={11} />}
-                          </button>
+                          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                            <button
+                              type="button"
+                              onClick={() => handleCopyBarcode(s)}
+                              style={{
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                gap: '3px',
+                                border: 'none',
+                                background: 'transparent',
+                                padding: 0,
+                                color: isCopied ? '#10B981' : 'var(--text-secondary)',
+                                fontFamily: 'monospace',
+                                fontSize: '11px',
+                                cursor: 'pointer',
+                              }}
+                            >
+                              <span>
+                                • {s.studentPasscode
+                                  ? `PIN: ${revealedPins[s.id] ? s.studentPasscode : '••••'}`
+                                  : s.studentBarcode}
+                              </span>
+                              {isCopied ? <Check size={11} /> : <Copy size={11} />}
+                            </button>
+                            {s.studentPasscode && (
+                              <button
+                                type="button"
+                                onClick={() => toggleRevealPin(s.id)}
+                                aria-label={
+                                  revealedPins[s.id]
+                                    ? (isAr ? 'إخفاء كود الحضور' : 'Hide PIN')
+                                    : (isAr ? 'إظهار كود الحضور' : 'Reveal PIN')
+                                }
+                                title={
+                                  revealedPins[s.id]
+                                    ? (isAr ? 'إخفاء كود الحضور' : 'Hide PIN')
+                                    : (isAr ? 'إظهار كود الحضور' : 'Reveal PIN')
+                                }
+                                style={{
+                                  border: 'none',
+                                  background: 'transparent',
+                                  padding: '1px',
+                                  color: 'var(--text-muted)',
+                                  cursor: 'pointer',
+                                  display: 'inline-flex',
+                                  alignItems: 'center',
+                                }}
+                              >
+                                {revealedPins[s.id] ? <EyeOff size={11} /> : <Eye size={11} />}
+                              </button>
+                            )}
+                          </span>
                         )}
                       </div>
                     </div>
@@ -519,8 +506,34 @@ export const RosterTable = ({
                           <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                             <div>
                               {s.studentPasscode && (
-                                <div style={{ fontSize: '12px', fontWeight: '800', color: 'var(--text-primary)', fontFamily: 'monospace' }}>
-                                  PIN: {s.studentPasscode}
+                                <div style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', fontSize: '12px', fontWeight: '800', color: 'var(--text-primary)', fontFamily: 'monospace' }}>
+                                  <span>PIN: {revealedPins[s.id] ? s.studentPasscode : '••••'}</span>
+                                  <button
+                                    type="button"
+                                    onClick={() => toggleRevealPin(s.id)}
+                                    aria-label={
+                                      revealedPins[s.id]
+                                        ? (isAr ? 'إخفاء كود الحضور' : 'Hide PIN')
+                                        : (isAr ? 'إظهار كود الحضور' : 'Reveal PIN')
+                                    }
+                                    title={
+                                      revealedPins[s.id]
+                                        ? (isAr ? 'إخفاء كود الحضور' : 'Hide PIN')
+                                        : (isAr ? 'إظهار كود الحضور' : 'Reveal PIN')
+                                    }
+                                    style={{
+                                      background: 'var(--bg-subtle)',
+                                      border: '1px solid var(--border-subtle)',
+                                      borderRadius: '5px',
+                                      padding: '2px 4px',
+                                      color: 'var(--text-muted)',
+                                      cursor: 'pointer',
+                                      display: 'inline-flex',
+                                      alignItems: 'center',
+                                    }}
+                                  >
+                                    {revealedPins[s.id] ? <EyeOff size={11} /> : <Eye size={11} />}
+                                  </button>
                                 </div>
                               )}
                               {s.studentBarcode && (

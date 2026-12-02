@@ -102,7 +102,7 @@ export const Sidebar = ({ mobileSidebarOpen, onClose, isCollapsed, onToggleColla
         : currentUser?.centerNameEn || currentUser?.center || 'Educational Center'
       : lang === 'ar'
       ? currentUser?.nameAr || currentUser?.name || ''
-      : currentUser?.name || '';
+      : currentUser?.nameEn || currentUser?.name || '';
 
   const sidebarProfileSubtitle =
     effectiveRole === 'center' && currentUser?.name && currentUser.name !== sidebarProfileName

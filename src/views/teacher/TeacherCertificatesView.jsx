@@ -53,6 +53,7 @@ export const TeacherCertificatesView = () => {
   const [filterCourse, setFilterCourse] = useState('all');
   const [filterStatus, setFilterStatus] = useState('all'); // 'all' | 'verified' | 'revoked'
   const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
 
   // Modals & row PNG share
   const [previewCert, setPreviewCert] = useState(null);
@@ -109,7 +110,7 @@ export const TeacherCertificatesView = () => {
     const seq = ++listReqSeqRef.current;
     let active = true;
 
-    const params = { page, per_page: 20 };
+    const params = { page, per_page: pageSize };
     if (debouncedSearch) params.search = debouncedSearch;
     if (filterCourse !== 'all') params.course_id = filterCourse;
     if (filterStatus !== 'all') params.status = filterStatus;
@@ -151,7 +152,7 @@ export const TeacherCertificatesView = () => {
     return () => {
       active = false;
     };
-  }, [debouncedSearch, filterCourse, filterStatus, page, reloadTick, isAr]);
+  }, [debouncedSearch, filterCourse, filterStatus, page, pageSize, reloadTick, isAr]);
 
   const triggerReload = () => {
     setIsLoading(true);
@@ -638,6 +639,7 @@ export const TeacherCertificatesView = () => {
         <CertificatesTable
           certificates={certificates}
           pagination={pagination}
+          pageSize={pageSize}
           sharingRowId={sharingRowId}
           hasActiveFilters={hasActiveFilters}
           onPreview={setPreviewCert}
@@ -646,6 +648,11 @@ export const TeacherCertificatesView = () => {
           onPageChange={(nextPage) => {
             setIsLoading(true);
             setPage(nextPage);
+          }}
+          onPageSizeChange={(nextSize) => {
+            setIsLoading(true);
+            setPageSize(nextSize);
+            setPage(1);
           }}
           onResetFilters={handleResetFilters}
           onOpenIssue={() => setShowIssueModal(true)}

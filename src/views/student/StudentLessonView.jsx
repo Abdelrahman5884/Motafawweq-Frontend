@@ -114,6 +114,10 @@ export const StudentLessonView = () => {
     setRevealedA,
     attachments,
     whiteboardImages,
+    isUploadingAttachment,
+    deletingAttachmentId,
+    handleUploadAttachment,
+    handleDeleteAttachment,
     dlId,
     dlToast,
     handleDL,
@@ -357,6 +361,10 @@ export const StudentLessonView = () => {
             whiteboardImages={whiteboardImages}
             handleAttachmentDownloadClick={handleAttachmentDownloadClick}
             dlId={dlId}
+            isUploading={isUploadingAttachment}
+            deletingId={deletingAttachmentId}
+            onUploadAttachment={handleUploadAttachment}
+            onDeleteAttachment={handleDeleteAttachment}
             lang={lang}
           />
         );

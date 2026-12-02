@@ -136,10 +136,12 @@ export const StudentGroupsView = ({ defaultTab }) => {
     [studentGroups]
   );
   const avgAttendanceRate = useMemo(() => {
-    const enrolled = studentGroups.filter((g) => g.isEnrolled);
-    if (enrolled.length === 0) return 100;
-    const sum = enrolled.reduce((acc, g) => acc + Number(g.attendanceRate ?? 100), 0);
-    return Math.round(sum / enrolled.length);
+    const enrolledWithSessions = studentGroups.filter(
+      (g) => g.isEnrolled && Number(g.totalSessions ?? 0) > 0 && g.attendanceRate !== null && g.attendanceRate !== undefined
+    );
+    if (enrolledWithSessions.length === 0) return null;
+    const sum = enrolledWithSessions.reduce((acc, g) => acc + Number(g.attendanceRate), 0);
+    return Math.round(sum / enrolledWithSessions.length);
   }, [studentGroups]);
 
   const filteredGroups = useMemo(() => {
@@ -544,7 +546,7 @@ export const StudentGroupsView = ({ defaultTab }) => {
               },
               {
                 label: isAr ? 'متوسط نسبة الحضور' : 'Attendance Rate',
-                value: `${avgAttendanceRate}%`,
+                value: avgAttendanceRate !== null ? `${avgAttendanceRate}%` : '—',
                 color: '#10B981',
                 bg: 'rgba(16, 185, 129, 0.12)',
                 icon: CheckCircle2
@@ -1165,20 +1167,37 @@ export const StudentGroupsView = ({ defaultTab }) => {
                         </span>
 
                         {g.isEnrolled && (
-                          <span style={{
-                            display: 'inline-flex',
-                            alignItems: 'center',
-                            gap: '4px',
-                            padding: '3px 9px',
-                            borderRadius: '6px',
-                            backgroundColor: 'rgba(16, 185, 129, 0.1)',
-                            color: '#10B981',
-                            fontSize: '11px',
-                            fontWeight: '800'
-                          }}>
-                            <CheckCircle2 size={11} />
-                            <span>{isAr ? `حضور ${g.attendanceRate ?? 100}%` : `${g.attendanceRate ?? 100}% Att.`}</span>
-                          </span>
+                          Number(g.totalSessions ?? 0) > 0 && g.attendanceRate !== null && g.attendanceRate !== undefined ? (
+                            <span style={{
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: '4px',
+                              padding: '3px 9px',
+                              borderRadius: '6px',
+                              backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                              color: '#10B981',
+                              fontSize: '11px',
+                              fontWeight: '800'
+                            }}>
+                              <CheckCircle2 size={11} />
+                              <span>{isAr ? `حضور ${g.attendanceRate}%` : `${g.attendanceRate}% Att.`}</span>
+                            </span>
+                          ) : (
+                            <span style={{
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: '4px',
+                              padding: '3px 9px',
+                              borderRadius: '6px',
+                              backgroundColor: 'var(--bg-subtle)',
+                              color: 'var(--text-muted)',
+                              fontSize: '11px',
+                              fontWeight: '700'
+                            }}>
+                              <Clock size={11} />
+                              <span>{isAr ? 'لا توجد حصص مسجلة بعد' : 'No sessions yet'}</span>
+                            </span>
+                          )
                         )}
                       </div>
 

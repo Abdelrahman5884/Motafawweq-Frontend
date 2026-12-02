@@ -52,6 +52,8 @@ export const useLesson = (lang) => {
   const [graphCanvas, setGraphCanvas] = useState({ width: 1120, height: 360 });
   const [liveAttachments, setLiveAttachments] = useState([]);
   const [liveWhiteboardImages, setLiveWhiteboardImages] = useState([]);
+  const [isUploadingAttachment, setIsUploadingAttachment] = useState(false);
+  const [deletingAttachmentId, setDeletingAttachmentId] = useState(null);
   const [liveRelatedExams, setLiveRelatedExams] = useState([]);
   const [liveQuestions, setLiveQuestions] = useState([]);
 
@@ -1159,6 +1161,78 @@ export const useLesson = (lang) => {
     [lang, triggerConfirm, showToast]
   );
 
+  const handleUploadAttachment = useCallback(
+    async ({ file, title = '', caption = '' }) => {
+      if (!activeLessonId || !file || isUploadingAttachment) {
+        return { success: false, error: lang === 'ar' ? 'يرجى اختيار ملف أولاً.' : 'Please select a file first.' };
+      }
+      setIsUploadingAttachment(true);
+      try {
+        const res = await studentApi.lessons.uploadAttachment(activeLessonId, { file, title, caption });
+        const data = res?.data;
+        if (data?.item) {
+          if (data.category === 'image') {
+            setLiveWhiteboardImages((prev) => [...prev, data.item]);
+          } else {
+            setLiveAttachments((prev) => [...prev, data.item]);
+          }
+        }
+        showToast(
+          lang === 'ar'
+            ? 'تم رفع الملف ومشاركته مع طلاب الحصة بنجاح!'
+            : 'File uploaded and shared with classmates!'
+        );
+        return { success: true, item: data?.item || null };
+      } catch (err) {
+        const firstErr = err?.errors ? Object.values(err.errors)[0]?.[0] : null;
+        const msg =
+          firstErr ||
+          err?.message ||
+          (lang === 'ar' ? 'تعذر رفع الملف، يرجى المحاولة مرة أخرى.' : 'Failed to upload file. Please try again.');
+        showToast(msg);
+        return { success: false, error: msg };
+      } finally {
+        setIsUploadingAttachment(false);
+      }
+    },
+    [activeLessonId, isUploadingAttachment, lang, showToast]
+  );
+
+  const handleDeleteAttachment = useCallback(
+    (attachment, category = 'pdf') => {
+      if (!activeLessonId || !attachment?.id || deletingAttachmentId) return;
+      triggerConfirm({
+        title: lang === 'ar' ? 'حذف الملف المرفق' : 'Delete Shared File',
+        message:
+          lang === 'ar'
+            ? `هل أنت متأكد من حذف «${attachment.titleAr}»؟ لن يعود ظاهراً لبقية الطلاب في هذه الحصة.`
+            : `Delete "${attachment.titleAr}"? It will be removed for all students in this lesson.`,
+        confirmText: lang === 'ar' ? 'نعم، احذف' : 'Delete',
+        confirmColor: 'red',
+        onConfirm: async () => {
+          setDeletingAttachmentId(attachment.id);
+          try {
+            await studentApi.lessons.deleteAttachment(activeLessonId, attachment.id);
+            if (category === 'image') {
+              setLiveWhiteboardImages((prev) => prev.filter((img) => img.id !== attachment.id));
+            } else {
+              setLiveAttachments((prev) => prev.filter((a) => a.id !== attachment.id));
+            }
+            showToast(lang === 'ar' ? 'تم حذف الملف بنجاح.' : 'File deleted.');
+          } catch (err) {
+            showToast(
+              err?.message ||
+                (lang === 'ar' ? 'تعذر حذف الملف.' : 'Failed to delete file.')
+            );
+          } finally {
+            setDeletingAttachmentId(null);
+          }
+        },
+      });
+    },
+    [activeLessonId, deletingAttachmentId, lang, triggerConfirm, showToast]
+  );
+
   const retryLoad = useCallback(() => {
     loadedCourseIdRef.current = '';
     setReloadNonce((n) => n + 1);
@@ -1252,6 +1326,10 @@ export const useLesson = (lang) => {
     setRevealedA,
     attachments: liveAttachments,
     whiteboardImages: liveWhiteboardImages,
+    isUploadingAttachment,
+    deletingAttachmentId,
+    handleUploadAttachment,
+    handleDeleteAttachment,
     dlId,
     dlToast,
     handleDL,

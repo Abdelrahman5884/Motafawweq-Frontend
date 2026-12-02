@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Check, X, Clock, Smartphone, UserPlus, Copy, Loader2, Send } from 'lucide-react';
 import { Avatar } from '../../../components/common/Avatar';
+import { Pagination } from '../../../components/common';
 import { useGroups } from '../../../context/GroupsContext';
 
 export const PendingStudentsTable = ({
@@ -16,6 +17,12 @@ export const PendingStudentsTable = ({
   const { acceptPendingStudent, rejectPendingStudent, showToast } = useGroups();
   const [busyMap, setBusyMap] = useState({});
   const [copiedLink, setCopiedLink] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+
+  const totalPages = Math.max(1, Math.ceil(pendingStudents.length / pageSize));
+  const safePage = Math.min(currentPage, totalPages);
+  const paginatedPending = pendingStudents.slice((safePage - 1) * pageSize, safePage * pageSize);
 
   const handleCopyJoinLink = () => {
     if (!joinCode) return;
@@ -179,7 +186,7 @@ export const PendingStudentsTable = ({
         </div>
       ) : isMobile ? (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-          {pendingStudents.map((st) => {
+          {paginatedPending.map((st) => {
             const busyAction = busyMap[st.id];
             const displayName = st.nameAr || st.name || 'طالب';
             const isTeacherInvite = st.joinMethod === 'teacher_invite';
@@ -368,7 +375,7 @@ export const PendingStudentsTable = ({
                 </tr>
               </thead>
               <tbody>
-                {pendingStudents.map((st) => {
+                {paginatedPending.map((st) => {
                   const busyAction = busyMap[st.id];
                   const displayName = st.nameAr || st.name || 'طالب';
                   const isTeacherInvite = st.joinMethod === 'teacher_invite';
@@ -531,6 +538,22 @@ export const PendingStudentsTable = ({
             </table>
           </div>
         </div>
+      )}
+
+      {pendingStudents.length > 0 && (
+        <Pagination
+          currentPage={safePage}
+          totalPages={totalPages}
+          totalItems={pendingStudents.length}
+          pageSize={pageSize}
+          onPageChange={setCurrentPage}
+          onPageSizeChange={(size) => {
+            setPageSize(size);
+            setCurrentPage(1);
+          }}
+          pageSizeOptions={[10, 20, 50]}
+          lang={lang}
+        />
       )}
     </div>
   );

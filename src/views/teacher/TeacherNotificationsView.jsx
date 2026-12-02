@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Bell,
@@ -8,10 +8,11 @@ import {
   RefreshCw,
   Check,
   ExternalLink,
-  Filter,
   Inbox,
   Volume2,
   VolumeX,
+  ChevronDown,
+  X,
 } from 'lucide-react';
 import { teacherApi } from '../../services/teacherApi';
 import { useLanguage } from '../../context/LanguageContext';
@@ -22,6 +23,8 @@ import {
   formatRelativeTime,
 } from '../../constants/teacherNotificationsMeta';
 import { SPage, SPageHeader, SCard, SButton, SSkeleton } from '../../components/student/ui';
+import { Pagination } from '../../components/common';
+import '../student/StudentNotificationsView.css';
 
 export const TeacherNotificationsView = () => {
   const navigate = useNavigate();
@@ -42,6 +45,9 @@ export const TeacherNotificationsView = () => {
 
   const [activeCategory, setActiveCategory] = useState('all');
   const [unreadOnly, setUnreadOnly] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [perPage, setPerPage] = useState(10);
+  const [dropdownOpen, setDropdownOpen] = useState(false);
   const [items, setItems] = useState([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [unreadByCategory, setUnreadByCategory] = useState({});
@@ -53,16 +59,17 @@ export const TeacherNotificationsView = () => {
   });
   const [reloadNonce, setReloadNonce] = useState(0);
   const [loading, setLoading] = useState(true);
-  const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState(null);
   const [busyAction, setBusyAction] = useState(false);
 
   const reqSeqRef = useRef(0);
+  const dropdownRef = useRef(null);
+  const feedTopRef = useRef(null);
 
   const applyListResponse = useCallback(
-    (data, { page = 1, append = false } = {}) => {
+    (data, { page = 1 } = {}) => {
       const nextItems = Array.isArray(data?.items) ? data.items : [];
-      setItems((prev) => (append ? [...prev, ...nextItems] : nextItems));
+      setItems(nextItems);
       const nextUnread = Number(data?.unreadCount ?? 0);
       const nextByCat = data?.unreadByCategory || {};
       setUnreadCount(nextUnread);
@@ -89,12 +96,12 @@ export const TeacherNotificationsView = () => {
       .list({
         category: activeCategory,
         unreadOnly,
-        page: 1,
-        perPage: 20,
+        page: currentPage,
+        perPage,
       })
       .then((res) => {
         if (cancelled || seq !== reqSeqRef.current) return;
-        applyListResponse(res?.data || {}, { page: 1, append: false });
+        applyListResponse(res?.data || {}, { page: currentPage });
       })
       .catch((err) => {
         if (cancelled || seq !== reqSeqRef.current) return;
@@ -109,21 +116,76 @@ export const TeacherNotificationsView = () => {
     return () => {
       cancelled = true;
     };
-  }, [activeCategory, unreadOnly, reloadNonce, liveRevision, applyListResponse]);
+  }, [activeCategory, unreadOnly, currentPage, perPage, reloadNonce, liveRevision, applyListResponse]);
+
+  // Close category dropdown on outside click or Escape
+  useEffect(() => {
+    if (!dropdownOpen) return undefined;
+
+    const onPointerDown = (e) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
+        setDropdownOpen(false);
+      }
+    };
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setDropdownOpen(false);
+      }
+    };
+
+    document.addEventListener('mousedown', onPointerDown);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', onPointerDown);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [dropdownOpen]);
+
+  const activeCatMeta = useMemo(
+    () =>
+      TEACHER_NOTIFICATION_CATEGORIES.find((c) => c.key === activeCategory) ||
+      TEACHER_NOTIFICATION_CATEGORIES[0],
+    [activeCategory]
+  );
+  const ActiveCatIcon = activeCatMeta.icon;
 
   const handleSelectCategory = useCallback((catKey) => {
+    setDropdownOpen(false);
     setActiveCategory((prev) => {
       if (prev === catKey) return prev;
       setLoading(true);
       setError(null);
+      setCurrentPage(1);
       return catKey;
     });
   }, []);
 
-  const handleToggleUnreadOnly = useCallback(() => {
+  const handleSetReadScope = useCallback((onlyUnread) => {
+    setUnreadOnly((prev) => {
+      if (prev === onlyUnread) return prev;
+      setLoading(true);
+      setError(null);
+      setCurrentPage(1);
+      return onlyUnread;
+    });
+  }, []);
+
+  const handleGoToPage = useCallback(
+    (nextPage) => {
+      if (nextPage === currentPage || nextPage < 1 || nextPage > pagination.lastPage) return;
+      setLoading(true);
+      setError(null);
+      setCurrentPage(nextPage);
+      feedTopRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    },
+    [currentPage, pagination.lastPage]
+  );
+
+  const handlePageSizeChange = useCallback((nextSize) => {
     setLoading(true);
     setError(null);
-    setUnreadOnly((prev) => !prev);
+    setPerPage(nextSize);
+    setCurrentPage(1);
   }, []);
 
   const handleReload = useCallback(() => {
@@ -131,31 +193,6 @@ export const TeacherNotificationsView = () => {
     setError(null);
     setReloadNonce((n) => n + 1);
   }, []);
-
-  const handleLoadMore = useCallback(async () => {
-    if (loadingMore || !pagination.hasMore) return;
-    const nextPage = pagination.currentPage + 1;
-    const seq = ++reqSeqRef.current;
-    setLoadingMore(true);
-
-    try {
-      const res = await teacherApi.notifications.list({
-        category: activeCategory,
-        unreadOnly,
-        page: nextPage,
-        perPage: 20,
-      });
-      if (seq !== reqSeqRef.current) return;
-      applyListResponse(res?.data || {}, { page: nextPage, append: true });
-    } catch (err) {
-      if (seq !== reqSeqRef.current) return;
-      setError(err?.message || 'FETCH_ERROR');
-    } finally {
-      if (seq === reqSeqRef.current) {
-        setLoadingMore(false);
-      }
-    }
-  }, [activeCategory, unreadOnly, pagination, loadingMore, applyListResponse]);
 
   const handleOpenItem = (item) => {
     if (!item.isRead) {
@@ -226,6 +263,7 @@ export const TeacherNotificationsView = () => {
     setBusyAction(true);
     try {
       await contextClearRead();
+      setCurrentPage(1);
       handleReload();
     } finally {
       setBusyAction(false);
@@ -237,10 +275,9 @@ export const TeacherNotificationsView = () => {
   return (
     <SPage maxWidth={1060}>
       <div
+        ref={feedTopRef}
+        className="sn-shell"
         style={{
-          display: 'flex',
-          flexDirection: 'column',
-          gap: '18px',
           direction: isRtl ? 'rtl' : 'ltr',
           fontFamily: isRtl
             ? 'var(--font-arabic), "Cairo", system-ui, sans-serif'
@@ -309,18 +346,6 @@ export const TeacherNotificationsView = () => {
                 </SButton>
               )}
 
-              {hasReadItems && (
-                <SButton
-                  variant="ghost"
-                  size="sm"
-                  icon={<Trash2 size={15} />}
-                  onClick={handleClearRead}
-                  disabled={busyAction}
-                >
-                  {isAr ? 'مسح المقروءة' : 'Clear Read'}
-                </SButton>
-              )}
-
               <SButton
                 variant="ghost"
                 size="sm"
@@ -333,128 +358,163 @@ export const TeacherNotificationsView = () => {
           }
         />
 
-        {/* Category Filter Strip + Unread Toggle */}
-        <SCard padding={14}>
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              gap: '12px',
-              flexWrap: 'wrap',
-            }}
-          >
-            <div
+        {/* Sleek Single-Line Command Dock with Roll-Down Category Picker */}
+        <div className="sn-toolbar">
+          <div className="sn-segmented" role="tablist" aria-label={isAr ? 'حالة القراءة' : 'Read state'}>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={!unreadOnly}
+              className={`sn-seg-btn ${!unreadOnly ? 'active' : ''}`}
+              onClick={() => handleSetReadScope(false)}
+            >
+              <span>{isAr ? 'الكل' : 'All'}</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={unreadOnly}
+              className={`sn-seg-btn ${unreadOnly ? 'active' : ''}`}
+              onClick={() => handleSetReadScope(true)}
+            >
+              <span>{isAr ? 'غير المقروء' : 'Unread'}</span>
+              {unreadCount > 0 && (
+                <span className="sn-seg-count">{unreadCount > 99 ? '99+' : unreadCount}</span>
+              )}
+            </button>
+          </div>
+
+          <div className="sn-toolbar-end">
+            {activeCategory !== 'all' && (
+              <button
+                type="button"
+                className="sn-reset-chip"
+                onClick={() => handleSelectCategory('all')}
+              >
+                <X size={13} />
+                <span>{isAr ? 'عرض الكل' : 'Show all'}</span>
+              </button>
+            )}
+
+            {/* Custom Roll-Down Category Selector */}
+            <div className="sn-dropdown-wrap" ref={dropdownRef}>
+              <button
+                type="button"
+                aria-haspopup="listbox"
+                aria-expanded={dropdownOpen}
+                className={`sn-dropdown-trigger ${dropdownOpen ? 'open' : ''} ${
+                  activeCategory !== 'all' ? 'filtered' : ''
+                }`}
+                onClick={() => setDropdownOpen((o) => !o)}
+              >
+                <span
+                  className="sn-dropdown-dot"
+                  style={{ backgroundColor: activeCatMeta.softBg, color: activeCatMeta.color }}
+                >
+                  <ActiveCatIcon size={14} />
+                </span>
+                <span>
+                  {activeCategory === 'all'
+                    ? isAr
+                      ? 'القسم: الكل'
+                      : 'Section: All'
+                    : isAr
+                      ? activeCatMeta.labelAr
+                      : activeCatMeta.labelEn}
+                </span>
+                <ChevronDown size={15} className="sn-dropdown-chevron" />
+              </button>
+
+              {dropdownOpen && (
+                <div
+                  className="sn-dropdown-menu"
+                  role="listbox"
+                  aria-label={isAr ? 'اختر قسم الإشعارات' : 'Select notification section'}
+                >
+                  {TEACHER_NOTIFICATION_CATEGORIES.map((cat) => {
+                    const CatIcon = cat.icon;
+                    const isSelected = activeCategory === cat.key;
+                    const catUnread =
+                      cat.key === 'all' ? unreadCount : Number(unreadByCategory[cat.key] || 0);
+                    const descText =
+                      cat.key === 'all'
+                        ? isAr
+                          ? 'جميع إشعارات المعلم في كل الأقسام'
+                          : 'All teacher notifications across every section'
+                        : isAr
+                          ? cat.descAr
+                          : cat.descEn;
+
+                    return (
+                      <button
+                        key={cat.key}
+                        type="button"
+                        role="option"
+                        aria-selected={isSelected}
+                        className={`sn-dropdown-item ${isSelected ? 'selected' : ''}`}
+                        onClick={() => handleSelectCategory(cat.key)}
+                      >
+                        <span
+                          className="sn-dropdown-item-icon"
+                          style={{ backgroundColor: cat.softBg, color: cat.color }}
+                        >
+                          <CatIcon size={15} />
+                        </span>
+                        <span className="sn-dropdown-item-copy">
+                          <span className="sn-dropdown-item-label">
+                            {isAr ? cat.labelAr : cat.labelEn}
+                          </span>
+                          {descText && <span className="sn-dropdown-item-desc">{descText}</span>}
+                        </span>
+                        {catUnread > 0 && (
+                          <span className="sn-dropdown-badge">
+                            {catUnread > 99 ? '99+' : catUnread}
+                          </span>
+                        )}
+                        {isSelected && <Check size={15} color="var(--primary)" />}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+
+            {hasReadItems && (
+              <button
+                type="button"
+                className="sn-clear-btn"
+                onClick={handleClearRead}
+                disabled={busyAction}
+                title={isAr ? 'حذف الإشعارات المقروءة' : 'Clear read notifications'}
+              >
+                <Trash2 size={14} />
+                <span>{isAr ? 'مسح المقروء' : 'Clear Read'}</span>
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={handleReload}
+              title={isAr ? 'تحديث' : 'Refresh'}
+              aria-label={isAr ? 'تحديث' : 'Refresh'}
               style={{
-                display: 'flex',
+                width: '36px',
+                height: '36px',
+                borderRadius: '11px',
+                border: '1px solid var(--border-subtle)',
+                backgroundColor: 'var(--bg-subtle)',
+                color: 'var(--text-secondary)',
+                display: 'inline-flex',
                 alignItems: 'center',
-                gap: '6px',
-                flexWrap: 'wrap',
+                justifyContent: 'center',
+                cursor: 'pointer',
+                flexShrink: 0,
               }}
             >
-              {TEACHER_NOTIFICATION_CATEGORIES.map((cat) => {
-                const CatIcon = cat.icon;
-                const active = activeCategory === cat.key;
-                const catUnread =
-                  cat.key === 'all' ? unreadCount : Number(unreadByCategory[cat.key] || 0);
-
-                return (
-                  <button
-                    key={cat.key}
-                    type="button"
-                    onClick={() => handleSelectCategory(cat.key)}
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '6px',
-                      padding: '7px 12px',
-                      borderRadius: '10px',
-                      border: active
-                        ? `1.5px solid ${cat.color}`
-                        : '1px solid var(--border-subtle)',
-                      backgroundColor: active ? cat.softBg : 'var(--bg-subtle)',
-                      color: active ? cat.color : 'var(--text-secondary)',
-                      fontSize: '12.5px',
-                      fontWeight: active ? '800' : '600',
-                      cursor: 'pointer',
-                      fontFamily: 'inherit',
-                      transition: 'all 0.14s ease',
-                    }}
-                  >
-                    <CatIcon size={14} />
-                    <span>{isAr ? cat.labelAr : cat.labelEn}</span>
-                    {catUnread > 0 && (
-                      <span
-                        style={{
-                          minWidth: '18px',
-                          height: '18px',
-                          padding: '0 5px',
-                          borderRadius: '999px',
-                          backgroundColor: active ? cat.color : 'var(--border-medium)',
-                          color: active ? '#FFFFFF' : 'var(--text-primary)',
-                          fontSize: '10.5px',
-                          fontWeight: '800',
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                        }}
-                      >
-                        {catUnread > 99 ? '99+' : catUnread}
-                      </span>
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <button
-                type="button"
-                onClick={handleToggleUnreadOnly}
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '6px',
-                  padding: '7px 12px',
-                  borderRadius: '10px',
-                  border: unreadOnly
-                    ? '1.5px solid var(--primary)'
-                    : '1px solid var(--border-subtle)',
-                  backgroundColor: unreadOnly ? 'var(--primary-surface)' : 'transparent',
-                  color: unreadOnly ? 'var(--primary)' : 'var(--text-secondary)',
-                  fontSize: '12.5px',
-                  fontWeight: '700',
-                  cursor: 'pointer',
-                  fontFamily: 'inherit',
-                }}
-              >
-                <Filter size={13} />
-                <span>{isAr ? 'غير المقروءة فقط' : 'Unread only'}</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={handleReload}
-                title={isAr ? 'تحديث' : 'Refresh'}
-                aria-label={isAr ? 'تحديث' : 'Refresh'}
-                style={{
-                  width: '34px',
-                  height: '34px',
-                  borderRadius: '9px',
-                  border: '1px solid var(--border-subtle)',
-                  backgroundColor: 'var(--bg-subtle)',
-                  color: 'var(--text-secondary)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  cursor: 'pointer',
-                }}
-              >
-                <RefreshCw size={15} />
-              </button>
-            </div>
+              <RefreshCw size={15} />
+            </button>
           </div>
-        </SCard>
+        </div>
 
         {/* Notifications List */}
         {loading ? (
@@ -723,24 +783,17 @@ export const TeacherNotificationsView = () => {
               );
             })}
 
-            {pagination.hasMore && (
-              <div style={{ display: 'flex', justifyContent: 'center', paddingTop: '8px' }}>
-                <SButton
-                  variant="ghost"
-                  size="sm"
-                  onClick={handleLoadMore}
-                  disabled={loadingMore}
-                >
-                  {loadingMore
-                    ? isAr
-                      ? 'جاري التحميل...'
-                      : 'Loading...'
-                    : isAr
-                    ? 'عرض المزيد من الإشعارات'
-                    : 'Load more notifications'}
-                </SButton>
-              </div>
-            )}
+            <Pagination
+              currentPage={currentPage}
+              totalPages={Math.max(1, Number(pagination.lastPage || 1))}
+              totalItems={Number(pagination.total ?? items.length)}
+              pageSize={perPage}
+              onPageChange={handleGoToPage}
+              onPageSizeChange={handlePageSizeChange}
+              pageSizeOptions={[10, 20, 30, 50]}
+              lang={lang}
+              style={{ marginTop: '6px' }}
+            />
           </div>
         )}
       </div>

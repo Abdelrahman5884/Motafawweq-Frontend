@@ -14,7 +14,13 @@ import {
   Phone
 } from 'lucide-react';
 
-export const TransactionsHistoryList = ({ transactions = [], lang = 'ar', isRtl = true }) => {
+export const TransactionsHistoryList = ({
+  transactions = [],
+  lang = 'ar',
+  isRtl = true,
+  onConfirmPayment,
+  onRejectPayment,
+}) => {
   const isAr = lang === 'ar';
   const [searchTerm, setSearchTerm] = useState('');
   const [methodFilter, setMethodFilter] = useState('all'); // 'all' | 'instapay' | 'vodafone' | 'cib'
@@ -259,17 +265,17 @@ export const TransactionsHistoryList = ({ transactions = [], lang = 'ar', isRtl 
                 </div>
               </div>
 
-              {/* Right Side: Amount & Confirmed Badge */}
+              {/* Right Side: Amount & Status Badge */}
               <div style={{ textAlign: isRtl ? 'left' : 'right', flexShrink: 0 }}>
                 <div
                   style={{
                     fontSize: '18px',
                     fontWeight: '900',
-                    color: 'var(--success)',
+                    color: tx.status === 'rejected' ? '#DC2626' : tx.status === 'pending' ? '#D97706' : 'var(--success)',
                     fontFamily: 'var(--font-heading)'
                   }}
                 >
-                  +{tx.amountEgp.toLocaleString()} <span style={{ fontSize: '13px' }}>{isAr ? 'ج.م' : 'EGP'}</span>
+                  +{Number(tx.amountEgp || 0).toLocaleString()} <span style={{ fontSize: '13px' }}>{isAr ? 'ج.م' : 'EGP'}</span>
                 </div>
 
                 <div
@@ -281,14 +287,69 @@ export const TransactionsHistoryList = ({ transactions = [], lang = 'ar', isRtl 
                     fontWeight: '800',
                     padding: '2px 8px',
                     borderRadius: '6px',
-                    backgroundColor: 'var(--success-light)',
-                    color: 'var(--success)',
+                    backgroundColor:
+                      tx.status === 'rejected'
+                        ? 'rgba(239, 68, 68, 0.1)'
+                        : tx.status === 'pending'
+                          ? 'rgba(245, 158, 11, 0.14)'
+                          : 'var(--success-light)',
+                    color:
+                      tx.status === 'rejected'
+                        ? '#DC2626'
+                        : tx.status === 'pending'
+                          ? '#D97706'
+                          : 'var(--success)',
                     marginTop: '4px'
                   }}
                 >
                   <CheckCircle2 size={12} />
-                  <span>{isAr ? (tx.statusAr || 'مستلم ومؤكد مباشرة') : (tx.statusEn || 'Received Direct')}</span>
+                  <span>
+                    {isAr
+                      ? (tx.statusAr || tx.statusLabelAr || 'مستلم ومؤكد مباشرة')
+                      : (tx.statusEn || (tx.status === 'pending' ? 'Pending Confirmation' : tx.status === 'rejected' ? 'Rejected' : 'Received Direct'))}
+                  </span>
                 </div>
+
+                {tx.status === 'pending' && (onConfirmPayment || onRejectPayment) && (
+                  <div style={{ display: 'flex', justifyContent: isRtl ? 'flex-start' : 'flex-end', gap: '6px', marginTop: '8px' }}>
+                    {onConfirmPayment && (
+                      <button
+                        type="button"
+                        onClick={() => onConfirmPayment(tx.uuid || tx.id)}
+                        style={{
+                          padding: '5px 10px',
+                          borderRadius: '7px',
+                          border: 'none',
+                          backgroundColor: '#059669',
+                          color: '#FFFFFF',
+                          fontSize: '11.5px',
+                          fontWeight: '800',
+                          cursor: 'pointer',
+                        }}
+                      >
+                        {isAr ? 'تأكيد' : 'Confirm'}
+                      </button>
+                    )}
+                    {onRejectPayment && (
+                      <button
+                        type="button"
+                        onClick={() => onRejectPayment(tx.uuid || tx.id)}
+                        style={{
+                          padding: '5px 10px',
+                          borderRadius: '7px',
+                          border: '1px solid rgba(239, 68, 68, 0.35)',
+                          backgroundColor: 'rgba(239, 68, 68, 0.08)',
+                          color: '#DC2626',
+                          fontSize: '11.5px',
+                          fontWeight: '800',
+                          cursor: 'pointer',
+                        }}
+                      >
+                        {isAr ? 'رفض' : 'Reject'}
+                      </button>
+                    )}
+                  </div>
+                )}
               </div>
             </div>
           ))

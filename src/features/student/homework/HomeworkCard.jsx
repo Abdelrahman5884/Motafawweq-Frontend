@@ -114,7 +114,7 @@ export const HomeworkCard = ({ hw, handleOpenHw, lang = 'ar' }) => {
               </span>
             )}
 
-            {isPending && (
+            {isPending && !hw.isOverdue && (
               <span
                 style={{
                   fontSize: '11px',

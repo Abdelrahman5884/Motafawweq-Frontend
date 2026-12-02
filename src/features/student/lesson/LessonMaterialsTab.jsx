@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import {
   FileText,
   Download,
@@ -9,6 +9,11 @@ import {
   Layers,
   ChevronRight,
   ChevronLeft,
+  Upload,
+  Trash2,
+  Loader2,
+  Users,
+  AlertCircle,
 } from 'lucide-react';
 
 export const LessonMaterialsTab = ({
@@ -16,12 +21,64 @@ export const LessonMaterialsTab = ({
   whiteboardImages = [],
   handleAttachmentDownloadClick,
   dlId,
+  isUploading = false,
+  deletingId = null,
+  onUploadAttachment,
+  onDeleteAttachment,
   lang = 'ar',
 }) => {
   const isAr = lang === 'ar';
   const [activeFilter, setActiveFilter] = useState('all'); // 'all' | 'pdf' | 'images'
   const [lightboxIdx, setLightboxIdx] = useState(-1);
   const [previewPdf, setPreviewPdf] = useState(null);
+
+  // Student shared file/image upload panel state
+  const [showUploadBox, setShowUploadBox] = useState(false);
+  const [selectedFile, setSelectedFile] = useState(null);
+  const [uploadTitle, setUploadTitle] = useState('');
+  const [uploadCaption, setUploadCaption] = useState('');
+  const [uploadError, setUploadError] = useState('');
+  const fileInputRef = useRef(null);
+
+  const handleFilePick = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadError('');
+    const maxBytes = 20 * 1024 * 1024;
+    if (file.size > maxBytes) {
+      setUploadError(
+        isAr
+          ? 'حجم الملف يتجاوز الحد الأقصى المسموح به (20 ميجابايت).'
+          : 'File size exceeds the 20 MB maximum limit.'
+      );
+      return;
+    }
+    setSelectedFile(file);
+    if (!uploadTitle.trim()) {
+      const baseName = file.name.replace(/\.[^.]+$/, '');
+      setUploadTitle(baseName);
+    }
+  };
+
+  const handleUploadSubmit = async (e) => {
+    e.preventDefault();
+    if (!selectedFile || !onUploadAttachment || isUploading) return;
+    setUploadError('');
+    const res = await onUploadAttachment({
+      file: selectedFile,
+      title: uploadTitle,
+      caption: uploadCaption,
+    });
+    if (res?.success) {
+      setSelectedFile(null);
+      setUploadTitle('');
+      setUploadCaption('');
+      setShowUploadBox(false);
+      if (fileInputRef.current) fileInputRef.current.value = '';
+    } else if (res?.error) {
+      setUploadError(res.error);
+    }
+  };
 
   const lightboxImage =
     lightboxIdx >= 0 && lightboxIdx < whiteboardImages.length
@@ -75,15 +132,50 @@ export const LessonMaterialsTab = ({
           </span>
         </div>
 
-        <div
-          style={{
-            display: 'flex',
-            backgroundColor: 'var(--bg-subtle)',
-            borderRadius: '10px',
-            padding: '3px',
-            gap: '3px',
-          }}
-        >
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+          {onUploadAttachment && (
+            <button
+              type="button"
+              onClick={() => {
+                setUploadError('');
+                setShowUploadBox((v) => !v);
+              }}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '6px',
+                padding: '6px 13px',
+                borderRadius: '9px',
+                border: showUploadBox ? '1px solid var(--border-subtle)' : 'none',
+                backgroundColor: showUploadBox ? 'var(--bg-subtle)' : 'var(--primary)',
+                color: showUploadBox ? 'var(--text-primary)' : '#FFFFFF',
+                fontSize: '12px',
+                fontWeight: '800',
+                cursor: 'pointer',
+              }}
+            >
+              {showUploadBox ? <X size={14} /> : <Upload size={14} />}
+              <span>
+                {showUploadBox
+                  ? isAr
+                    ? 'إغلاق الرفع'
+                    : 'Close'
+                  : isAr
+                    ? 'رفع ملف أو صورة'
+                    : 'Upload File / Image'}
+              </span>
+            </button>
+          )}
+
+          <div
+            style={{
+              display: 'flex',
+              backgroundColor: 'var(--bg-subtle)',
+              borderRadius: '10px',
+              padding: '3px',
+              gap: '3px',
+            }}
+          >
           {[
             { id: 'all', labelAr: 'الكل', labelEn: 'All', count: attachments.length + whiteboardImages.length },
             { id: 'pdf', labelAr: 'ملازم PDF', labelEn: 'PDFs', count: attachments.length },
@@ -122,8 +214,159 @@ export const LessonMaterialsTab = ({
               </span>
             </button>
           ))}
+          </div>
         </div>
       </div>
+
+      {/* Student Shared File / Image Upload Panel */}
+      {showUploadBox && onUploadAttachment && (
+        <form
+          onSubmit={handleUploadSubmit}
+          style={{
+            backgroundColor: 'var(--bg-subtle)',
+            border: '1.5px solid rgba(21, 136, 199, 0.3)',
+            borderRadius: '14px',
+            padding: '16px',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '12px',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '7px', fontSize: '13px', fontWeight: '800', color: 'var(--text-primary)' }}>
+              <Upload size={15} color="var(--primary)" />
+              <span>{isAr ? 'مشاركة ملف PDF أو صورة مع طلاب الحصة' : 'Share a PDF or Image with Classmates'}</span>
+            </div>
+            <span style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '4px',
+              fontSize: '11px',
+              fontWeight: '700',
+              color: 'var(--primary)',
+              backgroundColor: 'var(--primary-surface)',
+              padding: '3px 8px',
+              borderRadius: '6px',
+            }}>
+              <Users size={11} />
+              <span>{isAr ? 'يظهر لجميع طلاب الحصة' : 'Visible to all enrolled students'}</span>
+            </span>
+          </div>
+
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept=".pdf,application/pdf,image/jpeg,image/png,image/webp"
+            onChange={handleFilePick}
+            style={{
+              width: '100%',
+              padding: '10px 12px',
+              borderRadius: '10px',
+              border: '1px dashed var(--border-medium, var(--border-subtle))',
+              backgroundColor: 'var(--bg-surface)',
+              color: 'var(--text-primary)',
+              fontSize: '12.5px',
+              cursor: 'pointer',
+              boxSizing: 'border-box',
+            }}
+          />
+
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))', gap: '10px' }}>
+            <input
+              type="text"
+              maxLength={200}
+              value={uploadTitle}
+              onChange={(e) => setUploadTitle(e.target.value)}
+              placeholder={isAr ? 'عنوان الملف أو الصورة (اختياري)' : 'File or image title (optional)'}
+              style={{
+                width: '100%',
+                padding: '9px 12px',
+                borderRadius: '9px',
+                border: '1px solid var(--border-subtle)',
+                backgroundColor: 'var(--bg-surface)',
+                color: 'var(--text-primary)',
+                fontSize: '12.5px',
+                fontFamily: 'inherit',
+                outline: 'none',
+                boxSizing: 'border-box',
+              }}
+            />
+            <input
+              type="text"
+              maxLength={500}
+              value={uploadCaption}
+              onChange={(e) => setUploadCaption(e.target.value)}
+              placeholder={isAr ? 'وصف مختصر أو ملاحظة لزملائك (اختياري)' : 'Short note for classmates (optional)'}
+              style={{
+                width: '100%',
+                padding: '9px 12px',
+                borderRadius: '9px',
+                border: '1px solid var(--border-subtle)',
+                backgroundColor: 'var(--bg-surface)',
+                color: 'var(--text-primary)',
+                fontSize: '12.5px',
+                fontFamily: 'inherit',
+                outline: 'none',
+                boxSizing: 'border-box',
+              }}
+            />
+          </div>
+
+          {uploadError && (
+            <div
+              role="alert"
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '6px',
+                padding: '8px 10px',
+                borderRadius: '8px',
+                backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                color: '#DC2626',
+                fontSize: '12px',
+                fontWeight: '700',
+              }}
+            >
+              <AlertCircle size={14} style={{ flexShrink: 0 }} />
+              <span>{uploadError}</span>
+            </div>
+          )}
+
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '10px' }}>
+            <span style={{ fontSize: '11.5px', color: 'var(--text-muted)' }}>
+              {isAr ? 'الصيغ المدعومة: PDF, JPG, PNG, WEBP — الحد الأقصى 20 ميجابايت' : 'Supported: PDF, JPG, PNG, WEBP — Max 20 MB'}
+            </span>
+            <button
+              type="submit"
+              disabled={!selectedFile || isUploading}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '6px',
+                padding: '8px 18px',
+                borderRadius: '9px',
+                border: 'none',
+                backgroundColor: !selectedFile || isUploading ? 'var(--border-subtle)' : 'var(--primary)',
+                color: '#FFFFFF',
+                fontSize: '12.5px',
+                fontWeight: '800',
+                cursor: !selectedFile || isUploading ? 'not-allowed' : 'pointer',
+              }}
+            >
+              {isUploading ? <Loader2 size={14} className="spin" /> : <Upload size={14} />}
+              <span>
+                {isUploading
+                  ? isAr
+                    ? 'جاري الرفع...'
+                    : 'Uploading...'
+                  : isAr
+                    ? 'رفع ومشاركة الآن'
+                    : 'Upload & Share'}
+              </span>
+            </button>
+          </div>
+        </form>
+      )}
 
       {/* Empty State */}
       {((activeFilter === 'all' && attachments.length === 0 && whiteboardImages.length === 0) ||
@@ -147,6 +390,29 @@ export const LessonMaterialsTab = ({
               ? 'لا توجد ملفات أو صور سبورة مرفقة بهذه الحصة حالياً.'
               : 'No files or whiteboard images attached to this lesson yet.'}
           </div>
+          {onUploadAttachment && !showUploadBox && (
+            <button
+              type="button"
+              onClick={() => setShowUploadBox(true)}
+              style={{
+                marginTop: '12px',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '6px',
+                padding: '8px 16px',
+                borderRadius: '9px',
+                border: 'none',
+                backgroundColor: 'var(--primary)',
+                color: '#FFFFFF',
+                fontSize: '12.5px',
+                fontWeight: '800',
+                cursor: 'pointer',
+              }}
+            >
+              <Upload size={14} />
+              <span>{isAr ? 'شارك أول ملف أو صورة مع زملائك' : 'Share First File or Image'}</span>
+            </button>
+          )}
         </div>
       )}
 
@@ -192,11 +458,51 @@ export const LessonMaterialsTab = ({
                   >
                     {a.titleAr}
                   </div>
-                  <div className="lv-att__meta">
-                    {a.size} • {a.pages} • {isAr ? `ملف ${a.type}` : `${a.type} File`}
+                  <div className="lv-att__meta" style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '6px' }}>
+                    <span>{a.size} • {a.pages} • {isAr ? `ملف ${a.type}` : `${a.type} File`}</span>
+                    {a.isStudentUpload && a.uploadedByName && (
+                      <span
+                        style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '3px',
+                          fontSize: '10.5px',
+                          fontWeight: '700',
+                          padding: '1px 7px',
+                          borderRadius: '6px',
+                          backgroundColor: 'var(--primary-surface)',
+                          color: 'var(--primary)',
+                        }}
+                      >
+                        <Users size={10} />
+                        <span>{isAr ? `بواسطة: ${a.uploadedByName}` : `By: ${a.uploadedByName}`}</span>
+                      </span>
+                    )}
                   </div>
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0 }}>
+                  {a.canDelete && onDeleteAttachment && (
+                    <button
+                      type="button"
+                      disabled={deletingId === a.id}
+                      onClick={() => onDeleteAttachment(a, 'pdf')}
+                      title={isAr ? 'حذف الملف' : 'Delete file'}
+                      aria-label={isAr ? 'حذف الملف' : 'Delete file'}
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        padding: '6px 8px',
+                        borderRadius: '8px',
+                        backgroundColor: 'rgba(239, 68, 68, 0.08)',
+                        border: '1px solid rgba(239, 68, 68, 0.28)',
+                        color: '#DC2626',
+                        cursor: deletingId === a.id ? 'wait' : 'pointer',
+                      }}
+                    >
+                      {deletingId === a.id ? <Loader2 size={13} className="spin" /> : <Trash2 size={13} />}
+                    </button>
+                  )}
                   <button
                     type="button"
                     onClick={() => setPreviewPdf(a)}
@@ -347,22 +653,67 @@ export const LessonMaterialsTab = ({
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'space-between',
+                      gap: '6px',
+                      flexWrap: 'wrap',
                       fontSize: '11px',
                       color: 'var(--text-muted)',
                     }}
                   >
-                    <span>{img.size}</span>
-                    <span
-                      style={{
-                        color: 'var(--primary)',
-                        fontWeight: '700',
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: '3px',
-                      }}
-                    >
-                      <Eye size={12} />
-                      <span>{isAr ? 'عرض مكبّر' : 'Zoom'}</span>
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', flexWrap: 'wrap' }}>
+                      <span>{img.size}</span>
+                      {img.isStudentUpload && img.uploadedByName && (
+                        <span
+                          style={{
+                            fontSize: '10px',
+                            fontWeight: '700',
+                            padding: '1px 6px',
+                            borderRadius: '5px',
+                            backgroundColor: 'var(--primary-surface)',
+                            color: 'var(--primary)',
+                          }}
+                        >
+                          {isAr ? `بواسطة: ${img.uploadedByName}` : `By: ${img.uploadedByName}`}
+                        </span>
+                      )}
+                    </span>
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                      {img.canDelete && onDeleteAttachment && (
+                        <button
+                          type="button"
+                          disabled={deletingId === img.id}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onDeleteAttachment(img, 'image');
+                          }}
+                          title={isAr ? 'حذف الصورة' : 'Delete image'}
+                          aria-label={isAr ? 'حذف الصورة' : 'Delete image'}
+                          style={{
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            padding: '3px 5px',
+                            borderRadius: '6px',
+                            backgroundColor: 'rgba(239, 68, 68, 0.08)',
+                            border: '1px solid rgba(239, 68, 68, 0.28)',
+                            color: '#DC2626',
+                            cursor: deletingId === img.id ? 'wait' : 'pointer',
+                          }}
+                        >
+                          {deletingId === img.id ? <Loader2 size={11} className="spin" /> : <Trash2 size={11} />}
+                        </button>
+                      )}
+                      <span
+                        style={{
+                          color: 'var(--primary)',
+                          fontWeight: '700',
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '3px',
+                        }}
+                      >
+                        <Eye size={12} />
+                        <span>{isAr ? 'عرض مكبّر' : 'Zoom'}</span>
+                      </span>
                     </span>
                   </div>
                 </div>

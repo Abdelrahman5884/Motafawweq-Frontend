@@ -80,7 +80,7 @@ export const InviteStudentModal = ({
           setIsSearching(false);
         }
       }
-    }, searchQuery ? 300 : 0);
+    }, searchQuery ? 400 : 0);
 
     return () => clearTimeout(timer);
   }, [isOpen, mode, searchQuery]);
