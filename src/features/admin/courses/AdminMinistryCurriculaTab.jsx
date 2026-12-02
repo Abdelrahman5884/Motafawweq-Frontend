@@ -523,27 +523,6 @@ export const AdminMinistryCurriculaTab = ({ lang = 'ar', isRtl = true, showToast
             <option value="published">{isAr ? 'منشور' : 'Published'}</option>
             <option value="draft">{isAr ? 'مسودة' : 'Draft'}</option>
           </select>
-
-          <button
-            type="button"
-            onClick={fetchCurricula}
-            disabled={loading}
-            title={isAr ? 'تحديث' : 'Refresh'}
-            style={{
-              width: '36px',
-              height: '36px',
-              borderRadius: '10px',
-              border: '1px solid var(--border-subtle)',
-              backgroundColor: 'var(--bg-subtle)',
-              color: 'var(--text-secondary)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              cursor: 'pointer',
-            }}
-          >
-            <RefreshCw size={14} style={{ animation: loading ? 'spin 1s linear infinite' : 'none' }} />
-          </button>
         </div>
       </div>
 

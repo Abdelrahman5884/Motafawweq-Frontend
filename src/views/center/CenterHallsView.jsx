@@ -343,16 +343,6 @@ export const CenterHallsView = () => {
           }
           action={
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-              <SButton
-                variant="ghost"
-                size="sm"
-                icon={<RefreshCw size={14} className={refreshing ? 'animate-spin' : ''} />}
-                onClick={handleRefreshAll}
-                disabled={refreshing}
-              >
-                {isAr ? 'تحديث' : 'Refresh'}
-              </SButton>
-
               {branches.length > 0 && (
                 <select
                   aria-label={isAr ? 'تصفية حسب الفرع' : 'Filter by branch'}

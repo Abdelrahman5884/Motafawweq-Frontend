@@ -491,28 +491,6 @@ export const TeacherNotificationsView = () => {
                 <span>{isAr ? 'مسح المقروء' : 'Clear Read'}</span>
               </button>
             )}
-
-            <button
-              type="button"
-              onClick={handleReload}
-              title={isAr ? 'تحديث' : 'Refresh'}
-              aria-label={isAr ? 'تحديث' : 'Refresh'}
-              style={{
-                width: '36px',
-                height: '36px',
-                borderRadius: '11px',
-                border: '1px solid var(--border-subtle)',
-                backgroundColor: 'var(--bg-subtle)',
-                color: 'var(--text-secondary)',
-                display: 'inline-flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                cursor: 'pointer',
-                flexShrink: 0,
-              }}
-            >
-              <RefreshCw size={15} />
-            </button>
           </div>
         </div>
 

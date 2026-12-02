@@ -24,7 +24,6 @@ import {
   Calendar,
   QrCode,
   FileSpreadsheet,
-  RefreshCw,
   LogOut,
   ChevronLeft,
   ChevronRight,
@@ -1026,20 +1025,6 @@ export const AdminUsersManager = () => {
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-          <button
-            type="button"
-            onClick={fetchUsers}
-            disabled={loading}
-            title={lang === 'ar' ? 'تحديث القائمة' : 'Refresh'}
-            style={{
-              display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: '37px', height: '37px',
-              borderRadius: '10px', border: '1px solid var(--border-subtle)', backgroundColor: 'var(--bg-subtle)',
-              color: 'var(--text-secondary)', cursor: loading ? 'not-allowed' : 'pointer',
-            }}
-          >
-            <RefreshCw size={15} style={{ animation: loading ? 'spin 1s linear infinite' : 'none' }} />
-          </button>
-
           <button
             type="button"
             onClick={handleExportExcel}

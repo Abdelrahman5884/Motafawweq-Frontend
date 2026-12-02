@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useCallback, useMemo, Suspense, lazy, Component } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext';
+import { useAdminNotifications } from '../../hooks/useAdminNotifications';
+import { useLiveSync } from '../../hooks/useLiveSync';
 import { adminApi } from '../../services/adminApi';
 import {
   AdminKpiCards,
@@ -188,20 +190,32 @@ export const AdminDashboard = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [lastUpdated, setLastUpdated] = useState(null);
+  const { liveRevision } = useAdminNotifications();
 
-  const loadOverview = useCallback(async (fresh = false) => {
-    setLoading(true);
+  const loadOverview = useCallback(async (fresh = false, { silent = false } = {}) => {
+    if (!silent) {
+      setLoading(true);
+    }
     setError(null);
     try {
       const res = await adminApi.dashboard.get(fresh ? { fresh: 1 } : {});
       setOverview(res?.data || null);
       setLastUpdated(new Date());
     } catch (err) {
-      setError(err?.message || (isAr ? 'تعذر تحميل بيانات لوحة المشرف.' : 'Failed to load admin overview.'));
+      if (!silent) {
+        setError(err?.message || (isAr ? 'تعذر تحميل بيانات لوحة المشرف.' : 'Failed to load admin overview.'));
+      }
     } finally {
-      setLoading(false);
+      if (!silent) {
+        setLoading(false);
+      }
     }
   }, [isAr]);
+
+  useLiveSync(
+    () => loadOverview(true, { silent: true }),
+    { enabled: activeTab === 'overview' || activeTab === 'system', intervalMs: 35000, revision: liveRevision }
+  );
 
   useEffect(() => {
     if (activeTab === 'overview' || activeTab === 'system') {
@@ -380,42 +394,36 @@ export const AdminDashboard = () => {
               </button>
             )}
 
-            {(activeTab === 'overview' || activeTab === 'system') && (
-              <button
-                type="button"
-                onClick={() => loadOverview(true)}
-                disabled={loading}
+            {(activeTab === 'overview' || activeTab === 'system') && lastUpdated && (
+              <div
                 style={{
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: '7px',
-                  padding: '9px 15px',
+                  padding: '8px 13px',
                   borderRadius: '12px',
-                  backgroundColor: 'rgba(255, 255, 255, 0.14)',
-                  border: '1px solid rgba(255, 255, 255, 0.24)',
+                  backgroundColor: 'rgba(255, 255, 255, 0.12)',
+                  border: '1px solid rgba(255, 255, 255, 0.2)',
                   color: '#FFFFFF',
-                  fontSize: '12.5px',
-                  fontWeight: '800',
-                  cursor: loading ? 'wait' : 'pointer',
+                  fontSize: '12px',
+                  fontWeight: '700',
                   backdropFilter: 'blur(8px)'
                 }}
               >
-                <RefreshCw size={14} className={loading ? 'admin-spin-icon' : ''} />
-                <span>{isAr ? 'تحديث البيانات' : 'Sync Live'}</span>
-                {lastUpdated && !loading && (
-                  <span style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '3px',
-                    fontSize: '10.5px',
-                    opacity: 0.85,
-                    fontFamily: 'var(--font-mono)'
-                  }}>
-                    <Clock size={11} />
-                    {lastUpdated.toLocaleTimeString(isAr ? 'ar-EG' : 'en-US', { hour: '2-digit', minute: '2-digit' })}
-                  </span>
-                )}
-              </button>
+                <span style={{ width: '7px', height: '7px', borderRadius: '50%', backgroundColor: '#22C55E', boxShadow: '0 0 0 3px rgba(34,197,94,0.28)' }} />
+                <span>{isAr ? 'متصل مباشر' : 'Live'}</span>
+                <span style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '3px',
+                  fontSize: '10.5px',
+                  opacity: 0.85,
+                  fontFamily: 'var(--font-mono)'
+                }}>
+                  <Clock size={11} />
+                  {lastUpdated.toLocaleTimeString(isAr ? 'ar-EG' : 'en-US', { hour: '2-digit', minute: '2-digit' })}
+                </span>
+              </div>
             )}
           </div>
         </div>

@@ -12,7 +12,7 @@ import { tokenStorage } from '../services/api';
 import { studentApi } from '../services/studentApi';
 import { getClientTimezone, getLocalDateKey } from '../utils';
 
-const HEARTBEAT_FLUSH_SECONDS = 30;
+const HEARTBEAT_FLUSH_SECONDS = 60;
 const LEADER_LEASE_MS = 8000;
 const CHANNEL_NAME = 'motafawweq_student_activity_v1';
 

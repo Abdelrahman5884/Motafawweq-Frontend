@@ -1,17 +1,22 @@
 /**
  * Motafawweq — Shared Realtime Notification Sync Channel
  *
- * Delivers sub-3-second live notifications across Student, Teacher & Center portals using:
+ * Delivers low-latency live notifications across Student, Teacher, Center, Parent & Admin portals using:
  * - Zero-blocking delta sync (`GET /notifications/live?after_id=...&rev=...`, 0 SQL when unchanged)
- * - Visibility-aware adaptive polling (3s active / 15s background / instant focus & online resume)
+ * - Cross-tab Leader Election (`localStorage` lease + `BroadcastChannel`) so N open tabs emit 1 poll instead of N
+ * - Visibility-aware adaptive polling (12s active with jitter / paused when hidden / instant focus & online resume)
  * - Exponential backoff on transient network hiccups with automatic recovery
  * - Cross-tab synchronization via native `BroadcastChannel` (prevents duplicate chimes & syncs badges)
  */
 
 const BROADCAST_CHANNEL_NAME = 'motafawweq_notif_sync_v1';
-const ACTIVE_INTERVAL_MS = 3000;
-const HIDDEN_INTERVAL_MS = 15000;
-const MAX_BACKOFF_MS = 24000;
+const LEADER_STORAGE_PREFIX = 'motafawweq_notif_leader_v1:';
+const ACTIVE_INTERVAL_MS = 12000;
+const JITTER_MS = 1500;
+const LEADER_LEASE_MS = 25000;
+const FOLLOWER_CHECK_MS = 15000;
+const MIN_WAKE_GAP_MS = 3000;
+const MAX_BACKOFF_MS = 60000;
 
 const TAB_ID = `tab_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
 
@@ -23,6 +28,56 @@ function openBroadcastChannel() {
     return new window.BroadcastChannel(BROADCAST_CHANNEL_NAME);
   } catch {
     return null;
+  }
+}
+
+function getLeaderKey(role, sessionKey) {
+  return `${LEADER_STORAGE_PREFIX}${role}:${sessionKey}`;
+}
+
+function readLease(key) {
+  if (typeof window === 'undefined' || !window.localStorage) return null;
+  try {
+    const raw = window.localStorage.getItem(key);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed.tabId !== 'string' || typeof parsed.expiresAt !== 'number') {
+      return null;
+    }
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+function tryAcquireOrRenewLease(key) {
+  if (typeof window === 'undefined' || !window.localStorage) return true;
+  try {
+    const now = Date.now();
+    const current = readLease(key);
+    if (!current || current.tabId === TAB_ID || current.expiresAt <= now) {
+      const next = { tabId: TAB_ID, expiresAt: now + LEADER_LEASE_MS };
+      window.localStorage.setItem(key, JSON.stringify(next));
+      // Re-read to reduce race when two tabs start at the exact same millisecond
+      const verify = readLease(key);
+      return !verify || verify.tabId === TAB_ID;
+    }
+    return false;
+  } catch {
+    // Storage disabled / private mode fallback: allow this tab to poll
+    return true;
+  }
+}
+
+function releaseLeaseIfOwner(key) {
+  if (typeof window === 'undefined' || !window.localStorage) return;
+  try {
+    const current = readLease(key);
+    if (current && current.tabId === TAB_ID) {
+      window.localStorage.removeItem(key);
+    }
+  } catch {
+    // Ignore storage errors
   }
 }
 
@@ -67,11 +122,18 @@ export function createNotificationLiveChannel({
   let inFlight = false;
   let timerId = null;
   let failureStreak = 0;
+  let lastPollAt = 0;
+  let hasInitialHandshake = false;
+
+  const leaderKey = getLeaderKey(role, sessionKey);
 
   let cursor = {
     afterId: 0,
     rev: 0,
   };
+
+  const isVisible = () =>
+    typeof document === 'undefined' || document.visibilityState === 'visible';
 
   const clearTimer = () => {
     if (timerId !== null) {
@@ -80,30 +142,52 @@ export function createNotificationLiveChannel({
     }
   };
 
-  const computeDelay = () => {
-    const isHidden = typeof document !== 'undefined' && document.visibilityState === 'hidden';
-    const base = isHidden ? HIDDEN_INTERVAL_MS : ACTIVE_INTERVAL_MS;
-    if (failureStreak <= 0) return base;
-    return Math.min(MAX_BACKOFF_MS, base * Math.pow(2, Math.min(failureStreak, 3)));
+  const computeDelay = (isLeader) => {
+    const jitter = Math.floor(Math.random() * JITTER_MS);
+    if (!isLeader) {
+      return FOLLOWER_CHECK_MS + jitter;
+    }
+    if (failureStreak <= 0) return ACTIVE_INTERVAL_MS + jitter;
+    return Math.min(MAX_BACKOFF_MS, ACTIVE_INTERVAL_MS * Math.pow(2, Math.min(failureStreak, 3))) + jitter;
   };
 
-  const scheduleNext = () => {
+  const scheduleNext = (isLeader = true) => {
     if (stopped) return;
     clearTimer();
+    // Pause background polling completely when tab is hidden; resume immediately on visibilitychange
+    if (!isVisible()) {
+      releaseLeaseIfOwner(leaderKey);
+      return;
+    }
     timerId = window.setTimeout(() => {
-      pollOnce();
-    }, computeDelay());
+      pollOnce({ force: false });
+    }, computeDelay(isLeader));
   };
 
-  const pollOnce = async () => {
+  const pollOnce = async ({ force = false } = {}) => {
     if (stopped || inFlight) return;
+
+    if (!force && !isVisible()) {
+      releaseLeaseIfOwner(leaderKey);
+      return;
+    }
+
     if (typeof navigator !== 'undefined' && navigator.onLine === false) {
-      scheduleNext();
+      scheduleNext(true);
+      return;
+    }
+
+    // Leader election: only the leader tab polls on routine ticks.
+    // Every tab still does its own initial handshake once (if it hasn't synced from leader yet) or forced mutations.
+    const isLeader = tryAcquireOrRenewLease(leaderKey);
+    if (!isLeader && !force && hasInitialHandshake) {
+      scheduleNext(false);
       return;
     }
 
     inFlight = true;
     clearTimer();
+    lastPollAt = Date.now();
 
     try {
       const res = await fetchLive({ afterId: cursor.afterId, rev: cursor.rev });
@@ -117,7 +201,8 @@ export function createNotificationLiveChannel({
       const changed = Boolean(data.changed);
       const items = Array.isArray(data.items) ? data.items : [];
 
-      const isInitialHandshake = cursor.afterId === 0 && cursor.rev === 0;
+      const isInitialHandshake = !hasInitialHandshake && cursor.afterId === 0 && cursor.rev === 0;
+      hasInitialHandshake = true;
 
       if (Number.isFinite(nextLatestId) && nextLatestId > cursor.afterId) {
         cursor.afterId = nextLatestId;
@@ -157,7 +242,7 @@ export function createNotificationLiveChannel({
     } finally {
       inFlight = false;
       if (!stopped) {
-        scheduleNext();
+        scheduleNext(isLeader);
       }
     }
   };
@@ -171,6 +256,7 @@ export function createNotificationLiveChannel({
       if (!msg || msg.senderTabId === TAB_ID) return;
       if (msg.role !== role || msg.sessionKey !== sessionKey) return;
 
+      hasInitialHandshake = true;
       if (typeof msg.latestId === 'number' && msg.latestId > cursor.afterId) {
         cursor.afterId = msg.latestId;
       }
@@ -184,25 +270,39 @@ export function createNotificationLiveChannel({
 
   const handleWake = () => {
     if (stopped) return;
-    if (typeof document === 'undefined' || document.visibilityState === 'visible') {
-      pollOnce();
+    if (!isVisible()) {
+      clearTimer();
+      releaseLeaseIfOwner(leaderKey);
+      return;
     }
+    if (Date.now() - lastPollAt >= MIN_WAKE_GAP_MS) {
+      pollOnce({ force: true });
+    } else {
+      scheduleNext(tryAcquireOrRenewLease(leaderKey));
+    }
+  };
+
+  const handleUnload = () => {
+    releaseLeaseIfOwner(leaderKey);
   };
 
   if (typeof window !== 'undefined') {
     window.addEventListener('focus', handleWake);
     window.addEventListener('online', handleWake);
+    window.addEventListener('beforeunload', handleUnload);
   }
   if (typeof document !== 'undefined') {
     document.addEventListener('visibilitychange', handleWake);
   }
 
-  // Start initial handshake immediately
-  pollOnce();
+  // Start initial handshake immediately if tab is visible
+  if (isVisible()) {
+    pollOnce({ force: true });
+  }
 
   return {
     triggerNow: () => {
-      if (!stopped) pollOnce();
+      if (!stopped) pollOnce({ force: true });
     },
     bumpCursor: (latestId = null, rev = null) => {
       if (typeof latestId === 'number' && latestId > cursor.afterId) {
@@ -215,9 +315,11 @@ export function createNotificationLiveChannel({
     stop: () => {
       stopped = true;
       clearTimer();
+      releaseLeaseIfOwner(leaderKey);
       if (typeof window !== 'undefined') {
         window.removeEventListener('focus', handleWake);
         window.removeEventListener('online', handleWake);
+        window.removeEventListener('beforeunload', handleUnload);
       }
       if (typeof document !== 'undefined') {
         document.removeEventListener('visibilitychange', handleWake);

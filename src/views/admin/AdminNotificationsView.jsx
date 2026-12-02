@@ -199,7 +199,7 @@ export const AdminNotificationsView = () => {
     }
 
     if (item.isAlarm || item.priority === 'alarm') {
-      stopAlarm({ acknowledgeOnServer: true });
+      stopAlarm({ acknowledgeOnServer: false });
     }
 
     if (item.actionUrl && item.actionUrl.startsWith('/')) {
@@ -216,6 +216,10 @@ export const AdminNotificationsView = () => {
       )
     );
     setUnreadCount((prev) => Math.max(0, prev - 1));
+    setUnreadByCategory((prev) => ({
+      ...prev,
+      [item.category]: Math.max(0, Number(prev[item.category] || 0) - 1),
+    }));
     contextMarkRead(item.id);
   };
 
@@ -224,6 +228,10 @@ export const AdminNotificationsView = () => {
     setItems((prev) => prev.filter((row) => row.id !== item.id));
     if (!item.isRead) {
       setUnreadCount((prev) => Math.max(0, prev - 1));
+      setUnreadByCategory((prev) => ({
+        ...prev,
+        [item.category]: Math.max(0, Number(prev[item.category] || 0) - 1),
+      }));
     }
     contextDelete(item.id);
   };
@@ -329,10 +337,6 @@ export const AdminNotificationsView = () => {
             >
               <Settings size={15} />
               <span>{isAr ? 'إعدادات الصوت والمنبه' : 'Sound & Alarm Settings'}</span>
-            </SButton>
-            <SButton variant="secondary" size="sm" onClick={handleReload} disabled={loading}>
-              <RefreshCw size={15} />
-              <span>{isAr ? 'تحديث' : 'Refresh'}</span>
             </SButton>
           </div>
         }

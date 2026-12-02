@@ -1,28 +1,22 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { InfoTooltip } from '../../components/common/InfoTooltip';
+import { Pagination } from '../../components/common';
 import { useLanguage } from '../../context/LanguageContext';
 import { useCenter } from '../../context/CenterContext';
+import { useCenterNotifications } from '../../hooks/useCenterNotifications';
+import { useLiveSync } from '../../hooks/useLiveSync';
 import { useGroups } from '../../context/GroupsContext';
 import { centerApi } from '../../services/centerApi';
-import { 
-  CheckCircle2, 
-  QrCode, 
-  Scan, 
-  Clock, 
-  Users, 
-  Building2, 
-  Calendar, 
-  AlertCircle, 
-  ShieldAlert, 
-  Send, 
-  Search, 
-  Filter, 
-  DollarSign, 
-  Check, 
+import {
+  CheckCircle2,
+  QrCode,
+  Scan,
+  Clock,
+  Calendar,
+  AlertCircle,
+  Send,
   Sparkles,
-  ArrowRight,
   UserCheck,
-  UserX,
   BellRing,
   Download
 } from 'lucide-react';
@@ -40,18 +34,33 @@ export const CenterAttendanceView = () => {
     selectedBranchId,
     exportToCsv
   } = useCenter();
-  const { groups, enrolledStudents, showToast } = useGroups();
+  const { groups, showToast } = useGroups();
+  const { liveRevision } = useCenterNotifications();
 
   useEffect(() => {
     loadAttendanceData?.();
   }, [loadAttendanceData]);
 
+  useLiveSync(() => loadAttendanceData?.(), {
+    enabled: Boolean(isBackendCenter),
+    intervalMs: 30000,
+    revision: liveRevision,
+  });
+
   const [scanInput, setScanInput] = useState('');
   const [lastScanResult, setLastScanResult] = useState(null);
   const [selectedGroupFilter, setSelectedGroupFilter] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
-  const [simulatedTime, setSimulatedTime] = useState('14:15');
-  const [simulatedDay, setSimulatedDay] = useState('Saturday');
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(15);
+  const [simulatedTime, setSimulatedTime] = useState(() => {
+    const now = new Date();
+    return `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+  });
+  const [simulatedDay, setSimulatedDay] = useState(() => {
+    const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+    return days[new Date().getDay()] || 'Saturday';
+  });
   const [alertSentId, setAlertSentId] = useState(null);
 
   const handleScanSubmit = async (e) => {
@@ -63,40 +72,45 @@ export const CenterAttendanceView = () => {
     setScanInput('');
   };
 
-  const handleSendAbsenceAlert = async (studentName, phone, groupId = null, enrollmentId = null) => {
-    const firstGroup = groups[0];
-    const targetGroupId = groupId || firstGroup?.id;
-    const firstEnrolled = targetGroupId ? (enrolledStudents?.[targetGroupId] || [])[0] : null;
-    const targetEnrollmentId = enrollmentId || firstEnrolled?.id || firstEnrolled?.enrollmentId;
-
-    if (isBackendCenter && targetGroupId && targetEnrollmentId && sendAbsenceAlert) {
-      try {
-        await sendAbsenceAlert({
-          group_id: targetGroupId,
-          enrollment_id: targetEnrollmentId,
-          parent_phone: phone,
-          channel: 'whatsapp',
-        });
-        if (showToast) showToast(`تم إرسال تنبيه الغياب لولي أمر الطالب «${studentName}» بنجاح!`);
-      } catch (err) {
-        if (showToast) showToast(err?.message || 'يتطلب إرسال تنبيهات الواتساب باقة السنتر برو (Pro).', 'warning');
-      }
+  const handleSendAbsenceAlert = async (studentName, phone, groupId, enrollmentId) => {
+    if (!isBackendCenter || !groupId || !enrollmentId || !sendAbsenceAlert) {
+      if (showToast) showToast('لا يمكن إرسال التنبيه لعدم اكتمال بيانات التسجيل.', 'warning');
+      return;
     }
-    setAlertSentId(phone);
-    setTimeout(() => {
-      setAlertSentId(null);
-    }, 2500);
+
+    try {
+      await sendAbsenceAlert({
+        group_id: groupId,
+        enrollment_id: enrollmentId,
+        parent_phone: phone || undefined,
+        channel: 'whatsapp',
+      });
+      if (showToast) showToast(`تم إرسال تنبيه الغياب لولي أمر الطالب «${studentName}» بنجاح!`);
+      setAlertSentId(enrollmentId);
+      setTimeout(() => {
+        setAlertSentId(null);
+      }, 2500);
+    } catch (err) {
+      if (showToast) showToast(err?.message || 'يتطلب إرسال تنبيهات الواتساب باقة السنتر برو (Pro).', 'warning');
+    }
   };
 
   // Filter attendance records
-  const filteredRecords = attendanceRecords.filter(rec => {
+  const filteredRecords = useMemo(() => attendanceRecords.filter(rec => {
     const matchesGroup = selectedGroupFilter === 'all' || rec.groupId === selectedGroupFilter;
     const matchesSearch = !searchQuery || 
       rec.studentNameAr?.toLowerCase().includes(searchQuery.toLowerCase()) ||
       rec.studentPhone?.includes(searchQuery) ||
       rec.groupNameAr?.toLowerCase().includes(searchQuery.toLowerCase());
     return matchesGroup && matchesSearch;
-  });
+  }), [attendanceRecords, selectedGroupFilter, searchQuery]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredRecords.length / pageSize));
+  const safePage = Math.min(page, totalPages);
+  const paginatedRecords = useMemo(
+    () => filteredRecords.slice((safePage - 1) * pageSize, safePage * pageSize),
+    [filteredRecords, safePage, pageSize]
+  );
 
   return (
     <div style={{
@@ -331,6 +345,7 @@ export const CenterAttendanceView = () => {
                 <option value="Tuesday">الثلاثاء</option>
                 <option value="Wednesday">الأربعاء</option>
                 <option value="Thursday">الخميس</option>
+                <option value="Friday">الجمعة</option>
               </select>
 
               <input
@@ -417,12 +432,12 @@ export const CenterAttendanceView = () => {
                     <span style={{ color: 'var(--text-secondary)' }}>حالة الاشتراك المالي:</span>
                     <span style={{
                       fontWeight: '700',
-                      color: 'var(--success)',
+                      color: lastScanResult.paymentStatus === 'paid' ? 'var(--success)' : 'var(--warning)',
                       padding: '2px 8px',
                       borderRadius: 'var(--radius-full)',
-                      backgroundColor: 'var(--success-light)'
+                      backgroundColor: lastScanResult.paymentStatus === 'paid' ? 'var(--success-light)' : 'var(--warning-light)'
                     }}>
-                      مسدد بالكامل (لا توجد متأخرات)
+                      {lastScanResult.paymentStatusAr || (lastScanResult.paymentStatus === 'paid' ? 'مسدد بالكامل' : 'يوجد متأخرات')}
                     </span>
                   </div>
                 </div>
@@ -453,7 +468,7 @@ export const CenterAttendanceView = () => {
                 textAlign: 'center'
               }}>
                 <div style={{ fontSize: '20px', fontWeight: '800', color: 'var(--success)' }}>
-                  {attendanceRecords.length}
+                  {Number(attendanceSummary?.presentCount ?? attendanceSummary?.scannedCount ?? attendanceRecords.length)}
                 </div>
                 <div style={{ fontSize: '11px', color: 'var(--text-secondary)', fontWeight: '700' }}>
                   {lang === 'ar' ? 'حضور بالباركود' : 'Scanned Present'}
@@ -467,7 +482,7 @@ export const CenterAttendanceView = () => {
                 textAlign: 'center'
               }}>
                 <div style={{ fontSize: '20px', fontWeight: '800', color: 'var(--warning)' }}>
-                  94.2%
+                  {Number(attendanceSummary?.complianceRate ?? attendanceSummary?.attendanceRate ?? 0).toFixed(1)}%
                 </div>
                 <div style={{ fontSize: '11px', color: 'var(--text-secondary)', fontWeight: '700' }}>
                   {lang === 'ar' ? 'نسبة الالتزام' : 'Compliance Rate'}
@@ -481,7 +496,7 @@ export const CenterAttendanceView = () => {
                 textAlign: 'center'
               }}>
                 <div style={{ fontSize: '20px', fontWeight: '800', color: 'var(--danger)' }}>
-                  4
+                  {Number(attendanceSummary?.absentCount ?? attendanceSummary?.absencesCount ?? (Array.isArray(attendanceSummary?.absentStudents) ? attendanceSummary.absentStudents.length : 0))}
                 </div>
                 <div style={{ fontSize: '11px', color: 'var(--text-secondary)', fontWeight: '700' }}>
                   {lang === 'ar' ? 'غياب مسجل' : 'Absences'}
@@ -509,42 +524,67 @@ export const CenterAttendanceView = () => {
                 </span>
               </div>
 
-              {/* Sample student with absence */}
-              <div style={{
-                padding: '8px 12px',
-                borderRadius: 'var(--radius-md)',
-                backgroundColor: 'var(--bg-surface)',
-                border: '1px solid var(--border-subtle)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                fontSize: '12px'
-              }}>
-                <div>
-                  <span style={{ fontWeight: '700', color: 'var(--text-primary)' }}>كريم حسام الدين</span>
-                  <span style={{ color: 'var(--text-secondary)', marginRight: '6px', marginLeft: '6px' }}>— غياب فيزياء 2:00 م</span>
+              {Array.isArray(attendanceSummary?.absentStudents) && attendanceSummary.absentStudents.length > 0 ? (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                  {attendanceSummary.absentStudents.slice(0, 5).map((abs) => {
+                    const absId = abs.enrollmentId || abs.id;
+                    const isSent = alertSentId === absId;
+                    return (
+                      <div key={absId} style={{
+                        padding: '8px 12px',
+                        borderRadius: 'var(--radius-md)',
+                        backgroundColor: 'var(--bg-surface)',
+                        border: '1px solid var(--border-subtle)',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        gap: '8px',
+                        fontSize: '12px'
+                      }}>
+                        <div>
+                          <span style={{ fontWeight: '700', color: 'var(--text-primary)' }}>{abs.studentNameAr || abs.name}</span>
+                          {abs.groupNameAr && (
+                            <span style={{ color: 'var(--text-secondary)', marginRight: '6px', marginLeft: '6px' }}>— {abs.groupNameAr}</span>
+                          )}
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => handleSendAbsenceAlert(abs.studentNameAr || abs.name, abs.parentPhone || abs.phone, abs.groupId, absId)}
+                          disabled={isSent}
+                          style={{
+                            padding: '5px 10px',
+                            borderRadius: 'var(--radius-sm)',
+                            backgroundColor: isSent ? 'var(--success-light)' : 'var(--error-light)',
+                            color: isSent ? 'var(--success)' : 'var(--danger)',
+                            border: 'none',
+                            fontWeight: '700',
+                            fontSize: '11px',
+                            cursor: isSent ? 'default' : 'pointer',
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '4px'
+                          }}
+                        >
+                          <Send size={12} />
+                          <span>{isSent ? 'تم الإرسال لولي الأمر' : 'إرسال تنبيه الآن'}</span>
+                        </button>
+                      </div>
+                    );
+                  })}
                 </div>
-                <button
-                  onClick={() => handleSendAbsenceAlert('كريم حسام الدين', '01011224455')}
-                  disabled={alertSentId === '01011224455'}
-                  style={{
-                    padding: '5px 10px',
-                    borderRadius: 'var(--radius-sm)',
-                    backgroundColor: alertSentId === '01011224455' ? 'var(--success-light)' : 'var(--error-light)',
-                    color: alertSentId === '01011224455' ? 'var(--success)' : 'var(--danger)',
-                    border: 'none',
-                    fontWeight: '700',
-                    fontSize: '11px',
-                    cursor: alertSentId === '01011224455' ? 'default' : 'pointer',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '4px'
-                  }}
-                >
-                  <Send size={12} />
-                  <span>{alertSentId === '01011224455' ? 'تم الإرسال لولي الأمر' : 'إرسال تنبيه الآن'}</span>
-                </button>
-              </div>
+              ) : (
+                <div style={{
+                  padding: '10px 12px',
+                  borderRadius: 'var(--radius-md)',
+                  backgroundColor: 'var(--bg-surface)',
+                  border: '1px dashed var(--border-subtle)',
+                  fontSize: '12px',
+                  color: 'var(--text-secondary)',
+                  textAlign: 'center'
+                }}>
+                  {lang === 'ar' ? 'لا توجد حالات غياب مسجلة تحتاج لإرسال تنبيه حالياً.' : 'No pending student absence alerts right now.'}
+                </div>
+              )}
             </div>
           </div>
         </div>
@@ -663,7 +703,7 @@ export const CenterAttendanceView = () => {
                   </td>
                 </tr>
               ) : (
-                filteredRecords.map(rec => (
+                paginatedRecords.map(rec => (
                   <tr
                     key={rec.id}
                     style={{
@@ -702,7 +742,7 @@ export const CenterAttendanceView = () => {
                     <td style={{ padding: '14px 16px' }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', color: 'var(--text-primary)', fontWeight: '600' }}>
                         <Clock size={13} color="var(--primary)" />
-                        <span>{rec.timestamp.split(' ')[1] || rec.timestamp}</span>
+                        <span>{String(rec.timestamp || '').split(' ')[1] || rec.timestamp || '—'}</span>
                       </div>
                     </td>
                     <td style={{ padding: '14px 16px' }}>
@@ -725,10 +765,10 @@ export const CenterAttendanceView = () => {
                           fontWeight: '800',
                           padding: '3px 8px',
                           borderRadius: 'var(--radius-full)',
-                          backgroundColor: 'var(--success-light)',
-                          color: 'var(--success)'
+                          backgroundColor: rec.status === 'absent' ? 'var(--error-light)' : rec.status === 'late' ? 'var(--warning-light)' : 'var(--success-light)',
+                          color: rec.status === 'absent' ? 'var(--danger)' : rec.status === 'late' ? 'var(--warning)' : 'var(--success)'
                         }}>
-                          {lang === 'ar' ? 'حاضر' : 'Present'}
+                          {rec.statusAr || (rec.status === 'absent' ? (lang === 'ar' ? 'غائب' : 'Absent') : rec.status === 'late' ? (lang === 'ar' ? 'متأخر' : 'Late') : (lang === 'ar' ? 'حاضر' : 'Present'))}
                         </span>
                         <span style={{
                           fontSize: '11px',
@@ -748,6 +788,22 @@ export const CenterAttendanceView = () => {
             </tbody>
           </table>
         </div>
+        {filteredRecords.length > pageSize && (
+          <div style={{ padding: '12px 16px', borderTop: '1px solid var(--border-subtle)' }}>
+            <Pagination
+              currentPage={safePage}
+              totalPages={totalPages}
+              totalItems={filteredRecords.length}
+              pageSize={pageSize}
+              onPageChange={setPage}
+              onPageSizeChange={(nextSize) => {
+                setPageSize(nextSize);
+                setPage(1);
+              }}
+              pageSizeOptions={[10, 15, 30, 50]}
+            />
+          </div>
+        )}
       </div>
     </div>
   );

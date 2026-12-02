@@ -8,7 +8,6 @@ import {
   Receipt,
   ArrowUpRight,
   Ticket,
-  RefreshCw,
   CheckCircle,
   AlertCircle,
   FileCheck2,
@@ -444,31 +443,6 @@ export const AdminFinancialsManager = () => {
             );
           })}
         </div>
-
-        <button
-          type="button"
-          onClick={() => {
-            loadAllFinancials();
-            setRefreshTick((t) => t + 1);
-          }}
-          disabled={loading}
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '6px',
-            padding: '8px 13px',
-            borderRadius: '10px',
-            border: '1px solid var(--border-subtle)',
-            backgroundColor: 'var(--bg-subtle)',
-            color: 'var(--text-primary)',
-            fontSize: '12px',
-            fontWeight: '800',
-            cursor: 'pointer',
-          }}
-        >
-          <RefreshCw size={14} style={{ animation: loading ? 'spin 1s linear infinite' : 'none' }} />
-          <span>{isAr ? 'تحديث' : 'Refresh'}</span>
-        </button>
       </div>
 
       {/* Active Financial Section */}

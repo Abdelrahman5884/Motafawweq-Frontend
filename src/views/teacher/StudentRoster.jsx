@@ -23,6 +23,8 @@ import { useLanguage } from '../../context/LanguageContext';
 import { useAuth } from '../../context/AuthContext';
 import { useSetBreadcrumbs } from '../../context/BreadcrumbContext';
 import { useGroups } from '../../context/GroupsContext';
+import { useTeacherNotifications } from '../../hooks/useTeacherNotifications';
+import { useLiveSync } from '../../hooks/useLiveSync';
 import {
   RosterTable,
   PendingStudentsTable,
@@ -92,6 +94,16 @@ export const StudentRoster = () => {
   useSetBreadcrumbs(breadcrumbs);
 
   const activeGroup = getActiveGroup();
+  const { liveRevision } = useTeacherNotifications();
+
+  useLiveSync(
+    () => {
+      if (activeGroup?.id) {
+        fetchGroupRoster(activeGroup.id, attendanceDate);
+      }
+    },
+    { enabled: Boolean(activeGroup?.id) && !loadingRoster, intervalMs: 35000, revision: liveRevision }
+  );
   const activeId = activeGroup?.id || activeGroupId || '';
 
   const currentEnrolled = useMemo(
@@ -267,30 +279,6 @@ export const StudentRoster = () => {
                 ))}
               </select>
             </div>
-          )}
-
-          {activeId && (
-            <button
-              type="button"
-              disabled={loadingRoster}
-              onClick={() => fetchGroupRoster(activeId, attendanceDate)}
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '5px',
-                padding: '7px 12px',
-                borderRadius: '10px',
-                backgroundColor: 'var(--bg-surface)',
-                border: '1px solid var(--border-subtle)',
-                color: 'var(--text-secondary)',
-                fontSize: '12px',
-                fontWeight: '700',
-                cursor: loadingRoster ? 'wait' : 'pointer',
-              }}
-            >
-              <RefreshCw size={13} className={loadingRoster ? 'animate-spin' : ''} />
-              <span>{isAr ? 'تحديث' : 'Refresh'}</span>
-            </button>
           )}
         </div>
       </div>

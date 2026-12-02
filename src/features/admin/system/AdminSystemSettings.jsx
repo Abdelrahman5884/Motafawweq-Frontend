@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useLanguage } from '../../../context/LanguageContext';
+import { useLiveSync } from '../../../hooks/useLiveSync';
 import { adminApi } from '../../../services/adminApi';
 import { ServerCapacityPanel } from './ServerCapacityPanel';
 import { SystemIssuesPanel } from './SystemIssuesPanel';
@@ -8,7 +9,7 @@ import {
   Server,
   AlertTriangle,
   Shield,
-  RefreshCw,
+  Zap,
   CheckCircle2,
   AlertCircle,
 } from 'lucide-react';
@@ -36,6 +37,7 @@ export const AdminSystemSettings = () => {
   const [error, setError] = useState(null);
   const [busyJobId, setBusyJobId] = useState(null);
   const [flushingJobs, setFlushingJobs] = useState(false);
+  const [flushingCache, setFlushingCache] = useState(false);
   const [toast, setToast] = useState(null);
   const toastTimerRef = useRef(null);
   const seqRef = useRef(0);
@@ -58,10 +60,12 @@ export const AdminSystemSettings = () => {
     return () => clearTimeout(t);
   }, [auditSearchInput]);
 
-  const loadSystemOverview = useCallback(async () => {
+  const loadSystemOverview = useCallback(async ({ silent = false } = {}) => {
     const seq = ++seqRef.current;
-    setLoading(true);
-    setError(null);
+    if (!silent) {
+      setLoading(true);
+      setError(null);
+    }
     try {
       const [ovRes, secRes] = await Promise.all([
         adminApi.system.getOverview(),
@@ -75,11 +79,34 @@ export const AdminSystemSettings = () => {
       if (secRes?.data) setSecuritySummary(secRes.data);
     } catch (err) {
       if (seq !== seqRef.current) return;
-      setError(err?.message || (isAr ? 'تعذر تحميل حالة السيرفر والإعدادات' : 'Failed to load system overview'));
+      if (!silent) {
+        setError(err?.message || (isAr ? 'تعذر تحميل حالة السيرفر والإعدادات' : 'Failed to load system overview'));
+      }
     } finally {
-      if (seq === seqRef.current) setLoading(false);
+      if (!silent && seq === seqRef.current) setLoading(false);
     }
   }, [isAr]);
+
+  const handleFlushCache = async () => {
+    if (flushingCache) return;
+    setFlushingCache(true);
+    try {
+      await adminApi.system.flushCache();
+      showToast(isAr ? 'تم مسح وتحديث ذاكرة التخزين المؤقت (Cache) بنجاح.' : 'Platform cache flushed successfully.');
+      loadSystemOverview({ silent: true });
+    } catch (err) {
+      showToast(err?.message || (isAr ? 'تعذر مسح الكاش.' : 'Failed to flush cache.'), 'error');
+    } finally {
+      setFlushingCache(false);
+    }
+  };
+
+  useLiveSync(
+    () => {
+      loadSystemOverview({ silent: true });
+    },
+    { enabled: true, intervalMs: 30000 }
+  );
 
   const loadAuditLogs = useCallback(async () => {
     setLoadingAudit(true);
@@ -275,11 +302,8 @@ export const AdminSystemSettings = () => {
 
         <button
           type="button"
-          onClick={() => {
-            loadSystemOverview();
-            loadAuditLogs();
-          }}
-          disabled={loading}
+          onClick={handleFlushCache}
+          disabled={flushingCache}
           style={{
             display: 'inline-flex',
             alignItems: 'center',
@@ -291,11 +315,11 @@ export const AdminSystemSettings = () => {
             color: 'var(--text-primary)',
             fontSize: '12px',
             fontWeight: '800',
-            cursor: 'pointer',
+            cursor: flushingCache ? 'wait' : 'pointer',
           }}
         >
-          <RefreshCw size={14} style={{ animation: loading ? 'spin 1s linear infinite' : 'none' }} />
-          <span>{isAr ? 'فحص الآن' : 'Refresh'}</span>
+          <Zap size={14} color="var(--primary)" />
+          <span>{flushingCache ? (isAr ? 'جاري المسح...' : 'Flushing...') : (isAr ? 'مسح كاش السيرفر' : 'Flush Cache')}</span>
         </button>
       </div>
 

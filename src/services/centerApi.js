@@ -6,8 +6,7 @@
  * 3-Tier Billing & Coupons, and Settings / Tasks / Announcements / Import / Cloud Backups.
  */
 
-import { apiGet, apiPost, apiPut, apiPatch, apiDelete, tokenStorage, ApiError } from './api';
-import { API_BASE_URL } from '../constants';
+import { apiGet, apiPost, apiPut, apiPatch, apiDelete, apiDownload } from './api';
 
 const buildQuery = (params = {}) => {
   const clean = Object.entries(params).reduce((acc, [k, v]) => {
@@ -24,23 +23,10 @@ const buildQuery = (params = {}) => {
  * Downloads a formula-safe UTF-8 CSV directly from an authenticated backend endpoint.
  */
 export async function downloadCenterCsv(path, filename = 'center-export.csv') {
-  const token = tokenStorage.getAccessToken();
-  const res = await fetch(`${API_BASE_URL}${path}`, {
-    method: 'GET',
-    headers: {
-      Accept: 'text/csv, application/json',
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-    },
+  const res = await apiDownload(path, {
+    accept: 'text/csv, application/json',
+    fallbackErrorMessage: 'فشل تحميل ملف CSV',
   });
-
-  if (!res.ok) {
-    const errPayload = await res.json().catch(() => ({}));
-    throw new ApiError({
-      message: errPayload?.message || `فشل تحميل ملف CSV (${res.status})`,
-      status: res.status,
-      errorCode: errPayload?.error_code || null,
-    });
-  }
 
   const csvText = await res.text();
   const blob = new Blob([csvText], { type: 'text/csv;charset=utf-8;' });
@@ -228,26 +214,7 @@ export const centerApi = {
     uploadAvatar: async (file) => {
       const formData = new FormData();
       formData.append('avatar', file);
-
-      const token = tokenStorage.getAccessToken();
-      const res = await fetch(`${API_BASE_URL}/center/settings/avatar`, {
-        method: 'POST',
-        headers: {
-          Accept: 'application/json',
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
-        body: formData,
-      });
-
-      const payload = await res.json().catch(() => ({}));
-      if (!res.ok || payload?.success === false) {
-        const firstFieldErr =
-          payload?.errors && typeof payload.errors === 'object'
-            ? Object.values(payload.errors).flat().find(Boolean)
-            : null;
-        throw new Error(firstFieldErr || payload?.message || 'فشل رفع صورة السنتر.');
-      }
-      return payload;
+      return apiPost('/center/settings/avatar', formData);
     },
     deleteAvatar: () => apiDelete('/center/settings/avatar'),
     updateKpis: (data) => apiPut('/center/settings/kpis', data),

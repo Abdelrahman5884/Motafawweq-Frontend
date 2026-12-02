@@ -1,13 +1,11 @@
 import React from 'react';
-import { Calendar, RefreshCw, ShieldCheck } from 'lucide-react';
+import { Calendar, ShieldCheck } from 'lucide-react';
 import { Avatar } from '../../../components/common/Avatar';
 
 export const TeacherWelcomeBanner = ({
   currentUser,
   welcomeData,
   lang,
-  refreshing = false,
-  onRefresh,
 }) => {
   const isAr = lang === 'ar';
 
@@ -140,33 +138,6 @@ export const TeacherWelcomeBanner = ({
           <Calendar size={13} color="var(--primary)" />
           <span>{currentDateFormatted}</span>
         </div>
-
-        {onRefresh && (
-          <button
-            type="button"
-            onClick={onRefresh}
-            disabled={refreshing}
-            title={isAr ? 'تحديث بيانات اللوحة' : 'Refresh dashboard'}
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '5px',
-              fontSize: '12px',
-              fontWeight: '700',
-              color: 'var(--text-secondary)',
-              backgroundColor: 'var(--bg-subtle)',
-              padding: '6px 11px',
-              borderRadius: '8px',
-              border: '1px solid var(--border-subtle)',
-              cursor: refreshing ? 'wait' : 'pointer',
-              opacity: refreshing ? 0.65 : 1,
-              transition: 'all 0.15s ease',
-            }}
-          >
-            <RefreshCw size={13} color="var(--primary)" />
-            <span>{isAr ? (refreshing ? 'جاري التحديث...' : 'تحديث') : (refreshing ? 'Refreshing...' : 'Refresh')}</span>
-          </button>
-        )}
       </div>
     </div>
   );

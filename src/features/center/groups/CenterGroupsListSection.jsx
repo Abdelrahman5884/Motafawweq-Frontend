@@ -156,18 +156,6 @@ export const CenterGroupsListSection = ({
         }
         action={
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-            {onRefresh && (
-              <SButton
-                variant="ghost"
-                size="sm"
-                icon={<RefreshCw size={14} className={loadingGroups ? 'animate-spin' : ''} />}
-                onClick={onRefresh}
-                disabled={loadingGroups}
-              >
-                {isAr ? 'تحديث' : 'Refresh'}
-              </SButton>
-            )}
-
             {onOpenSchedule && (
               <SButton
                 variant="ghost"

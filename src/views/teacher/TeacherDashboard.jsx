@@ -4,6 +4,8 @@ import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { useTheme } from '../../context/ThemeContext';
 import { useGroups } from '../../context/GroupsContext';
+import { useTeacherNotifications } from '../../hooks/useTeacherNotifications';
+import { useLiveSync } from '../../hooks/useLiveSync';
 import { teacherApi } from '../../services/teacherApi';
 import { hasTeacherFeatureAccess } from '../../constants/teacherPlanFeatures';
 import {
@@ -78,8 +80,9 @@ export const TeacherDashboard = () => {
   const [dashboardData, setDashboardData] = useState(null);
   const [centerInvitations, setCenterInvitations] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
+  const [, setRefreshing] = useState(false);
   const [error, setError] = useState('');
+  const { liveRevision } = useTeacherNotifications();
 
   const fetchDashboard = useCallback(async ({ silent = false } = {}) => {
     if (silent) {
@@ -118,6 +121,12 @@ export const TeacherDashboard = () => {
       setRefreshing(false);
     }
   }, [isAr]);
+
+  useLiveSync(() => fetchDashboard({ silent: true }), {
+    enabled: !loading,
+    intervalMs: 40000,
+    revision: liveRevision,
+  });
 
   useEffect(() => {
     let active = true;

@@ -278,16 +278,6 @@ export const CenterAuditLogSection = ({
             <option value="warning">{isAr ? 'عمليات حساسة / حذف' : 'Warning'}</option>
             <option value="critical">{isAr ? 'تنبيهات حرجة' : 'Critical'}</option>
           </select>
-
-          <SButton
-            variant="ghost"
-            size="sm"
-            icon={<RefreshCw size={13} className={isBusy ? 'animate-spin' : ''} />}
-            disabled={isBusy}
-            onClick={handleManualRefresh}
-          >
-            {isAr ? 'تحديث' : 'Refresh'}
-          </SButton>
         </div>
       </div>
 

@@ -223,6 +223,7 @@ export const AdminNotificationBell = () => {
       {effectiveOpen && (
         <div
           role="dialog"
+          className="notif-bell-popover"
           aria-label={isAr ? 'مركز إشعارات السوبر أدمن' : 'Super Admin Notifications Center'}
           style={{
             position: 'absolute',

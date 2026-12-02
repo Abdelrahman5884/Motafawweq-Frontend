@@ -1,7 +1,10 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { InfoTooltip } from '../../components/common/InfoTooltip';
+import { Pagination } from '../../components/common';
 import { useLanguage } from '../../context/LanguageContext';
 import { useCenter } from '../../context/CenterContext';
+import { useCenterNotifications } from '../../hooks/useCenterNotifications';
+import { useLiveSync } from '../../hooks/useLiveSync';
 import { useGroups } from '../../context/GroupsContext';
 import { centerApi } from '../../services/centerApi';
 import { 
@@ -43,6 +46,34 @@ export const CenterFinancialsView = () => {
     selectedBranchId,
     exportToCsv
   } = useCenter();
+  const { liveRevision } = useCenterNotifications();
+  const [expensesPage, setExpensesPage] = useState(1);
+  const [duesPage, setDuesPage] = useState(1);
+  const FINANCIALS_PAGE_SIZE = 10;
+
+  useLiveSync(() => loadFinancialsData?.(), {
+    enabled: Boolean(isBackendCenter),
+    intervalMs: 45000,
+    revision: liveRevision,
+  });
+
+  const expensesTotalPages = Math.max(1, Math.ceil(expenses.length / FINANCIALS_PAGE_SIZE));
+  const safeExpensesPage = Math.min(expensesPage, expensesTotalPages);
+  const pagedExpenses = useMemo(
+    () => expenses.slice((safeExpensesPage - 1) * FINANCIALS_PAGE_SIZE, safeExpensesPage * FINANCIALS_PAGE_SIZE),
+    [expenses, safeExpensesPage]
+  );
+
+  const duesItems = useMemo(
+    () => (Array.isArray(outstandingDues?.items) ? outstandingDues.items : []),
+    [outstandingDues?.items]
+  );
+  const duesTotalPages = Math.max(1, Math.ceil(duesItems.length / FINANCIALS_PAGE_SIZE));
+  const safeDuesPage = Math.min(duesPage, duesTotalPages);
+  const pagedDues = useMemo(
+    () => duesItems.slice((safeDuesPage - 1) * FINANCIALS_PAGE_SIZE, safeDuesPage * FINANCIALS_PAGE_SIZE),
+    [duesItems, safeDuesPage]
+  );
   const { groups, enrolledStudents, showToast } = useGroups();
 
   useEffect(() => {
@@ -155,7 +186,7 @@ export const CenterFinancialsView = () => {
                 color: 'var(--success)',
                 fontWeight: '700'
               }}>
-                {lang === 'ar' ? 'فترة سبتمبر 2026' : 'September 2026'}
+                {new Date().toLocaleDateString(lang === 'ar' ? 'ar-EG' : 'en-US', { month: 'long', year: 'numeric' })}
               </span>
             </div>
             <h1 style={{ fontSize: '22px', fontWeight: '800', color: 'var(--text-primary)', margin: '2px 0 0 0' }}>
@@ -307,8 +338,10 @@ export const CenterFinancialsView = () => {
           <div style={{ fontSize: '24px', fontWeight: '800', color: 'var(--primary)', marginBottom: '4px' }}>
             {financialSummary.netProfit.toLocaleString()} <span style={{ fontSize: '13px', fontWeight: '600' }}>ج.م</span>
           </div>
-          <div style={{ fontSize: '11px', color: 'var(--success)', fontWeight: '700' }}>
-            {lang === 'ar' ? 'هامش ربح تشغيلي 38.2%' : '38.2% operating margin'}
+          <div style={{ fontSize: '11px', color: (Number(financialSummary.operatingMarginPct ?? 0) >= 0) ? 'var(--success)' : 'var(--danger)', fontWeight: '700' }}>
+            {lang === 'ar'
+              ? `هامش ربح تشغيلي ${Number(financialSummary.operatingMarginPct ?? 0).toFixed(1)}%`
+              : `${Number(financialSummary.operatingMarginPct ?? 0).toFixed(1)}% operating margin`}
           </div>
         </div>
       </div>
@@ -647,7 +680,7 @@ export const CenterFinancialsView = () => {
                 </tr>
               </thead>
               <tbody>
-                {expenses.map(exp => (
+                {pagedExpenses.map(exp => (
                   <tr key={exp.id} style={{ borderBottom: '1px solid var(--border-subtle)' }}>
                     <td style={{ padding: '14px 16px' }}>
                       <div style={{ fontSize: '12px', fontWeight: '700', color: 'var(--text-primary)' }}>
@@ -683,6 +716,17 @@ export const CenterFinancialsView = () => {
               </tbody>
             </table>
           </div>
+          {expenses.length > FINANCIALS_PAGE_SIZE && (
+            <div style={{ padding: '12px 16px', borderTop: '1px solid var(--border-subtle)' }}>
+              <Pagination
+                currentPage={safeExpensesPage}
+                totalPages={expensesTotalPages}
+                totalItems={expenses.length}
+                pageSize={FINANCIALS_PAGE_SIZE}
+                onPageChange={setExpensesPage}
+              />
+            </div>
+          )}
         </div>
       )}
 
@@ -704,8 +748,8 @@ export const CenterFinancialsView = () => {
             </div>
             <span style={{ fontSize: '14px', fontWeight: '800', color: 'var(--warning)' }}>
               {lang === 'ar'
-                ? `إجمالي المتبقي: ${Number(outstandingDues?.totalDuesEgp ?? 0).toLocaleString()} ج.م`
-                : `Total: ${Number(outstandingDues?.totalDuesEgp ?? 0).toLocaleString()} EGP`}
+                ? `إجمالي المتبقي: ${Number(outstandingDues?.totalOutstandingEgp ?? outstandingDues?.totalDuesEgp ?? 0).toLocaleString()} ج.م`
+                : `Total: ${Number(outstandingDues?.totalOutstandingEgp ?? outstandingDues?.totalDuesEgp ?? 0).toLocaleString()} EGP`}
             </span>
           </div>
 
@@ -725,7 +769,11 @@ export const CenterFinancialsView = () => {
                   : 'No outstanding student receivables.'}
               </div>
             ) : (
-              outstandingDues.items.map((due, idx) => (
+              pagedDues.map((due, idx) => {
+                const studentLabel = due.studentNameAr || due.name || 'طالب';
+                const groupLabel = due.groupNameAr || due.group || '';
+                const dueAmount = Number(due.dueAmountEgp ?? due.amount ?? 0);
+                return (
               <div
                 key={due.id || idx}
                 style={{
@@ -742,23 +790,23 @@ export const CenterFinancialsView = () => {
               >
                 <div>
                   <div style={{ fontSize: '13px', fontWeight: '700', color: 'var(--text-primary)' }}>
-                    {due.name} — {due.phone}
+                    {studentLabel}{due.phone ? ` — ${due.phone}` : ''}
                   </div>
                   <div style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>
-                    {due.group} • متأخر منذ {due.daysDue} يوم
+                    {groupLabel}{groupLabel ? ' • ' : ''}متأخر منذ {due.daysDue ?? 0} يوم
                   </div>
                 </div>
 
                 <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                   <span style={{ fontSize: '14px', fontWeight: '800', color: 'var(--danger)' }}>
-                    {due.amount} ج.م
+                    {dueAmount.toLocaleString()} ج.م
                   </span>
                   <button
                     onClick={async () => {
                       if (!isBackendCenter || !remindStudentDue || !due.id) return;
                       try {
                         await remindStudentDue(due.id);
-                        if (showToast) showToast(`تم إرسال رسالة تذكير بالسداد للطالب: ${due.name}`);
+                        if (showToast) showToast(`تم إرسال رسالة تذكير بالسداد للطالب: ${studentLabel}`);
                       } catch (err) {
                         if (showToast) showToast(err?.message || 'تعذر إرسال التذكير.', 'warning');
                       }
@@ -785,7 +833,7 @@ export const CenterFinancialsView = () => {
                       onClick={async () => {
                         try {
                           await markStudentDuePaid(due.id);
-                          if (showToast) showToast(`تم تحصيل المتأخرات للطالب «${due.name}» بنجاح!`);
+                          if (showToast) showToast(`تم تحصيل المتأخرات للطالب «${studentLabel}» بنجاح!`);
                         } catch (err) {
                           if (showToast) showToast(err?.message || 'تعذر تحديث حالة السداد.', 'warning');
                         }
@@ -810,9 +858,21 @@ export const CenterFinancialsView = () => {
                   )}
                 </div>
               </div>
-              ))
+                );
+              })
             )}
           </div>
+          {duesItems.length > FINANCIALS_PAGE_SIZE && (
+            <div style={{ marginTop: '14px' }}>
+              <Pagination
+                currentPage={safeDuesPage}
+                totalPages={duesTotalPages}
+                totalItems={duesItems.length}
+                pageSize={FINANCIALS_PAGE_SIZE}
+                onPageChange={setDuesPage}
+              />
+            </div>
+          )}
         </div>
       )}
 
@@ -943,6 +1003,7 @@ export const CenterFinancialsView = () => {
                     fontSize: '13px'
                   }}
                 >
+                  <option value="">{lang === 'ar' ? 'الفرع الرئيسي (الافتراضي)' : 'Main Branch (Default)'}</option>
                   {branches.map(b => (
                     <option key={b.id} value={b.id}>
                       {b.nameAr}

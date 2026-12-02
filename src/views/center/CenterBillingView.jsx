@@ -10,7 +10,6 @@ import {
   GraduationCap,
   Layers,
   Lock,
-  RefreshCw,
   ShieldCheck,
   Sparkles,
   Users,
@@ -202,17 +201,6 @@ export const CenterBillingView = () => {
             isAr
               ? 'إدارة باقة السنتر (مجاني 20 مستخدم • بلس 200 ج.م/شهر • برو 400 ج.م/شهر)، متابعة حدود الاستخدام الحية، والفواتير الرسمية.'
               : 'Manage your center plan (Free 20 users • Plus 200 EGP/mo • Pro 400 EGP/mo), live quota usage, and official invoices.'
-          }
-          action={
-            <SButton
-              variant="ghost"
-              size="sm"
-              disabled={vm.loading || vm.refreshing}
-              icon={<RefreshCw size={14} className={vm.refreshing ? 'animate-spin' : ''} />}
-              onClick={vm.handleRefresh}
-            >
-              {isAr ? 'تحديث' : 'Refresh'}
-            </SButton>
           }
         />
 

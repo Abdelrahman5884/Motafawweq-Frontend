@@ -16,11 +16,11 @@ import {
   Clock,
   MapPin,
   Award,
-  RefreshCw,
   AlertCircle,
   Cloud,
 } from 'lucide-react';
 import { Avatar } from '../../../components/common/Avatar';
+import { useLiveSync } from '../../../hooks/useLiveSync';
 import { formatSubmissionDate } from './homeworkConstants';
 
 export const HomeworkDetailView = ({
@@ -53,6 +53,11 @@ export const HomeworkDetailView = ({
     }
     return { total: submissions.length, pending, graded, rejected };
   }, [submissions]);
+
+  useLiveSync(
+    () => onRefreshSubmissions?.(),
+    { enabled: Boolean(homework?.id) && !loadingSubmissions, intervalMs: 30000 }
+  );
 
   const filteredSubmissions = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -594,25 +599,6 @@ export const HomeworkDetailView = ({
               </button>
             ))}
           </div>
-
-          <button
-            type="button"
-            onClick={onRefreshSubmissions}
-            disabled={loadingSubmissions}
-            title={isAr ? 'تحديث التسليمات' : 'Refresh'}
-            style={{
-              padding: '7px 10px',
-              borderRadius: '8px',
-              border: '1px solid var(--border-subtle)',
-              backgroundColor: 'var(--bg-subtle)',
-              color: 'var(--text-secondary)',
-              cursor: loadingSubmissions ? 'not-allowed' : 'pointer',
-              display: 'inline-flex',
-              alignItems: 'center',
-            }}
-          >
-            <RefreshCw size={14} className={loadingSubmissions ? 'hw-spin' : ''} />
-          </button>
         </div>
       </div>
 

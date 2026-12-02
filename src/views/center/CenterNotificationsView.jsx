@@ -425,27 +425,6 @@ export const CenterNotificationsView = () => {
                 <Filter size={13} />
                 <span>{isAr ? 'غير المقروءة فقط' : 'Unread only'}</span>
               </button>
-
-              <button
-                type="button"
-                onClick={handleReload}
-                title={isAr ? 'تحديث' : 'Refresh'}
-                aria-label={isAr ? 'تحديث' : 'Refresh'}
-                style={{
-                  width: '34px',
-                  height: '34px',
-                  borderRadius: '9px',
-                  border: '1px solid var(--border-subtle)',
-                  backgroundColor: 'var(--bg-subtle)',
-                  color: 'var(--text-secondary)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  cursor: 'pointer',
-                }}
-              >
-                <RefreshCw size={15} />
-              </button>
             </div>
           </div>
         </SCard>

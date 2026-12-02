@@ -193,6 +193,7 @@ export const CenterNotificationBell = () => {
       {effectiveOpen && (
         <div
           role="dialog"
+          className="notif-bell-popover"
           aria-label={isAr ? 'مركز إشعارات السنتر' : 'Center Notifications Center'}
           style={{
             position: 'absolute',

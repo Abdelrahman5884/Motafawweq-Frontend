@@ -194,6 +194,7 @@ export const ParentNotificationBell = () => {
       {effectiveOpen && (
         <div
           role="dialog"
+          className="notif-bell-popover"
           aria-label={isAr ? 'مركز إشعارات ولي الأمر' : 'Parent Notifications Center'}
           style={{
             position: 'absolute',

@@ -1,7 +1,6 @@
 import React, { useMemo, useEffect, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
-  RefreshCw,
   AlertCircle,
   CheckCircle2,
   Sparkles,
@@ -13,6 +12,8 @@ import {
   Lock,
 } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
+import { useTeacherNotifications } from '../../hooks/useTeacherNotifications';
+import { useLiveSync } from '../../hooks/useLiveSync';
 import { useSetBreadcrumbs } from '../../context/BreadcrumbContext';
 import { SPage } from '../../components/student/ui';
 import { TEACHER_PLANS } from '../../constants/teacherPlanFeatures';
@@ -69,6 +70,13 @@ export const TeacherBillingView = () => {
 
   const activeTier = vm.activeSub?.planTier || 'free';
   const activeQuotas = vm.activeSub?.quotas || DEFAULT_FREE_QUOTAS;
+  const { liveRevision } = useTeacherNotifications();
+
+  useLiveSync(() => vm.handleRefresh?.(), {
+    enabled: !vm.loading,
+    intervalMs: 45000,
+    revision: liveRevision,
+  });
 
   const teacherBannerSubtitle = useMemo(() => {
     if (activeTier === 'pro') {
@@ -182,29 +190,6 @@ export const TeacherBillingView = () => {
                 : 'Manage your plan (Free • Plus 120 EGP/mo • Pro 150 EGP/mo), live quota usage, and official invoices'}
             </p>
           </div>
-
-          <button
-            type="button"
-            disabled={vm.loading || vm.refreshing}
-            onClick={vm.handleRefresh}
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '6px',
-              padding: '8px 14px',
-              borderRadius: '10px',
-              backgroundColor: 'var(--bg-subtle)',
-              border: '1px solid var(--border-subtle)',
-              color: 'var(--text-primary)',
-              fontSize: '12.5px',
-              fontWeight: '800',
-              cursor: vm.loading || vm.refreshing ? 'wait' : 'pointer',
-              opacity: vm.loading || vm.refreshing ? 0.7 : 1,
-            }}
-          >
-            <RefreshCw size={14} color="var(--primary)" className={vm.refreshing ? 'animate-spin' : ''} />
-            <span>{isAr ? 'تحديث' : 'Refresh'}</span>
-          </button>
         </div>
 
         {/* ── Redirect Highlight Banner (from locked feature) ── */}

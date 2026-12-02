@@ -11,7 +11,6 @@ import {
   AlertCircle,
   KeyRound,
   Trash2,
-  RefreshCw,
   AlertTriangle,
 } from 'lucide-react';
 import { SCard, SSection, SBadge, SButton, SSkeleton } from '../../../components/student/ui';
@@ -466,17 +465,6 @@ export const SecuritySettingsSection = ({ lang, role = 'student' }) => {
       <SCard padding={24} style={{ border: '1px solid var(--border-subtle)', boxShadow: 'var(--shadow-xs)' }}>
         <SSection
           title={isAr ? 'الأجهزة النشطة وجلسات الدخول' : 'Active Devices & Sessions'}
-          action={
-            <SButton
-              variant="ghost"
-              size="sm"
-              icon={<RefreshCw />}
-              onClick={handleRefreshSessions}
-              disabled={loadingSessions}
-            >
-              {isAr ? 'تحديث' : 'Refresh'}
-            </SButton>
-          }
           style={{ marginBottom: 0 }}
         >
           {sessionsFeedback && (

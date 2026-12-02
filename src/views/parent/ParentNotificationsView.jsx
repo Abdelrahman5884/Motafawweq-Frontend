@@ -84,9 +84,10 @@ export const ParentNotificationsView = () => {
       const nextChildren = Array.isArray(data?.linkedChildren) ? data.linkedChildren : [];
       setUnreadCount(nextUnread);
       setUnreadByCategory(nextByCat);
-      if (nextChildren.length > 0) {
-        setLinkedChildren(nextChildren);
-      }
+      setLinkedChildren(nextChildren);
+      setActiveChildId((prevId) =>
+        prevId && !nextChildren.some((c) => String(c.id) === String(prevId)) ? null : prevId
+      );
       setPagination(
         data?.pagination || {
           currentPage: page,
@@ -218,6 +219,10 @@ export const ParentNotificationsView = () => {
       )
     );
     setUnreadCount((prev) => Math.max(0, prev - 1));
+    setUnreadByCategory((prev) => ({
+      ...prev,
+      [item.category]: Math.max(0, Number(prev[item.category] || 0) - 1),
+    }));
     contextMarkRead(item.id);
   };
 
@@ -226,6 +231,10 @@ export const ParentNotificationsView = () => {
     setItems((prev) => prev.filter((row) => row.id !== item.id));
     if (!item.isRead) {
       setUnreadCount((prev) => Math.max(0, prev - 1));
+      setUnreadByCategory((prev) => ({
+        ...prev,
+        [item.category]: Math.max(0, Number(prev[item.category] || 0) - 1),
+      }));
     }
     contextDelete(item.id);
   };
@@ -319,10 +328,6 @@ export const ParentNotificationsView = () => {
             >
               <Settings size={15} />
               <span>{isAr ? 'الصوت والتفضيلات' : 'Sound & Preferences'}</span>
-            </SButton>
-            <SButton variant="secondary" size="sm" onClick={handleReload} disabled={loading}>
-              <RefreshCw size={15} />
-              <span>{isAr ? 'تحديث' : 'Refresh'}</span>
             </SButton>
           </div>
         }

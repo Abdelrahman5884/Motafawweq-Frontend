@@ -5,6 +5,8 @@ import { useAuth } from '../../context/AuthContext';
 import { useCenter } from '../../context/CenterContext';
 import { useGroups } from '../../context/GroupsContext';
 import { useLanguage } from '../../context/LanguageContext';
+import { useCenterNotifications } from '../../hooks/useCenterNotifications';
+import { useLiveSync } from '../../hooks/useLiveSync';
 import { useSetBreadcrumbs } from '../../context/BreadcrumbContext';
 import { SButton, SCard, SPage, SSkeleton } from '../../components/student/ui';
 import { CenterQuotaLimitBanner } from '../../components/center/CenterSubscriptionGate';
@@ -61,6 +63,17 @@ export const CenterGroupsView = () => {
     recordStudentAttendanceByCode,
     showToast,
   } = useGroups();
+  const { liveRevision } = useCenterNotifications();
+
+  useLiveSync(
+    () => {
+      refreshGroups?.();
+      if (routeGroupId && fetchGroupRoster) {
+        fetchGroupRoster(routeGroupId);
+      }
+    },
+    { enabled: Boolean(isBackendCenter) && !loadingGroups, intervalMs: 35000, revision: liveRevision }
+  );
 
   const [isMobile, setIsMobile] = useState(() =>
     typeof window !== 'undefined' ? window.innerWidth < 768 : false

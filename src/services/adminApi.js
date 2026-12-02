@@ -4,8 +4,7 @@
  * Bearer auth, Idempotency-Key support, and formula-safe CSV downloads.
  */
 
-import { apiGet, apiPost, apiPut, apiPatch, apiDelete, tokenStorage, ApiError } from './api';
-import { API_BASE_URL } from '../constants';
+import { apiGet, apiPost, apiPut, apiPatch, apiDelete, apiDownload } from './api';
 
 const buildQuery = (params = {}) => {
   const clean = Object.entries(params).reduce((acc, [k, v]) => {
@@ -30,23 +29,10 @@ const makeIdempotencyHeader = (prefix = 'adm') => {
  * Downloads a formula-safe UTF-8 CSV directly from an authenticated admin backend endpoint.
  */
 export async function downloadAdminCsv(path, filename = 'admin-export.csv') {
-  const token = tokenStorage.getAccessToken();
-  const res = await fetch(`${API_BASE_URL}${path}`, {
-    method: 'GET',
-    headers: {
-      Accept: 'text/csv, application/json',
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-    },
+  const res = await apiDownload(path, {
+    accept: 'text/csv, application/json',
+    fallbackErrorMessage: 'فشل تحميل ملف CSV',
   });
-
-  if (!res.ok) {
-    const errPayload = await res.json().catch(() => ({}));
-    throw new ApiError({
-      message: errPayload?.message || `فشل تحميل ملف CSV (${res.status})`,
-      status: res.status,
-      errorCode: errPayload?.error_code || null,
-    });
-  }
 
   const csvText = await res.text();
   const blob = new Blob([csvText], { type: 'text/csv;charset=utf-8;' });
@@ -65,23 +51,10 @@ export async function downloadAdminCsv(path, filename = 'admin-export.csv') {
  * Downloads a real Office Open XML Excel (.xlsx) workbook directly from an authenticated admin endpoint.
  */
 export async function downloadAdminExcel(path, filename = 'admin-export.xlsx') {
-  const token = tokenStorage.getAccessToken();
-  const res = await fetch(`${API_BASE_URL}${path}`, {
-    method: 'GET',
-    headers: {
-      Accept: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/json',
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-    },
+  const res = await apiDownload(path, {
+    accept: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/json',
+    fallbackErrorMessage: 'فشل تصدير ملف Excel',
   });
-
-  if (!res.ok) {
-    const errPayload = await res.json().catch(() => ({}));
-    throw new ApiError({
-      message: errPayload?.message || `فشل تصدير ملف Excel (${res.status})`,
-      status: res.status,
-      errorCode: errPayload?.error_code || null,
-    });
-  }
 
   const blob = await res.blob();
   const url = URL.createObjectURL(blob);

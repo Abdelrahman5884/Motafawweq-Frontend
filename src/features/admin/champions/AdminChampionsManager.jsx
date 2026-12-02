@@ -22,7 +22,6 @@ import {
   X,
   Play,
   Square,
-  RefreshCw,
   Search,
   Upload,
   Users,
@@ -1042,27 +1041,6 @@ export const AdminChampionsManager = () => {
                   ))}
                 </select>
               )}
-
-              <button
-                type="button"
-                onClick={refreshAllVisible}
-                disabled={overviewLoading}
-                title={lang === 'ar' ? 'تحديث البيانات' : 'Refresh'}
-                style={{
-                  width: '38px',
-                  height: '38px',
-                  borderRadius: '11px',
-                  border: '1px solid var(--border-subtle)',
-                  backgroundColor: 'var(--bg-subtle)',
-                  color: 'var(--text-secondary)',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  cursor: 'pointer',
-                }}
-              >
-                <RefreshCw size={15} style={{ animation: overviewLoading ? 'spin 1s linear infinite' : 'none' }} />
-              </button>
 
               <button
                 type="button"

@@ -388,6 +388,56 @@ export const apiPut    = (path, body, opts) => apiRequest(path, { ...opts, metho
 export const apiPatch  = (path, body, opts) => apiRequest(path, { ...opts, method: 'PATCH', body });
 export const apiDelete = (path, opts)       => apiRequest(path, { ...opts, method: 'DELETE' });
 
+/**
+ * Authenticated binary/CSV download helper with transparent 401 rotating refresh retry.
+ */
+export async function apiDownload(
+  path,
+  { accept = 'text/csv, application/json', fallbackErrorMessage = 'فشل تحميل الملف', timeoutMs = 60000 } = {}
+) {
+  const lang = getActiveLang();
+  const buildHeaders = (bearer) => ({
+    Accept: accept,
+    'Accept-Language': lang,
+    'X-Locale': lang,
+    ...TUNNEL_HEADERS,
+    ...(bearer ? { Authorization: `Bearer ${bearer}` } : {}),
+  });
+
+  const token = tokenStorage.getAccessToken();
+  let res = await fetchWithTimeout(`${API_BASE_URL}${path}`, {
+    method: 'GET',
+    headers: buildHeaders(token),
+  }, timeoutMs);
+
+  const isStaleSessionRequest = Boolean(token) && token !== tokenStorage.getAccessToken();
+  if (res.status === 401 && !isStaleSessionRequest && tokenStorage.getRefreshToken()) {
+    try {
+      const refreshed = await refreshTokenPair();
+      const nextToken = refreshed?.access_token || tokenStorage.getAccessToken();
+      if (nextToken) {
+        res = await fetchWithTimeout(`${API_BASE_URL}${path}`, {
+          method: 'GET',
+          headers: buildHeaders(nextToken),
+        }, timeoutMs);
+      }
+    } catch {
+      // Fall through to error handling below
+    }
+  }
+
+  if (!res.ok) {
+    const errPayload = await res.json().catch(() => ({}));
+    throw new ApiError({
+      message: localizeCommonApiMessage(errPayload?.message, res.status, lang) || `${fallbackErrorMessage} (${res.status})`,
+      status: res.status,
+      errorCode: errPayload?.error_code || null,
+    });
+  }
+
+  return res;
+}
+
 // ─── Domain Service Modules ────────────────────────────────────────────────────
 
 export const studentService = {

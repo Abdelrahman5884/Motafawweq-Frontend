@@ -4,8 +4,7 @@
  * Bearer authentication, Idempotency-Key headers, and formula-safe CSV export.
  */
 
-import { apiGet, apiPost, apiPut, apiPatch, apiDelete, tokenStorage, ApiError } from './api';
-import { API_BASE_URL } from '../constants';
+import { apiGet, apiPost, apiPut, apiPatch, apiDelete, apiDownload } from './api';
 
 const buildQuery = (params = {}) => {
   const clean = Object.entries(params).reduce((acc, [k, v]) => {
@@ -27,23 +26,10 @@ const makeIdempotencyHeader = (prefix = 'par') => {
 };
 
 export async function downloadParentScorecardCsv(studentId, filename = 'student-scorecard.csv') {
-  const token = tokenStorage.getAccessToken();
-  const res = await fetch(`${API_BASE_URL}/parent/children/${studentId}/exams/export`, {
-    method: 'GET',
-    headers: {
-      Accept: 'text/csv, application/json',
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-    },
+  const res = await apiDownload(`/parent/children/${studentId}/exams/export`, {
+    accept: 'text/csv, application/json',
+    fallbackErrorMessage: 'فشل تحميل كشف الدرجات',
   });
-
-  if (!res.ok) {
-    const errPayload = await res.json().catch(() => ({}));
-    throw new ApiError({
-      message: errPayload?.message || `فشل تحميل كشف الدرجات (${res.status})`,
-      status: res.status,
-      errorCode: errPayload?.error_code || null,
-    });
-  }
 
   const csvText = await res.text();
   const blob = new Blob([csvText], { type: 'text/csv;charset=utf-8;' });

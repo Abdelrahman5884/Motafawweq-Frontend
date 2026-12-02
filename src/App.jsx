@@ -235,7 +235,7 @@ function AppShell({ children }) {
         color: 'var(--text-primary)',
         width: '100%',
         maxWidth: '100vw',
-        overflowX: 'hidden'
+        overflowX: 'clip'
       }}
     >
       {/* Fixed Sidebar — only in dashboard layouts */}
@@ -352,8 +352,8 @@ function AppShell({ children }) {
                 style={{
                   position: 'fixed',
                   inset: 0,
-                  backgroundColor: 'rgba(0,0,0,0.45)',
-                  zIndex: 998,
+                  backgroundColor: 'rgba(0,0,0,0.48)',
+                  zIndex: 1001,
                   backdropFilter: 'blur(3px)'
                 }}
               />

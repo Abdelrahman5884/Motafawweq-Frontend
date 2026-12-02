@@ -448,16 +448,6 @@ export const CenterOperationsView = () => {
               <SButton
                 variant="ghost"
                 size="sm"
-                icon={<RefreshCw size={14} className={refreshing ? 'animate-spin' : ''} />}
-                onClick={handleRefreshAll}
-                disabled={refreshing}
-              >
-                {isAr ? 'تحديث' : 'Refresh'}
-              </SButton>
-
-              <SButton
-                variant="ghost"
-                size="sm"
                 icon={hasExecutiveReportAccess ? <FileText size={14} /> : <Lock size={13} />}
                 onClick={() => {
                   if (!hasExecutiveReportAccess) {

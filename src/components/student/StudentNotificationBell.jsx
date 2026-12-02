@@ -196,6 +196,7 @@ export const StudentNotificationBell = () => {
       {effectiveOpen && (
         <div
           role="dialog"
+          className="notif-bell-popover"
           aria-label={isAr ? 'مركز الإشعارات' : 'Notifications Center'}
           style={{
             position: 'absolute',

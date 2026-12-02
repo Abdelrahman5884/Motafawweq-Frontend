@@ -643,6 +643,7 @@ export const SubscriptionRequestsSection = ({
                   href={previewReq.receiptUrl}
                   target="_blank"
                   rel="noopener noreferrer"
+                  download={String(previewReq.receiptMimeType || '').toLowerCase().includes('pdf') ? (previewReq.receiptOriginalName || 'receipt.pdf') : undefined}
                   style={{
                     display: 'inline-flex',
                     alignItems: 'center',
@@ -674,6 +675,7 @@ export const SubscriptionRequestsSection = ({
                 <iframe
                   src={previewReq.receiptUrl}
                   title="Payment Receipt PDF"
+                  sandbox=""
                   style={{ width: '100%', height: '65vh', border: 'none', borderRadius: '12px', backgroundColor: '#FFFFFF' }}
                 />
               ) : (

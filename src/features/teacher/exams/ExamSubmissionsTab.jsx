@@ -2,7 +2,6 @@ import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import {
   Search,
   X,
-  RefreshCw,
   CheckCircle2,
   Clock,
   Award,
@@ -11,6 +10,7 @@ import {
   Users,
 } from 'lucide-react';
 import { Avatar } from '../../../components/common/Avatar';
+import { useLiveSync } from '../../../hooks/useLiveSync';
 import { teacherApi } from '../../../services/teacherApi';
 import { formatExamDateTime } from './examConstants';
 
@@ -60,6 +60,8 @@ export const ExamSubmissionsTab = ({
       setIsLoading(false);
     }
   }, [examId, isAr]);
+
+  useLiveSync(fetchSubmissions, { enabled: Boolean(examId), intervalMs: 30000 });
 
   useEffect(() => {
     if (!examId) return;
@@ -253,28 +255,6 @@ export const ExamSubmissionsTab = ({
               </button>
             );
           })}
-
-          <button
-            type="button"
-            onClick={fetchSubmissions}
-            title={isAr ? 'تحديث التسليمات' : 'Refresh submissions'}
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '4px',
-              padding: '5px 10px',
-              borderRadius: '6px',
-              border: '1px solid var(--border-subtle)',
-              backgroundColor: 'var(--bg-subtle)',
-              color: 'var(--text-secondary)',
-              fontSize: '11.5px',
-              fontWeight: '700',
-              cursor: 'pointer',
-            }}
-          >
-            <RefreshCw size={12} />
-            <span>{isAr ? 'تحديث' : 'Refresh'}</span>
-          </button>
         </div>
       </div>
 

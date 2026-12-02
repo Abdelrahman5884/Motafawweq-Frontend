@@ -9,7 +9,6 @@ import {
   Building,
   ShieldAlert,
   Download,
-  RefreshCw,
   ChevronLeft,
   ChevronRight,
   AlertCircle
@@ -268,20 +267,6 @@ export const AdminAttendanceManager = () => {
             <option value="granted">{lang === 'ar' ? 'دخول مصرح' : 'Granted'}</option>
             <option value="denied">{lang === 'ar' ? 'مرفوض / غير مسدد' : 'Denied / Unpaid'}</option>
           </select>
-
-          <button
-            type="button"
-            onClick={fetchGates}
-            disabled={loading}
-            title={lang === 'ar' ? 'تحديث' : 'Refresh'}
-            style={{
-              width: '34px', height: '34px', borderRadius: '8px', border: '1px solid var(--border-subtle)',
-              backgroundColor: 'var(--bg-subtle)', color: 'var(--text-secondary)',
-              display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer'
-            }}
-          >
-            <RefreshCw size={14} style={{ animation: loading ? 'spin 1s linear infinite' : 'none' }} />
-          </button>
 
           <button
             type="button"

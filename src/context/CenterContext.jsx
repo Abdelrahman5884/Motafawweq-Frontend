@@ -804,10 +804,28 @@ export const CenterProvider = ({ children }) => {
         simulated_time: simulatedTime || undefined,
       });
       const data = res?.data || {};
-      if (data.record) {
+      const normalizedRecord = data.record || (data.recordId
+        ? {
+            id: data.recordId,
+            studentNameAr: data.student?.nameAr || 'الطالب',
+            studentPhone: data.student?.phone || '',
+            groupId: data.group?.id || null,
+            groupNameAr: data.group?.nameAr || '',
+            subjectAr: data.group?.subjectAr || '',
+            teacherNameAr: data.group?.teacherNameAr || '',
+            hallName: data.matchedSlot?.hallName || data.group?.hallName || '',
+            status: data.status || 'present',
+            statusAr: data.status === 'late' ? 'متأخر' : 'حاضر',
+            paymentStatus: data.student?.paymentStatus || 'paid',
+            paymentStatusAr: data.student?.paymentStatusAr || 'مسدد بالكامل',
+            timestamp: data.scannedAt ? data.scannedAt.replace('T', ' ').slice(0, 19) : new Date().toISOString().replace('T', ' ').slice(0, 19),
+          }
+        : null);
+
+      if (normalizedRecord) {
         setAttendanceRecords((prev) => {
-          const exists = prev.some((r) => r.id === data.record.id);
-          return exists ? prev : [data.record, ...prev];
+          const exists = prev.some((r) => r.id === normalizedRecord.id);
+          return exists ? prev : [normalizedRecord, ...prev];
         });
       }
       refreshAuditLogs();
@@ -815,8 +833,8 @@ export const CenterProvider = ({ children }) => {
         success: true,
         isDuplicateNotice: Boolean(data.alreadyRecorded),
         isNew: !data.alreadyRecorded,
-        record: data.record,
-        studentNameAr: data.student?.nameAr || data.record?.studentNameAr || 'الطالب',
+        record: normalizedRecord,
+        studentNameAr: data.student?.nameAr || normalizedRecord?.studentNameAr || 'الطالب',
         group: data.group,
         slot: data.matchedSlot,
         paymentStatus: data.student?.paymentStatus || 'paid',
@@ -843,10 +861,11 @@ export const CenterProvider = ({ children }) => {
   const addExpense = async (expenseData) => {
     assertBackendCenter();
     try {
-      const validBranchId =
+      const candidateBranchId =
         expenseData.branchId && expenseData.branchId !== 'all'
           ? expenseData.branchId
           : branches[0]?.id || undefined;
+      const validBranchId = isUuidString(candidateBranchId) ? candidateBranchId : undefined;
 
       const res = await centerApi.financials.createExpense({
         title_ar: expenseData.titleAr,
@@ -1174,6 +1193,13 @@ export const CenterProvider = ({ children }) => {
                 ...prev,
                 centerNameAr: updatedNameAr,
                 centerNameEn: updatedNameEn || updatedNameAr,
+                center: prev.center
+                  ? {
+                      ...prev.center,
+                      nameAr: updatedNameAr,
+                      nameEn: updatedNameEn || updatedNameAr,
+                    }
+                  : prev.center,
               }
             : prev
         );
@@ -1293,8 +1319,9 @@ export const CenterProvider = ({ children }) => {
   const subscribeCenterPlan = async (payload) => {
     assertBackendCenter();
     const res = await centerApi.billing.subscribe(payload);
-    const newTier = res?.data?.activeSub?.tier || payload?.plan_tier || 'free';
-    await Promise.all([refreshUser(), refreshCenterData(newTier)]);
+    const activeTier = res?.data?.activeSub?.planTier || res?.data?.activeSub?.tier || 'free';
+    const nextRefreshTier = res?.data?.requiresApproval ? activeTier : (activeTier || payload?.plan_tier || 'free');
+    await Promise.all([refreshUser(), refreshCenterData(nextRefreshTier)]);
     return { data: res?.data, message: res?.message };
   };
 
@@ -1309,7 +1336,7 @@ export const CenterProvider = ({ children }) => {
   const exportToCsv = (filename, headers, rows) => {
     const escapeCell = (cell) => {
       let s = String(cell ?? '');
-      if (s !== '' && /^[=+\-@\t\r]/.test(s)) {
+      if (s !== '' && /^[\s\r\n]*[=+\-@]|^[\t\r\n]/.test(s)) {
         s = `'${s}`;
       }
       return `"${s.replace(/"/g, '""')}"`;

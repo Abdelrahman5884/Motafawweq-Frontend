@@ -4,6 +4,8 @@ import { AlertCircle, RefreshCw, Sparkles } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { useTheme } from '../../context/ThemeContext';
+import { useCenterNotifications } from '../../hooks/useCenterNotifications';
+import { useLiveSync } from '../../hooks/useLiveSync';
 import { centerApi } from '../../services/centerApi';
 import {
   CenterAttendanceChart,
@@ -33,8 +35,9 @@ export const CenterDashboard = () => {
 
   const [dashboardData, setDashboardData] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
+  const [, setRefreshing] = useState(false);
   const [error, setError] = useState('');
+  const { liveRevision } = useCenterNotifications();
 
   const [busyItemId, setBusyItemId] = useState(null);
   const [resettingQueue, setResettingQueue] = useState(false);
@@ -123,6 +126,12 @@ export const CenterDashboard = () => {
       active = false;
     };
   }, [isAuthorizedCenter, fetchDashboard]);
+
+  useLiveSync(() => fetchDashboard({ silent: true }), {
+    enabled: isAuthorizedCenter && !loading,
+    intervalMs: 35000,
+    revision: liveRevision,
+  });
 
   // Auto-sync center name once if legacy account recorded manager name in center_profiles while client metadata holds the actual center name
   const legacySavedCenterName = String(currentUser?.center || '').trim();

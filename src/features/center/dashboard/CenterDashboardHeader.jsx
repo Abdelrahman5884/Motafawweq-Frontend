@@ -3,7 +3,6 @@ import {
   Building2,
   Calendar,
   Crown,
-  RefreshCw,
   ShieldCheck,
 } from 'lucide-react';
 
@@ -15,7 +14,7 @@ const PERIOD_OPTIONS = [
 
 /**
  * Executive header banner showing the Center's brand name,
- * branch filter, reporting period pills, and live refresh trigger.
+ * branch filter, and reporting period pills.
  */
 export const CenterDashboardHeader = ({
   center,
@@ -25,8 +24,6 @@ export const CenterDashboardHeader = ({
   onSelectBranch,
   period = 'today',
   onSelectPeriod,
-  refreshing = false,
-  onRefresh,
   isAr = true,
   isRtl = true,
   isDark = false,
@@ -232,37 +229,6 @@ export const CenterDashboardHeader = ({
             </button>
           ))}
         </div>
-
-        <button
-          type="button"
-          onClick={onRefresh}
-          disabled={refreshing}
-          aria-label={isAr ? 'تحديث البيانات' : 'Refresh dashboard'}
-          style={{
-            height: '38px',
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '6px',
-            padding: '0 14px',
-            borderRadius: '10px',
-            border: '1px solid var(--border-subtle)',
-            backgroundColor: 'var(--bg-subtle)',
-            color: 'var(--text-primary)',
-            fontSize: '12.5px',
-            fontWeight: '700',
-            cursor: refreshing ? 'wait' : 'pointer',
-            opacity: refreshing ? 0.7 : 1,
-          }}
-        >
-          <RefreshCw
-            size={13}
-            style={{
-              color: themeAccent,
-              animation: refreshing ? 'spin 1s linear infinite' : 'none',
-            }}
-          />
-          <span>{isAr ? (refreshing ? 'تحديث...' : 'تحديث') : (refreshing ? 'Syncing...' : 'Refresh')}</span>
-        </button>
       </div>
     </div>
   );

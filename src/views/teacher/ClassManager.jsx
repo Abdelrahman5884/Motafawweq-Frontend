@@ -3,6 +3,8 @@ import { useNavigate, useLocation, useSearchParams } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext';
 import { useAuth } from '../../context/AuthContext';
 import { useGroups } from '../../context/GroupsContext';
+import { useTeacherNotifications } from '../../hooks/useTeacherNotifications';
+import { useLiveSync } from '../../hooks/useLiveSync';
 import { teacherApi } from '../../services/teacherApi';
 import {
   Plus,
@@ -42,6 +44,13 @@ export const ClassManager = ({ defaultTab }) => {
     setActiveGroupId,
     showToast,
   } = useGroups();
+  const { liveRevision } = useTeacherNotifications();
+
+  useLiveSync(() => refreshGroups?.(), {
+    enabled: !loadingGroups,
+    intervalMs: 40000,
+    revision: liveRevision,
+  });
 
   const canUseSchedule = hasTeacherFeatureAccess(teacherPlanTier, 'schedule');
   const maxGroups = groupsMeta?.maxGroups !== undefined ? groupsMeta.maxGroups : (teacherPlanQuotas?.maxGroups ?? null);
@@ -248,28 +257,6 @@ export const ClassManager = ({ defaultTab }) => {
                 : `Groups: ${groups.length} / ${maxGroups}`}
             </span>
           )}
-
-          <button
-            type="button"
-            disabled={loadingGroups}
-            onClick={refreshGroups}
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '6px',
-              padding: '10px 14px',
-              borderRadius: '12px',
-              backgroundColor: 'var(--bg-surface)',
-              border: '1px solid var(--border-subtle)',
-              color: 'var(--text-secondary)',
-              fontSize: '12.5px',
-              fontWeight: '700',
-              cursor: loadingGroups ? 'wait' : 'pointer',
-            }}
-          >
-            <RefreshCw size={14} className={loadingGroups ? 'animate-spin' : ''} />
-            <span>{isAr ? 'تحديث' : 'Refresh'}</span>
-          </button>
 
           {isGroupQuotaReached ? (
             <button

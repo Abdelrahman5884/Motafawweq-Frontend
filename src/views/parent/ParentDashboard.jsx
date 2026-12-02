@@ -1,16 +1,17 @@
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
-import { useSearchParams, Link } from 'react-router-dom';
+import { useSearchParams, useNavigate, Link } from 'react-router-dom';
 import {
   CheckCircle2,
   Phone,
   UserPlus,
-  RefreshCw,
   AlertCircle,
   Loader2,
   ShieldAlert,
 } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { useAuth } from '../../context/AuthContext';
+import { useParentNotifications } from '../../hooks/useParentNotifications';
+import { useLiveSync } from '../../hooks/useLiveSync';
 import { useSetBreadcrumbs } from '../../context/BreadcrumbContext';
 import { parentApi } from '../../services/parentApi';
 import { InfoTooltip } from '../../components/common/InfoTooltip';
@@ -113,6 +114,8 @@ export const ParentDashboard = () => {
   }, [setSearchParams]);
 
   const isParentSession = Boolean(isAuthenticated && currentRole === 'parent');
+  const navigate = useNavigate();
+  const { liveRevision } = useParentNotifications();
 
   // Core overview state
   const [overviewLoading, setOverviewLoading] = useState(true);
@@ -234,13 +237,15 @@ export const ParentDashboard = () => {
   }, [lang]);
 
   // Single-roundtrip initial load (overview + active child dashboard + inquiries in 1 HTTP call)
-  const loadOverview = useCallback(async (preferredChildId = null, { clearCache = false } = {}) => {
+  const loadOverview = useCallback(async (preferredChildId = null, { clearCache = false, silent = false } = {}) => {
     if (!isParentSession) return;
     if (clearCache) {
       childCacheRef.current.clear();
     }
 
-    setOverviewLoading(true);
+    if (!silent) {
+      setOverviewLoading(true);
+    }
     setOverviewError('');
 
     const targetChildId = preferredChildId ?? selectedChildIdRef.current;
@@ -296,6 +301,12 @@ export const ParentDashboard = () => {
       setOverviewLoading(false);
     }
   }, [hydrateParentSettings, isParentSession, lang]);
+
+  // Silent live sync on realtime notification events, tab focus, and gentle interval
+  useLiveSync(
+    () => loadOverview(selectedChildIdRef.current, { clearCache: true, silent: true }),
+    { enabled: isParentSession && !overviewLoading, intervalMs: 40000, revision: liveRevision }
+  );
 
   const loadInquiries = useCallback(async () => {
     if (!isParentSession) return;
@@ -583,6 +594,7 @@ export const ParentDashboard = () => {
         notify_achievements_certificates: notifyAchievementsCertificates,
       });
       if (res?.data) {
+        const needsEmailVerification = Boolean(res.data.emailVerificationRequired);
         hydrateParentSettings(res.data);
         if (typeof syncUserProfile === 'function') {
           syncUserProfile({
@@ -590,7 +602,17 @@ export const ParentDashboard = () => {
             nameAr: res.data.name,
             phone: res.data.phone,
             email: res.data.email,
+            ...(needsEmailVerification ? { email_verified: false } : {}),
           });
+        }
+        if (needsEmailVerification) {
+          pushToast(
+            lang === 'ar'
+              ? 'تم تحديث البريد الإلكتروني — يرجى تأكيده برمز التحقق المرسل.'
+              : 'Email updated — please verify your new email address.'
+          );
+          navigate('/verify-email');
+          return;
         }
       }
       pushToast(
@@ -756,50 +778,31 @@ export const ParentDashboard = () => {
             }}
           />
 
-          <button
-            type="button"
-            onClick={() => {
-              setContactError('');
-              setShowContactModal(true);
-            }}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '6px',
-              padding: '8px 14px',
-              borderRadius: 'var(--radius-md)',
-              backgroundColor: 'var(--bg-surface)',
-              color: 'var(--primary)',
-              border: '1px solid var(--border-subtle)',
-              fontSize: '12.5px',
-              fontWeight: '700',
-              cursor: 'pointer',
-            }}
-          >
-            <Phone size={14} />
-            <span>{lang === 'ar' ? 'تواصل مع السنتر' : 'Contact Center'}</span>
-          </button>
-
-          <button
-            type="button"
-            disabled={overviewLoading || childLoading}
-            onClick={() => loadOverview(selectedChildId, { clearCache: true })}
-            title={lang === 'ar' ? 'تحديث البيانات' : 'Refresh'}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              width: '36px',
-              height: '36px',
-              borderRadius: 'var(--radius-md)',
-              backgroundColor: 'var(--bg-surface)',
-              color: 'var(--text-secondary)',
-              border: '1px solid var(--border-subtle)',
-              cursor: overviewLoading || childLoading ? 'not-allowed' : 'pointer',
-            }}
-          >
-            <RefreshCw size={15} className={overviewLoading || childLoading ? 'spin' : ''} />
-          </button>
+          {childrenList.length > 0 && (
+            <button
+              type="button"
+              onClick={() => {
+                setContactError('');
+                setShowContactModal(true);
+              }}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '6px',
+                padding: '8px 14px',
+                borderRadius: 'var(--radius-md)',
+                backgroundColor: 'var(--bg-surface)',
+                color: 'var(--primary)',
+                border: '1px solid var(--border-subtle)',
+                fontSize: '12.5px',
+                fontWeight: '700',
+                cursor: 'pointer',
+              }}
+            >
+              <Phone size={14} />
+              <span>{lang === 'ar' ? 'تواصل مع السنتر' : 'Contact Center'}</span>
+            </button>
+          )}
         </div>
       </div>
 
