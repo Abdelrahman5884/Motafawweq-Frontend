@@ -132,15 +132,17 @@ export const StudioLessonConfigCard = ({
             >
               <BookOpen size={13} color="var(--primary)" />
               <span>{isAr ? 'المقرر الدراسي (الكورس)' : 'Target Course'}</span>
+              <span style={{ color: '#EF4444' }}>*</span>
             </label>
             <select
+              required
               value={selectedCourseId || ''}
               onChange={(e) => setSelectedCourseId && setSelectedCourseId(e.target.value)}
               style={{
                 width: '100%',
                 padding: '10px 12px',
                 borderRadius: 'var(--radius-md)',
-                border: '1px solid var(--border-subtle)',
+                border: !selectedCourseId ? '1.5px solid rgba(239, 68, 68, 0.55)' : '1px solid var(--border-subtle)',
                 backgroundColor: 'var(--bg-subtle)',
                 color: 'var(--text-primary)',
                 fontSize: '13px',
@@ -149,7 +151,15 @@ export const StudioLessonConfigCard = ({
                 outline: 'none',
               }}
             >
-              <option value="">{isAr ? '-- بدون ربط بمقرر --' : '-- No Course Linked --'}</option>
+              <option value="">
+                {courses.length === 0
+                  ? isAr
+                    ? '-- لا توجد مقررات (أنشئ مقرراً أولاً) --'
+                    : '-- No courses yet (Create a course first) --'
+                  : isAr
+                    ? '-- اختر المقرر الدراسي (مطلوب) --'
+                    : '-- Select Target Course (Required) --'}
+              </option>
               {courses.map((c) => {
                 const cid = c.uuid || c.id;
                 return (

@@ -222,6 +222,9 @@ export const StudentSmartLectureView = () => {
       .then((res) => {
         if (mounted && Array.isArray(res?.data)) {
           setAiCourses(res.data);
+          if (!requestedCourseId && res.data.length > 0) {
+            setSelectedAiCourseId((prev) => prev || res.data[0].id);
+          }
         }
       })
       .catch(() => {});
@@ -630,6 +633,18 @@ export const StudentSmartLectureView = () => {
     if (uploadStatus === 'processing' || uploadStatus === 'uploading') return;
     setErrorMessage('');
 
+    if (!selectedAiCourseId) {
+      setErrorMessage(
+        isAr
+          ? 'يرجى اختيار مقرر أو إنشاء مقرر جديد أولاً قبل تحويل المحاضرة.'
+          : 'Please select a course or create a new course first before converting a lecture.'
+      );
+      if (aiCourses.length === 0) {
+        setCourseModalOpen(true);
+      }
+      return;
+    }
+
     const hasAnySource =
       attachedFiles.length > 0 ||
       Boolean(recordedFile) ||
@@ -1008,12 +1023,13 @@ export const StudentSmartLectureView = () => {
               <Folder size={17} color="var(--primary)" />
               <div>
                 <div style={{ fontSize: '13.5px', fontWeight: '900', color: 'var(--text-primary)' }}>
-                  {isAr ? 'تنظيم المحاضرة داخل مقرر / مادة' : 'Organize inside a Course / Subject'}
+                  {isAr ? 'اختر المقرر / المادة' : 'Select Course / Subject'}{' '}
+                  <span style={{ color: '#EF4444' }}>*</span>
                 </div>
                 <div style={{ fontSize: '11.5px', color: 'var(--text-secondary)' }}>
                   {isAr
-                    ? 'أنشئ مقرراً جديداً لمادتك أو اختر مقرراً حالياً لحفظ محتوى الذكاء الاصطناعي بداخله.'
-                    : 'Create a new subject course or select an existing one to store this AI lecture inside.'}
+                    ? 'يجب اختيار مقرر أو إنشاء مقرر جديد أولاً قبل تحويل المحاضرة وحفظها.'
+                    : 'You must select or create a course before converting and saving a lecture.'}
                 </div>
               </div>
             </div>
@@ -1043,75 +1059,104 @@ export const StudentSmartLectureView = () => {
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-            <button
-              type="button"
-              onClick={() => setSelectedAiCourseId('')}
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '6px',
-                padding: '7px 13px',
-                borderRadius: '10px',
-                border: `1.5px solid ${!selectedAiCourseId ? 'var(--primary)' : 'var(--border-subtle)'}`,
-                backgroundColor: !selectedAiCourseId ? 'var(--primary-surface)' : 'var(--bg-subtle)',
-                color: !selectedAiCourseId ? 'var(--primary)' : 'var(--text-secondary)',
-                fontSize: '12.5px',
-                fontWeight: '800',
-                cursor: 'pointer',
-                fontFamily: 'inherit',
-              }}
-            >
-              <span>{isAr ? 'عام (بدون مقرر)' : 'General (No Course)'}</span>
-            </button>
-
-            {aiCourses.map((course) => {
-              const active = selectedAiCourseId === course.id;
-              const accent = course.color || '#0284C7';
-              return (
+            {aiCourses.length === 0 ? (
+              <div
+                style={{
+                  width: '100%',
+                  padding: '10px 14px',
+                  borderRadius: '11px',
+                  backgroundColor: 'rgba(245, 158, 11, 0.1)',
+                  border: '1px dashed rgba(245, 158, 11, 0.45)',
+                  color: 'var(--text-primary)',
+                  fontSize: '12.5px',
+                  fontWeight: '700',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  flexWrap: 'wrap',
+                  gap: '10px',
+                }}
+              >
+                <span>
+                  {isAr
+                    ? 'لا توجد مقررات بعد — أنشئ مقررك الأول الآن لتتمكن من تحويل المحاضرات بداخله.'
+                    : 'No courses yet — create your first course to start converting lectures inside it.'}
+                </span>
                 <button
-                  key={course.id}
                   type="button"
-                  onClick={() => setSelectedAiCourseId(course.id)}
+                  onClick={() => setCourseModalOpen(true)}
                   style={{
                     display: 'inline-flex',
                     alignItems: 'center',
-                    gap: '7px',
-                    padding: '7px 13px',
-                    borderRadius: '10px',
-                    border: `1.5px solid ${active ? accent : 'var(--border-subtle)'}`,
-                    backgroundColor: active ? `${accent}18` : 'var(--bg-subtle)',
-                    color: active ? accent : 'var(--text-primary)',
-                    fontSize: '12.5px',
+                    gap: '5px',
+                    padding: '6px 12px',
+                    borderRadius: '8px',
+                    border: 'none',
+                    backgroundColor: 'var(--primary)',
+                    color: '#FFFFFF',
+                    fontSize: '12px',
                     fontWeight: '800',
                     cursor: 'pointer',
                     fontFamily: 'inherit',
                   }}
                 >
-                  <span
-                    style={{
-                      width: '8px',
-                      height: '8px',
-                      borderRadius: '999px',
-                      backgroundColor: accent,
-                      flexShrink: 0,
+                  <FolderPlus size={13} />
+                  <span>{isAr ? 'إنشاء أول مقرر' : 'Create First Course'}</span>
+                </button>
+              </div>
+            ) : (
+              aiCourses.map((course) => {
+                const active = selectedAiCourseId === course.id;
+                const accent = course.color || '#0284C7';
+                return (
+                  <button
+                    key={course.id}
+                    type="button"
+                    onClick={() => {
+                      setSelectedAiCourseId(course.id);
+                      setErrorMessage('');
                     }}
-                  />
-                  <span>{course.titleAr}</span>
-                  <span
                     style={{
-                      fontSize: '11px',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '7px',
+                      padding: '7px 13px',
+                      borderRadius: '10px',
+                      border: `1.5px solid ${active ? accent : 'var(--border-subtle)'}`,
+                      backgroundColor: active ? `${accent}18` : 'var(--bg-subtle)',
+                      color: active ? accent : 'var(--text-primary)',
+                      fontSize: '12.5px',
                       fontWeight: '800',
-                      padding: '1px 6px',
-                      borderRadius: '999px',
-                      backgroundColor: active ? `${accent}24` : 'var(--bg-surface)',
-                      color: active ? accent : 'var(--text-muted)',
+                      cursor: 'pointer',
+                      fontFamily: 'inherit',
                     }}
                   >
-                    {course.lecturesCount ?? 0}
-                  </span>
-                </button>
-              );
-            })}
+                    <span
+                      style={{
+                        width: '8px',
+                        height: '8px',
+                        borderRadius: '999px',
+                        backgroundColor: accent,
+                        flexShrink: 0,
+                      }}
+                    />
+                    <span>{course.titleAr}</span>
+                    <span
+                      style={{
+                        fontSize: '11px',
+                        fontWeight: '800',
+                        padding: '1px 6px',
+                        borderRadius: '999px',
+                        backgroundColor: active ? `${accent}24` : 'var(--bg-surface)',
+                        color: active ? accent : 'var(--text-muted)',
+                      }}
+                    >
+                      {course.lecturesCount ?? 0}
+                    </span>
+                  </button>
+                );
+              })
+            )}
           </div>
         </div>
       )}

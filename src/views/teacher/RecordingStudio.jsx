@@ -320,6 +320,15 @@ export const RecordingStudio = () => {
       return;
     }
 
+    if (!selectedCourseId) {
+      setStudioError(
+        isAr
+          ? 'يجب اختيار مقرر دراسي أولاً قبل إنشاء أو رفع الحصة. إذا لم يكن لديك مقرر بعد، أنشئ مقرراً من صفحة «المقررات الدراسية».'
+          : 'You must select a target course first before creating or uploading a lesson.'
+      );
+      return;
+    }
+
     const resolvedTitle = title.trim() || defaultTitle;
     if (resolvedTitle.length < 3) {
       setStudioError(
