@@ -52,7 +52,7 @@ export const ExamCreateWizard = ({
   const [customCourseTitle, setCustomCourseTitle] = useState(defaultCourse?.titleAr || defaultCourse?.title || '');
   const [duration, setDuration] = useState('45');
   const [fullMark, setFullMark] = useState('15');
-  const [passScore, setPassScore] = useState('9');
+  const [passScore, setPassScore] = useState('8');
   const [dueDate, setDueDate] = useState('');
   const [targetCount, setTargetCount] = useState(3);
   const [showResults, setShowResults] = useState(true);
@@ -71,6 +71,15 @@ export const ExamCreateWizard = ({
       setStepError(isAr ? 'يرجى إدخال عنوان للاختبار لا يقل عن 3 أحرف.' : 'Please enter an exam title (at least 3 characters).');
       return;
     }
+    const parsedDuration = Number(duration);
+    if (!Number.isFinite(parsedDuration) || parsedDuration < 5 || parsedDuration > 360) {
+      setStepError(
+        isAr
+          ? 'يجب أن تكون مدة الاختبار بين 5 و 360 دقيقة.'
+          : 'Exam duration must be between 5 and 360 minutes.'
+      );
+      return;
+    }
     setStepError('');
 
     const count = Math.max(1, Math.min(100, Number(targetCount) || 1));
@@ -86,9 +95,14 @@ export const ExamCreateWizard = ({
     });
 
     const syncedTotal = nextQuestions.reduce((sum, q) => sum + Number(q.points || 1), 0);
+    const defaultPass = Math.ceil(syncedTotal * 0.5);
     setQuestions(nextQuestions);
     setFullMark(String(syncedTotal));
-    setPassScore((prev) => String(Math.min(syncedTotal, Number(prev) || Math.round(syncedTotal * 0.6))));
+    setPassScore((prev) => {
+      const n = Number(prev);
+      if (!Number.isFinite(n) || n <= 0 || n >= syncedTotal) return String(defaultPass);
+      return String(Math.min(syncedTotal, n));
+    });
     setCurrentIdx(0);
     setStep(2);
   };
@@ -130,9 +144,9 @@ export const ExamCreateWizard = ({
       course_title_ar: matchedCourse
         ? (matchedCourse.titleAr || matchedCourse.title)
         : (customCourseTitle.trim() || 'المقرر الدراسي'),
-      duration_minutes: Math.max(5, Number(duration) || 45),
+      duration_minutes: Number(duration),
       full_mark: finalFullMark,
-      pass_score: Math.max(0, Math.min(finalFullMark, Number(passScore) || Math.round(finalFullMark * 0.6))),
+      pass_score: Math.max(0, Math.min(finalFullMark, Number(passScore) || Math.ceil(finalFullMark * 0.5))),
       due_date: dueDate || undefined,
       show_results: showResults,
       status: 'active',
@@ -593,7 +607,18 @@ export const ExamCreateWizard = ({
               {currentIdx < questions.length - 1 ? (
                 <button
                   type="button"
-                  onClick={() => setCurrentIdx(currentIdx + 1)}
+                  onClick={() => {
+                    if (!currentQuestion?.questionAr || currentQuestion.questionAr.trim().length < 2) {
+                      setStepError(
+                        isAr
+                          ? `يرجى كتابة نص السؤال رقم (${currentIdx + 1}) قبل الانتقال للسؤال التالي.`
+                          : `Please enter question text for question #${currentIdx + 1} before continuing.`
+                      );
+                      return;
+                    }
+                    setStepError('');
+                    setCurrentIdx(currentIdx + 1);
+                  }}
                   style={{
                     display: 'inline-flex',
                     alignItems: 'center',

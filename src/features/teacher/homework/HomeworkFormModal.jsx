@@ -180,16 +180,22 @@ export const HomeworkFormModal = ({
         <form onSubmit={onSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
           {/* Title */}
           <div>
-            <label style={{ fontSize: '12.5px', fontWeight: '700', color: 'var(--text-secondary)', display: 'block', marginBottom: '6px' }}>
-              {isAr ? 'عنوان الواجب والتطبيق:' : 'Assignment Title:'}
-            </label>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px' }}>
+              <label style={{ fontSize: '12.5px', fontWeight: '700', color: 'var(--text-secondary)' }}>
+                {isAr ? 'عنوان الواجب والتطبيق:' : 'Assignment Title:'}
+              </label>
+              <span style={{ fontSize: '11px', color: (form.title || '').length >= 240 ? '#D97706' : 'var(--text-muted)', fontWeight: '700' }}>
+                {(form.title || '').length}/250
+              </span>
+            </div>
             <input
               type="text"
               required
               minLength={3}
+              maxLength={250}
               placeholder={isAr ? 'مثال: واجب الأسبوع 4 — مسائل وتدريبات الباب الأول' : 'e.g. Week 4 Homework'}
               value={form.title}
-              onChange={(e) => onFormChange({ title: e.target.value })}
+              onChange={(e) => onFormChange({ title: e.target.value.slice(0, 250) })}
               style={{
                 width: '100%',
                 padding: '9px 12px',
