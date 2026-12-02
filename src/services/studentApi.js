@@ -229,11 +229,27 @@ export const studentApi = {
       apiGet(`/verify-certificate/${encodeURIComponent(String(serialNumber || '').trim())}`),
   },
 
-  // Phase 12: Converted Lectures Archive
+  // Phase 12: Personal AI Courses & Converted Lectures Archive
+  aiCourses: {
+    list: () => apiGet('/student/ai-courses'),
+    create: (payload) => apiPost('/student/ai-courses', payload),
+    update: (uuid, payload) => apiPut(`/student/ai-courses/${uuid}`, payload),
+    delete: (uuid) => apiDelete(`/student/ai-courses/${uuid}`),
+  },
+
   convertedLectures: {
-    list: () => apiGet('/student/converted-lectures'),
+    list: (params = {}) => {
+      const qs = new URLSearchParams();
+      if (params?.aiCourseUuid) qs.set('ai_course_uuid', params.aiCourseUuid);
+      const query = qs.toString();
+      return apiGet(`/student/converted-lectures${query ? `?${query}` : ''}`);
+    },
     get: (uuid) => apiGet(`/student/converted-lectures/${uuid}`),
     status: (uuid) => apiGet(`/student/converted-lectures/${uuid}/status`),
+    assignCourse: (uuid, aiCourseUuid) =>
+      apiPatch(`/student/converted-lectures/${uuid}/course`, {
+        ai_course_uuid: aiCourseUuid || null,
+      }),
     retry: (uuid) => apiPost(`/student/converted-lectures/${uuid}/retry`, {}),
     generateQuiz: (uuid, { quizCount = 5, languageMode = null } = {}) =>
       apiPost(`/student/converted-lectures/${uuid}/quiz`, {

@@ -24,6 +24,8 @@ import {
   Calendar,
   Clock,
   Plus,
+  FolderPlus,
+  Folder,
 } from 'lucide-react';
 import {
   LectureRecorderUploader,
@@ -31,6 +33,7 @@ import {
   LectureTranscriptTab,
   LectureTopicsTab,
   LectureAttachmentsTab,
+  StudentAiCourseModal,
 } from '../../features/student/smart-lecture';
 import '../../features/student/smart-lecture/smart-lecture.css';
 
@@ -88,8 +91,13 @@ export const StudentSmartLectureView = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const requestedLectureId = searchParams.get('lecture') || '';
+  const requestedCourseId = searchParams.get('course') || '';
   const { lang, isRtl } = useLanguage();
   const isAr = lang === 'ar';
+
+  const [aiCourses, setAiCourses] = useState([]);
+  const [selectedAiCourseId, setSelectedAiCourseId] = useState(requestedCourseId);
+  const [courseModalOpen, setCourseModalOpen] = useState(false);
 
   const [inputMode, setInputMode] = useState('file'); // 'file' | 'mic' | 'url' | 'lesson'
   const [generatedLecture, setGeneratedLecture] = useState(null);
@@ -209,10 +217,37 @@ export const StudentSmartLectureView = () => {
         }
       })
       .catch(() => {});
+    studentApi.aiCourses
+      .list()
+      .then((res) => {
+        if (mounted && Array.isArray(res?.data)) {
+          setAiCourses(res.data);
+        }
+      })
+      .catch(() => {});
     return () => {
       mounted = false;
     };
   }, []);
+
+  useEffect(() => {
+    if (requestedCourseId) {
+      setSelectedAiCourseId(requestedCourseId);
+    }
+  }, [requestedCourseId]);
+
+  const handleSaveAiCourse = async (payload) => {
+    const res = await studentApi.aiCourses.create({
+      title_ar: payload.title_ar,
+      subject_ar: payload.subject_ar,
+      description_ar: payload.description_ar,
+      color: payload.color,
+    });
+    if (res?.data) {
+      setAiCourses((prev) => [res.data, ...prev]);
+      setSelectedAiCourseId(res.data.id);
+    }
+  };
 
   const pickBestTab = useCallback((lectureData, outs) => {
     if (outs.includes('graph') && lectureData?.mindmap) {
@@ -380,6 +415,9 @@ export const StudentSmartLectureView = () => {
       const pickedLesson = selectedLessonId
         ? accessibleLessons.find((l) => l.id === selectedLessonId)
         : null;
+      const pickedAiCourse = selectedAiCourseId
+        ? aiCourses.find((c) => c.id === selectedAiCourseId)
+        : null;
 
       let body;
       if (filesToSend.length > 0) {
@@ -387,9 +425,15 @@ export const StudentSmartLectureView = () => {
         filesToSend.forEach((f) => body.append('files[]', f));
         if (lectureTitle.trim()) body.append('title_ar', lectureTitle.trim());
         if (embedUrl.trim()) body.append('embed_url', embedUrl.trim());
+        if (selectedAiCourseId) {
+          body.append('ai_course_uuid', selectedAiCourseId);
+          if (pickedAiCourse?.subjectAr || pickedAiCourse?.titleAr) {
+            body.append('subject_ar', pickedAiCourse.subjectAr || pickedAiCourse.titleAr);
+          }
+        }
         if (selectedLessonId) {
           body.append('lesson_uuid', selectedLessonId);
-          if (pickedLesson?.subjectAr) body.append('subject_ar', pickedLesson.subjectAr);
+          if (!selectedAiCourseId && pickedLesson?.subjectAr) body.append('subject_ar', pickedLesson.subjectAr);
           if (pickedLesson?.gradeAr) body.append('grade_ar', pickedLesson.gradeAr);
         }
         const resolvedMode = ['ar', 'mix', 'en'].includes(language) ? language : 'mix';
@@ -401,6 +445,8 @@ export const StudentSmartLectureView = () => {
         body = {
           title_ar: lectureTitle.trim() || 'محاضرة من رابط فيديو',
           embed_url: embedUrl.trim(),
+          ...(selectedAiCourseId ? { ai_course_uuid: selectedAiCourseId } : {}),
+          ...(pickedAiCourse ? { subject_ar: pickedAiCourse.subjectAr || pickedAiCourse.titleAr } : {}),
           language: resolvedMode,
           explanation_language: resolvedMode,
           outputs: targetOutputs,
@@ -409,9 +455,10 @@ export const StudentSmartLectureView = () => {
         const resolvedMode = ['ar', 'mix', 'en'].includes(language) ? language : 'mix';
         body = {
           title_ar: lectureTitle.trim() || pickedLesson?.titleAr || 'محاضرة من حصصي',
-          subject_ar: pickedLesson?.subjectAr || null,
+          subject_ar: pickedAiCourse?.subjectAr || pickedAiCourse?.titleAr || pickedLesson?.subjectAr || null,
           grade_ar: pickedLesson?.gradeAr || null,
           lesson_uuid: selectedLessonId,
+          ...(selectedAiCourseId ? { ai_course_uuid: selectedAiCourseId } : {}),
           language: resolvedMode,
           explanation_language: resolvedMode,
           outputs: targetOutputs,
@@ -753,7 +800,25 @@ export const StudentSmartLectureView = () => {
                 fontWeight: '700',
               }}
             >
-              {lesson.unitAr && (
+              {generatedLecture?.aiCourseTitleAr && (
+                <span
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '5px',
+                    padding: '3px 10px',
+                    borderRadius: '8px',
+                    backgroundColor: `${generatedLecture.aiCourseColor || '#0284C7'}1A`,
+                    color: generatedLecture.aiCourseColor || 'var(--primary)',
+                    border: `1px solid ${generatedLecture.aiCourseColor || '#0284C7'}33`,
+                    fontWeight: '800',
+                  }}
+                >
+                  <Folder size={12} />
+                  <span>{generatedLecture.aiCourseTitleAr}</span>
+                </span>
+              )}
+              {lesson.unitAr && lesson.unitAr !== generatedLecture?.aiCourseTitleAr && (
                 <span
                   style={{
                     padding: '3px 10px',
@@ -913,6 +978,140 @@ export const StudentSmartLectureView = () => {
               <FolderCheck size={16} color="var(--primary)" />
               <span>{isAr ? 'مكتبة محاضراتي' : 'My Lectures'}</span>
             </button>
+          </div>
+        </div>
+      )}
+
+      {/* Step 1: Personal AI Course / Subject Selector (Create a course first or pick an existing one) */}
+      {!isViewingSavedLecture && (
+        <div
+          style={{
+            backgroundColor: 'var(--bg-surface)',
+            border: '1px solid var(--border-subtle)',
+            borderRadius: '18px',
+            padding: '16px 18px',
+            marginBottom: '16px',
+            boxShadow: 'var(--shadow-xs)',
+          }}
+        >
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              flexWrap: 'wrap',
+              gap: '10px',
+              marginBottom: '12px',
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <Folder size={17} color="var(--primary)" />
+              <div>
+                <div style={{ fontSize: '13.5px', fontWeight: '900', color: 'var(--text-primary)' }}>
+                  {isAr ? 'تنظيم المحاضرة داخل مقرر / مادة' : 'Organize inside a Course / Subject'}
+                </div>
+                <div style={{ fontSize: '11.5px', color: 'var(--text-secondary)' }}>
+                  {isAr
+                    ? 'أنشئ مقرراً جديداً لمادتك أو اختر مقرراً حالياً لحفظ محتوى الذكاء الاصطناعي بداخله.'
+                    : 'Create a new subject course or select an existing one to store this AI lecture inside.'}
+                </div>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setCourseModalOpen(true)}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '6px',
+                padding: '7px 14px',
+                borderRadius: '10px',
+                border: '1px solid var(--primary)',
+                backgroundColor: 'var(--primary-surface)',
+                color: 'var(--primary)',
+                fontSize: '12.5px',
+                fontWeight: '800',
+                cursor: 'pointer',
+                fontFamily: 'inherit',
+                whiteSpace: 'nowrap',
+              }}
+            >
+              <FolderPlus size={14} />
+              <span>{isAr ? 'إنشاء مقرر جديد' : 'New Course'}</span>
+            </button>
+          </div>
+
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+            <button
+              type="button"
+              onClick={() => setSelectedAiCourseId('')}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '6px',
+                padding: '7px 13px',
+                borderRadius: '10px',
+                border: `1.5px solid ${!selectedAiCourseId ? 'var(--primary)' : 'var(--border-subtle)'}`,
+                backgroundColor: !selectedAiCourseId ? 'var(--primary-surface)' : 'var(--bg-subtle)',
+                color: !selectedAiCourseId ? 'var(--primary)' : 'var(--text-secondary)',
+                fontSize: '12.5px',
+                fontWeight: '800',
+                cursor: 'pointer',
+                fontFamily: 'inherit',
+              }}
+            >
+              <span>{isAr ? 'عام (بدون مقرر)' : 'General (No Course)'}</span>
+            </button>
+
+            {aiCourses.map((course) => {
+              const active = selectedAiCourseId === course.id;
+              const accent = course.color || '#0284C7';
+              return (
+                <button
+                  key={course.id}
+                  type="button"
+                  onClick={() => setSelectedAiCourseId(course.id)}
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '7px',
+                    padding: '7px 13px',
+                    borderRadius: '10px',
+                    border: `1.5px solid ${active ? accent : 'var(--border-subtle)'}`,
+                    backgroundColor: active ? `${accent}18` : 'var(--bg-subtle)',
+                    color: active ? accent : 'var(--text-primary)',
+                    fontSize: '12.5px',
+                    fontWeight: '800',
+                    cursor: 'pointer',
+                    fontFamily: 'inherit',
+                  }}
+                >
+                  <span
+                    style={{
+                      width: '8px',
+                      height: '8px',
+                      borderRadius: '999px',
+                      backgroundColor: accent,
+                      flexShrink: 0,
+                    }}
+                  />
+                  <span>{course.titleAr}</span>
+                  <span
+                    style={{
+                      fontSize: '11px',
+                      fontWeight: '800',
+                      padding: '1px 6px',
+                      borderRadius: '999px',
+                      backgroundColor: active ? `${accent}24` : 'var(--bg-surface)',
+                      color: active ? accent : 'var(--text-muted)',
+                    }}
+                  >
+                    {course.lecturesCount ?? 0}
+                  </span>
+                </button>
+              );
+            })}
           </div>
         </div>
       )}
@@ -1414,6 +1613,13 @@ export const StudentSmartLectureView = () => {
           </div>
         </div>
       ) : null}
+
+      <StudentAiCourseModal
+        isOpen={courseModalOpen}
+        lang={lang}
+        onClose={() => setCourseModalOpen(false)}
+        onSave={handleSaveAiCourse}
+      />
     </div>
   );
 };
