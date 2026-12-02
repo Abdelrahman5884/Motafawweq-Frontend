@@ -18,6 +18,7 @@ import { Sidebar } from './components/layout/Sidebar';
 import { SearchModal } from './components/search/SearchModal';
 import { LiveNotificationToasts } from './components/common/LiveNotificationToasts';
 import { AdminSubscriptionAlarmBar } from './components/admin/AdminSubscriptionAlarmBar';
+import { StudentOnboardingTour } from './components/student/StudentOnboardingTour';
 
 // Auth Views
 import { LoginPage } from './views/auth/LoginPage';
@@ -369,6 +370,9 @@ function AppShell({ children }) {
 
       {/* Global Realtime Floating Notification Toasts (Student, Teacher, Center & Super Admin) */}
       <LiveNotificationToasts />
+
+      {/* First-Time Student Interactive Onboarding Guided Tour */}
+      <StudentOnboardingTour />
 
       {/* Super Admin Continuous Subscription Request Alarm Bar */}
       <AdminSubscriptionAlarmBar />

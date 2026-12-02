@@ -10,6 +10,7 @@ import { useParentNotifications } from '../../hooks/useParentNotifications';
 import { useLanguage } from '../../context/LanguageContext';
 import { useTheme } from '../../context/ThemeContext';
 import { Avatar } from '../common/Avatar';
+import { triggerStudentOnboardingTour } from '../../utils/studentTour';
 import {
   LayoutDashboard,
   Calendar,
@@ -730,6 +731,41 @@ export const Sidebar = ({ mobileSidebarOpen, onClose, isCollapsed, onToggleColla
 
       {/* ── Bottom Section: Website Link & Collapse Toggle ── */}
       <div className="sidebar-footer-wrapper">
+        {/* Replay Student Onboarding Tour */}
+        {currentRole === 'student' && (
+          <div className="sidebar-item-wrapper">
+            <button
+              type="button"
+              onClick={() => {
+                if (onClose) onClose();
+                triggerStudentOnboardingTour();
+              }}
+              className="sidebar-nav-item"
+              style={{
+                width: '100%',
+                border: 'none',
+                background: 'rgba(2, 132, 199, 0.08)',
+                color: 'var(--primary, #0284C7)',
+                padding: effectiveCollapsed ? '8px' : '8px 12px',
+                fontSize: '12.5px',
+                fontWeight: 700,
+                justifyContent: effectiveCollapsed ? 'center' : 'flex-start',
+                cursor: 'pointer'
+              }}
+            >
+              <Sparkles size={17} style={{ flexShrink: 0 }} />
+              {!effectiveCollapsed && (
+                <span>{lang === 'ar' ? 'جولة تعريفية بالمنصة' : 'Platform Guided Tour'}</span>
+              )}
+            </button>
+            {effectiveCollapsed && (
+              <div className="sidebar-tooltip">
+                <span>{lang === 'ar' ? 'جولة تعريفية بالمنصة' : 'Platform Guided Tour'}</span>
+              </div>
+            )}
+          </div>
+        )}
+
         {/* Back to website */}
         <div className="sidebar-item-wrapper">
           <Link
