@@ -245,7 +245,10 @@ export const ForgotPasswordPage = () => {
 
           {step !== 4 && (
             <div style={{ textAlign: 'center', marginTop: '20px', fontSize: '13px' }}>
-              <Link to={`/login?role=${role}`} style={{ color: 'var(--text-secondary)', textDecoration: 'none', fontWeight: '600' }}>
+              <Link
+                to={searchParams.get('role') ? `/login?role=${encodeURIComponent(searchParams.get('role'))}` : '/login'}
+                style={{ color: 'var(--text-secondary)', textDecoration: 'none', fontWeight: '600' }}
+              >
                 {lang === 'ar' ? 'تذكرت كلمة المرور؟ تسجيل الدخول' : 'Remembered password? Sign in'}
               </Link>
             </div>

@@ -80,7 +80,7 @@ export const StudentNotificationsView = () => {
       const nextPagination = data?.pagination || {
         currentPage: requestedPage,
         lastPage: 1,
-        perPage: PER_PAGE,
+        perPage,
         total: nextItems.length,
         hasMore: false,
       };

@@ -80,7 +80,7 @@ export const TeacherDashboard = () => {
   const [dashboardData, setDashboardData] = useState(null);
   const [centerInvitations, setCenterInvitations] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [, setRefreshing] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState('');
   const { liveRevision } = useTeacherNotifications();
 
