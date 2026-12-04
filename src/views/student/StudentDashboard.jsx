@@ -499,13 +499,20 @@ export const StudentDashboard = () => {
   return (
     <SPage maxWidth={1240}>
       <div className="executive-dashboard" style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
-        <DashboardHeader
-          student={liveStudent}
-          lang={lang}
-          isRtl={isRtl}
-          isDark={isDark}
-          themeAccent={themeAccent}
-        />
+        <div
+          data-tour-title-ar="ملخص حسابك وترحيبك"
+          data-tour-title-en="Your Profile & Greeting"
+          data-tour-desc-ar="هنا يظهر اسمك وصفك الدراسي الحالي. راجع منه بياناتك السريعة وتأكد إنك مسجّل على الصف الصحيح عشان تظهر لك مناهجك."
+          data-tour-desc-en="Shows your name and active grade level so you can confirm you are viewing the right curriculum."
+        >
+          <DashboardHeader
+            student={liveStudent}
+            lang={lang}
+            isRtl={isRtl}
+            isDark={isDark}
+            themeAccent={themeAccent}
+          />
+        </div>
 
         {loadError && (
           <div
@@ -696,60 +703,102 @@ export const StudentDashboard = () => {
           </div>
         ) : (
           <>
-            <DashboardKpis
-              student={displayedStudentKpis}
-              lang={lang}
-              isDark={isDark}
-              themeAccent={themeAccent}
-              isTrackingTime={isTracking}
-            />
+            <div
+              data-tour-title-ar="إحصائياتك اليومية (الالتزام والوقت والنقاط)"
+              data-tour-title-en="Your Daily Stats (Streak, Time & XP)"
+              data-tour-desc-ar="تعرض لك عدد أيام التزامك المتتالية، مدة مذاكرتك اليوم، نقاط الخبرة XP، ومتوسط درجاتك. كل ما تذاكر يومياً تزيد سلسلتك ونقاطك تلقائياً."
+              data-tour-desc-en="Tracks your consecutive study days, study time today, XP points, and average score. Studying daily grows these numbers automatically."
+            >
+              <DashboardKpis
+                student={displayedStudentKpis}
+                lang={lang}
+                isDark={isDark}
+                themeAccent={themeAccent}
+                isTrackingTime={isTracking}
+              />
+            </div>
 
-            <StudyActivityChart
-              lang={lang}
-              isDark={isDark}
-              themeAccent={themeAccent}
-              studyData={liveWeeklyActivity.length > 0 ? liveWeeklyActivity : undefined}
-              subjectMastery={subjectMastery}
-              overallMasteryValue={displayedMasteryValue}
-              selectedSubject={effectiveSelectedSubject}
-              onSelectSubject={setSelectedSubject}
-            />
+            <div
+              data-tour-title-ar="نشاطك الأسبوعي وإتقان المواد"
+              data-tour-title-en="Weekly Activity & Subject Mastery"
+              data-tour-desc-ar="يوضح ساعات مذاكرتك في كل يوم خلال الأسبوع ونسبة تقدمك في كل مادة. اضغط على اسم أي مادة هنا لتصفية باقي الصفحة على هذه المادة فقط."
+              data-tour-desc-en="Shows your daily study hours this week and mastery per subject. Click any subject name to filter the rest of the dashboard to that subject."
+            >
+              <StudyActivityChart
+                lang={lang}
+                isDark={isDark}
+                themeAccent={themeAccent}
+                studyData={liveWeeklyActivity.length > 0 ? liveWeeklyActivity : undefined}
+                subjectMastery={subjectMastery}
+                overallMasteryValue={displayedMasteryValue}
+                selectedSubject={effectiveSelectedSubject}
+                onSelectSubject={setSelectedSubject}
+              />
+            </div>
 
-            <ContinueLessonHero
-              lastLesson={activeContinueLesson}
-              lang={lang}
-              isRtl={isRtl}
-              isDark={isDark}
-              themeAccent={themeAccent}
-            />
+            <div
+              data-tour-title-ar="استكمال آخر حصة"
+              data-tour-title-en="Continue Your Last Lesson"
+              data-tour-desc-ar="يحفظ تلقائياً آخر حصة كنت تذاكرها والدقيقة التي توقفت عندها. اضغط زر الاستكمال لتفتح الحصة مباشرة وتكمل بدون بحث."
+              data-tour-desc-en="Automatically remembers your last lesson and exact timestamp. Click the button to resume right where you left off."
+            >
+              <ContinueLessonHero
+                lastLesson={activeContinueLesson}
+                lang={lang}
+                isRtl={isRtl}
+                isDark={isDark}
+                themeAccent={themeAccent}
+              />
+            </div>
 
-            <TodayTasks
-              tasks={subjectTasks}
-              filteredTasks={filteredTasks}
-              completedTasksCount={completedTasksCount}
-              taskCategoryFilter={taskCategoryFilter}
-              setTaskCategoryFilter={setTaskCategoryFilter}
-              toggleTaskCompleted={toggleTaskCompleted}
-              togglingTaskId={togglingTaskId}
-              lang={lang}
-              isRtl={isRtl}
-              isDark={isDark}
-              themeAccent={themeAccent}
-            />
+            <div
+              data-tour-title-ar="مهامك اليومية"
+              data-tour-title-en="Today’s Study Tasks"
+              data-tour-desc-ar="تجمع لك حصصك وجلسات المذاكرة والمهام المطلوبة اليوم. اضغط على الدائرة بجانب أي مهمة بعد الانتهاء منها لتعليمها كمكتملة، أو استخدم أزرار التصفية بالأعلى."
+              data-tour-desc-en="Lists today’s classes, study sessions, and reminders. Click the checkbox beside any task once done, or use the category filters above."
+            >
+              <TodayTasks
+                tasks={subjectTasks}
+                filteredTasks={filteredTasks}
+                completedTasksCount={completedTasksCount}
+                taskCategoryFilter={taskCategoryFilter}
+                setTaskCategoryFilter={setTaskCategoryFilter}
+                toggleTaskCompleted={toggleTaskCompleted}
+                togglingTaskId={togglingTaskId}
+                lang={lang}
+                isRtl={isRtl}
+                isDark={isDark}
+                themeAccent={themeAccent}
+              />
+            </div>
 
-            <UpcomingDeadlines
-              upcomingExams={filteredUpcomingExams}
-              upcomingHomeworks={filteredUpcomingHomeworks}
-              lang={lang}
-              isRtl={isRtl}
-            />
+            <div
+              data-tour-title-ar="الاختبارات والواجبات القادمة"
+              data-tour-title-en="Upcoming Exams & Homework"
+              data-tour-desc-ar="يعرض أقرب مواعيد امتحاناتك وواجباتك المطلوبة مع الوقت المتبقي لكل موعد. اضغط على أي اختبار أو واجب للدخول إليه وحله مباشرة."
+              data-tour-desc-en="Lists your closest exam dates and homework deadlines with remaining time. Click any item to open and complete it directly."
+            >
+              <UpcomingDeadlines
+                upcomingExams={filteredUpcomingExams}
+                upcomingHomeworks={filteredUpcomingHomeworks}
+                lang={lang}
+                isRtl={isRtl}
+              />
+            </div>
 
-            <SmartNextStepBanner
-              lang={lang}
-              isRtl={isRtl}
-              isDark={isDark}
-              recommendation={displayedRecommendation}
-            />
+            <div
+              data-tour-title-ar="اقتراح خطوتك التالية"
+              data-tour-title-en="Smart Next Step"
+              data-tour-desc-ar="يحلل جدولك ومستواك ويقترح عليك أهم خطوة تبدأ بها الآن (مراجعة درس، حل واجب، أو اختبار). اضغط الزر بداخله للانتقال إليها فوراً."
+              data-tour-desc-en="Analyzes your progress and deadlines to suggest the best next action right now. Click its button to jump straight in."
+            >
+              <SmartNextStepBanner
+                lang={lang}
+                isRtl={isRtl}
+                isDark={isDark}
+                recommendation={displayedRecommendation}
+              />
+            </div>
           </>
         )}
       </div>

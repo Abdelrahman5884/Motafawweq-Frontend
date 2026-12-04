@@ -178,11 +178,66 @@ export const StudentLessonView = () => {
 
   const tabs = useMemo(
     () => [
-      { id: 'notes', label: isAr ? 'ملاحظات الدرس' : 'Lesson Notes', icon: FileText, count: notes.length },
-      { id: 'transcript', label: isAr ? 'الشرح الذكي للحصة' : 'AI Lesson Explanation', icon: BookOpen, count: (aiExplanation?.sections || []).length },
-      { id: 'roadmap', label: isAr ? 'خريطة الحصة' : 'Lesson Map', icon: Map, count: (lesson.chapters || []).length || graphNodes.length },
-      { id: 'materials', label: isAr ? 'الملفات' : 'Files', icon: Folder, count: materialsCount },
-      { id: 'questions', label: isAr ? 'الأسئلة' : 'Questions', icon: HelpCircle, count: questionsBadgeCount },
+      {
+        id: 'notes',
+        label: isAr ? 'ملاحظات الدرس' : 'Lesson Notes',
+        icon: FileText,
+        count: notes.length,
+        tourTitleAr: 'ملاحظات الدرس',
+        tourTitleEn: 'Lesson Notes',
+        tourDescAr:
+          'اكتب هنا ملاحظاتك وأهم النقاط أثناء مشاهدة الحصة، ويتم حفظها تلقائياً مع التوقيت لتراجعها بسهولة قبل الامتحان.',
+        tourDescEn:
+          'Write and save your own timestamped study notes while watching the lesson so you can review them quickly before exams.',
+      },
+      {
+        id: 'transcript',
+        label: isAr ? 'الشرح الذكي للحصة' : 'AI Lesson Explanation',
+        icon: BookOpen,
+        count: (aiExplanation?.sections || []).length,
+        tourTitleAr: 'الشرح الذكي للحصة',
+        tourTitleEn: 'AI Lesson Explanation',
+        tourDescAr:
+          'يعرض لك ملخصاً ذكياً ومقسّماً لأهم محاور وأفكار الحصة بأسلوب مبسط يساعدك على الفهم السريع والمراجعة.',
+        tourDescEn:
+          'Shows a structured AI breakdown of the lesson’s key sections and concepts for fast understanding and revision.',
+      },
+      {
+        id: 'roadmap',
+        label: isAr ? 'خريطة الحصة' : 'Lesson Map',
+        icon: Map,
+        count: (lesson.chapters || []).length || graphNodes.length,
+        tourTitleAr: 'خريطة الحصة',
+        tourTitleEn: 'Lesson Map',
+        tourDescAr:
+          'تعرض تقسيم الحصة إلى فصول ومفاهيم مترابطة. اضغط على أي جزء في الخريطة للانتقال مباشرةً إلى نفس النقطة في الشرح.',
+        tourDescEn:
+          'Displays the lesson’s chapters and connected concepts. Tap any item to jump straight to that point in the lesson.',
+      },
+      {
+        id: 'materials',
+        label: isAr ? 'الملفات' : 'Files',
+        icon: Folder,
+        count: materialsCount,
+        tourTitleAr: 'الملفات والملازم',
+        tourTitleEn: 'Files & Materials',
+        tourDescAr:
+          'تجد هنا كل الملازم وملفات PDF وصور السبورة التي أرفقها المعلم لهذه الحصة، ويمكنك عرضها أو تحميلها على جهازك.',
+        tourDescEn:
+          'Find all PDFs, worksheets, and whiteboard photos uploaded by your teacher for this lesson to view or download.',
+      },
+      {
+        id: 'questions',
+        label: isAr ? 'الأسئلة' : 'Questions',
+        icon: HelpCircle,
+        count: questionsBadgeCount,
+        tourTitleAr: 'الأسئلة والكويز التفاعلي',
+        tourTitleEn: 'Questions & Practice Quiz',
+        tourDescAr:
+          'اختبر فهمك للحصة فوراً عبر «الكويز التقييمي التفاعلي» مع تصحيح فوري وعرض الإجابة النموذجية والتفسير لكل سؤال.',
+        tourDescEn:
+          'Test your understanding immediately with an interactive practice quiz featuring instant grading and explanations.',
+      },
     ],
     [isAr, notes.length, aiExplanation, lesson.chapters, graphNodes.length, materialsCount, questionsBadgeCount]
   );
@@ -593,54 +648,68 @@ export const StudentLessonView = () => {
       <div className="lv-layout" style={{ opacity: switchingLesson ? 0.72 : 1, transition: 'opacity 0.2s ease' }}>
         {/* MAIN COLUMN */}
         <main className="lv-content">
-          <LessonVideoPlayer
-            playerRef={playerRef}
-            mediaElRef={mediaElRef}
-            onMediaTimeUpdate={onMediaTimeUpdate}
-            onMediaLoadedMetadata={onMediaLoadedMetadata}
-            lesson={lesson}
-            courseInfo={courseInfo}
-            currentCh={currentCh}
-            mediaMode={mediaMode}
-            setMediaMode={setMediaMode}
-            isPlaying={isPlaying}
-            setIsPlaying={setIsPlaying}
-            currentTime={currentTime}
-            embedSeekSec={embedSeekSec}
-            embedSeekNonce={embedSeekNonce}
-            seekTo={seekTo}
-            seekBy={seekBy}
-            speed={speed}
-            setSpeed={setSpeed}
-            volume={volume}
-            setVolume={setVolume}
-            isMuted={isMuted}
-            setIsMuted={setIsMuted}
-            isPlayerFS={isPlayerFS}
-            togglePlayerFS={togglePlayerFS}
-            toggleLandscape={toggleLandscape}
-            isLandscape={isLandscape}
-            progress={progress}
-            fmt={fmt}
-            lang={lang}
-          />
+          <div
+            data-tour-title-ar="مشغّل الحصة (الفيديو والصوت)"
+            data-tour-title-en="Lesson Media Player"
+            data-tour-desc-ar="هنا تشاهد أو تستمع لشرح الحصة. يمكنك التحكم في سرعة التشغيل، التقديم والتأخير، وتكبير الشاشة، ويتم حفظ الدقيقة التي تتوقف عندها تلقائياً."
+            data-tour-desc-en="Watch or listen to the lesson here. Control playback speed, seek forward/backward, and go fullscreen — your timestamp saves automatically."
+          >
+            <LessonVideoPlayer
+              playerRef={playerRef}
+              mediaElRef={mediaElRef}
+              onMediaTimeUpdate={onMediaTimeUpdate}
+              onMediaLoadedMetadata={onMediaLoadedMetadata}
+              lesson={lesson}
+              courseInfo={courseInfo}
+              currentCh={currentCh}
+              mediaMode={mediaMode}
+              setMediaMode={setMediaMode}
+              isPlaying={isPlaying}
+              setIsPlaying={setIsPlaying}
+              currentTime={currentTime}
+              embedSeekSec={embedSeekSec}
+              embedSeekNonce={embedSeekNonce}
+              seekTo={seekTo}
+              seekBy={seekBy}
+              speed={speed}
+              setSpeed={setSpeed}
+              volume={volume}
+              setVolume={setVolume}
+              isMuted={isMuted}
+              setIsMuted={setIsMuted}
+              isPlayerFS={isPlayerFS}
+              togglePlayerFS={togglePlayerFS}
+              toggleLandscape={toggleLandscape}
+              isLandscape={isLandscape}
+              progress={progress}
+              fmt={fmt}
+              lang={lang}
+            />
+          </div>
 
-          <LessonHeaderActions
-            lesson={lesson}
-            courseInfo={courseInfo}
-            hasSummaryPdf={attachments.length > 0}
-            isCompleted={isCompleted}
-            isTogglingComplete={isTogglingComplete}
-            isBookmarked={isBookmarked}
-            isTogglingBookmark={isTogglingBookmark}
-            prevLesson={prevLesson}
-            nextLesson={nextLesson}
-            onSelectLesson={handlePlaylistLessonClick}
-            handleCompleteButtonClick={handleCompleteButtonClick}
-            handleSummaryClick={handleSummaryClick}
-            handleBookmarkClick={handleBookmarkClick}
-            lang={lang}
-          />
+          <div
+            data-tour-title-ar="أزرار التحكم والتنقل بين الحصص"
+            data-tour-title-en="Lesson Actions & Navigation"
+            data-tour-desc-ar="من هنا تعلّم الحصة كمكتملة عند الانتهاء منها، أو تحفظها في المفضلة للرجوع إليها لاحقاً، أو تنتقل مباشرةً إلى الحصة السابقة أو التالية بزر «السابق / التالي»."
+            data-tour-desc-en="Mark this lesson completed, bookmark it for later, or jump straight to the previous or next lesson using the Prev/Next buttons."
+          >
+            <LessonHeaderActions
+              lesson={lesson}
+              courseInfo={courseInfo}
+              hasSummaryPdf={attachments.length > 0}
+              isCompleted={isCompleted}
+              isTogglingComplete={isTogglingComplete}
+              isBookmarked={isBookmarked}
+              isTogglingBookmark={isTogglingBookmark}
+              prevLesson={prevLesson}
+              nextLesson={nextLesson}
+              onSelectLesson={handlePlaylistLessonClick}
+              handleCompleteButtonClick={handleCompleteButtonClick}
+              handleSummaryClick={handleSummaryClick}
+              handleBookmarkClick={handleBookmarkClick}
+              lang={lang}
+            />
+          </div>
 
           <LessonTodayCard
             className="mobile-only"
@@ -659,6 +728,10 @@ export const StudentLessonView = () => {
             type="button"
             className="lv-mobile-playlist-card mobile-only"
             onClick={() => setMobilePlaylistOpen(true)}
+            data-tour-title-ar="فهرس حصص المقرر"
+            data-tour-title-en="Course Lessons Index"
+            data-tour-desc-ar="اضغط هنا لفتح قائمة جميع حصص هذا المقرر ومتابعة نسبة إكمالك والتنقل بين أي حصة بسهولة."
+            data-tour-desc-en="Tap here to open all lessons in this course, check your completion percentage, and switch lessons easily."
           >
             <div className="lv-mobile-playlist-card__info">
               <div className="lv-mobile-playlist-card__icon">
@@ -694,6 +767,10 @@ export const StudentLessonView = () => {
                     role="tab"
                     aria-selected={isActive}
                     className={`lv-tabs__btn ${isActive ? 'active' : ''}`}
+                    data-tour-title-ar={t.tourTitleAr}
+                    data-tour-title-en={t.tourTitleEn}
+                    data-tour-desc-ar={t.tourDescAr}
+                    data-tour-desc-en={t.tourDescEn}
                     onClick={() => {
                       setActiveTab(t.id);
                       if (typeof window !== 'undefined' && window.innerWidth <= 768) {
@@ -729,7 +806,13 @@ export const StudentLessonView = () => {
         </main>
 
         {/* RIGHT SIDEBAR */}
-        <aside className="lv-sidebar">
+        <aside
+          className="lv-sidebar"
+          data-tour-title-ar="قائمة حصص المقرر وتقدمك"
+          data-tour-title-en="Course Playlist & Progress"
+          data-tour-desc-ar="تظهر هنا جميع حصص المقرر مرتبة مع نسبة إكمالك. اضغط على أي حصة في القائمة لفتحها ومذاكرتها فوراً."
+          data-tour-desc-en="Lists all lessons in this course along with your progress. Click any lesson to open and study it right away."
+        >
           <LessonPlaylistSidebar
             courseInfo={courseInfo}
             playlist={playlist}
