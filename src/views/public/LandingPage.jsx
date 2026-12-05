@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { useTheme } from '../../context/ThemeContext';
+import { publicPlatformApi } from '../../services/adminApi';
 import {
   Sparkles,
   Mic,
@@ -49,6 +50,31 @@ export const LandingPage = () => {
   const { isDark } = useTheme();
   const [activePipelineStep, setActivePipelineStep] = useState(2); // default Knowledge Map
   const [openFaqIndex, setOpenFaqIndex] = useState(0); // first FAQ open by default
+  const [liveStats, setLiveStats] = useState(null);
+
+  useEffect(() => {
+    let mounted = true;
+    publicPlatformApi
+      .stats()
+      .then((res) => {
+        if (mounted && res?.data) {
+          setLiveStats(res.data);
+        }
+      })
+      .catch(() => {
+        if (mounted) setLiveStats(null);
+      });
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  const fmtCount = (value) => {
+    if (value === null || value === undefined) return '—';
+    const num = Number(value);
+    if (!Number.isFinite(num)) return '—';
+    return num.toLocaleString(lang === 'ar' ? 'ar-EG' : 'en-US');
+  };
 
   const pipelineSteps = [
     {
@@ -672,8 +698,8 @@ export const LandingPage = () => {
               </h3>
               <p style={{ fontSize: '13px', color: 'var(--text-secondary)', lineHeight: 1.6, marginBottom: '18px' }}>
                 {lang === 'ar'
-                  ? 'سجّل حصتك مرة واحدة، واحصل على التفريغ، الخريطة المعرفية، وبنك الأسئلة تلقائياً. وفر 8 ساعات تحضير كل أسبوع.'
-                  : 'Record once, get automatic transcripts, mind maps, and quiz banks. Save 8+ hours weekly.'}
+                  ? 'سجّل حصتك مرة واحدة، واحصل على التفريغ، الخريطة المعرفية، وبنك الأسئلة تلقائياً لتوفير ساعات التحضير كل أسبوع.'
+                  : 'Record once, get automatic transcripts, mind maps, and quiz banks to save hours of prep every week.'}
               </p>
             </div>
             <Link
@@ -1048,7 +1074,7 @@ export const LandingPage = () => {
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '12.5px', color: 'var(--text-primary)', fontWeight: '600' }}>
                   <CheckCircle2 size={16} color="#10B981" style={{ flexShrink: 0 }} />
-                  <span>{lang === 'ar' ? 'ملخصات هيكلية وتفريغ ذكي يوفر ساعات التحضير' : 'Timestamped summaries saving 8+ hours weekly'}</span>
+                  <span>{lang === 'ar' ? 'ملخصات هيكلية وتفريغ ذكي يوفر ساعات التحضير' : 'Timestamped summaries that save hours of prep'}</span>
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '12.5px', color: 'var(--text-primary)', fontWeight: '600' }}>
                   <CheckCircle2 size={16} color="#10B981" style={{ flexShrink: 0 }} />
@@ -1061,7 +1087,7 @@ export const LandingPage = () => {
       </section>
 
       {/* =========================================================================
-          EGYPTIAN STATS BANNER
+          LIVE REAL PLATFORM STATS BANNER (100% Database-Backed)
          ========================================================================= */}
       <section style={{
         padding: '48px 24px',
@@ -1078,113 +1104,173 @@ export const LandingPage = () => {
         }}>
           <div className="landing-stat-item">
             <div style={{ fontSize: '36px', fontWeight: '900', color: 'var(--primary)', fontFamily: 'var(--font-heading)' }}>
-              +34,800
+              {fmtCount(liveStats?.studentsCount)}
             </div>
             <div style={{ fontSize: '13px', fontWeight: '700', color: 'var(--text-secondary)', marginTop: '4px' }}>
-              {lang === 'ar' ? 'طالب ثانوي نشط في محافظات مصر' : 'Active High School Students'}
+              {lang === 'ar' ? 'طالب مسجّل على المنصة' : 'Registered Students'}
             </div>
           </div>
           <div className="landing-stat-item">
             <div style={{ fontSize: '36px', fontWeight: '900', color: 'var(--primary)', fontFamily: 'var(--font-heading)' }}>
-              +1,420
+              {fmtCount(liveStats?.teachersAndCentersCount)}
             </div>
             <div style={{ fontSize: '13px', fontWeight: '700', color: 'var(--text-secondary)', marginTop: '4px' }}>
-              {lang === 'ar' ? 'معلم وسنتر تعليمي معتمد' : 'Verified Egyptian Educators & Centers'}
+              {lang === 'ar' ? 'معلم وسنتر تعليمي' : 'Teachers & Learning Centers'}
             </div>
           </div>
           <div className="landing-stat-item">
             <div style={{ fontSize: '36px', fontWeight: '900', color: '#10B981', fontFamily: 'var(--font-heading)' }}>
-              99.4%
+              {liveStats ? fmtCount((liveStats.coursesCount || 0) + (liveStats.lessonsCount || 0)) : '—'}
             </div>
             <div style={{ fontSize: '13px', fontWeight: '700', color: 'var(--text-secondary)', marginTop: '4px' }}>
-              {lang === 'ar' ? 'دقة تفريغ المصطلحات العلمية' : 'Scientific Terminology Accuracy'}
+              {lang === 'ar' ? 'مقرر وحصة تعليمية متاحة' : 'Courses & Lessons Available'}
             </div>
           </div>
           <div className="landing-stat-item">
             <div style={{ fontSize: '36px', fontWeight: '900', color: '#F59E0B', fontFamily: 'var(--font-heading)' }}>
-              8+ {lang === 'ar' ? 'ساعات' : 'Hours'}
+              {liveStats ? fmtCount((liveStats.examsCount || 0) + (liveStats.studyGroupsCount || 0)) : '—'}
             </div>
             <div style={{ fontSize: '13px', fontWeight: '700', color: 'var(--text-secondary)', marginTop: '4px' }}>
-              {lang === 'ar' ? 'يوفرها المعلم أسبوعياً في التحضير' : 'Saved Weekly per Educator'}
+              {lang === 'ar' ? 'اختبار ومجموعة دراسية نشطة' : 'Active Exams & Study Groups'}
             </div>
           </div>
         </div>
       </section>
-
-
 
       {/* =========================================================================
-          TESTIMONIALS & VERIFIED REVIEWS
+          REAL ACTIVE TEACHERS SHOWCASE (100% Live from Marketplace API)
          ========================================================================= */}
-      <section style={{ padding: 'clamp(40px, 5vw, 70px) 16px', maxWidth: '1180px', margin: '0 auto' }}>
-        <div style={{ textAlign: 'center', marginBottom: '36px' }}>
-          <h2 style={{ fontSize: 'clamp(1.5rem, 3.5vw, 2.2rem)', fontWeight: '800', color: 'var(--text-primary)', marginBottom: '10px' }}>
-            {lang === 'ar' ? 'ماذا يقول كبار المعلمين وأوائل الجمهورية عن متفوّق؟' : 'Trusted by Top Educators & High Achievers'}
-          </h2>
-          <p style={{ fontSize: '14px', color: 'var(--text-secondary)' }}>
-            {lang === 'ar' ? 'تجارب حقيقية من سناتر وقاعات القاهرة والإسكندرية والمنصورة وأسيوط' : 'Real success stories across Egyptian schools and educational centers'}
-          </p>
-        </div>
-
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 270px), 1fr))', gap: '18px' }}>
-          {/* Review 1 */}
-          <div className="card landing-testimonial-card" style={{ padding: '22px' }}>
-            <div style={{ display: 'flex', gap: '4px', color: '#F59E0B', marginBottom: '12px' }}>
-              {[...Array(5)].map((_, i) => <Star key={i} size={15} fill="#F59E0B" />)}
-            </div>
-            <p style={{ fontSize: '13.5px', color: 'var(--text-primary)', lineHeight: 1.6, marginBottom: '16px' }}>
+      {Array.isArray(liveStats?.featuredTeachers) && liveStats.featuredTeachers.length > 0 && (
+        <section style={{ padding: 'clamp(40px, 5vw, 70px) 16px', maxWidth: '1180px', margin: '0 auto' }}>
+          <div style={{ textAlign: 'center', marginBottom: '36px' }}>
+            <h2 style={{ fontSize: 'clamp(1.5rem, 3.5vw, 2.2rem)', fontWeight: '800', color: 'var(--text-primary)', marginBottom: '10px' }}>
+              {lang === 'ar' ? 'معلمون فعليون على منصة متفوّق' : 'Active Educators on Motafawweq'}
+            </h2>
+            <p style={{ fontSize: '14px', color: 'var(--text-secondary)' }}>
               {lang === 'ar'
-                ? '"أنا بشرح الأحياء لأكثر من 1,200 طالب أسبوعياً في سناتر المهندسين والدقي. خريطة المفاهيم التفاعلية وفرت عليا مراجعات مجهدة. الطالب بقى يضغط على المفهوم اللي مش فاهمه ويسمع الدقيقة بتاعته فوراً."'
-                : '"I teach biology to 1,200+ students weekly. The interactive concept map saves endless revision time."'}
+                ? 'تصفّح المعلمين المسجلين ومقرراتهم المتاحة حالياً على المنصة'
+                : 'Browse real verified teachers and their live courses on the platform'}
             </p>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-              <img src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=100" style={{ width: '38px', height: '38px', borderRadius: '50%', objectFit: 'cover' }} alt="" />
-              <div>
-                <div style={{ fontSize: '13px', fontWeight: '700', color: 'var(--text-primary)' }}>د. سلمى السيد</div>
-                <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>كبير معلمي الأحياء للثانوية العامة</div>
-              </div>
-            </div>
           </div>
 
-          {/* Review 2 */}
-          <div className="card" style={{ padding: '22px' }}>
-            <div style={{ display: 'flex', gap: '4px', color: '#F59E0B', marginBottom: '12px' }}>
-              {[...Array(5)].map((_, i) => <Star key={i} size={15} fill="#F59E0B" />)}
-            </div>
-            <p style={{ fontSize: '13.5px', color: 'var(--text-primary)', lineHeight: 1.6, marginBottom: '16px' }}>
-              {lang === 'ar'
-                ? '"كل دقيقة في الثانوية العامة بتفرق. ملخصات كورنيل وبنك الأسئلة المولد من شرح المستر خلاني أحل أسئلة الامتحانات وأنا واثق جداً من نفسي، والحمد لله طلعت من أوائل الجمهورية بمجموع 98.4%."'
-                : '"Every minute in Thanawya Amma counts. Cornell summaries and auto-quizzes helped me score 98.4%."'}
-            </p>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-              <img src="https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=100" style={{ width: '38px', height: '38px', borderRadius: '50%', objectFit: 'cover' }} alt="" />
-              <div>
-                <div style={{ fontSize: '13px', fontWeight: '700', color: 'var(--text-primary)' }}>عمر طارق القاضي</div>
-                <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>طالب متفوق - شعبة علمي علوم</div>
-              </div>
-            </div>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 270px), 1fr))', gap: '18px' }}>
+            {liveStats.featuredTeachers.map((teacher) => {
+              const displayName = lang === 'ar'
+                ? (teacher.nameAr || teacher.nameEn)
+                : (teacher.nameEn || teacher.nameAr);
+              const subjectLabel = lang === 'ar'
+                ? (teacher.subjectAr || teacher.subjectEn || 'معلم معتمد')
+                : (teacher.subjectEn || teacher.subjectAr || 'Verified Educator');
+              const initial = (displayName || 'م').trim().charAt(0).toUpperCase();
+
+              return (
+                <div
+                  key={teacher.id}
+                  className="card landing-testimonial-card"
+                  style={{
+                    padding: '22px',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    justifyContent: 'space-between',
+                    gap: '16px'
+                  }}
+                >
+                  <div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '14px' }}>
+                      {teacher.avatar ? (
+                        <img
+                          src={teacher.avatar}
+                          alt={displayName}
+                          style={{ width: '44px', height: '44px', borderRadius: '50%', objectFit: 'cover', flexShrink: 0 }}
+                        />
+                      ) : (
+                        <div
+                          style={{
+                            width: '44px',
+                            height: '44px',
+                            borderRadius: '50%',
+                            backgroundColor: 'rgba(2, 132, 199, 0.14)',
+                            color: 'var(--primary)',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            fontWeight: '900',
+                            fontSize: '16px',
+                            flexShrink: 0
+                          }}
+                        >
+                          {initial}
+                        </div>
+                      )}
+                      <div style={{ minWidth: 0 }}>
+                        <div style={{ fontSize: '14.5px', fontWeight: '800', color: 'var(--text-primary)' }}>
+                          {displayName}
+                        </div>
+                        <div style={{ fontSize: '12px', fontWeight: '600', color: 'var(--primary)' }}>
+                          {subjectLabel}
+                        </div>
+                      </div>
+                    </div>
+
+                    {teacher.bioAr && (
+                      <p style={{ fontSize: '13px', color: 'var(--text-secondary)', lineHeight: 1.6, margin: 0 }}>
+                        {teacher.bioAr}
+                      </p>
+                    )}
+                  </div>
+
+                  <div
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      gap: '10px',
+                      paddingTop: '12px',
+                      borderTop: '1px solid var(--border-subtle)',
+                      fontSize: '12px',
+                      fontWeight: '700',
+                      color: 'var(--text-secondary)'
+                    }}
+                  >
+                    <span>
+                      {lang === 'ar'
+                        ? `${fmtCount(teacher.coursesCount || 0)} مقرر`
+                        : `${fmtCount(teacher.coursesCount || 0)} Courses`}
+                    </span>
+                    <span>
+                      {lang === 'ar'
+                        ? `${fmtCount(teacher.studentsCount || 0)} طالب`
+                        : `${fmtCount(teacher.studentsCount || 0)} Students`}
+                    </span>
+                  </div>
+                </div>
+              );
+            })}
           </div>
 
-          {/* Review 3 */}
-          <div className="card" style={{ padding: '22px' }}>
-            <div style={{ display: 'flex', gap: '4px', color: '#F59E0B', marginBottom: '12px' }}>
-              {[...Array(5)].map((_, i) => <Star key={i} size={15} fill="#F59E0B" />)}
-            </div>
-            <p style={{ fontSize: '13.5px', color: 'var(--text-primary)', lineHeight: 1.6, marginBottom: '16px' }}>
-              {lang === 'ar'
-                ? '"بصفتي ولي أمر لطالبة في 3 ثانوي، متفوّق طمني جداً. بيجيلي إشعار بدرجات الامتحانات الأسبوعية والدروس اللي محتاجة تركيز أكبر بدون ما أحتاج أسأل كل شوية."'
-                : '"As a parent, Motafawweq keeps me peacefully in the loop with test scores and focus areas."'}
-            </p>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-              <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100" style={{ width: '38px', height: '38px', borderRadius: '50%', objectFit: 'cover' }} alt="" />
-              <div>
-                <div style={{ fontSize: '13px', fontWeight: '700', color: 'var(--text-primary)' }}>م. هاني منصور</div>
-                <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>ولي أمر طالبة في المرحلة الثانوية</div>
-              </div>
-            </div>
+          <div style={{ textAlign: 'center', marginTop: '24px' }}>
+            <Link
+              to="/marketplace"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '8px',
+                padding: '10px 22px',
+                borderRadius: 'var(--radius-full)',
+                backgroundColor: 'var(--primary-surface)',
+                color: 'var(--primary)',
+                fontWeight: '800',
+                fontSize: '13.5px',
+                border: '1px solid rgba(2, 132, 199, 0.3)',
+                textDecoration: 'none'
+              }}
+            >
+              <span>{lang === 'ar' ? 'تصفّح جميع المعلمين والمقررات' : 'Browse All Teachers & Courses'}</span>
+              {isRtl ? <ArrowLeft size={15} /> : <ArrowRight size={15} />}
+            </Link>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* =========================================================================
           FREQUENTLY ASKED QUESTIONS (FAQ Accordion)

@@ -1,87 +1,26 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { Link } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext';
-import { Trophy, ChevronRight, ChevronLeft } from 'lucide-react';
+import { Trophy, ChevronRight, ChevronLeft, ArrowLeft, ArrowRight } from 'lucide-react';
 import { publicPlatformApi } from '../../services/adminApi';
-
-const CHAMPIONS_DATA = [
-  {
-    id: 'champ-sep',
-    monthAr: 'دوري شهر سبتمبر 2026',
-    monthEn: 'September 2026 League',
-    titleAr: 'بطل دوري المتفوقين لشهر سبتمبر',
-    titleEn: 'September League Champion',
-    nameAr: 'أحمد إبراهيم الدسوقي',
-    nameEn: 'Ahmed Ibrahim El-Desouky',
-    schoolAr: 'مدرسة السعيدية الثانوية العسكرية، الجيزة',
-    schoolEn: 'El Saidiya Military High School, Giza',
-    scoreAr: '3,980 نقطة',
-    scoreEn: '3,980 Points',
-    rankAr: 'المركز الأول جمهورياً',
-    rankEn: 'National 1st Place',
-    streakAr: '30 يوم استريك',
-    streakEn: '30-Day Streak',
-    image: '/characters/real-male-champ-1.png',
-    badgeAr: 'كأس التفوق الشهري',
-    badgeEn: 'Monthly Excellence Cup'
-  },
-  {
-    id: 'champ-aug',
-    monthAr: 'دوري شهر أغسطس 2026',
-    monthEn: 'August 2026 League',
-    titleAr: 'بطلة دوري المتفوقات لشهر أغسطس',
-    titleEn: 'August League Champion',
-    nameAr: 'سارة خالد منصور',
-    nameEn: 'Sara Khaled Mansour',
-    schoolAr: 'مدرسة المتفوقات STEM، كفر الشيخ',
-    schoolEn: 'STEM High School, Kafr El-Sheikh',
-    scoreAr: '3,920 نقطة',
-    scoreEn: '3,920 Points',
-    rankAr: 'المركز الأول جمهورياً',
-    rankEn: 'National 1st Place',
-    streakAr: '28 يوم استريك',
-    streakEn: '28-Day Streak',
-    image: '/characters/real-female-champ.png',
-    badgeAr: 'درع المتفوقة الذهبي',
-    badgeEn: 'Golden Champion Shield'
-  },
-  {
-    id: 'champ-jul',
-    monthAr: 'دوري شهر يوليو 2026',
-    monthEn: 'July 2026 League',
-    titleAr: 'بطل دوري المتفوقين لشهر يوليو',
-    titleEn: 'July League Champion',
-    nameAr: 'عمر طارق القاضي',
-    nameEn: 'Omar Tarek El-Kady',
-    schoolAr: 'الأورمان النموذجية الثانوية، الدقي',
-    schoolEn: 'Orman Model High School, Dokki',
-    scoreAr: '3,850 نقطة',
-    scoreEn: '3,850 Points',
-    rankAr: 'المركز الأول جمهورياً',
-    rankEn: 'National 1st Place',
-    streakAr: '26 يوم استريك',
-    streakEn: '26-Day Streak',
-    image: '/characters/real-male-champ-2.png',
-    badgeAr: 'وسام التميز الوطني',
-    badgeEn: 'National Excellence Medal'
-  }
-];
 
 export const MonthlyChampionsSlider = ({ isRtl: propIsRtl, lang: propLang }) => {
   const languageContext = useLanguage?.() || {};
   const lang = propLang || languageContext.lang || 'ar';
   const isRtl = propIsRtl !== undefined ? propIsRtl : (lang === 'ar');
 
-  const [champions, setChampions] = useState(CHAMPIONS_DATA);
+  const [champions, setChampions] = useState([]);
+  const [loading, setLoading] = useState(true);
 
   const loadChampions = useCallback(async () => {
     try {
       const res = await publicPlatformApi.champions();
       const list = Array.isArray(res?.data) ? res.data : [];
-      if (list.length > 0) {
-        setChampions(list);
-      }
+      setChampions(list);
     } catch {
-      // Keep graceful static fallback if public API is unreachable
+      setChampions([]);
+    } finally {
+      setLoading(false);
     }
   }, []);
 
@@ -98,15 +37,17 @@ export const MonthlyChampionsSlider = ({ isRtl: propIsRtl, lang: propLang }) => 
   const touchStartX = useRef(0);
   const touchEndX = useRef(0);
 
-  const activeChampions = champions.length > 0 ? champions : CHAMPIONS_DATA;
-  const safeIndex = currentIndex >= activeChampions.length ? 0 : currentIndex;
-  const currentChamp = activeChampions[safeIndex] || CHAMPIONS_DATA[0];
+  const activeChampions = champions;
+  const safeIndex = activeChampions.length > 0 && currentIndex >= activeChampions.length ? 0 : currentIndex;
+  const currentChamp = activeChampions[safeIndex] || null;
 
   const handleNext = useCallback(() => {
+    if (activeChampions.length <= 1) return;
     setCurrentIndex((prev) => (prev + 1) % activeChampions.length);
   }, [activeChampions.length]);
 
   const handlePrev = useCallback(() => {
+    if (activeChampions.length <= 1) return;
     setCurrentIndex((prev) => (prev - 1 + activeChampions.length) % activeChampions.length);
   }, [activeChampions.length]);
 
@@ -137,7 +78,7 @@ export const MonthlyChampionsSlider = ({ isRtl: propIsRtl, lang: propLang }) => 
 
   // Auto-play timer
   useEffect(() => {
-    if (isPaused) return;
+    if (isPaused || activeChampions.length <= 1) return;
     timerRef.current = setInterval(() => {
       handleNext();
     }, 5500);
@@ -145,7 +86,90 @@ export const MonthlyChampionsSlider = ({ isRtl: propIsRtl, lang: propLang }) => 
     return () => {
       if (timerRef.current) clearInterval(timerRef.current);
     };
-  }, [isPaused, handleNext]);
+  }, [isPaused, handleNext, activeChampions.length]);
+
+  // Honest real state when no pinned champions have been published yet
+  if (!currentChamp) {
+    return (
+      <div
+        className="monthly-champions-slider-container"
+        style={{
+          position: 'relative',
+          width: '100%',
+          maxWidth: '410px',
+          margin: '0 auto',
+          padding: '8px'
+        }}
+      >
+        <div
+          style={{
+            position: 'relative',
+            backgroundColor: 'var(--bg-surface)',
+            background: 'linear-gradient(180deg, var(--bg-surface) 0%, var(--bg-subtle) 100%)',
+            borderRadius: '24px',
+            border: '1.5px solid var(--border-subtle)',
+            boxShadow: 'var(--shadow-md)',
+            padding: '28px 22px',
+            minHeight: '360px',
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            justifyContent: 'center',
+            textAlign: 'center',
+            gap: '14px'
+          }}
+        >
+          <div
+            style={{
+              width: '64px',
+              height: '64px',
+              borderRadius: '18px',
+              backgroundColor: 'rgba(21, 136, 199, 0.12)',
+              border: '1.5px solid rgba(21, 136, 199, 0.25)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              color: 'var(--primary)'
+            }}
+          >
+            <Trophy size={30} />
+          </div>
+          <h3 style={{ margin: 0, fontSize: '19px', fontWeight: '900', color: 'var(--text-primary)' }}>
+            {loading
+              ? (lang === 'ar' ? 'جارٍ تحميل أبطال الدوري...' : 'Loading League Champions...')
+              : (lang === 'ar' ? 'لوحة أبطال دوري المتفوّقين' : 'Motafawweq League Champions')}
+          </h3>
+          <p style={{ margin: 0, fontSize: '13.5px', lineHeight: 1.65, color: 'var(--text-secondary)', maxWidth: '300px' }}>
+            {loading
+              ? (lang === 'ar' ? 'يتم جلب أحدث نتائج أوائل الجمهورية من المنصة.' : 'Fetching the latest verified league standings.')
+              : (lang === 'ar'
+                ? 'تُعرض هنا أسماء أوائل دوري الجمهورية المعتمدين شهرياً. سجّل الآن وابدأ المذاكرة لتكون من أوائل هذا الشهر.'
+                : 'Verified monthly Republic League winners appear here. Register now and start studying to claim the top spot.')}
+          </p>
+          {!loading && (
+            <Link
+              to="/register"
+              className="btn btn-primary"
+              style={{
+                marginTop: '4px',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '8px',
+                padding: '10px 22px',
+                borderRadius: 'var(--radius-full)',
+                fontSize: '13.5px',
+                fontWeight: '800',
+                textDecoration: 'none'
+              }}
+            >
+              <span>{lang === 'ar' ? 'انضم للدوري الآن' : 'Join the League'}</span>
+              {isRtl ? <ArrowLeft size={15} /> : <ArrowRight size={15} />}
+            </Link>
+          )}
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div 

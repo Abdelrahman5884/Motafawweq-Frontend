@@ -301,6 +301,7 @@ export const adminApi = {
 };
 
 export const publicPlatformApi = {
+  stats: () => apiGet('/public/stats', { skipAuthRefresh: true }),
   champions: () => apiGet('/public/champions', { skipAuthRefresh: true }),
   announcements: (audience = 'all') =>
     apiGet(`/public/announcements${buildQuery({ audience })}`, { skipAuthRefresh: true }),
