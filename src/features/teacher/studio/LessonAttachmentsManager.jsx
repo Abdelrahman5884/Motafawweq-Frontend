@@ -833,6 +833,7 @@ export const LessonAttachmentsManager = ({
                 <iframe
                   src={previewItem.item?.url}
                   title={previewItem.item?.fileName || 'PDF'}
+                  sandbox=""
                   style={{ width: '100%', height: '70vh', border: 'none', borderRadius: '10px', backgroundColor: '#FFFFFF' }}
                 />
               )}

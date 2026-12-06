@@ -434,6 +434,7 @@ export const HomeworkSubmissionModal = ({
                   <iframe
                     src={selectedHw.attachmentUrl}
                     title={selectedHw.attachmentName || selectedHw.titleAr}
+                    sandbox=""
                     style={{
                       width: '100%',
                       height: '400px',
