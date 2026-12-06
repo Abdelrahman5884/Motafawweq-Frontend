@@ -64,7 +64,6 @@ import { StudentSmartLectureView } from './views/student/StudentSmartLectureView
 import { StudentConvertedLecturesView } from './views/student/StudentConvertedLecturesView';
 import { StudentRevisionView } from './views/student/StudentRevisionView';
 import { StudentLeagueView } from './views/student/StudentLeagueView';
-import { StudentAnalyticsView } from './views/student/StudentAnalyticsView';
 import { StudentGamificationView } from './views/student/StudentGamificationView';
 import { StudentCertificatesView } from './views/student/StudentCertificatesView';
 import { StudentBillingView } from './views/student/StudentBillingView';
@@ -80,8 +79,6 @@ import { ParentNotificationsView } from './views/parent/ParentNotificationsView'
 
 import { CenterDashboard } from './views/center/CenterDashboard';
 import { CenterHallsView } from './views/center/CenterHallsView';
-import { CenterAttendanceView } from './views/center/CenterAttendanceView';
-import { CenterFinancialsView } from './views/center/CenterFinancialsView';
 import { CenterOperationsView } from './views/center/CenterOperationsView';
 import { CenterBillingView } from './views/center/CenterBillingView';
 import { CenterSettingsView } from './views/center/CenterSettingsView';

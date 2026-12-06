@@ -66,7 +66,7 @@ img, video, canvas, svg {
 .responsive-grid-3 {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 14px;
+  gap: 16px;
 }
 
 .responsive-card-grid {
@@ -96,8 +96,8 @@ img, video, canvas, svg {
   .responsive-modal-box {
     width: 95% !important;
     max-height: 92vh !important;
-    padding: 18px 14px !important;
-    border-radius: 18px !important;
+    padding: 16px 16px !important;
+    border-radius: 16px !important;
   }
 
   .responsive-stack-mobile {
@@ -114,8 +114,8 @@ img, video, canvas, svg {
   }
 
   .responsive-container {
-    padding-left: 14px !important;
-    padding-right: 14px !important;
+    padding-left: 16px !important;
+    padding-right: 16px !important;
     padding-top: 16px !important;
   }
 
@@ -161,8 +161,8 @@ img, video, canvas, svg {
 @media (max-width: 430px) {
   .navbar-container,
   .navbar-container.navbar-dashboard {
-    padding: 0 10px !important;
-    gap: 6px !important;
+    padding: 0 12px !important;
+    gap: 8px !important;
   }
   .navbar-brand-text {
     font-size: 13.5px !important;
@@ -192,5 +192,21 @@ img, video, canvas, svg {
   .responsive-modal-box {
     max-width: 88% !important;
   }
+}
+
+/* ── Accessible Keyboard Focus & Active States ── */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+button:active:not(:disabled),
+a:active {
+  transform: translateY(0.5px);
 }
 

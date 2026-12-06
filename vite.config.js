@@ -28,6 +28,12 @@ export default defineConfig({
             if (id.includes('canvas-confetti')) return 'confetti';
             if (id.includes('react-router-dom') || id.includes('react-dom') || id.includes('react/')) return 'vendor';
           }
+          const normalized = id.replace(/\\/g, '/');
+          if (normalized.includes('/src/views/teacher/') || normalized.includes('/src/features/teacher/')) return 'portal-teacher';
+          if (normalized.includes('/src/views/student/') || normalized.includes('/src/features/student/')) return 'portal-student';
+          if (normalized.includes('/src/views/center/') || normalized.includes('/src/features/center/')) return 'portal-center';
+          if (normalized.includes('/src/views/parent/') || normalized.includes('/src/features/parent/')) return 'portal-parent';
+          if (normalized.includes('/src/views/admin/') || normalized.includes('/src/features/admin/')) return 'portal-admin';
         }
       }
     }
