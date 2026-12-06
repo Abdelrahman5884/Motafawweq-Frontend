@@ -7,7 +7,10 @@ export const config = {
   runtime: 'edge',
 };
 
-const UPSTREAM_ORIGIN = (process.env.VITE_BACKEND_ORIGIN || '').replace(/\/+$/, '');
+const UPSTREAM_ORIGIN = (
+  process.env.VITE_BACKEND_ORIGIN ||
+  'https://toothlike-intermetatarsal-avah.ngrok-free.dev'
+).replace(/\/+$/, '');
 const SAFE_MEDIA_PATH_RE = /^[A-Za-z0-9/_-]+$/;
 const BLOCKED_ACTIVE_MIMES = ['text/html', 'application/xhtml+xml', 'image/svg+xml', 'text/xml', 'application/xml'];
 
@@ -67,6 +70,7 @@ export default async function handler(req) {
 
   const headers = new Headers();
   headers.set('Accept', req.headers.get('accept') || '*/*');
+  headers.set('ngrok-skip-browser-warning', 'true');
 
   for (const h of ['range', 'if-range', 'if-none-match', 'if-modified-since', 'authorization']) {
     const val = req.headers.get(h);

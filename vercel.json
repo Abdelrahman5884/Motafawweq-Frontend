@@ -21,6 +21,14 @@
       "destination": "/api/media-proxy?path=:path*"
     },
     {
+      "source": "/api/:path*",
+      "destination": "https://toothlike-intermetatarsal-avah.ngrok-free.dev/api/:path*"
+    },
+    {
+      "source": "/storage/:path*",
+      "destination": "https://toothlike-intermetatarsal-avah.ngrok-free.dev/storage/:path*"
+    },
+    {
       "source": "/(.*)",
       "destination": "/"
     }
