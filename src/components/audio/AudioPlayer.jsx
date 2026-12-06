@@ -1,14 +1,13 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useLanguage } from '../../context/LanguageContext';
-import { 
-  Play, 
-  Pause, 
-  RotateCcw, 
-  RotateCw, 
-  Volume2, 
-  VolumeX, 
-  Sparkles,
-  Gauge
+import {
+  Play,
+  Pause,
+  RotateCcw,
+  RotateCw,
+  Volume2,
+  VolumeX,
+  Sparkles
 } from 'lucide-react';
 
 export const AudioPlayer = ({
@@ -23,7 +22,6 @@ export const AudioPlayer = ({
   const [internalIsPlaying, setInternalIsPlaying] = useState(false);
   const [playbackSpeed, setPlaybackSpeed] = useState(1);
   const [isMuted, setIsMuted] = useState(false);
-  const [volume, setVolume] = useState(0.85);
 
   const isPlaying = externalIsPlaying !== undefined ? externalIsPlaying : internalIsPlaying;
 
@@ -40,6 +38,14 @@ export const AudioPlayer = ({
     return `${remM.toString().padStart(2, '0')}:${remS.toString().padStart(2, '0')}`;
   };
 
+  const handleToggle = useCallback(() => {
+    if (onTogglePlay) {
+      onTogglePlay(!isPlaying);
+    } else {
+      setInternalIsPlaying(prev => !prev);
+    }
+  }, [onTogglePlay, isPlaying]);
+
   // Simulated tick when playing
   useEffect(() => {
     let timer;
@@ -55,15 +61,7 @@ export const AudioPlayer = ({
       }, 1000 / playbackSpeed);
     }
     return () => clearInterval(timer);
-  }, [isPlaying, playbackSpeed, duration]);
-
-  const handleToggle = () => {
-    if (onTogglePlay) {
-      onTogglePlay(!isPlaying);
-    } else {
-      setInternalIsPlaying(!internalIsPlaying);
-    }
-  };
+  }, [isPlaying, playbackSpeed, duration, onSeek, handleToggle]);
 
   const handleSkip = (seconds) => {
     onSeek(prev => Math.min(Math.max(0, prev + seconds), duration));

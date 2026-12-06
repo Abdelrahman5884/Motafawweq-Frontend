@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
-import { useAuth } from '../../context/AuthContext';
+import { Link } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext';
 import { useTheme } from '../../context/ThemeContext';
 import { publicPlatformApi } from '../../services/adminApi';
@@ -13,39 +12,22 @@ import {
   CheckCircle2,
   ArrowRight,
   ArrowLeft,
-  Play,
-  Star,
-  TrendingUp,
   ShieldCheck,
   Users,
   Zap,
   Brain,
   Layers,
   Award,
-  ChevronRight,
   ChevronDown,
-  Clock,
   GraduationCap,
   Building2,
-  Check,
-  CreditCard,
   HelpCircle,
-  Smartphone,
-  Laptop,
-  Compass,
-  FileCheck,
-  CheckCheck,
-  Shield,
-  BarChart3,
-  ExternalLink,
-  Trophy
+  Compass
 } from 'lucide-react';
 
 import { MonthlyChampionsSlider } from '../../components/landing/MonthlyChampionsSlider';
 
 export const LandingPage = () => {
-  const navigate = useNavigate();
-  const { switchRole } = useAuth();
   const { lang, t, isRtl } = useLanguage();
   const { isDark } = useTheme();
   const [activePipelineStep, setActivePipelineStep] = useState(2); // default Knowledge Map

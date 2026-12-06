@@ -110,8 +110,8 @@ export const PricingPage = () => {
         'Weekly parent progress & attendance reports'
       ],
       role: 'student',
-      ctaAr: 'اشترك كطالب بلس (50 ج.م)',
-      ctaEn: 'Upgrade to Student Plus (50 EGP)'
+      ctaAr: `اشترك كطالب بلس (${Math.round(50 * discount)} ج.م)`,
+      ctaEn: `Upgrade to Student Plus (${Math.round(50 * discount)} EGP)`
     },
     {
       id: 'student-pro',
@@ -142,8 +142,8 @@ export const PricingPage = () => {
         'Priority access to final revision bootcamps & fast support'
       ],
       role: 'student',
-      ctaAr: 'اشترك كطالب برو (80 ج.م)',
-      ctaEn: 'Upgrade to Student Pro (80 EGP)'
+      ctaAr: `اشترك كطالب برو (${Math.round(80 * discount)} ج.م)`,
+      ctaEn: `Upgrade to Student Pro (${Math.round(80 * discount)} EGP)`
     }
   ];
 

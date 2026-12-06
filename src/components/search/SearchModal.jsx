@@ -2,15 +2,13 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
-import { MOCK_LESSON, MOCK_CLASSES, MOCK_STUDENTS } from '../../data/mockData';
-import { 
-  Search, 
-  Sparkles, 
-  BookOpen, 
-  Users, 
-  Calendar, 
-  ArrowRight, 
-  X, 
+import { MOCK_LESSON, MOCK_STUDENTS } from '../../data/mockData';
+import {
+  Search,
+  Sparkles,
+  Users,
+  ArrowRight,
+  X,
   Tag
 } from 'lucide-react';
 
@@ -54,14 +52,6 @@ export const SearchModal = () => {
     return (s.name && s.name.toLowerCase().includes(q)) ||
            (s.nameAr && s.nameAr.includes(q));
   }).slice(0, 3);
-
-  // Search through classes
-  const matchingClasses = MOCK_CLASSES.filter(c => {
-    if (!query) return true;
-    const q = query.toLowerCase();
-    return (c.name && c.name.toLowerCase().includes(q)) ||
-           (c.nameAr && c.nameAr.includes(q));
-  }).slice(0, 2);
 
   return (
     <div 

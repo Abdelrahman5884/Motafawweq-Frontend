@@ -1,8 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext';
 import { teacherApi } from '../../services/teacherApi';
-import { CreditCard, ArrowRight, ArrowLeft } from 'lucide-react';
+import { CreditCard } from 'lucide-react';
 import {
   FinancialsOverviewCards,
   TransactionsHistoryList
@@ -20,10 +20,8 @@ export const TeacherFinancials = () => {
     activeCoursesCount: 0,
   });
   const [directPayments, setDirectPayments] = useState([]);
-  const [loading, setLoading] = useState(true);
 
-  const fetchFinancials = async () => {
-    setLoading(true);
+  const fetchFinancials = useCallback(async () => {
     try {
       const res = await teacherApi.financials.getOverview();
       if (res?.data) {
@@ -37,13 +35,26 @@ export const TeacherFinancials = () => {
       }
     } catch (err) {
       console.warn('Teacher financials load error:', err);
-    } finally {
-      setLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
-    fetchFinancials();
+    let active = true;
+    teacherApi.financials.getOverview()
+      .then((res) => {
+        if (!active || !res?.data) return;
+        setEarnings(res.data.earnings || {
+          totalRevenueEgp: 0,
+          confirmedStudentsCount: 0,
+          activePurchasesCount: 0,
+          activeCoursesCount: 0,
+        });
+        setDirectPayments(res.data.transactions || []);
+      })
+      .catch((err) => {
+        console.warn('Teacher financials load error:', err);
+      });
+    return () => { active = false; };
   }, []);
 
   const handleConfirmPayment = async (uuid) => {
