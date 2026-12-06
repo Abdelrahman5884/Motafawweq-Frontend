@@ -822,8 +822,8 @@ export const AdminDashboard = () => {
                   <CheckCircle2 size={16} color="var(--primary)" style={{ flexShrink: 0 }} />
                   <span>
                     {isAr
-                      ? `متصل مع ${connectedCenters} سنتر تعليمي • طلبات توثيق بانتظار المراجعة: ${pendingVerifications} • متوسط معالجة المحاضرة: ${Number(aiEconomics.avgLessonProcessingSeconds || 38)} ثانية`
-                      : `Connected to ${connectedCenters} centers • Pending KYC: ${pendingVerifications} • Avg lecture latency: ${Number(aiEconomics.avgLessonProcessingSeconds || 38)}s`}
+                      ? `متصل مع ${connectedCenters} سنتر تعليمي • طلبات توثيق بانتظار المراجعة: ${pendingVerifications} • متوسط معالجة المحاضرة: ${Number(aiEconomics.avgLessonProcessingSeconds ?? 0)} ثانية`
+                      : `Connected to ${connectedCenters} centers • Pending KYC: ${pendingVerifications} • Avg lecture latency: ${Number(aiEconomics.avgLessonProcessingSeconds ?? 0)}s`}
                   </span>
                 </div>
               </div>

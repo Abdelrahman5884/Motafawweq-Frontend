@@ -147,6 +147,8 @@ export const TodayTasks = ({
                     transition: 'transform 0.15s ease'
                   }}
                   title={lang === 'ar' ? 'تحديد المهمة كمكتملة' : 'Toggle Completed'}
+                  aria-label={lang === 'ar' ? (task.isCompleted ? 'إلغاء إكمال المهمة' : 'تحديد المهمة كمكتملة') : (task.isCompleted ? 'Mark task incomplete' : 'Mark task completed')}
+                  aria-pressed={Boolean(task.isCompleted)}
                 >
                   {task.isCompleted ? (
                     <CheckCircle2 size={22} fill="#10B981" color={isDark ? '#0E1726' : '#FFFFFF'} />

@@ -138,11 +138,19 @@ export const TeacherDashboard = () => {
           teacherApi.dashboard.get(),
           teacherApi.centerInvitations.list().catch(() => null),
         ]);
-        if (active && res?.data) {
-          setDashboardData(res.data);
-        }
-        if (active && Array.isArray(invRes?.data?.invitations)) {
-          setCenterInvitations(invRes.data.invitations);
+        if (active) {
+          if (res?.data) {
+            setDashboardData(res.data);
+          } else {
+            setError(
+              isAr
+                ? 'تعذر تحميل بيانات لوحة التحكم. يرجى إعادة المحاولة.'
+                : 'Unable to load dashboard data. Please try again.'
+            );
+          }
+          if (Array.isArray(invRes?.data?.invitations)) {
+            setCenterInvitations(invRes.data.invitations);
+          }
         }
       } catch (err) {
         if (active) {
@@ -160,7 +168,8 @@ export const TeacherDashboard = () => {
 
     loadInitial();
     return () => { active = false; };
-  }, [isAr]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const handleAcceptCenterInvitation = useCallback(async (uuid) => {
     await teacherApi.centerInvitations.accept(uuid);

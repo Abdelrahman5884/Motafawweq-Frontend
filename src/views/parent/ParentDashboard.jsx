@@ -397,14 +397,16 @@ export const ParentDashboard = () => {
   // Pagination: Load more attendance / exams / inquiries
   const handleLoadMoreAttendance = async () => {
     const pag = childDashboard.attendance?.pagination;
-    if (!selectedChildId || !pag || pag.currentPage >= pag.lastPage || loadingMoreAttendance) return;
+    const reqChildId = Number(selectedChildId);
+    if (!reqChildId || !pag || pag.currentPage >= pag.lastPage || loadingMoreAttendance) return;
     setLoadingMoreAttendance(true);
     try {
-      const res = await parentApi.getChildAttendance(selectedChildId, {
+      const res = await parentApi.getChildAttendance(reqChildId, {
         status: attendanceFilter === 'all' ? '' : attendanceFilter,
         page: pag.currentPage + 1,
         per_page: pag.perPage || 25,
       });
+      if (Number(selectedChildIdRef.current) !== reqChildId) return;
       const nextData = res?.data;
       if (nextData) {
         setChildDashboard((prev) => {
@@ -423,7 +425,7 @@ export const ParentDashboard = () => {
             },
           };
           if (attendanceFilter === 'all') {
-            childCacheRef.current.set(Number(selectedChildId), updated);
+            childCacheRef.current.set(reqChildId, updated);
           }
           return updated;
         });
@@ -437,13 +439,15 @@ export const ParentDashboard = () => {
 
   const handleLoadMoreExams = async () => {
     const pag = childDashboard.exams?.pagination;
-    if (!selectedChildId || !pag || pag.currentPage >= pag.lastPage || loadingMoreExams) return;
+    const reqChildId = Number(selectedChildId);
+    if (!reqChildId || !pag || pag.currentPage >= pag.lastPage || loadingMoreExams) return;
     setLoadingMoreExams(true);
     try {
-      const res = await parentApi.getChildExams(selectedChildId, {
+      const res = await parentApi.getChildExams(reqChildId, {
         page: pag.currentPage + 1,
         per_page: pag.perPage || 30,
       });
+      if (Number(selectedChildIdRef.current) !== reqChildId) return;
       const nextData = res?.data;
       if (nextData) {
         setChildDashboard((prev) => {
@@ -461,7 +465,7 @@ export const ParentDashboard = () => {
               pagination: nextData.pagination || prev.exams.pagination,
             },
           };
-          childCacheRef.current.set(Number(selectedChildId), updated);
+          childCacheRef.current.set(reqChildId, updated);
           return updated;
         });
       }
@@ -611,7 +615,6 @@ export const ParentDashboard = () => {
               ? 'تم تحديث البريد الإلكتروني — يرجى تأكيده برمز التحقق المرسل.'
               : 'Email updated — please verify your new email address.'
           );
-          navigate('/verify-email');
           return;
         }
       }
@@ -944,7 +947,7 @@ export const ParentDashboard = () => {
             </div>
           )}
 
-          {activeTab !== 'settings' && (childLoading || !hasCurrentChildData) ? (
+          {activeTab !== 'settings' && !childError && (childLoading || !hasCurrentChildData) ? (
             <div style={{
               padding: '48px 20px',
               textAlign: 'center',

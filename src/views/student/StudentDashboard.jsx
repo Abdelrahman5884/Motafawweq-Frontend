@@ -308,37 +308,36 @@ export const StudentDashboard = () => {
       return;
     }
 
-    // Local daily checklist toggle for lesson/exam/homework reminders
-    setTasks((prev) => {
-      const nextList = prev.map((t) => {
-        if (t.id === taskId) {
-          const nextState = !t.isCompleted;
-          if (nextState) {
-            try {
-              confetti({ particleCount: 45, spread: 60, origin: { y: 0.7 } });
-            } catch {
-              // ignore
-            }
-          }
-          return { ...t, isCompleted: nextState, status: nextState ? 'completed' : 'pending' };
-        }
-        return t;
-      });
-
-      try {
-        const map = {};
-        nextList.forEach((item) => {
-          if (item.source !== 'study_session' && item.isCompleted) {
-            map[item.id] = true;
-          }
-        });
-        localStorage.setItem(todayStorageKey, JSON.stringify(map));
-      } catch {
-        // ignore storage errors
+    // Local daily checklist toggle for lesson/exam/homework reminders (keep side effects outside state updater)
+    const nextList = tasks.map((t) => {
+      if (t.id === taskId) {
+        const nextState = !t.isCompleted;
+        return { ...t, isCompleted: nextState, status: nextState ? 'completed' : 'pending' };
       }
-
-      return nextList;
+      return t;
     });
+    const toggledTask = nextList.find((t) => t.id === taskId);
+    setTasks(nextList);
+
+    if (toggledTask?.isCompleted) {
+      try {
+        confetti({ particleCount: 45, spread: 60, origin: { y: 0.7 } });
+      } catch {
+        // ignore
+      }
+    }
+
+    try {
+      const map = {};
+      nextList.forEach((item) => {
+        if (item.source !== 'study_session' && item.isCompleted) {
+          map[item.id] = true;
+        }
+      });
+      localStorage.setItem(todayStorageKey, JSON.stringify(map));
+    } catch {
+      // ignore storage errors
+    }
   };
 
   // Merge live real-time platform timer & streak from StudentActivityContext into student state
@@ -622,11 +621,11 @@ export const StudentDashboard = () => {
                         {lang === 'ar' ? inv.nameAr : (inv.nameEn || inv.nameAr)}
                       </div>
                       <div style={{ fontSize: '12px', color: 'var(--text-secondary)', marginTop: '2px' }}>
-                        {(inv.teacherNameAr || inv.teacherName) && (
+                        {(inv.teacherNameAr || inv.teacherName || inv.teacherNameEn) && (
                           <span>
                             {lang === 'ar'
-                              ? `المعلم: ${inv.teacherNameAr || inv.teacherName}`
-                              : `Teacher: ${inv.teacherNameEn || inv.teacherName}`}
+                              ? `المعلم: ${inv.teacherNameAr || inv.teacherName || inv.teacherNameEn}`
+                              : `Teacher: ${inv.teacherNameEn || inv.teacherName || inv.teacherNameAr}`}
                           </span>
                         )}
                         {inv.subjectAr && <span> • {lang === 'ar' ? inv.subjectAr : (inv.subjectEn || inv.subjectAr)}</span>}

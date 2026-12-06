@@ -113,6 +113,8 @@ export const AIProcessingScreen = () => {
     }));
   }, []);
 
+  const pollStatusRef = useRef(null);
+
   const pollStatus = useCallback(async () => {
     if (!lessonUuid) return;
     try {
@@ -145,7 +147,7 @@ export const AIProcessingScreen = () => {
       if (status === 'queued' || status === 'processing') {
         clearPollTimer();
         pollTimerRef.current = window.setTimeout(() => {
-          pollStatus();
+          pollStatusRef.current?.();
         }, 2000);
       }
     } catch (err) {
@@ -156,6 +158,10 @@ export const AIProcessingScreen = () => {
       clearPollTimer();
     }
   }, [lessonUuid, isAr, clearPollTimer, applyServerPayload]);
+
+  useEffect(() => {
+    pollStatusRef.current = pollStatus;
+  }, [pollStatus]);
 
   const startPipeline = useCallback(
     async (force = false) => {

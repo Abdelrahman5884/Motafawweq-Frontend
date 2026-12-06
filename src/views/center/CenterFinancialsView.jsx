@@ -7,24 +7,17 @@ import { useCenterNotifications } from '../../hooks/useCenterNotifications';
 import { useLiveSync } from '../../hooks/useLiveSync';
 import { useGroups } from '../../context/GroupsContext';
 import { centerApi } from '../../services/centerApi';
-import { 
-  DollarSign, 
-  TrendingUp, 
-  TrendingDown, 
-  Layers, 
-  Plus, 
-  FileText, 
-  CheckCircle2, 
-  AlertCircle, 
-  Calendar, 
-  ArrowUpRight, 
-  ShieldCheck, 
-  Building2, 
-  Users, 
-  Percent, 
-  Check, 
+import {
+  DollarSign,
+  TrendingUp,
+  Plus,
+  FileText,
+  CheckCircle2,
+  AlertCircle,
+  ArrowUpRight,
+  Users,
+  Check,
   X,
-  CreditCard,
   Send,
   Download
 } from 'lucide-react';

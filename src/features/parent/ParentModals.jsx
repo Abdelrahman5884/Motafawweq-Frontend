@@ -38,6 +38,8 @@ export const LinkChildModal = ({
       onClick={onClose}
     >
       <div
+        role="dialog"
+        aria-modal="true"
         onClick={(e) => e.stopPropagation()}
         style={{
           backgroundColor: 'var(--bg-surface)',
@@ -56,6 +58,7 @@ export const LinkChildModal = ({
           <button
             type="button"
             onClick={onClose}
+            aria-label={lang === 'ar' ? 'إغلاق النافذة' : 'Close dialog'}
             style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-secondary)' }}
           >
             <X size={18} />
@@ -237,6 +240,7 @@ export const ContactCenterModal = ({
           <button
             type="button"
             onClick={onClose}
+            aria-label={lang === 'ar' ? 'إغلاق النافذة' : 'Close dialog'}
             style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-secondary)' }}
           >
             <X size={18} />

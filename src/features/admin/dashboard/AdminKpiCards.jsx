@@ -44,7 +44,7 @@ export const AdminKpiCards = memo(({ kpis = {}, loading = false, onNavigateTab }
   const animatedMrr = useCountUp(Math.round(Number(kpis?.mrrEgp || 0)), 750);
   const animatedUsers = useCountUp(Number(kpis?.totalUsers || 0), 800);
   const animatedActive = useCountUp(Number(kpis?.activeNowCount || 0), 700);
-  const animatedLatency = useCountUp(Number(kpis?.avgLessonProcessingSeconds || 38), 650);
+  const animatedLatency = useCountUp(Number(kpis?.avgLessonProcessingSeconds ?? 0), 650);
 
   const mrrGrowth = Number(kpis?.mrrGrowthPct || 0);
   const isPositiveGrowth = mrrGrowth >= 0;
@@ -103,7 +103,7 @@ export const AdminKpiCards = memo(({ kpis = {}, loading = false, onNavigateTab }
     },
     {
       id: 'active-now',
-      tab: 'attendance',
+      tab: 'users',
       title: isAr ? 'المتصلون والنشطون الآن' : 'Active Live Sessions',
       value: `${animatedActive.toLocaleString()}`,
       unit: isAr ? 'مستخدم' : 'online',

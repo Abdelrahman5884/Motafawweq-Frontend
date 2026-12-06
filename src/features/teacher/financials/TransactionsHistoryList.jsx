@@ -1,17 +1,12 @@
 import React, { useState } from 'react';
 import {
   Search,
-  Filter,
-  ArrowUpRight,
   Smartphone,
   CreditCard,
   Zap,
   Building,
   CheckCircle2,
-  Calendar,
-  BookOpen,
-  User,
-  Phone
+  BookOpen
 } from 'lucide-react';
 
 export const TransactionsHistoryList = ({

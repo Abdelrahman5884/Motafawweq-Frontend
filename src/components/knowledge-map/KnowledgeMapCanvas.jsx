@@ -1,19 +1,12 @@
-import React, { useState, useRef } from 'react';
+import React, { useState } from 'react';
 import { useLanguage } from '../../context/LanguageContext';
-import { 
-  ZoomIn, 
-  ZoomOut, 
-  RotateCcw, 
-  Maximize2, 
-  Play, 
-  HelpCircle, 
-  Search, 
-  Sparkles, 
-  CheckCircle2, 
-  AlertCircle,
-  X,
-  Layers,
-  Compass
+import {
+  ZoomIn,
+  ZoomOut,
+  RotateCcw,
+  Play,
+  HelpCircle,
+  Search
 } from 'lucide-react';
 
 export const KnowledgeMapCanvas = ({

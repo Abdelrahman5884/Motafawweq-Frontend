@@ -38,14 +38,20 @@ export const DashboardHeader = ({
           flexShrink: 0
         }}>
           {showAvatarImage ? (
-            <img
-              src={student.avatar}
-              alt={student.name || 'Student'}
+            <button
+              type="button"
               onClick={() => setIsAvatarLightboxOpen(true)}
-              onError={() => setFailedAvatarSrc(student.avatar)}
+              aria-label={lang === 'ar' ? 'تكبير الصورة الشخصية' : 'Enlarge profile photo'}
               title={lang === 'ar' ? 'اضغط لتكبير الصورة' : 'Click to enlarge'}
-              style={{ width: '100%', height: '100%', objectFit: 'cover', cursor: 'zoom-in' }}
-            />
+              style={{ width: '100%', height: '100%', padding: 0, border: 'none', background: 'transparent', cursor: 'zoom-in', display: 'block' }}
+            >
+              <img
+                src={student.avatar}
+                alt={student.name || 'Student'}
+                onError={() => setFailedAvatarSrc(student.avatar)}
+                style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+              />
+            </button>
           ) : (
             <div style={{
               width: '100%',

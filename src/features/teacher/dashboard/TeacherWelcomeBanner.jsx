@@ -34,7 +34,7 @@ export const TeacherWelcomeBanner = ({
   if (welcomeData?.teacherCode) subtitleParts.push(welcomeData.teacherCode);
 
   const planLabel = isAr ? welcomeData?.planLabelAr : welcomeData?.planLabelEn;
-  const isVerified = welcomeData ? Boolean(welcomeData.isVerified) : true;
+  const isVerified = Boolean(welcomeData?.isVerified);
 
   const currentDateFormatted = new Date().toLocaleDateString(isAr ? 'ar-EG' : 'en-US', {
     weekday: 'long',

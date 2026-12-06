@@ -335,6 +335,7 @@ export const ParentSettingsTab = ({
               <input
                 type="checkbox"
                 checked={soundEnabled}
+                aria-label={lang === 'ar' ? 'تفعيل صوت التنبيهات' : 'Enable alert sounds'}
                 onChange={(e) => toggleSound(e.target.checked)}
                 style={{ width: '18px', height: '18px', cursor: 'pointer', accentColor: 'var(--primary)' }}
               />
@@ -743,7 +744,7 @@ export const ParentSettingsTab = ({
                       backgroundColor: inq.status === 'replied' ? 'rgba(22, 163, 74, 0.12)' : 'rgba(21, 136, 199, 0.12)',
                       color: inq.status === 'replied' ? 'var(--color-success, #16A34A)' : 'var(--primary)',
                     }}>
-                      {inq.statusAr}
+                      {lang === 'ar' ? inq.statusAr : (inq.statusEn || inq.status || inq.statusAr)}
                     </span>
                   </div>
 

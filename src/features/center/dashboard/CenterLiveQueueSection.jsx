@@ -388,7 +388,15 @@ export const CenterLiveQueueSection = ({
             return (
               <div
                 key={item.uniqueId}
+                role="button"
+                tabIndex={0}
                 onClick={() => onOpenGroup?.(item.groupId)}
+                onKeyDown={(e) => {
+                  if ((e.key === 'Enter' || e.key === ' ') && e.target === e.currentTarget) {
+                    e.preventDefault();
+                    onOpenGroup?.(item.groupId);
+                  }
+                }}
                 className="center-interactive-card"
                 style={{
                   padding: '14px',

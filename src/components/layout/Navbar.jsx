@@ -3,22 +3,17 @@ import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { useTheme } from '../../context/ThemeContext';
-import { 
-  Sparkles, 
-  Search, 
-  Moon, 
-  Sun, 
-  Globe, 
-  Layers, 
-  LogOut, 
-  LogIn, 
+import {
+  Search,
+  Moon,
+  Sun,
+  Globe,
+  Layers,
+  LogOut,
+  LogIn,
   UserPlus,
   Menu,
   X,
-  Flame,
-  Trophy,
-  ChevronRight,
-  ChevronLeft,
   ShieldCheck
 } from 'lucide-react';
 import { Breadcrumbs } from './Breadcrumbs';

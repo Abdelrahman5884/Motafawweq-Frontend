@@ -1,18 +1,24 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useId, useRef, useState, useCallback } from 'react';
 import { Html5Qrcode, Html5QrcodeSupportedFormats } from 'html5-qrcode';
-import { 
-  Camera, 
-  CameraOff, 
-  RefreshCw, 
-  CheckCircle2, 
-  AlertCircle, 
-  Sparkles,
-  Zap,
-  Volume2,
-  Image,
-  Upload,
-  ShieldAlert
+import {
+  Camera,
+  CameraOff,
+  RefreshCw,
+  CheckCircle2
 } from 'lucide-react';
+
+const SUPPORTED_SCAN_FORMATS = [
+  Html5QrcodeSupportedFormats.QR_CODE,
+  Html5QrcodeSupportedFormats.CODE_128,
+  Html5QrcodeSupportedFormats.CODE_39,
+  Html5QrcodeSupportedFormats.CODE_93,
+  Html5QrcodeSupportedFormats.EAN_13,
+  Html5QrcodeSupportedFormats.EAN_8,
+  Html5QrcodeSupportedFormats.UPC_A,
+  Html5QrcodeSupportedFormats.UPC_E,
+  Html5QrcodeSupportedFormats.ITF,
+  Html5QrcodeSupportedFormats.DATA_MATRIX
+];
 
 export const CameraBarcodeScanner = ({
   onScanSuccess,
@@ -22,7 +28,12 @@ export const CameraBarcodeScanner = ({
 }) => {
   const [scannerReady, setScannerReady] = useState(false);
   const [errorMessage, setErrorMessage] = useState(null);
-  const [isSecureWarning, setIsSecureWarning] = useState(false);
+  const [isSecureWarning] = useState(() => {
+    if (typeof window === 'undefined') return false;
+    const isLocalhost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+    const isSecure = window.isSecureContext || window.location.protocol === 'https:' || isLocalhost;
+    return !isSecure && !isLocalhost;
+  });
   const [cameras, setCameras] = useState([]);
   const [selectedCameraId, setSelectedCameraId] = useState(null);
   const [facingMode, setFacingMode] = useState('environment'); // 'environment' | 'user'
@@ -30,37 +41,45 @@ export const CameraBarcodeScanner = ({
   const [lastScannedText, setLastScannedText] = useState('');
   const [isProcessingFile, setIsProcessingFile] = useState(false);
 
+  const rawId = useId().replace(/[^a-zA-Z0-9_-]/g, '');
+  const containerId = `qr-scanner-${rawId}`;
+  const fileDecoderId = `file-decoder-${rawId}`;
+
   const scannerInstanceRef = useRef(null);
-  const containerId = useRef(`qr-scanner-${Math.random().toString(36).substring(2, 9)}`).current;
   const isRunningRef = useRef(false);
   const cooldownRef = useRef(false);
   const nativeLoopRef = useRef(false);
   const fileInputRef = useRef(null);
 
-  // Supported barcode & QR formats
-  const formatsToSupport = [
-    Html5QrcodeSupportedFormats.QR_CODE,
-    Html5QrcodeSupportedFormats.CODE_128,
-    Html5QrcodeSupportedFormats.CODE_39,
-    Html5QrcodeSupportedFormats.CODE_93,
-    Html5QrcodeSupportedFormats.EAN_13,
-    Html5QrcodeSupportedFormats.EAN_8,
-    Html5QrcodeSupportedFormats.UPC_A,
-    Html5QrcodeSupportedFormats.UPC_E,
-    Html5QrcodeSupportedFormats.ITF,
-    Html5QrcodeSupportedFormats.DATA_MATRIX
-  ];
-
-  // Check secure context (HTTP vs HTTPS on mobile Wi-Fi)
-  useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const isLocalhost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
-      const isSecure = window.isSecureContext || window.location.protocol === 'https:' || isLocalhost;
-      if (!isSecure && !isLocalhost) {
-        setIsSecureWarning(true);
+  const stopScanner = useCallback(async () => {
+    nativeLoopRef.current = false;
+    if (scannerInstanceRef.current && isRunningRef.current) {
+      try {
+        await scannerInstanceRef.current.stop();
+        isRunningRef.current = false;
+        setScannerReady(false);
+      } catch {
+        // Ignored during cleanup
       }
     }
   }, []);
+
+  const handleDetectedCode = useCallback((rawText) => {
+    if (cooldownRef.current) return;
+    cooldownRef.current = true;
+    setIsSuccessCooldown(true);
+    setLastScannedText(rawText);
+
+    if (onScanSuccess) {
+      onScanSuccess(rawText);
+    }
+
+    // Cooldown 2s before accepting next scan
+    setTimeout(() => {
+      cooldownRef.current = false;
+      setIsSuccessCooldown(false);
+    }, 2000);
+  }, [onScanSuccess]);
 
   // Enumerate cameras (safely without breaking on empty labels or ungranted permissions)
   useEffect(() => {
@@ -109,12 +128,12 @@ export const CameraBarcodeScanner = ({
         if (scannerInstanceRef.current && isRunningRef.current) {
           try {
             await scannerInstanceRef.current.stop();
-          } catch (e) {}
+          } catch {}
           isRunningRef.current = false;
         }
 
         const html5QrCode = new Html5Qrcode(containerId, {
-          formatsToSupport,
+          formatsToSupport: SUPPORTED_SCAN_FORMATS,
           verbose: false,
           experimentalFeatures: {
             useBarCodeDetectorIfSupported: true
@@ -125,13 +144,10 @@ export const CameraBarcodeScanner = ({
         // Mobile-safe config: balanced FPS and responsive qrbox
         const config = {
           fps: 10,
-          qrbox: (viewfinderWidth, viewfinderHeight) => {
-            const minEdge = Math.min(viewfinderWidth, viewfinderHeight);
-            return {
-              width: Math.floor(Math.min(viewfinderWidth * 0.88, 380)),
-              height: Math.floor(Math.min(viewfinderHeight * 0.65, 260))
-            };
-          },
+          qrbox: (viewfinderWidth, viewfinderHeight) => ({
+            width: Math.floor(Math.min(viewfinderWidth * 0.88, 380)),
+            height: Math.floor(Math.min(viewfinderHeight * 0.65, 260))
+          }),
           aspectRatio: 1.777778,
           experimentalFeatures: {
             useBarCodeDetectorIfSupported: true
@@ -139,18 +155,18 @@ export const CameraBarcodeScanner = ({
         };
 
         // Mobile-safe camera config without rigid min pixel constraints
-        const cameraConfig = selectedCameraId 
-          ? { deviceId: { exact: selectedCameraId } } 
+        const cameraConfig = selectedCameraId
+          ? { deviceId: { exact: selectedCameraId } }
           : { facingMode: { ideal: facingMode || 'environment' } };
 
         await html5QrCode.start(
           cameraConfig,
           config,
-          (decodedText, decodedResult) => {
+          (decodedText) => {
             if (cooldownRef.current) return;
             handleDetectedCode(decodedText);
           },
-          (errorMessage) => {
+          () => {
             // Normal scan frame without barcode
           }
         );
@@ -171,7 +187,7 @@ export const CameraBarcodeScanner = ({
                 }
               }
             }
-          } catch (e) {}
+          } catch {}
 
           // Dual-Engine: Native BarcodeDetector parallel loop for ultra-fast GPU scanning (if supported)
           if ('BarcodeDetector' in window) {
@@ -195,7 +211,7 @@ export const CameraBarcodeScanner = ({
                       if (barcodes && barcodes.length > 0 && barcodes[0].rawValue) {
                         handleDetectedCode(barcodes[0].rawValue);
                       }
-                    } catch (err) {}
+                    } catch {}
                   }
                   if (nativeLoopRef.current && isMounted) {
                     requestAnimationFrame(scanNativeFrame);
@@ -203,7 +219,7 @@ export const CameraBarcodeScanner = ({
                 };
                 requestAnimationFrame(scanNativeFrame);
               }
-            } catch (e) {}
+            } catch {}
           }
         }
       } catch (err) {
@@ -234,37 +250,7 @@ export const CameraBarcodeScanner = ({
       clearTimeout(timer);
       stopScanner();
     };
-  }, [isScanningActive, selectedCameraId, facingMode]);
-
-  const stopScanner = async () => {
-    nativeLoopRef.current = false;
-    if (scannerInstanceRef.current && isRunningRef.current) {
-      try {
-        await scannerInstanceRef.current.stop();
-        isRunningRef.current = false;
-        setScannerReady(false);
-      } catch (err) {
-        // Ignored during cleanup
-      }
-    }
-  };
-
-  const handleDetectedCode = (rawText) => {
-    if (cooldownRef.current) return;
-    cooldownRef.current = true;
-    setIsSuccessCooldown(true);
-    setLastScannedText(rawText);
-
-    if (onScanSuccess) {
-      onScanSuccess(rawText);
-    }
-
-    // Cooldown 2s before accepting next scan
-    setTimeout(() => {
-      cooldownRef.current = false;
-      setIsSuccessCooldown(false);
-    }, 2000);
-  };
+  }, [isScanningActive, selectedCameraId, facingMode, containerId, handleDetectedCode, stopScanner]);
 
   // Toggle front / back camera
   const handleToggleFacingMode = () => {
@@ -286,8 +272,8 @@ export const CameraBarcodeScanner = ({
     setIsProcessingFile(true);
     try {
       // Create a temporary decoder instance if current instance is active or stopped
-      const fileDecoder = new Html5Qrcode(`file-decoder-temp-${Date.now()}`, {
-        formatsToSupport,
+      const fileDecoder = new Html5Qrcode(fileDecoderId, {
+        formatsToSupport: SUPPORTED_SCAN_FORMATS,
         verbose: false
       });
       const decodedText = await fileDecoder.scanFile(file, true);
@@ -326,7 +312,7 @@ export const CameraBarcodeScanner = ({
         onChange={handleFileChosen}
         style={{ display: 'none' }}
       />
-      <div id={`file-decoder-temp-${Date.now()}`} style={{ display: 'none' }} />
+      <div id={fileDecoderId} style={{ display: 'none' }} />
 
       {/* Top Header / Scanner Controls */}
       <div style={{
