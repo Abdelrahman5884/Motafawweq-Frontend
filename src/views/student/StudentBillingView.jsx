@@ -122,7 +122,15 @@ export const StudentBillingView = () => {
             {vm.mustCancelToSwitch && (
               <button
                 type="button"
-                onClick={() => vm.openCancelModal(vm.plans.find((p) => p.tier === requestedPlanInfo.tier) || null)}
+                onClick={() => {
+                  const targetPlan = vm.plans.find((p) => p.tier === requestedPlanInfo.tier);
+                  if (!targetPlan) {
+                    vm.openCancelModal(null);
+                    return;
+                  }
+                  const pricing = targetPlan.pricing?.[vm.selectedPeriod] || targetPlan.pricing?.monthly || {};
+                  vm.openCancelModal({ ...targetPlan, ...pricing });
+                }}
                 style={{
                   padding: '7px 14px',
                   borderRadius: '10px',

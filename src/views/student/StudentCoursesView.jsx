@@ -779,15 +779,18 @@ export const StudentCoursesView = () => {
         )}
 
         {/* Official Ministry Curriculum Units & Textbook Modal */}
-        <CurriculumDetailModal
-          item={selectedCurriculumModal}
-          lang={lang}
-          isRtl={isRtl}
-          onClose={() => setSelectedCurriculumCode('')}
-          onToggleUnit={toggleMinistryUnit}
-          togglingUnitKey={togglingUnitKey}
-          onTakeMinistryExam={handleTakeMinistryExam}
-        />
+        {selectedCurriculumModal && (
+          <CurriculumDetailModal
+            key={selectedCurriculumModal.code}
+            item={selectedCurriculumModal}
+            lang={lang}
+            isRtl={isRtl}
+            onClose={() => setSelectedCurriculumCode('')}
+            onToggleUnit={toggleMinistryUnit}
+            togglingUnitKey={togglingUnitKey}
+            onTakeMinistryExam={handleTakeMinistryExam}
+          />
+        )}
 
         {/* Enrollment & Coupon Checkout Modal */}
         {enrollTargetCourse && (

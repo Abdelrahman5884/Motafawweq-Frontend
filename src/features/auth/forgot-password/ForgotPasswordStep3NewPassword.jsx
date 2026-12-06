@@ -64,6 +64,8 @@ export const ForgotPasswordStep3NewPassword = ({
             <button
               type="button"
               onClick={() => setShowPassword(!showPassword)}
+              aria-label={isRtl ? (showPassword ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور') : (showPassword ? 'Hide password' : 'Show password')}
+              aria-pressed={showPassword}
               style={{
                 position: 'absolute',
                 top: '50%',

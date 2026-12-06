@@ -238,8 +238,10 @@ export const MarketplacePage = () => {
         searchValue={searchInput}
         onSearchChange={(val) => {
           setSearchInput(val);
-          setPage(1);
-          setLoading(true);
+          if (val.trim() !== debouncedSearch) {
+            setPage(1);
+            setLoading(true);
+          }
         }}
         searchPlaceholder={
           isAr

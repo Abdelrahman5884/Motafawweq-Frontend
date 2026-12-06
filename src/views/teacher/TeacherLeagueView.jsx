@@ -15,7 +15,6 @@ import {
 } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { useTheme } from '../../context/ThemeContext';
-import { useSetBreadcrumbs } from '../../context/BreadcrumbContext';
 import { teacherApi } from '../../services/teacherApi';
 import {
   normalizeLeagueItem,
@@ -35,11 +34,6 @@ export const TeacherLeagueView = () => {
   const { lang, isRtl } = useLanguage();
   const { isDark } = useTheme();
   const isAr = lang === 'ar';
-
-  useSetBreadcrumbs([
-    { label: isAr ? 'الرئيسية' : 'Home', to: '/teacher' },
-    { label: isAr ? 'دوري الكورس' : 'Course League' },
-  ]);
 
   // Responsive breakpoint (only updates on breakpoint crossing)
   const [isMobile, setIsMobile] = useState(
@@ -260,15 +254,13 @@ export const TeacherLeagueView = () => {
 
     const deletedKey = leagueToDelete.key;
     fetchedDetailsRef.current.delete(deletedKey);
-    setLeaguesMap((prev) => {
-      const next = { ...prev };
-      delete next[deletedKey];
-      const remaining = Object.keys(next);
-      if (activeLeagueKey === deletedKey) {
-        setActiveLeagueKey(remaining[0] || '');
-      }
-      return next;
-    });
+    const nextMap = { ...leaguesMap };
+    delete nextMap[deletedKey];
+    const remaining = Object.keys(nextMap);
+    setLeaguesMap(nextMap);
+    if (activeLeagueKey === deletedKey) {
+      setActiveLeagueKey(remaining[0] || '');
+    }
 
     setLeagueToDelete(null);
     showToast(

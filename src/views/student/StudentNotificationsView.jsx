@@ -100,7 +100,7 @@ export const StudentNotificationsView = () => {
       syncUnreadMeta(nextUnread, nextByCat);
       setError(null);
     },
-    [syncUnreadMeta]
+    [perPage, syncUnreadMeta]
   );
 
   useEffect(() => {
@@ -131,7 +131,7 @@ export const StudentNotificationsView = () => {
     return () => {
       cancelled = true;
     };
-  }, [activeCategory, unreadOnly, currentPage, reloadNonce, liveRevision, applyListResponse]);
+  }, [activeCategory, unreadOnly, currentPage, perPage, reloadNonce, liveRevision, applyListResponse]);
 
   // Close category dropdown on outside click or Escape
   useEffect(() => {

@@ -488,11 +488,13 @@ export const StudentSmartLectureView = () => {
         }
       }
 
-      if (lectureData?.overallStatus === 'failed') {
+      if (lectureData?.overallStatus !== 'completed') {
         setUploadStatus('failed');
         setErrorMessage(
-          lectureData.error ||
-            (isAr ? 'تعذر إتمام التحليل بالذكاء الاصطناعي. يمكنك الضغط على «إعادة المحاولة».' : 'AI processing failed. You can retry below.')
+          lectureData?.error ||
+            (isAr
+              ? 'لم تكتمل المعالجة بالذكاء الاصطناعي في الوقت المتوقع. يمكنك الضغط على «إعادة المحاولة».'
+              : 'AI processing did not complete in time. You can retry below.')
         );
         return;
       }
@@ -561,9 +563,14 @@ export const StudentSmartLectureView = () => {
       const res = await studentApi.convertedLectures.retry(generatedLecture.id);
       if (res?.data) setGeneratedLecture(res.data);
       const finalData = await pollUntilComplete(generatedLecture.id, selectedOutputs);
-      if (finalData?.overallStatus === 'failed') {
+      if (finalData?.overallStatus !== 'completed') {
         setUploadStatus('failed');
-        setErrorMessage(finalData.error || (isAr ? 'تعذر إتمام المعالجة الذكية.' : 'AI processing failed.'));
+        setErrorMessage(
+          finalData?.error ||
+            (isAr
+              ? 'لم تكتمل المعالجة الذكية في الوقت المتوقع. يرجى إعادة المحاولة.'
+              : 'AI processing did not complete in time. Please retry.')
+        );
       } else {
         setUploadStatus('done');
         setHasGenerated(true);

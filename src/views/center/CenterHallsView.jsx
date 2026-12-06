@@ -370,7 +370,13 @@ export const CenterHallsView = () => {
                 icon={<Plus size={15} />}
                 onClick={
                   activeTab === 'schedule'
-                    ? () => handleScheduleCohortInRoom()
+                    ? () => {
+                        if (!hasMasterSchedule) {
+                          navigate('/center/billing?plan=plus');
+                          return;
+                        }
+                        handleScheduleCohortInRoom();
+                      }
                     : handleOpenAddRoom
                 }
               >

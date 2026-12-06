@@ -211,9 +211,11 @@ export const AdminNotificationsView = () => {
     e.stopPropagation();
     if (item.isRead) return;
     setItems((prev) =>
-      prev.map((row) =>
-        row.id === item.id ? { ...row, isRead: true, readAt: new Date().toISOString() } : row
-      )
+      unreadOnly
+        ? prev.filter((row) => row.id !== item.id)
+        : prev.map((row) =>
+            row.id === item.id ? { ...row, isRead: true, readAt: new Date().toISOString() } : row
+          )
     );
     setUnreadCount((prev) => Math.max(0, prev - 1));
     setUnreadByCategory((prev) => ({
@@ -282,8 +284,8 @@ export const AdminNotificationsView = () => {
             ? 'متابعة فورية لطلبات الاشتراك (برنين منبه مستمر)، السحوبات المالية، تسجيلات المعلمين والسناتر، والأمان.'
             : 'Real-time command inbox for subscription requests (with continuous alarm), payouts, KYC & security.'
         }
-        badge={
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+        action={
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
             {isLiveConnected && (
               <span
                 style={{
@@ -316,10 +318,6 @@ export const AdminNotificationsView = () => {
                 {isAr ? `${unreadCount} غير مقروء` : `${unreadCount} unread`}
               </span>
             )}
-          </div>
-        }
-        actions={
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
             {alarmActive && (
               <SButton
                 variant="danger"
@@ -331,7 +329,7 @@ export const AdminNotificationsView = () => {
               </SButton>
             )}
             <SButton
-              variant={showPrefs ? 'primary' : 'secondary'}
+              variant={showPrefs ? 'primary' : 'ghost'}
               size="sm"
               onClick={() => setShowPrefs((v) => !v)}
             >
@@ -358,11 +356,11 @@ export const AdminNotificationsView = () => {
                 </p>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                <SButton variant="secondary" size="sm" onClick={() => playTestSound('normal')}>
+                <SButton variant="ghost" size="sm" onClick={() => playTestSound('normal')}>
                   <Play size={13} />
                   <span>{isAr ? 'تجربة العادي' : 'Test Normal'}</span>
                 </SButton>
-                <SButton variant="secondary" size="sm" onClick={() => playTestSound('urgent')}>
+                <SButton variant="ghost" size="sm" onClick={() => playTestSound('urgent')}>
                   <Play size={13} />
                   <span>{isAr ? 'تجربة العاجل' : 'Test Urgent'}</span>
                 </SButton>
@@ -588,7 +586,7 @@ export const AdminNotificationsView = () => {
             </button>
 
             <SButton
-              variant="secondary"
+              variant="ghost"
               size="sm"
               onClick={handleMarkAllRead}
               disabled={busyAction || unreadCount === 0}
@@ -610,7 +608,7 @@ export const AdminNotificationsView = () => {
         {loading ? (
           <div style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
             {[1, 2, 3, 4].map((i) => (
-              <SSkeleton key={i} height="74px" />
+              <SSkeleton key={i} height={74} />
             ))}
           </div>
         ) : error ? (
@@ -817,7 +815,7 @@ export const AdminNotificationsView = () => {
 
             {pagination.hasMore && (
               <div style={{ padding: '16px', textAlign: 'center' }}>
-                <SButton variant="secondary" size="sm" onClick={handleLoadMore} disabled={loadingMore}>
+                <SButton variant="ghost" size="sm" onClick={handleLoadMore} disabled={loadingMore}>
                   <Bell size={14} />
                   <span>{loadingMore ? (isAr ? 'جاري التحميل...' : 'Loading...') : isAr ? 'تحميل المزيد' : 'Load More'}</span>
                 </SButton>

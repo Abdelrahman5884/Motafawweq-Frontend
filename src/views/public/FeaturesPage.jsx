@@ -50,7 +50,7 @@ export const FeaturesPage = () => {
       labelEn: 'All Features', 
       icon: Layers, 
       color: '#1588C7',
-      count: 26 
+      count: 31 
     },
     { 
       id: 'teacher', 

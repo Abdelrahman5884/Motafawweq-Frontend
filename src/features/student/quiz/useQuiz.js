@@ -266,15 +266,16 @@ export const useQuiz = () => {
           accessibleLessons.find((l) => l.id === selectedLessonId)?.titleAr ||
           'كويز تدريبي ذكي');
 
+  const hasTimeLeft = timeLeft > 0;
   useEffect(() => {
     let timer;
-    if (!isSubmitted && timeLeft > 0 && activeMode === 'quiz' && currentQuestionsList.length > 0) {
+    if (!isSubmitted && hasTimeLeft && activeMode === 'quiz' && currentQuestionsList.length > 0) {
       timer = window.setInterval(() => {
         setTimeLeft((prev) => Math.max(0, prev - 1));
       }, 1000);
     }
     return () => window.clearInterval(timer);
-  }, [isSubmitted, timeLeft, activeMode, currentQuestionsList.length]);
+  }, [isSubmitted, hasTimeLeft, activeMode, currentQuestionsList.length]);
 
   const formatTime = (secs) => {
     const m = Math.floor(secs / 60).toString().padStart(2, '0');
@@ -329,8 +330,8 @@ export const useQuiz = () => {
 
     // Persist full quiz attempt (with questions + selected answers) for both Lesson & Converted Lecture review
     try {
-      const targetLid = selectedLessonId || requestedLessonId || '';
-      const targetConvertedId = activeLecture?.id || requestedConvertedId || '';
+      const targetLid = sourceMode === 'lesson' ? (selectedLessonId || requestedLessonId || '') : '';
+      const targetConvertedId = sourceMode === 'converted' ? (activeLecture?.id || requestedConvertedId || '') : '';
       const nowTs = Date.now();
       const attempt = {
         id: `attempt_${nowTs}`,

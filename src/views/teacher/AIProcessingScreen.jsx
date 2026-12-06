@@ -238,15 +238,18 @@ export const AIProcessingScreen = () => {
   );
 
   useEffect(() => {
-    if (!lessonUuid) return undefined;
+    if (!lessonUuid) return;
     if (startedLessonRef.current !== lessonUuid) {
       startedLessonRef.current = lessonUuid;
       startPipeline(false);
     }
+  }, [lessonUuid, startPipeline]);
+
+  useEffect(() => {
     return () => {
       clearPollTimer();
     };
-  }, [lessonUuid, startPipeline, clearPollTimer]);
+  }, [clearPollTimer]);
 
   const status = pipelineState.overallStatus || 'queued';
   const isComplete = status === 'completed';
