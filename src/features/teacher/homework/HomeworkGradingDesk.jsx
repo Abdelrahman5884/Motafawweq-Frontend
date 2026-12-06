@@ -303,6 +303,7 @@ export const HomeworkGradingDesk = ({
                   <iframe
                     src={activeSubmission.attachmentUrl}
                     title={activeSubmission.attachmentName || 'Student PDF'}
+                    sandbox=""
                     style={{
                       width: '100%',
                       height: '520px',

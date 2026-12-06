@@ -126,6 +126,7 @@ export const AttachmentPreviewModal = ({ attachment, isAr, onClose }) => {
               <iframe
                 src={attachment.url}
                 title={attachment.name || 'PDF Preview'}
+                sandbox=""
                 style={{
                   width: '100%',
                   height: '72vh',

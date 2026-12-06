@@ -64,28 +64,61 @@ export function parseTimestampToSeconds(input) {
   return 0;
 }
 
+const ALLOWED_EMBED_HOSTS = new Set([
+  'youtube.com',
+  'www.youtube.com',
+  'm.youtube.com',
+  'youtu.be',
+  'vimeo.com',
+  'www.vimeo.com',
+  'player.vimeo.com',
+]);
+
 export function getEmbedIframeSrc(url) {
   const trimmed = String(url || '').trim();
   if (!trimmed) return '';
 
-  const ytMatch = trimmed.match(
-    /(?:youtube\.com\/(?:watch\?.*v=|shorts\/|live\/|embed\/)|youtu\.be\/)([a-zA-Z0-9_-]{6,20})/i
-  );
-  if (ytMatch) {
-    return `https://www.youtube.com/embed/${ytMatch[1]}`;
+  let parsed;
+  try {
+    parsed = new URL(trimmed);
+  } catch {
+    return '';
   }
 
-  const vimeoMatch = trimmed.match(/vimeo\.com\/(?:video\/)?(\d{5,15})/i);
-  if (vimeoMatch) {
-    return `https://player.vimeo.com/video/${vimeoMatch[1]}`;
+  if (parsed.protocol !== 'https:') return '';
+  const host = parsed.hostname.toLowerCase();
+  if (!ALLOWED_EMBED_HOSTS.has(host)) return '';
+
+  if (host === 'youtu.be') {
+    const id = parsed.pathname.replace(/^\/+/, '').split('/')[0];
+    return /^[a-zA-Z0-9_-]{6,20}$/.test(id) ? `https://www.youtube.com/embed/${id}` : '';
   }
 
-  return trimmed;
+  if (host.endsWith('youtube.com')) {
+    const vParam = parsed.searchParams.get('v');
+    if (vParam && /^[a-zA-Z0-9_-]{6,20}$/.test(vParam)) {
+      return `https://www.youtube.com/embed/${vParam}`;
+    }
+    const pathMatch = parsed.pathname.match(/^\/(?:embed|shorts|live)\/([a-zA-Z0-9_-]{6,20})(?:\/|$)/i);
+    if (pathMatch) {
+      return `https://www.youtube.com/embed/${pathMatch[1]}`;
+    }
+    return '';
+  }
+
+  if (host.endsWith('vimeo.com')) {
+    const pathMatch = parsed.pathname.match(/^\/(?:video\/)?(\d{5,15})(?:\/|$)/i);
+    if (pathMatch) {
+      return `https://player.vimeo.com/video/${pathMatch[1]}`;
+    }
+    return '';
+  }
+
+  return '';
 }
 
 export function isIframeEmbedUrl(url) {
-  const src = getEmbedIframeSrc(url);
-  return src.includes('youtube.com/embed/') || src.includes('player.vimeo.com/video/');
+  return getEmbedIframeSrc(url) !== '';
 }
 
 export function extractMediaDurationSeconds(file) {

@@ -278,10 +278,9 @@ export const AuthProvider = ({ children }) => {
     setCurrentUser(null);
     localStorage.removeItem('motafawweq_authenticated');
     localStorage.removeItem('motafawweq_custom_user');
-    if (localStorage.getItem('motafawweq_role') === 'admin') {
-      localStorage.removeItem('motafawweq_role');
-      setCurrentRole('student');
-    }
+    localStorage.removeItem('motafawweq_otp_sync');
+    localStorage.removeItem('motafawweq_role');
+    setCurrentRole('student');
   }, []);
 
   // Hydrate user from /api/v1/auth/me on mount when a token is stored
@@ -302,7 +301,7 @@ export const AuthProvider = ({ children }) => {
       }
       const response = await authService.me();
       if (response?.data) {
-        const preserveRememberMe = localStorage.getItem('motafawweq_token_storage') !== 'session';
+        const preserveRememberMe = localStorage.getItem('motafawweq_token_persistence') !== 'session';
         return applyAuthenticatedSession(response.data, null, preserveRememberMe);
       }
     } catch (err) {

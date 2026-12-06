@@ -72,15 +72,25 @@ export const ForgotPasswordPage = () => {
   // Listen for OTP copied from email in another tab
   useEffect(() => {
     const applySyncedOtp = (payload) => {
-      if (!payload?.code || String(payload.code).length !== 6) return;
-      if (payload.email) setEmailOrPhone(payload.email);
-      setOtpCode(String(payload.code));
+      const cleanCode = String(payload?.code || '').replace(/\D/g, '');
+      if (!/^\d{6}$/.test(cleanCode)) return;
+      const incomingEmail = String(payload?.email || '').trim().toLowerCase();
+      const currentEmail = String(emailOrPhone || '').trim().toLowerCase();
+      // SECURITY: Only accept cross-tab OTP when it matches the already-entered account email
+      if (!currentEmail || (incomingEmail && incomingEmail !== currentEmail)) return;
+
+      setOtpCode(cleanCode);
       setStep(2);
       setInfoMsg(
         lang === 'ar'
           ? 'تم نسخ وملء رمز التحقق تلقائياً من البريد الإلكتروني.'
           : 'Verification code copied and filled automatically from your email.'
       );
+      try {
+        localStorage.removeItem('motafawweq_otp_sync');
+      } catch {
+        // ignore
+      }
     };
 
     const onStorage = (e) => {
@@ -104,7 +114,7 @@ export const ForgotPasswordPage = () => {
       window.removeEventListener('storage', onStorage);
       if (ch) ch.close();
     };
-  }, [lang]);
+  }, [lang, emailOrPhone]);
 
   const handleRequestOtp = async (e) => {
     if (e) e.preventDefault();

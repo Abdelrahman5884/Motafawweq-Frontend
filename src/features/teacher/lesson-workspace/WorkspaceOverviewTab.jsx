@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { getEmbedIframeSrc } from '../workspace/workspaceUtils';
 import { 
   Play, 
   FileText, 
@@ -101,13 +102,7 @@ export const WorkspaceOverviewTab = ({ lesson, lang, onJumpToChapter }) => {
             boxShadow: 'var(--shadow-md)'
           }}>
             <iframe
-              src={
-                lesson.videoUrl.includes('youtube.com/watch?v=')
-                  ? lesson.videoUrl.replace('watch?v=', 'embed/')
-                  : lesson.videoUrl.includes('youtu.be/')
-                    ? lesson.videoUrl.replace('youtu.be/', 'www.youtube.com/embed/')
-                    : 'https://www.youtube.com/embed/sQK3Yr4Sc_k'
-              }
+              src={getEmbedIframeSrc(lesson.videoUrl) || 'https://www.youtube.com/embed/sQK3Yr4Sc_k'}
               title="Lesson Video Player"
               style={{
                 position: 'absolute',
