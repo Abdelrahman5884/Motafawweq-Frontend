@@ -5783,46 +5783,25 @@ button, input, select, textarea {
    LANDING PAGE — HERO SECTION POLISH
    ========================================================================= */
 
-/* Hero section entrance stagger */
-.landing-hero-badge {
-  animation: heroFadeUp 0.7s ease-out both;
-  animation-delay: 0.1s;
-}
-
-.landing-hero-emblem {
-  animation: heroFadeUp 0.7s ease-out both, gentleFloat 5s ease-in-out 1s infinite;
-  animation-delay: 0.25s;
-}
-
-.landing-hero-headline {
-  animation: heroFadeUp 0.7s ease-out both;
-  animation-delay: 0.35s;
-}
-
-.landing-hero-subtitle {
-  animation: heroFadeUp 0.7s ease-out both;
-  animation-delay: 0.5s;
-}
-
-.landing-hero-ctas {
-  animation: heroFadeUp 0.7s ease-out both;
-  animation-delay: 0.65s;
-}
-
+/* Hero section — render immediately for instant LCP / Speed Index (no opacity: 0 delay) */
+.landing-hero-badge,
+.landing-hero-emblem,
+.landing-hero-headline,
+.landing-hero-subtitle,
+.landing-hero-ctas,
 .landing-hero-trust {
-  animation: heroFadeUp 0.7s ease-out both;
-  animation-delay: 0.8s;
+  opacity: 1;
 }
 
-/* Primary CTA animated glow */
+/* Primary CTA static glow (avoids non-composited box-shadow animation on main thread) */
 .landing-cta-primary {
-  animation: ctaPulse 3s ease-in-out infinite;
-  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  box-shadow: 0 8px 24px rgba(14, 107, 168, 0.35);
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1) !important;
 }
 
 .landing-cta-primary:hover {
   transform: translateY(-2px) scale(1.03);
-  box-shadow: 0 12px 36px rgba(21, 136, 199, 0.5) !important;
+  box-shadow: 0 12px 36px rgba(14, 107, 168, 0.48) !important;
 }
 
 /* 2-Column Hero Layout with Champions Slider */
