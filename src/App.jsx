@@ -43,6 +43,7 @@ const FeaturesPage = lazyNamed(() => import('./views/public/FeaturesPage'), 'Fea
 const PricingPage = lazyNamed(() => import('./views/public/PricingPage'), 'PricingPage');
 const MarketplacePage = lazyNamed(() => import('./views/public/MarketplacePage'), 'MarketplacePage');
 const CertificateVerifyView = lazyNamed(() => import('./views/public/CertificateVerifyView'), 'CertificateVerifyView');
+const NotFoundPage = lazyNamed(() => import('./views/public/NotFoundPage'), 'NotFoundPage');
 
 // Teacher Views (lazy)
 const TeacherDashboard = lazyNamed(() => import('./views/teacher/TeacherDashboard'), 'TeacherDashboard');
@@ -217,21 +218,10 @@ function AppShell({ children }) {
     setMobileSidebarOpen(false);
   }, [location.pathname]);
 
-  const fullPageRoutes = [
-    '/',
-    '/features',
-    '/pricing',
-    '/marketplace',
-    '/login',
-    '/register',
-    '/forgot-password',
-    '/teacher/processing'
-  ];
-
   const authRoutes = ['/login', '/register', '/forgot-password'];
   const isAuthRoute = authRoutes.includes(location.pathname);
-  const isVerifyRoute = location.pathname === '/verify' || location.pathname.startsWith('/verify/');
-  const isFullPage = fullPageRoutes.includes(location.pathname) || isVerifyRoute;
+  const isPortalRoute = /^\/(student|teacher|center|parent|admin)(\/|$)/.test(location.pathname);
+  const isFullPage = !isPortalRoute || location.pathname === '/teacher/processing';
   const hasSidebar = isAuthenticated && !isFullPage && !isAuthRoute && !isExamFocusMode;
 
   // Sidebar pixel width (used for margin offset)
@@ -505,8 +495,8 @@ export default function App() {
                       }
                     />
 
-                    {/* Fallback Catch-all Route */}
-                    <Route path="*" element={<Navigate to="/" replace />} />
+                    {/* Branded 404 Not Found Route */}
+                    <Route path="*" element={<NotFoundPage />} />
                   </Routes>
                     </Suspense>
                 </AppShell>

@@ -17,15 +17,8 @@ import { TUNNEL_HEADERS } from '../../../services/api';
 const needsTunnelMediaFetch = (url) => {
   if (!url || typeof url !== 'string') return false;
   if (url.startsWith('blob:') || url.startsWith('data:')) return false;
-  if (url.includes('ngrok')) return true;
-  if (
-    typeof window !== 'undefined' &&
-    window.location.hostname.endsWith('.vercel.app') &&
-    url.startsWith('/api/v1/media/')
-  ) {
-    return true;
-  }
-  return false;
+  // Direct ngrok URLs need custom skip-warning header; /api/v1/media/* on Vercel streams Range natively via media-proxy
+  return url.includes('ngrok');
 };
 
 export const LessonVideoPlayer = ({

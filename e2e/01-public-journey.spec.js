@@ -103,10 +103,15 @@ test.describe('01. Public & Marketing Full User Journey', () => {
     }
     guard.assertClean('/verify interaction');
 
-    // Unknown catch-all route redirects back to Landing `/`
+    // Unknown route renders the branded Motafawweq 404 Not Found page (does NOT silently redirect to /)
     await page.goto('/this-page-does-not-exist-e2e', { waitUntil: 'domcontentloaded' });
+    await page.waitForLoadState('networkidle').catch(() => {});
+    expect(new URL(page.url()).pathname).toBe('/this-page-does-not-exist-e2e');
+    await expect(page.getByText('404').first()).toBeVisible();
+    await expect(page.getByText('/this-page-does-not-exist-e2e')).toBeVisible();
+    await page.locator('main a[href="/"]').first().click();
     await page.waitForURL((u) => u.pathname === '/', { timeout: 10_000 });
-    guard.assertClean('Catch-all redirect');
+    guard.assertClean('Branded 404 Page');
   });
 
   test('Mobile viewport (390x844) renders Landing page without horizontal overflow', async ({ page }) => {
