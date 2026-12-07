@@ -230,6 +230,7 @@ export const StudentNotificationBell = () => {
                 alignItems: 'center',
                 justifyContent: 'space-between',
                 gap: '8px',
+                flexWrap: 'wrap',
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>

@@ -17,6 +17,7 @@ import { useTeacherNotifications } from '../../hooks/useTeacherNotifications';
 import {
   getTeacherNotificationVisual,
   formatRelativeTime,
+  cleanNotificationText,
 } from '../../constants/teacherNotificationsMeta';
 
 export const TeacherNotificationBell = () => {
@@ -201,7 +202,7 @@ export const TeacherNotificationBell = () => {
             position: 'absolute',
             top: 'calc(100% + 10px)',
             [isRtl ? 'left' : 'right']: 0,
-            width: '396px',
+            width: '390px',
             maxWidth: 'calc(100vw - 24px)',
             backgroundColor: 'var(--bg-surface)',
             border: '1px solid var(--border-medium)',
@@ -229,9 +230,10 @@ export const TeacherNotificationBell = () => {
                 alignItems: 'center',
                 justifyContent: 'space-between',
                 gap: '8px',
+                flexWrap: 'wrap',
               }}
             >
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
                 <span
                   style={{
                     fontSize: '15px',
@@ -240,7 +242,7 @@ export const TeacherNotificationBell = () => {
                     fontFamily: 'var(--font-arabic)',
                   }}
                 >
-                  {isAr ? 'إشعارات المعلم' : 'Teacher Notifications'}
+                  {isAr ? 'الإشعارات' : 'Notifications'}
                 </span>
                 {isLiveConnected && (
                   <span
@@ -294,15 +296,15 @@ export const TeacherNotificationBell = () => {
                       display: 'inline-flex',
                       alignItems: 'center',
                       gap: '4px',
-                      padding: '5px 8px',
+                      padding: '5px 9px',
                       borderRadius: '8px',
-                      border: 'none',
-                      backgroundColor: 'transparent',
+                      border: '1px solid var(--border-subtle)',
+                      backgroundColor: 'var(--bg-subtle)',
                       color: 'var(--primary)',
                       fontSize: '11.5px',
                       fontWeight: '700',
-                      cursor: busyMarkAll ? 'default' : 'pointer',
-                      fontFamily: 'inherit',
+                      cursor: busyMarkAll ? 'wait' : 'pointer',
+                      fontFamily: 'var(--font-arabic)',
                     }}
                   >
                     <CheckCheck size={14} />
@@ -324,10 +326,10 @@ export const TeacherNotificationBell = () => {
                   }
                   aria-label={isAr ? 'تبديل صوت الإشعارات' : 'Toggle notification sound'}
                   style={{
-                    width: '28px',
-                    height: '28px',
+                    width: '30px',
+                    height: '30px',
                     borderRadius: '8px',
-                    border: 'none',
+                    border: '1px solid var(--border-subtle)',
                     backgroundColor: soundEnabled ? 'var(--primary-surface)' : 'transparent',
                     color: soundEnabled ? 'var(--primary)' : 'var(--text-muted)',
                     display: 'flex',
@@ -336,7 +338,7 @@ export const TeacherNotificationBell = () => {
                     cursor: 'pointer',
                   }}
                 >
-                  {soundEnabled ? <Volume2 size={15} /> : <VolumeX size={15} />}
+                  {soundEnabled ? <Volume2 size={14} /> : <VolumeX size={14} />}
                 </button>
 
                 <button
@@ -348,10 +350,10 @@ export const TeacherNotificationBell = () => {
                   title={isAr ? 'إعدادات الإشعارات' : 'Notification settings'}
                   aria-label={isAr ? 'إعدادات الإشعارات' : 'Notification settings'}
                   style={{
-                    width: '28px',
-                    height: '28px',
+                    width: '30px',
+                    height: '30px',
                     borderRadius: '8px',
-                    border: 'none',
+                    border: '1px solid var(--border-subtle)',
                     backgroundColor: 'transparent',
                     color: 'var(--text-secondary)',
                     display: 'flex',
@@ -360,16 +362,25 @@ export const TeacherNotificationBell = () => {
                     cursor: 'pointer',
                   }}
                 >
-                  <Settings size={15} />
+                  <Settings size={14} />
                 </button>
               </div>
             </div>
 
-            {/* Filter Pills */}
-            <div style={{ display: 'flex', gap: '6px' }}>
+            {/* Filter Toggle (All / Unread) — identical to Student bell */}
+            <div
+              style={{
+                display: 'inline-flex',
+                backgroundColor: 'var(--bg-subtle)',
+                padding: '3px',
+                borderRadius: '10px',
+                alignSelf: 'flex-start',
+                gap: '3px',
+              }}
+            >
               {[
                 { key: 'all', labelAr: 'الكل', labelEn: 'All' },
-                { key: 'unread', labelAr: 'غير المقروءة', labelEn: 'Unread' },
+                { key: 'unread', labelAr: 'غير مقروء', labelEn: 'Unread' },
               ].map((tab) => {
                 const active = filterMode === tab.key;
                 return (
@@ -378,18 +389,16 @@ export const TeacherNotificationBell = () => {
                     type="button"
                     onClick={() => handleSwitchFilter(tab.key)}
                     style={{
-                      padding: '5px 11px',
-                      borderRadius: '999px',
-                      border: active
-                        ? '1px solid var(--primary)'
-                        : '1px solid var(--border-subtle)',
-                      backgroundColor: active ? 'var(--primary-surface)' : 'transparent',
+                      padding: '4px 12px',
+                      borderRadius: '7px',
+                      border: 'none',
+                      backgroundColor: active ? 'var(--bg-surface)' : 'transparent',
                       color: active ? 'var(--primary)' : 'var(--text-secondary)',
                       fontSize: '12px',
-                      fontWeight: active ? '800' : '600',
+                      fontWeight: active ? '700' : '600',
                       cursor: 'pointer',
-                      fontFamily: 'inherit',
-                      transition: 'all 0.14s ease',
+                      boxShadow: active ? '0 1px 3px rgba(0,0,0,0.08)' : 'none',
+                      fontFamily: 'var(--font-arabic)',
                     }}
                   >
                     {isAr ? tab.labelAr : tab.labelEn}
@@ -400,7 +409,7 @@ export const TeacherNotificationBell = () => {
           </div>
 
           {/* Body */}
-          <div style={{ maxHeight: '380px', overflowY: 'auto' }}>
+          <div style={{ maxHeight: '410px', overflowY: 'auto', display: 'flex', flexDirection: 'column' }}>
             {loadingRecent && visibleItems.length === 0 ? (
               <div style={{ padding: '16px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
                 {[1, 2, 3].map((k) => (
@@ -495,6 +504,8 @@ export const TeacherNotificationBell = () => {
               visibleItems.map((item) => {
                 const visual = getTeacherNotificationVisual(item);
                 const Icon = visual.icon;
+                const title = cleanNotificationText(isAr ? item.titleAr : item.titleEn || item.titleAr);
+                const body = cleanNotificationText(isAr ? item.bodyAr : item.bodyEn || item.bodyAr);
                 const isUrgent = item.priority === 'urgent';
 
                 return (
@@ -513,15 +524,12 @@ export const TeacherNotificationBell = () => {
                       display: 'flex',
                       alignItems: 'flex-start',
                       gap: '11px',
-                      padding: '12px 15px',
+                      padding: '12px 14px',
                       borderBottom: '1px solid var(--border-subtle)',
-                      backgroundColor: item.isRead
-                        ? 'transparent'
-                        : isUrgent
-                        ? 'rgba(220, 38, 38, 0.05)'
-                        : 'rgba(21, 136, 199, 0.05)',
+                      backgroundColor: item.isRead ? 'transparent' : 'var(--primary-surface)',
                       cursor: 'pointer',
                       transition: 'background-color 0.14s ease',
+                      position: 'relative',
                     }}
                   >
                     <div
@@ -548,27 +556,28 @@ export const TeacherNotificationBell = () => {
                           alignItems: 'center',
                           justifyContent: 'space-between',
                           gap: '6px',
-                          marginBottom: '2px',
+                          marginBottom: '3px',
                         }}
                       >
                         <span
                           style={{
                             fontSize: '13px',
-                            fontWeight: item.isRead ? '700' : '800',
+                            fontWeight: item.isRead ? '600' : '800',
                             color: 'var(--text-primary)',
+                            lineHeight: 1.35,
                             overflow: 'hidden',
                             textOverflow: 'ellipsis',
                             whiteSpace: 'nowrap',
                           }}
                         >
-                          {isAr ? item.titleAr : item.titleEn || item.titleAr}
+                          {title}
                         </span>
                         {!item.isRead && (
                           <span
                             aria-hidden="true"
                             style={{
-                              width: '7px',
-                              height: '7px',
+                              width: '8px',
+                              height: '8px',
                               borderRadius: '50%',
                               backgroundColor: isUrgent ? '#DC2626' : 'var(--primary)',
                               flexShrink: 0,
@@ -581,7 +590,7 @@ export const TeacherNotificationBell = () => {
                         style={{
                           margin: 0,
                           fontSize: '12px',
-                          lineHeight: 1.5,
+                          lineHeight: 1.45,
                           color: 'var(--text-secondary)',
                           display: '-webkit-box',
                           WebkitLineClamp: 2,
@@ -589,21 +598,37 @@ export const TeacherNotificationBell = () => {
                           overflow: 'hidden',
                         }}
                       >
-                        {isAr ? item.bodyAr : item.bodyEn || item.bodyAr}
+                        {body}
                       </p>
 
                       <div
                         style={{
-                          marginTop: '5px',
+                          marginTop: '6px',
                           display: 'flex',
                           alignItems: 'center',
                           justifyContent: 'space-between',
                           gap: '8px',
                         }}
                       >
-                        <span style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: '600' }}>
-                          {formatRelativeTime(item.createdAt, lang)}
-                        </span>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+                          {isUrgent && (
+                            <span
+                              style={{
+                                fontSize: '10px',
+                                fontWeight: '800',
+                                padding: '1px 6px',
+                                borderRadius: '999px',
+                                backgroundColor: 'rgba(220, 38, 38, 0.14)',
+                                color: '#DC2626',
+                              }}
+                            >
+                              {isAr ? 'عاجل' : 'Urgent'}
+                            </span>
+                          )}
+                          <span style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: '600' }}>
+                            {formatRelativeTime(item.createdAt, lang)}
+                          </span>
+                        </div>
 
                         <button
                           type="button"
@@ -611,13 +636,12 @@ export const TeacherNotificationBell = () => {
                           title={isAr ? 'حذف الإشعار' : 'Delete notification'}
                           aria-label={isAr ? 'حذف الإشعار' : 'Delete notification'}
                           style={{
-                            width: '24px',
-                            height: '24px',
-                            borderRadius: '6px',
                             border: 'none',
-                            backgroundColor: 'transparent',
+                            background: 'transparent',
                             color: 'var(--text-muted)',
-                            display: 'flex',
+                            padding: '3px',
+                            borderRadius: '6px',
+                            display: 'inline-flex',
                             alignItems: 'center',
                             justifyContent: 'center',
                             cursor: 'pointer',
@@ -639,9 +663,6 @@ export const TeacherNotificationBell = () => {
               padding: '10px 14px',
               borderTop: '1px solid var(--border-subtle)',
               backgroundColor: 'var(--bg-subtle)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
             }}
           >
             <button
@@ -652,22 +673,22 @@ export const TeacherNotificationBell = () => {
               }}
               style={{
                 width: '100%',
-                display: 'inline-flex',
+                padding: '8px 12px',
+                borderRadius: '10px',
+                border: '1px solid var(--border-medium)',
+                backgroundColor: 'var(--bg-surface)',
+                color: 'var(--primary)',
+                fontSize: '12.5px',
+                fontWeight: '700',
+                cursor: 'pointer',
+                display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
                 gap: '6px',
-                padding: '7px 12px',
-                borderRadius: '9px',
-                border: 'none',
-                backgroundColor: 'transparent',
-                color: 'var(--primary)',
-                fontSize: '12.5px',
-                fontWeight: '800',
-                cursor: 'pointer',
-                fontFamily: 'inherit',
+                fontFamily: 'var(--font-arabic)',
               }}
             >
-              <span>{isAr ? 'عرض جميع الإشعارات' : 'View all notifications'}</span>
+              <span>{isAr ? 'عرض جميع الإشعارات' : 'View All Notifications'}</span>
               {isRtl ? <ArrowLeft size={14} /> : <ArrowRight size={14} />}
             </button>
           </div>

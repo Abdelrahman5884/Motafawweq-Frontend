@@ -27,9 +27,13 @@ import {
   Megaphone,
   Shield,
 } from 'lucide-react';
-import { formatRelativeTime } from './studentNotificationsMeta';
+import {
+  formatRelativeTime,
+  cleanNotificationText,
+  groupNotificationsByDate,
+} from './studentNotificationsMeta';
 
-export { formatRelativeTime };
+export { formatRelativeTime, cleanNotificationText, groupNotificationsByDate };
 
 export const TEACHER_SOUND_STORAGE_KEY = 'motafawweq_teacher_notif_sound';
 
@@ -198,11 +202,16 @@ export const TEACHER_NOTIFICATION_TYPE_META = {
 };
 
 export function getTeacherNotificationVisual(notification) {
+  const catMeta = TEACHER_CATEGORY_MAP[notification?.category] || TEACHER_CATEGORY_MAP.all;
   const typeMeta = TEACHER_NOTIFICATION_TYPE_META[notification?.type];
-  if (typeMeta) return typeMeta;
-  const catMeta = TEACHER_CATEGORY_MAP[notification?.category];
-  if (catMeta) {
-    return { icon: catMeta.icon, color: catMeta.color, softBg: catMeta.softBg };
-  }
-  return { icon: Bell, color: 'var(--primary)', softBg: 'var(--primary-surface)' };
+  const base = typeMeta || (catMeta
+    ? { icon: catMeta.icon, color: catMeta.color, softBg: catMeta.softBg }
+    : { icon: Bell, color: 'var(--primary)', softBg: 'var(--primary-surface)' });
+
+  return {
+    ...base,
+    Icon: base.icon,
+    categoryLabelAr: catMeta?.labelAr || 'إشعار',
+    categoryLabelEn: catMeta?.labelEn || 'Notice',
+  };
 }
