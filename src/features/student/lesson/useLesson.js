@@ -537,7 +537,11 @@ export const useLesson = (lang) => {
           (directCourseId && courses.find((c) => c.id === directCourseId)) ||
           courses.find((c) => c.isEnrolled && Number(c.lessonsCount || c.totalLessons || 0) > 0) ||
           courses.find((c) => c.isEnrolled) ||
-          courses[0];
+          null;
+
+        if (!chosenCourse) {
+          return;
+        }
 
         const courseDetailRes = await studentApi.courses.get(chosenCourse.id);
         const courseData = courseDetailRes?.data || {};

@@ -13,6 +13,7 @@ import { studentApi } from '../services/studentApi';
 import { getClientTimezone, getLocalDateKey } from '../utils';
 
 const HEARTBEAT_FLUSH_SECONDS = 60;
+const CHECK_IN_COOLDOWN_MS = 15_000;
 const LEADER_LEASE_MS = 8000;
 const CHANNEL_NAME = 'motafawweq_student_activity_v1';
 
@@ -195,6 +196,16 @@ export const StudentActivityProvider = ({ children }) => {
       );
 
       if (res?.data && !keepalive) {
+        if (userKey) {
+          try {
+            sessionStorage.setItem(
+              `mtfq_act_snapshot_${userKey}`,
+              JSON.stringify({ snapshot: res.data, checkedInAt: Date.now() })
+            );
+          } catch {
+            // ignore storage errors
+          }
+        }
         applyServerSnapshot(res.data, { authoritative: deltaToSend > 0 });
         return res.data;
       }
@@ -210,7 +221,7 @@ export const StudentActivityProvider = ({ children }) => {
         inFlightRef.current = false;
       }
     }
-  }, [isStudentActive, timezone, applyServerSnapshot]);
+  }, [isStudentActive, timezone, userKey, applyServerSnapshot]);
 
   // Manage active student session tracking, multi-tab sync, and server heartbeats
   useEffect(() => {
@@ -254,11 +265,25 @@ export const StudentActivityProvider = ({ children }) => {
       }
     }
 
-    // Immediate daily check-in so streak & today's active seconds hydrate right away
+    // Immediate daily check-in (coalesced across rapid page reloads/tabs to avoid 429 bursts)
     const initCheckIn = async () => {
       if (cancelled) return;
       if (typeof document !== 'undefined') {
         setIsTracking(document.visibilityState === 'visible');
+      }
+      try {
+        const cachedRaw = sessionStorage.getItem(`mtfq_act_snapshot_${userKey}`);
+        if (cachedRaw) {
+          const cached = JSON.parse(cachedRaw);
+          const sameDay = cached?.snapshot?.todayDate === getLocalDateKey();
+          const fresh = Date.now() - Number(cached?.checkedInAt || 0) < CHECK_IN_COOLDOWN_MS;
+          if (sameDay && fresh && cached?.snapshot) {
+            applyServerSnapshot(cached.snapshot, { fromBroadcast: true });
+            return;
+          }
+        }
+      } catch {
+        // fall through to live check-in
       }
       await flushHeartbeat({ isCheckIn: true });
     };
