@@ -91,7 +91,7 @@ export const PricingPage = () => {
       price: Math.round(50 * discount),
       periodAr: 'جنيه مصري / شهرياً',
       periodEn: 'EGP / month',
-      color: '#0284C7',
+      color: '#0E6BA8',
       popular: false,
       usersLimitAr: 'حساب طالب متميز',
       usersLimitEn: 'Plus Student account',
@@ -160,7 +160,7 @@ export const PricingPage = () => {
     periodEn: p.tier === 'free' ? 'Forever Free' : (billingCycle === 'yearly' ? 'EGP / mo (billed yearly)' : 'EGP / month'),
     usersLimitAr: p.tier === 'free' ? 'كورس واحد • 3 حصص • مجموعة (50 طالب)' : (p.tier === 'plus' ? 'حتى 12 مجموعة • كورسات وحصص غير محدودة' : 'مجموعات غير محدودة • شامل AI بالكامل'),
     usersLimitEn: p.tier === 'free' ? '1 course • 3 lessons • 1 group (50 students)' : (p.tier === 'plus' ? 'Up to 12 groups • Unlimited courses & lessons' : 'Unlimited groups • Full AI included'),
-    color: p.color || (p.tier === 'pro' ? '#1588C7' : p.tier === 'plus' ? '#0284C7' : 'var(--text-secondary)'),
+    color: p.color || (p.tier === 'pro' ? '#0E6BA8' : p.tier === 'plus' ? '#0E6BA8' : 'var(--text-secondary)'),
     popular: p.popular,
     featuresAr: p.featuresAr.slice(0, 6),
     featuresEn: p.featuresEn.slice(0, 6),
@@ -237,9 +237,9 @@ export const PricingPage = () => {
             : null;
 
       const color = isFreePromoActive
-        ? '#059669'
+        ? '#047857'
         : matchedFallback.color ||
-          (tier === 'pro' ? '#1588C7' : tier === 'plus' ? '#0284C7' : 'var(--text-secondary)');
+          (tier === 'pro' ? '#0E6BA8' : tier === 'plus' ? '#0E6BA8' : 'var(--text-secondary)');
 
       return {
         id: p.id,
@@ -382,7 +382,7 @@ export const PricingPage = () => {
               fontSize: '11px',
               padding: '2px 7px',
               borderRadius: '9999px',
-              backgroundColor: selectedRole === 'center' ? 'rgba(255,255,255,0.25)' : 'var(--bg-surface-elevated, #FFFFFF)',
+              backgroundColor: selectedRole === 'center' ? '#0B4D7A' : 'var(--bg-surface-elevated, #FFFFFF)',
               color: selectedRole === 'center' ? '#FFFFFF' : 'var(--primary)'
             }}>
               {lang === 'ar' ? 'جديد 200 & 400 ج.م' : 'New 200/400'}
@@ -441,6 +441,10 @@ export const PricingPage = () => {
           </span>
 
           <button
+            type="button"
+            role="switch"
+            aria-checked={billingCycle === 'yearly'}
+            aria-label={lang === 'ar' ? 'التبديل بين الدفع الشهري والسنوي' : 'Toggle monthly or yearly billing'}
             onClick={() => setBillingCycle(b => b === 'monthly' ? 'yearly' : 'monthly')}
             style={{
               width: '52px',
@@ -499,9 +503,9 @@ export const PricingPage = () => {
         }}>
           <Building2 size={28} color="var(--primary, #1588C7)" style={{ flexShrink: 0 }} />
           <div>
-            <h4 style={{ fontSize: '15px', fontWeight: '800', color: 'var(--text-primary)', margin: '0 0 4px' }}>
+            <h2 style={{ fontSize: '15px', fontWeight: '800', color: 'var(--text-primary)', margin: '0 0 4px' }}>
               {lang === 'ar' ? 'تقسيمة باقات السنتر التعليمي (مجاني — بلس 200 ج.م — برو 400 ج.م)' : 'Learning Center Pricing Tiers (Free — Plus 200 EGP — Pro 400 EGP)'}
-            </h4>
+            </h2>
             <p style={{ fontSize: '13px', color: 'var(--text-secondary)', margin: 0, lineHeight: 1.5 }}>
               {lang === 'ar'
                 ? 'تم تصميم باقة بلس (200 ج.م/شهر) للسناتر المتوسطة بسعة محددة حتى 500 مستخدم، وباقة برو (400 ج.م/شهر) بعدد مستخدمين وطلاب غير محدود وبكامل ميزات الهوية الخاصة والربط مع واتساب.'
@@ -566,9 +570,9 @@ export const PricingPage = () => {
               <div>
                 {/* Header & Tagline */}
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
-                  <h3 style={{ fontSize: '21px', fontWeight: '800', color: 'var(--text-primary)', margin: 0 }}>
+                  <h2 style={{ fontSize: '21px', fontWeight: '800', color: 'var(--text-primary)', margin: 0 }}>
                     {lang === 'ar' ? plan.nameAr : plan.nameEn}
-                  </h3>
+                  </h2>
                   <span style={{
                     fontSize: '11px',
                     fontWeight: '700',
@@ -663,7 +667,7 @@ export const PricingPage = () => {
                           padding: '3px 9px',
                           borderRadius: '8px',
                           backgroundColor: 'rgba(239, 68, 68, 0.1)',
-                          color: '#DC2626',
+                          color: '#B91C1C',
                           border: '1px solid rgba(239, 68, 68, 0.28)'
                         }}>
                           <Percent size={11} />
@@ -761,9 +765,9 @@ export const PricingPage = () => {
         boxShadow: 'var(--shadow-sm)'
       }}>
         <div style={{ textAlign: 'center', marginBottom: '28px' }}>
-          <h3 style={{ fontSize: '20px', fontWeight: '800', color: 'var(--text-primary)', marginBottom: '8px' }}>
+          <h2 style={{ fontSize: '20px', fontWeight: '800', color: 'var(--text-primary)', marginBottom: '8px' }}>
             {lang === 'ar' ? 'الأسئلة الشائعة حول باقات السناتر والاشتراكات' : 'Frequently Asked Questions about Center Pricing'}
-          </h3>
+          </h2>
           <p style={{ fontSize: '13.5px', color: 'var(--text-secondary)' }}>
             {lang === 'ar' ? 'كل ما تحتاج معرفته عن ترقية اشتراك السنتر وطرق الدفع المتاحة' : 'Everything you need to know about center tiers and payment options'}
           </p>
@@ -805,9 +809,9 @@ export const PricingPage = () => {
                 border: '1px solid var(--border-medium)'
               }}
             >
-              <h5 style={{ fontSize: '14.5px', fontWeight: '800', color: 'var(--text-primary)', marginBottom: '8px' }}>
+              <h3 style={{ fontSize: '14.5px', fontWeight: '800', color: 'var(--text-primary)', marginBottom: '8px' }}>
                 {lang === 'ar' ? faq.qAr : faq.qEn}
-              </h5>
+              </h3>
               <p style={{ fontSize: '13px', color: 'var(--text-secondary)', lineHeight: 1.6, margin: 0 }}>
                 {lang === 'ar' ? faq.aAr : faq.aEn}
               </p>

@@ -52,7 +52,7 @@ export const CENTER_SUBSCRIPTION_PLANS = [
       'Excludes automated commission split engine',
       'Standard Motafawweq branding on cards & receipts'
     ],
-    color: '#64748B',
+    color: '#475569',
     popular: false
   },
   {
@@ -106,7 +106,7 @@ export const CENTER_SUBSCRIPTION_PLANS = [
       'Excludes unlimited automated WhatsApp parent messages',
       'Excludes custom domain and full white-label suite'
     ],
-    color: '#1588C7',
+    color: '#0E6BA8',
     popular: false
   },
   {
@@ -152,7 +152,7 @@ export const CENTER_SUBSCRIPTION_PLANS = [
     ],
     limitationsAr: [],
     limitationsEn: [],
-    color: '#1588C7',
+    color: '#0E6BA8',
     popular: true
   }
 ];

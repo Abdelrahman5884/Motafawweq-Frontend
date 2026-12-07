@@ -350,7 +350,7 @@ export const MarketplacePage = () => {
           }}
         >
           <GraduationCap size={40} color="var(--primary)" style={{ margin: '0 auto 12px', opacity: 0.65 }} />
-          <h3 style={{ fontSize: '17px', fontWeight: '800', color: 'var(--text-primary)', margin: '0 0 8px' }}>
+          <h2 style={{ fontSize: '17px', fontWeight: '800', color: 'var(--text-primary)', margin: '0 0 8px' }}>
             {hasActiveFilters
               ? isAr
                 ? 'لا يوجد معلمون مطابقون لخيارات البحث الحالية'
@@ -358,7 +358,7 @@ export const MarketplacePage = () => {
               : isAr
                 ? 'لا يوجد معلمون منشورون في السوق بعد'
                 : 'No teachers listed in the directory yet'}
-          </h3>
+          </h2>
           <p style={{ fontSize: '13.5px', color: 'var(--text-secondary)', margin: '0 auto 18px', maxWidth: '460px' }}>
             {hasActiveFilters
               ? isAr
@@ -448,7 +448,7 @@ export const MarketplacePage = () => {
                       <Avatar src={tch.avatar} name={displayName} size={56} />
                       <div style={{ minWidth: 0, flex: 1 }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                          <h3
+                          <h2
                             style={{
                               fontSize: '16px',
                               fontWeight: '800',
@@ -460,7 +460,7 @@ export const MarketplacePage = () => {
                             }}
                           >
                             {displayName}
-                          </h3>
+                          </h2>
                           {tch.isVerified && (
                             <CheckCircle2
                               size={16}

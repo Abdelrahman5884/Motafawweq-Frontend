@@ -39,11 +39,12 @@ export const LoginForm = ({
 
       <form onSubmit={onSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
         <div>
-          <label style={{ display: 'block', fontSize: '12px', fontWeight: '600', color: 'var(--text-secondary)', marginBottom: '6px' }}>
+          <label htmlFor="login-email-input" style={{ display: 'block', fontSize: '12px', fontWeight: '600', color: 'var(--text-secondary)', marginBottom: '6px' }}>
             {lang === 'ar' ? 'البريد الإلكتروني أو رقم الموبايل' : 'Email or Mobile Number'}
           </label>
           <div style={{ position: 'relative' }}>
             <input
+              id="login-email-input"
               type="text"
               required
               value={emailOrPhone}
@@ -73,11 +74,12 @@ export const LoginForm = ({
         </div>
 
         <div>
-          <label style={{ display: 'block', fontSize: '12px', fontWeight: '600', color: 'var(--text-secondary)', marginBottom: '6px' }}>
+          <label htmlFor="login-password-input" style={{ display: 'block', fontSize: '12px', fontWeight: '600', color: 'var(--text-secondary)', marginBottom: '6px' }}>
             {t('passwordLabel')}
           </label>
           <div style={{ position: 'relative' }}>
             <input
+              id="login-password-input"
               type={showPassword ? 'text' : 'password'}
               required
               value={password}
@@ -111,7 +113,13 @@ export const LoginForm = ({
                 position: 'absolute',
                 top: '50%',
                 transform: 'translateY(-50%)',
-                [isRtl ? 'left' : 'right']: '12px',
+                [isRtl ? 'left' : 'right']: '6px',
+                minWidth: '32px',
+                minHeight: '32px',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                padding: 0,
                 background: 'none',
                 border: 'none',
                 color: 'var(--text-muted)',

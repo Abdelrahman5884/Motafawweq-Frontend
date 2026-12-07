@@ -49,7 +49,7 @@ export const FeaturesPage = () => {
       labelAr: 'جميع الميزات', 
       labelEn: 'All Features', 
       icon: Layers, 
-      color: '#1588C7',
+      color: '#0E6BA8',
       count: 31 
     },
     { 
@@ -57,7 +57,7 @@ export const FeaturesPage = () => {
       labelAr: 'المعلم والمدرّس', 
       labelEn: 'Teacher & Educator', 
       icon: Mic, 
-      color: '#1588C7',
+      color: '#0E6BA8',
       roleKey: 'teacher',
       badgeAr: '8 ميزات حصرية',
       badgeEn: '8 Features'
@@ -67,7 +67,7 @@ export const FeaturesPage = () => {
       labelAr: 'الطالب', 
       labelEn: 'Student', 
       icon: GraduationCap, 
-      color: '#06B6D4',
+      color: '#0E7490',
       roleKey: 'student',
       badgeAr: '8 ميزات ذكية',
       badgeEn: '8 Features'
@@ -77,7 +77,7 @@ export const FeaturesPage = () => {
       labelAr: 'السنتر التعليمي', 
       labelEn: 'Learning Center', 
       icon: Building2, 
-      color: '#8B5CF6',
+      color: '#6D28D9',
       roleKey: 'center',
       badgeAr: '6 أدوات إدارة',
       badgeEn: '6 Features'
@@ -87,7 +87,7 @@ export const FeaturesPage = () => {
       labelAr: 'ولي الأمر', 
       labelEn: 'Parent & Guardian', 
       icon: UserCheck, 
-      color: '#10B981',
+      color: '#047857',
       roleKey: 'parent',
       badgeAr: '5 أدوات متابعة',
       badgeEn: '5 Features'
@@ -97,7 +97,7 @@ export const FeaturesPage = () => {
       labelAr: 'محرك الذكاء الاصطناعي', 
       labelEn: 'Core AI Engine', 
       icon: Sparkles, 
-      color: '#F59E0B',
+      color: '#B45309',
       roleKey: 'teacher',
       badgeAr: 'تقنيات مصرية مخصصة',
       badgeEn: 'Egyptian AI'
@@ -116,7 +116,7 @@ export const FeaturesPage = () => {
       descAr: 'محرك ذكاء اصطناعي مدرب على آلاف الساعات من شروحات المدرسين المصريين، يفرغ الكلام بدقة متناهية حتى عند مزج العامية بالمصطلحات العلمية الإنجليزية مع ربط زمني فوري.',
       descEn: 'Engineered specifically for Egyptian educators. Effortlessly transcribes mixed Egyptian Arabic dialect and advanced English terminology with sample-accurate audio timestamps.',
       icon: Mic,
-      color: '#1588C7',
+      color: '#0E6BA8',
       route: '/teacher/studio',
       targetRole: 'teacher',
       highlightsAr: [
@@ -139,7 +139,7 @@ export const FeaturesPage = () => {
       descAr: 'تحويل الحصة الخطية إلى شبكة بصرية ذكية ترصد العلاقات بين المفاهيم (السبب، النتيجة، المكونات)، مع توليد ملخصات كورنيل ومصائد الامتحانات تلقائياً.',
       descEn: 'Transforms linear lectures into interactive visual concept graphs, illustrating hierarchical connections, Cornell notes, and board exam traps.',
       icon: Share2,
-      color: '#06B6D4',
+      color: '#0E7490',
       route: '/teacher/workspace',
       targetRole: 'teacher',
       highlightsAr: [
@@ -162,7 +162,7 @@ export const FeaturesPage = () => {
       descAr: 'توليد اختبارات إلكترونية وواجبات متدرجة الصعوبة (تذكر، تطبيق، مستويات عليا) مباشرة من محتوى الحصة، مع نماذج إجابة وتفسيرات علمية جاهزة.',
       descEn: 'Generates tiered Bloom-taxonomy questions directly based on lecture audio, with automated grading and detailed solution rationales.',
       icon: Brain,
-      color: '#8B5CF6',
+      color: '#6D28D9',
       route: '/teacher/exams',
       targetRole: 'teacher',
       highlightsAr: [
@@ -185,7 +185,7 @@ export const FeaturesPage = () => {
       descAr: 'تنظيم مجموعات السناتر والحصص الأونلاين في لوحة واحدة، مع جدولة المواعيد، متابعة الطاقة الاستيعابية للقاعات، وإدارة قوائم الانتظار.',
       descEn: 'Consolidated scheduling for in-center and online cohorts with capacity tracking, schedule conflict prevention, and waitlist handling.',
       icon: Users,
-      color: '#3B82F6',
+      color: '#1D4ED8',
       route: '/teacher/classes',
       targetRole: 'teacher',
       highlightsAr: [
@@ -208,7 +208,7 @@ export const FeaturesPage = () => {
       descAr: 'ملف أكاديمي كامل لكل طالب يشمل سجل الحضور، درجات الامتحانات التراكمية، الواجبات المسلمة، وتنبيهات مبكرة للطلاب المعرضين للهبوط في المستوى.',
       descEn: 'Complete academic dossiers with attendance records, cumulative exam scores, homework submissions, and early risk flags.',
       icon: BookOpen,
-      color: '#10B981',
+      color: '#047857',
       route: '/teacher/students',
       targetRole: 'teacher',
       highlightsAr: [
@@ -231,7 +231,7 @@ export const FeaturesPage = () => {
       descAr: 'رؤية بيانية متقدمة تكشف الأسئلة التي تعثر فيها أغلب الطلاب، ومعدلات الفهم لكل درس، مما يساعد المعلم على إعادة شرح النقاط الصعبة في الحصة القادمة.',
       descEn: 'Visual intelligence revealing high-failure questions, topic retention rates, and batch-wide conceptual bottlenecks.',
       icon: BarChart3,
-      color: '#EC4899',
+      color: '#BE185D',
       route: '/teacher/analytics',
       targetRole: 'teacher',
       highlightsAr: [
@@ -254,7 +254,7 @@ export const FeaturesPage = () => {
       descAr: 'تتبع دخل الحصص والاشتراكات الشهرية، مع حساب تلقائي لنسبة السنتر ونسب المساعدين وتصدير فواتير دقيقة ومفصلة بدون أي لبس حسابي.',
       descEn: 'Streamlined revenue tracking with automated center commission splits, assistant payouts, and clear downloadable financial summaries.',
       icon: Wallet,
-      color: '#F59E0B',
+      color: '#B45309',
       route: '/teacher/financials',
       targetRole: 'teacher',
       highlightsAr: [
@@ -277,7 +277,7 @@ export const FeaturesPage = () => {
       descAr: 'تحفيز الطلاب من خلال لوحة متصدرين ومسابقات أسبوعية، مع إمكانية إصدار شهادات تقدير إلكترونية معتمدة للمتفوقين وطباعتها بنقرة واحدة.',
       descEn: 'Boost cohort engagement via competitive weekly leaderboards and generate personalized, verifiable certificates of excellence in seconds.',
       icon: Award,
-      color: '#14B8A6',
+      color: '#0F766E',
       route: '/teacher/certificates',
       targetRole: 'teacher',
       highlightsAr: [
@@ -302,7 +302,7 @@ export const FeaturesPage = () => {
       descAr: 'استعراض الحصص بتفريغ نصي كامل متزامن، مع إمكانية الضغط على أي كلمة للقفز فوراً لثانيتها في تسجيل المستر، دون تضييع الوقت في البحث العشوائي.',
       descEn: 'Transcribed lectures with synchronized audio. Click any sentence or term to jump immediately to that exact second in the teacher explanation.',
       icon: Zap,
-      color: '#06B6D4',
+      color: '#0E7490',
       route: '/student/converted-lectures',
       targetRole: 'student',
       highlightsAr: [
@@ -325,7 +325,7 @@ export const FeaturesPage = () => {
       descAr: 'وداعاً للحفظ التلقيني؛ تصفح شبكة بصرية توضح كيف ترتبط فصول ومفاهيم المنهج ببعضها، مع ربط كل عقدة في الخريطة بجزء الشرح الخاص بها.',
       descEn: 'Say goodbye to rote memorization. Explore conceptual nodes showing causes, consequences, and relationships with direct links to lecture clips.',
       icon: Share2,
-      color: '#1588C7',
+      color: '#0E6BA8',
       route: '/student/smart-lecture',
       targetRole: 'student',
       highlightsAr: [
@@ -348,7 +348,7 @@ export const FeaturesPage = () => {
       descAr: 'ملخصات جاهزة تلخص كل درس في نقاط جوهرية وقوانين ومصطلحات هامة، مع تحذير الطالب باللون الأحمر من الخدع ومصائد امتحانات الثانوية العامة.',
       descEn: 'Structured study sheets breaking lessons into cues, summaries, and vital formulas, with vivid alerts highlighting notorious exam traps.',
       icon: Brain,
-      color: '#10B981',
+      color: '#047857',
       route: '/student/revision',
       targetRole: 'student',
       highlightsAr: [
@@ -394,7 +394,7 @@ export const FeaturesPage = () => {
       descAr: 'خوض الامتحانات الإلكترونية في بيئة تحاكي امتحانات التابلت ونظام الامتحانات الحقيقي، مع تصحيح لحظي وشرح بالفيديو والتعليل لكل سؤال.',
       descEn: 'Take timed online tests simulating real exam conditions with instant grading, score breakdowns, and step-by-step explanatory feedback.',
       icon: FileText,
-      color: '#8B5CF6',
+      color: '#6D28D9',
       route: '/student/homework',
       targetRole: 'student',
       highlightsAr: [
@@ -417,7 +417,7 @@ export const FeaturesPage = () => {
       descAr: 'تحويل المذاكرة إلى تجربة ممتعة من خلال تجميع نقاط الخبرة (XP)، الفوز بالشارات التقديرية، والتنافس على المركز الأول في لوحة الشرف الأسبوعية.',
       descEn: 'Gamify your study sessions with XP points, unlock milestone badges, and climb the weekly leaderboard among students across Egypt.',
       icon: Award,
-      color: '#F59E0B',
+      color: '#B45309',
       route: '/student/league',
       targetRole: 'student',
       highlightsAr: [
@@ -440,7 +440,7 @@ export const FeaturesPage = () => {
       descAr: 'احصل على شهادات تفوق إلكترونية موثقة عند إتمام الدورات والحصول على الدرجات النهائية، وشاركها مع أهلك وأصدقائك بضغطة زر.',
       descEn: 'Receive tamper-proof digital certificates of achievement upon course completion, exportable as high-res images and PDFs for social sharing.',
       icon: CheckCircle2,
-      color: '#14B8A6',
+      color: '#0F766E',
       route: '/student/certificates',
       targetRole: 'student',
       highlightsAr: [
@@ -463,7 +463,7 @@ export const FeaturesPage = () => {
       descAr: 'شاشة مركزية واحدة توضح لك كل ما تحتاجه: الحصص القادمة، الواجبات المطلوبة، مواعيد الاختبارات، ومؤشر عام لمدى تقدمك في كل مادة.',
       descEn: 'Unified home screen displaying upcoming live sessions, pending homework deadlines, exam dates, and holistic course progress gauges.',
       icon: Calendar,
-      color: '#3B82F6',
+      color: '#1D4ED8',
       route: '/student/dashboard',
       targetRole: 'student',
       highlightsAr: [
@@ -488,7 +488,7 @@ export const FeaturesPage = () => {
       descAr: 'تنسيق قاعات السنتر، متابعة الطاقة الاستيعابية، ومنع التعارضات الزمنية بين المدرسين مع خريطة حية لإشغال القاعات على مدار اليوم.',
       descEn: 'Coordinate center halls, monitor seat capacities, and eliminate time slot overlaps with a live interactive room occupancy timeline.',
       icon: Building2,
-      color: '#8B5CF6',
+      color: '#6D28D9',
       route: '/center/halls',
       targetRole: 'center',
       highlightsAr: [
@@ -511,7 +511,7 @@ export const FeaturesPage = () => {
       descAr: 'تسجيل حضور مئات الطلاب في دقائق معدودة عبر مسح كود الطالب (QR Code)، مع إرسال إشعار فوري وتلقائي لولي الأمر لحظة الدخول.',
       descEn: 'Process hundreds of student check-ins per minute via instant QR/barcode scanning, triggering real-time SMS/app alerts to parents.',
       icon: UserCheck,
-      color: '#10B981',
+      color: '#047857',
       route: '/center/groups',
       targetRole: 'center',
       highlightsAr: [
@@ -534,7 +534,7 @@ export const FeaturesPage = () => {
       descAr: 'إدارة كاملة لجميع المدرسين المقيدين بالسنتر، مساعديهم، ومجموعاتهم، مع تخصيص صلاحيات محددة لكل موظف ومساعد داخل السنتر.',
       descEn: 'Manage rosters for dozens of teachers, their teaching assistants, and class groups with granular role-based access control.',
       icon: Users,
-      color: '#1588C7',
+      color: '#0E6BA8',
       route: '/center/groups',
       targetRole: 'center',
       highlightsAr: [
@@ -557,7 +557,7 @@ export const FeaturesPage = () => {
       descAr: 'حساب نسب المدرسين وإيرادات السنتر وتكاليف التشغيل تلقائياً بعد كل حصة، مع تقارير ختامة يومية وخزينة دقيقة بنسبة خطأ 0%.',
       descEn: 'Split tuition fees between center and teachers automatically, with error-free daily cash reconciliation and accounting reports.',
       icon: Wallet,
-      color: '#F59E0B',
+      color: '#B45309',
       route: '/center/operations',
       targetRole: 'center',
       highlightsAr: [
@@ -580,7 +580,7 @@ export const FeaturesPage = () => {
       descAr: 'متابعة حركة اليوم الدراسي بالكامل: الحصص الجارية، القاعات المشغولة، أداء موظفي الاستقبال، وسجلات تدقيق لكافة العمليات المالية والتنظيمية.',
       descEn: 'Live operational bird’s-eye view: active lectures, room status, receptionist metrics, and audit logs for all security and financial changes.',
       icon: Sliders,
-      color: '#06B6D4',
+      color: '#0E7490',
       route: '/center/operations',
       targetRole: 'center',
       highlightsAr: [
@@ -603,7 +603,7 @@ export const FeaturesPage = () => {
       descAr: 'حوّل المنصة لتكون باسم وشعار السنتر وألوانه وهويته البصرية بالكامل، مع إمكانية ربط دومين خاص وطباعة كروت وإيصالات تحمل اسم السنتر.',
       descEn: 'Deploy Motafawweq under your center brand name, logos, custom domain, and customized receipts and student ID badges.',
       icon: Layers,
-      color: '#EC4899',
+      color: '#BE185D',
       route: '/center/settings',
       targetRole: 'center',
       highlightsAr: [
@@ -628,7 +628,7 @@ export const FeaturesPage = () => {
       descAr: 'شاشة واحدة تمكن ولي الأمر من متابعة مسار جميع أبنائه بمختلف المراحل الدراسية، والاطلاع على المواعيد والدرجات والواجبات بضغطة زر.',
       descEn: 'A single unified dashboard enabling parents to oversee all their enrolled children across grades, classes, and subjects effortlessly.',
       icon: Users,
-      color: '#10B981',
+      color: '#047857',
       route: '/parent/dashboard',
       targetRole: 'parent',
       highlightsAr: [
@@ -651,7 +651,7 @@ export const FeaturesPage = () => {
       descAr: 'اطمئن على ابنك لحظة بلحظة؛ يستقبل ولي الأمر إشعاراً فورياً على هاتفه عند مسح الطالب للباركود في باب السنتر، وتنبيه مبكر في حال الغياب.',
       descEn: 'Enjoy complete peace of mind. Receive instantaneous mobile alerts the moment your student checks into the center, plus immediate absence warnings.',
       icon: Bell,
-      color: '#1588C7',
+      color: '#0E6BA8',
       route: '/parent/dashboard',
       targetRole: 'parent',
       highlightsAr: [
@@ -674,7 +674,7 @@ export const FeaturesPage = () => {
       descAr: 'كشف درجات تفصيلي لكل امتحان دوري أو كويز أو واجب، مع رسوم بيانية توضح تطور مستوى الطالب صعوداً وهبوطاً طوال العام الدراسي.',
       descEn: 'Detailed grade reports for every weekly test, quiz, and assignment, paired with longitudinal progress charts revealing growth trends.',
       icon: BarChart3,
-      color: '#8B5CF6',
+      color: '#6D28D9',
       route: '/parent/dashboard',
       targetRole: 'parent',
       highlightsAr: [
@@ -697,7 +697,7 @@ export const FeaturesPage = () => {
       descAr: 'تحكم كامل في إعدادات تنبيهات واتساب، قنوات التواصل، وإدارة ربط حسابات الأبناء وأرقام هواتف الطوارئ لضمان متابعة مريحة ودقيقة.',
       descEn: 'Customize notification channels, WhatsApp gate alerts, emergency contact numbers, and linked student profiles effortlessly.',
       icon: Settings,
-      color: '#1588C7',
+      color: '#0E6BA8',
       route: '/parent/dashboard?tab=settings',
       targetRole: 'parent',
       highlightsAr: [
@@ -720,7 +720,7 @@ export const FeaturesPage = () => {
       descAr: 'اطلاع كامل على جميع المصروفات، اشتراكات الحصص، وأسعار المذكرات، مع إيصالات دفع رقمية تضمن عدم حدوث أي التباس أو دفع متكرر.',
       descEn: 'Full visibility over tuition fees, course renewals, and book costs with downloadable digital receipts ensuring zero ambiguity.',
       icon: Wallet,
-      color: '#06B6D4',
+      color: '#0E7490',
       route: '/parent/dashboard',
       targetRole: 'parent',
       highlightsAr: [
@@ -745,7 +745,7 @@ export const FeaturesPage = () => {
       descAr: 'أول محرك تفريغ صوتي متخصص في اللهجة المصرية، مدرب على أكثر من 10,000 ساعة من شروحات الأحياء، الكيمياء، الفيزياء، والرياضيات.',
       descEn: 'Egypt’s first bespoke speech recognition engine trained on over 10,000 hours of STEM tutorials, mastering colloquial vernacular and English terminology.',
       icon: Mic,
-      color: '#1588C7',
+      color: '#0E6BA8',
       route: '/teacher/studio',
       targetRole: 'teacher',
       highlightsAr: [
@@ -768,7 +768,7 @@ export const FeaturesPage = () => {
       descAr: 'تحويل الشرح الصوتي والمكتوب إلى تمثيل معرفي منظم يربط بين المفاهيم والقوانين والعلاقات الرياضية والبيولوجية بصورة بصرية تفاعلية.',
       descEn: 'Extracts ontological concept hierarchies and relational links from unstructured lecture discourse into structured visual graphs.',
       icon: Share2,
-      color: '#06B6D4',
+      color: '#0E7490',
       route: '/teacher/workspace',
       targetRole: 'teacher',
       highlightsAr: [
@@ -791,7 +791,7 @@ export const FeaturesPage = () => {
       descAr: 'توليد بنك أسئلة ذكي يقيس الفهم العميق والربط بين الدروس بدلاً من الحفظ، مع وضع مشتتات ذكية وتفسير فلسفة كل سؤال بدقة واضعي الامتحانات.',
       descEn: 'Generates tiered assessment items spanning Recall, Application, and Synthesis with intelligent plausible distractors and deep answer rationales.',
       icon: Brain,
-      color: '#8B5CF6',
+      color: '#6D28D9',
       route: '/teacher/exams',
       targetRole: 'teacher',
       highlightsAr: [
@@ -814,7 +814,7 @@ export const FeaturesPage = () => {
       descAr: 'توليد ملخصات مكثفة عالية الجودة تركز على النقاط ذات الثقل في الامتحانات، مع رصد مباشر للخدع الشائعة التي يقع فيها أغلب الطلاب في امتحانات الوزارة.',
       descEn: 'Synthesizes high-yield study briefs focusing on high-weight board exam topics, actively pinpointing trick wording and historical stumbling blocks.',
       icon: Sparkles,
-      color: '#F59E0B',
+      color: '#B45309',
       route: '/student/revision',
       targetRole: 'student',
       highlightsAr: [
@@ -1072,11 +1072,11 @@ export const FeaturesPage = () => {
             })()}
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '4px' }}>
-                <h3 style={{ fontSize: '20px', fontWeight: '800', color: 'var(--text-primary)', margin: 0 }}>
+                <h2 style={{ fontSize: '20px', fontWeight: '800', color: 'var(--text-primary)', margin: 0 }}>
                   {lang === 'ar' 
                     ? `ميزات ${roleTabs.find(t => t.id === activeTab)?.labelAr}`
                     : `${roleTabs.find(t => t.id === activeTab)?.labelEn} Feature Suite`}
-                </h3>
+                </h2>
                 <span style={{
                   padding: '3px 10px',
                   borderRadius: '9999px',
@@ -1142,9 +1142,9 @@ export const FeaturesPage = () => {
           border: '1px dashed var(--border-medium)'
         }}>
           <HelpCircle size={40} color="var(--text-muted)" style={{ marginBottom: '12px' }} />
-          <h3 style={{ fontSize: '18px', fontWeight: '700', color: 'var(--text-primary)', marginBottom: '8px' }}>
+          <h2 style={{ fontSize: '18px', fontWeight: '700', color: 'var(--text-primary)', marginBottom: '8px' }}>
             {lang === 'ar' ? 'لا توجد ميزات تطابق بحثك' : 'No features match your search query'}
-          </h3>
+          </h2>
           <p style={{ fontSize: '14px', color: 'var(--text-secondary)' }}>
             {lang === 'ar' ? 'جرب البحث بكلمة أخرى أو قم بمسح نص البحث.' : 'Try adjusting your search terms or clearing the search input.'}
           </p>
@@ -1232,7 +1232,7 @@ export const FeaturesPage = () => {
                   </div>
 
                   {/* Title & Description */}
-                  <h3 style={{
+                  <h2 style={{
                     fontSize: '18px',
                     fontWeight: '800',
                     color: 'var(--text-primary)',
@@ -1240,7 +1240,7 @@ export const FeaturesPage = () => {
                     lineHeight: 1.35
                   }}>
                     {lang === 'ar' ? feat.titleAr : feat.titleEn}
-                  </h3>
+                  </h2>
 
                   <p style={{
                     fontSize: '13.5px',
@@ -1402,9 +1402,9 @@ export const FeaturesPage = () => {
                 }}>
                   <ItemIcon size={22} />
                 </div>
-                <h4 style={{ fontSize: '16px', fontWeight: '800', color: 'var(--text-primary)', marginBottom: '8px' }}>
+                <h3 style={{ fontSize: '16px', fontWeight: '800', color: 'var(--text-primary)', marginBottom: '8px' }}>
                   {item.role}
-                </h4>
+                </h3>
                 <p style={{ fontSize: '13px', color: 'var(--text-secondary)', lineHeight: 1.55, margin: 0 }}>
                   {item.desc}
                 </p>

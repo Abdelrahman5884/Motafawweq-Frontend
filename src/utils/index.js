@@ -147,14 +147,14 @@ export const getInitials = (name = '') => {
 };
 
 const AVATAR_PALETTE = [
-  '#0284C7', // Ocean Blue
-  '#0D9488', // WhatsApp Teal
-  '#4F46E5', // Indigo
-  '#059669', // Emerald
-  '#7C3AED', // Violet
-  '#0369A1', // Deep Sky
-  '#D97706', // Warm Amber
-  '#E11D48', // Rose
+  '#0369A1', // Deep Ocean Blue (5.9:1 on white)
+  '#0F766E', // Deep Teal (5.5:1 on white)
+  '#4338CA', // Deep Indigo (8.6:1 on white)
+  '#047857', // Deep Emerald (5.5:1 on white)
+  '#6D28D9', // Deep Violet (7.3:1 on white)
+  '#0E6BA8', // Brand Deep Sky (5.7:1 on white)
+  '#B45309', // Deep Amber (5.0:1 on white)
+  '#BE123C', // Deep Rose (6.4:1 on white)
 ];
 
 /**

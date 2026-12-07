@@ -136,6 +136,7 @@ export const StudioLessonConfigCard = ({
             </label>
             <select
               required
+              aria-label={isAr ? 'المقرر الدراسي' : 'Target Course'}
               value={selectedCourseId || ''}
               onChange={(e) => setSelectedCourseId && setSelectedCourseId(e.target.value)}
               style={{
@@ -187,6 +188,7 @@ export const StudioLessonConfigCard = ({
               <span>{isAr ? 'المجموعة والقاعة' : 'Target Group / Hall'}</span>
             </label>
             <select
+              aria-label={isAr ? 'المجموعة والقاعة' : 'Target Group or Hall'}
               value={classGroup}
               onChange={(e) => setClassGroup(e.target.value)}
               style={{

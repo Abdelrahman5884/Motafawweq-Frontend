@@ -1003,6 +1003,7 @@ export const AdminUsersManager = () => {
           })}
 
           <select
+            aria-label={lang === 'ar' ? 'تصفية حسب حالة الحساب' : 'Filter by account status'}
             value={selectedStatus}
             onChange={(e) => { setSelectedStatus(e.target.value); setPage(1); }}
             style={{
@@ -1394,6 +1395,7 @@ export const AdminUsersManager = () => {
               <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
                 <span style={{ fontSize: '12px' }}>{lang === 'ar' ? 'عدد الصفوف:' : 'Per page:'}</span>
                 <select
+                  aria-label={lang === 'ar' ? 'عدد الصفوف في الصفحة' : 'Rows per page'}
                   value={perPage}
                   onChange={(e) => { setPerPage(Number(e.target.value)); setPage(1); }}
                   style={{ padding: '4px 8px', borderRadius: '8px', border: '1px solid var(--border-subtle)', backgroundColor: 'var(--bg-surface)', color: 'var(--text-primary)', fontSize: '12px', fontWeight: '700', cursor: 'pointer' }}

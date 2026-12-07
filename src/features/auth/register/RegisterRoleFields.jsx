@@ -51,10 +51,12 @@ export const RegisterRoleFields = ({
       <div className="auth-grid-2">
         {/* المرحلة والصف الدراسي */}
         <div>
-          <label style={{ display: 'block', fontSize: '12px', fontWeight: '600', color: 'var(--text-secondary)', marginBottom: '5px' }}>
+          <label htmlFor="register-grade-select" style={{ display: 'block', fontSize: '12px', fontWeight: '600', color: 'var(--text-secondary)', marginBottom: '5px' }}>
             {lang === 'ar' ? 'المرحلة والصف الدراسي *' : 'Educational Stage & Grade *'}
           </label>
           <select
+            id="register-grade-select"
+            aria-label={lang === 'ar' ? 'المرحلة والصف الدراسي' : 'Educational Stage and Grade'}
             value={grade || '3rd Secondary (Thanawya Amma)'}
             onChange={(e) => {
               const newGrade = e.target.value;
@@ -108,10 +110,12 @@ export const RegisterRoleFields = ({
 
         {/* الشعبة والتخصص */}
         <div>
-          <label style={{ display: 'block', fontSize: '12px', fontWeight: '600', color: 'var(--text-secondary)', marginBottom: '5px' }}>
+          <label htmlFor="register-track-select" style={{ display: 'block', fontSize: '12px', fontWeight: '600', color: 'var(--text-secondary)', marginBottom: '5px' }}>
             {lang === 'ar' ? 'الشعبة والتخصص *' : 'Track / Stream *'}
           </label>
           <select
+            id="register-track-select"
+            aria-label={lang === 'ar' ? 'الشعبة والتخصص' : 'Track or Stream'}
             value={track || 'علمي علوم'}
             onChange={(e) => setTrack && setTrack(e.target.value)}
             style={{
@@ -155,10 +159,12 @@ export const RegisterRoleFields = ({
 
         {/* المحافظة */}
         <div>
-          <label style={{ display: 'block', fontSize: '12px', fontWeight: '600', color: 'var(--text-secondary)', marginBottom: '5px' }}>
+          <label htmlFor="register-gov-select" style={{ display: 'block', fontSize: '12px', fontWeight: '600', color: 'var(--text-secondary)', marginBottom: '5px' }}>
             {lang === 'ar' ? 'المحافظة / المدينة' : 'Governorate / City'}
           </label>
           <select
+            id="register-gov-select"
+            aria-label={lang === 'ar' ? 'المحافظة أو المدينة' : 'Governorate or City'}
             value={governorate || 'الجيزة'}
             onChange={(e) => setGovernorate && setGovernorate(e.target.value)}
             style={{
@@ -212,10 +218,12 @@ export const RegisterRoleFields = ({
     return (
       <div className="auth-grid-2">
         <div>
-          <label style={{ display: 'block', fontSize: '12px', fontWeight: '600', color: 'var(--text-secondary)', marginBottom: '5px' }}>
+          <label htmlFor="register-subject-select" style={{ display: 'block', fontSize: '12px', fontWeight: '600', color: 'var(--text-secondary)', marginBottom: '5px' }}>
             {t('subjectLabel')}
           </label>
           <select
+            id="register-subject-select"
+            aria-label={t('subjectLabel')}
             value={subject}
             onChange={(e) => setSubject(e.target.value)}
             style={{

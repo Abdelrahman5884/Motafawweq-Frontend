@@ -197,7 +197,13 @@ export const RegisterForm = ({
                 position: 'absolute',
                 top: '50%',
                 transform: 'translateY(-50%)',
-                [isRtl ? 'left' : 'right']: '10px',
+                [isRtl ? 'left' : 'right']: '4px',
+                minWidth: '32px',
+                minHeight: '32px',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                padding: 0,
                 background: 'none',
                 border: 'none',
                 color: 'var(--text-muted)',
@@ -247,18 +253,19 @@ export const RegisterForm = ({
       </div>
 
       {/* Terms checkbox */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '12px' }}>
+      <label htmlFor="register-agree-terms" style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '12px', cursor: 'pointer' }}>
         <input
+          id="register-agree-terms"
           type="checkbox"
           required
           checked={agreedTerms}
           onChange={(e) => setAgreedTerms(e.target.checked)}
-          style={{ accentColor: 'var(--primary)' }}
+          style={{ accentColor: 'var(--primary)', width: '16px', height: '16px', flexShrink: 0 }}
         />
         <span style={{ color: 'var(--text-secondary)' }}>
           {lang === 'ar' ? 'أوافق على شروط الخدمة وسياسة الخصوصية الخاصة بمنصة متفوّق' : 'I agree to Motafawweq Terms of Service and Privacy Policy'}
         </span>
-      </div>
+      </label>
 
       {/* Submit */}
       <button

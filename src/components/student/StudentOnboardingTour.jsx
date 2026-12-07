@@ -748,7 +748,7 @@ export const StudentOnboardingTour = () => {
               style={{
                 fontSize: '11px',
                 fontWeight: '800',
-                color: '#0284C7',
+                color: 'var(--primary)',
                 marginBottom: '2px',
               }}
             >
@@ -756,7 +756,7 @@ export const StudentOnboardingTour = () => {
                 ? `شرح متفوّق • ${stepIdx + 1} من ${steps.length}`
                 : `Motafawweq Guide • ${stepIdx + 1} of ${steps.length}`}
             </div>
-            <h4
+            <h2
               style={{
                 margin: 0,
                 fontSize: '14.5px',
@@ -766,7 +766,7 @@ export const StudentOnboardingTour = () => {
               }}
             >
               {activeStep.title}
-            </h4>
+            </h2>
           </div>
           <button
             type="button"

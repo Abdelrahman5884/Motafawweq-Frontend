@@ -118,7 +118,7 @@ function JoinGroupRedirect() {
 function AppShell({ children }) {
   const location = useLocation();
   const navigate = useNavigate();
-  const { setRouterNavigator } = useAuth();
+  const { setRouterNavigator, isAuthenticated } = useAuth();
   const { isRtl, lang } = useLanguage();
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
@@ -232,7 +232,7 @@ function AppShell({ children }) {
   const isAuthRoute = authRoutes.includes(location.pathname);
   const isVerifyRoute = location.pathname === '/verify' || location.pathname.startsWith('/verify/');
   const isFullPage = fullPageRoutes.includes(location.pathname) || isVerifyRoute;
-  const hasSidebar = !isFullPage && !isAuthRoute && !isExamFocusMode;
+  const hasSidebar = isAuthenticated && !isFullPage && !isAuthRoute && !isExamFocusMode;
 
   // Sidebar pixel width (used for margin offset)
   const sidebarWidth = hasSidebar ? (sidebarCollapsed ? SIDEBAR_COLLAPSED : SIDEBAR_EXPANDED) : 0;
@@ -265,7 +265,9 @@ function AppShell({ children }) {
         style={{
           marginRight: isRtl ? `${sidebarWidth}px` : 0,
           marginLeft: !isRtl ? `${sidebarWidth}px` : 0,
-          transition: 'margin-right 0.25s cubic-bezier(0.4, 0, 0.2, 1), margin-left 0.25s cubic-bezier(0.4, 0, 0.2, 1)',
+          transition: hasSidebar
+            ? 'margin-right 0.25s cubic-bezier(0.4, 0, 0.2, 1), margin-left 0.25s cubic-bezier(0.4, 0, 0.2, 1)'
+            : 'none',
           minHeight: '100vh',
           display: 'flex',
           flexDirection: 'column'

@@ -607,8 +607,8 @@ export const ExamCatalog = ({
                             fontWeight: '800',
                             padding: '3px 8px',
                             borderRadius: '999px',
-                            backgroundColor: 'rgba(5, 150, 105, 0.1)',
-                            color: '#059669',
+                            backgroundColor: 'rgba(4, 120, 87, 0.1)',
+                            color: '#047857',
                           }}
                         >
                           <Landmark size={11} />
@@ -622,8 +622,8 @@ export const ExamCatalog = ({
                         style={{
                           fontSize: '11px',
                           fontWeight: '800',
-                          color: '#059669',
-                          backgroundColor: 'rgba(5, 150, 105, 0.12)',
+                          color: '#047857',
+                          backgroundColor: 'rgba(4, 120, 87, 0.12)',
                           padding: '3px 9px',
                           borderRadius: '999px',
                           display: 'inline-flex',
@@ -649,7 +649,7 @@ export const ExamCatalog = ({
                         style={{
                           fontSize: '11px',
                           fontWeight: '800',
-                          color: '#D97706',
+                          color: '#B45309',
                           backgroundColor: 'rgba(245, 158, 11, 0.14)',
                           padding: '3px 9px',
                           borderRadius: '999px',
@@ -664,7 +664,7 @@ export const ExamCatalog = ({
                         style={{
                           fontSize: '11px',
                           fontWeight: '800',
-                          color: exam.showResults ? (exam.isPassed ? '#059669' : '#DC2626') : 'var(--primary)',
+                          color: exam.showResults ? (exam.isPassed ? '#047857' : '#B91C1C') : 'var(--primary)',
                           backgroundColor: exam.showResults
                             ? exam.isPassed
                               ? 'rgba(5, 150, 105, 0.12)'
@@ -726,7 +726,7 @@ export const ExamCatalog = ({
                   </div>
 
                   {/* Title */}
-                  <h3
+                  <h2
                     title={exam.titleAr}
                     style={{
                       fontSize: '16px',
@@ -743,7 +743,7 @@ export const ExamCatalog = ({
                     }}
                   >
                     {isAr ? exam.titleAr : exam.titleEn || exam.titleAr}
-                  </h3>
+                  </h2>
 
                   {/* Teacher / Ministry Source & Exam Type */}
                   <div style={{ fontSize: '12px', color: 'var(--text-secondary)', marginBottom: '14px' }}>
@@ -976,8 +976,8 @@ export const ExamCatalog = ({
                           style={{
                             padding: '11px 12px',
                             borderRadius: '12px',
-                            backgroundColor: 'rgba(5, 150, 105, 0.1)',
-                            color: '#059669',
+                            backgroundColor: 'rgba(4, 120, 87, 0.1)',
+                            color: '#047857',
                             border: '1px solid rgba(5, 150, 105, 0.35)',
                             fontSize: '12.5px',
                             fontWeight: '800',
