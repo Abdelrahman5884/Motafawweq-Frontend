@@ -248,6 +248,7 @@ export const teacherApi = {
       const qs = new URLSearchParams(params).toString();
       return apiGet(`/teacher/groups${qs ? `?${qs}` : ''}`);
     },
+    centerAssigned: () => apiGet('/teacher/groups/center-assigned'),
     get: (uuid) => apiGet(`/teacher/groups/${uuid}`),
     create: (data) => apiPost('/teacher/groups', data),
     update: (uuid, data) => apiPut(`/teacher/groups/${uuid}`, data),

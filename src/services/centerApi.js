@@ -145,6 +145,8 @@ export const centerApi = {
 
     getRoster: (uuid, params = {}) =>
       apiGet(`/center/groups/${uuid}/roster${buildQuery(params)}`),
+    getExamResults: (uuid, params = {}) =>
+      apiGet(`/center/groups/${uuid}/exam-results${buildQuery(params)}`),
     searchStudents: (q, limit = 20) =>
       apiGet(`/center/students/search${buildQuery({ q, limit })}`),
     enrollStudent: (uuid, data) => apiPost(`/center/groups/${uuid}/students`, data),
@@ -176,6 +178,27 @@ export const centerApi = {
     sendAbsenceAlert: (data) => apiPost('/center/attendance/absence-alerts', data),
     exportCsv: (params = {}, filename = 'center-attendance.csv') =>
       downloadCenterCsv(`/center/attendance/export${buildQuery(params)}`, filename),
+  },
+
+  // ─── 7B. Center Exams & Submissions Review (Synced from Center-Group Teachers)
+  exams: {
+    list: (params = {}) => apiGet(`/center/exams${buildQuery(params)}`),
+    get: (uuid) => apiGet(`/center/exams/${uuid}`),
+    toggleStatus: (uuid) => apiPatch(`/center/exams/${uuid}/toggle-status`),
+    toggleResults: (uuid) => apiPatch(`/center/exams/${uuid}/toggle-results`),
+    listSubmissions: (uuid, params = {}) =>
+      apiGet(`/center/exams/${uuid}/submissions${buildQuery(params)}`),
+    getSubmission: (uuid, submissionUuid) =>
+      apiGet(`/center/exams/${uuid}/submissions/${submissionUuid}`),
+    gradeSubmission: (uuid, submissionUuid, { answers = [], teacherFeedback = '' }) =>
+      apiPatch(`/center/exams/${uuid}/submissions/${submissionUuid}/grade-essay`, {
+        answers: answers.map((a) => ({
+          question_uuid: a.questionUuid || a.question_uuid || a.answerId,
+          points_awarded: Number(a.pointsAwarded ?? a.points_awarded ?? 0),
+          teacher_feedback: a.teacherFeedback ?? a.teacher_feedback ?? '',
+        })),
+        teacher_feedback: teacherFeedback,
+      }),
   },
 
   // ─── 8. Financials ERP (P&L, Expenses, Settlements, Dues) ──────────────────

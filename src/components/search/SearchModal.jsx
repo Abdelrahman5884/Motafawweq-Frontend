@@ -53,6 +53,7 @@ const ROLE_ITEMS = {
   center: [
     { path: '/center/dashboard', titleAr: 'لوحة تحكم السنتر', titleEn: 'Center Dashboard', catAr: 'السنتر', catEn: 'Center', icon: Building2 },
     { path: '/center/groups', titleAr: 'المجموعات والطلاب', titleEn: 'Groups & Students', catAr: 'السنتر', catEn: 'Center', icon: Users },
+    { path: '/center/exams', titleAr: 'الامتحانات ونتائج الطلاب', titleEn: 'Center Exams & Results', catAr: 'السنتر', catEn: 'Center', icon: FileCheck },
     { path: '/center/halls', titleAr: 'القاعات والجداول', titleEn: 'Halls & Schedules', catAr: 'السنتر', catEn: 'Center', icon: Calendar },
     { path: '/center/operations', titleAr: 'العمليات والمالية', titleEn: 'Operations & Financials', catAr: 'السنتر', catEn: 'Center', icon: CreditCard },
     { path: '/center/settings', titleAr: 'إعدادات السنتر', titleEn: 'Center Settings', catAr: 'السنتر', catEn: 'Center', icon: Settings },

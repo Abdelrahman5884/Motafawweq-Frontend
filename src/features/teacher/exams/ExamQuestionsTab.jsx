@@ -29,7 +29,8 @@ export const ExamQuestionsTab = ({
   exam,
   isAr,
   isDark,
-  isSaving,
+  isSaving = false,
+  readOnly = false,
   onAddQuestion,
   onSaveQuestion,
   onUpdatePoints,
@@ -89,35 +90,41 @@ export const ExamQuestionsTab = ({
         flexWrap: 'wrap',
         gap: '10px',
       }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
-          <span style={{ fontSize: '12px', fontWeight: '800', color: 'var(--text-secondary)', marginInlineEnd: '4px' }}>
-            {isAr ? 'إضافة سؤال:' : 'Add Question:'}
-          </span>
-          {Object.values(QUESTION_TYPES).map((t) => (
-            <button
-              key={t.id}
-              type="button"
-              disabled={isSaving}
-              onClick={() => onAddQuestion(t.id)}
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '4px',
-                padding: '6px 11px',
-                borderRadius: '6px',
-                border: '1px solid var(--border-subtle)',
-                backgroundColor: 'var(--bg-subtle)',
-                color: 'var(--text-primary)',
-                fontSize: '11.5px',
-                fontWeight: '700',
-                cursor: isSaving ? 'wait' : 'pointer',
-              }}
-            >
-              <Plus size={12} color="var(--primary)" />
-              <span>{isAr ? t.labelAr : t.labelEn}</span>
-            </button>
-          ))}
-        </div>
+        {!readOnly ? (
+          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+            <span style={{ fontSize: '12px', fontWeight: '800', color: 'var(--text-secondary)', marginInlineEnd: '4px' }}>
+              {isAr ? 'إضافة سؤال:' : 'Add Question:'}
+            </span>
+            {Object.values(QUESTION_TYPES).map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                disabled={isSaving}
+                onClick={() => onAddQuestion?.(t.id)}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '4px',
+                  padding: '6px 11px',
+                  borderRadius: '6px',
+                  border: '1px solid var(--border-subtle)',
+                  backgroundColor: 'var(--bg-subtle)',
+                  color: 'var(--text-primary)',
+                  fontSize: '11.5px',
+                  fontWeight: '700',
+                  cursor: isSaving ? 'wait' : 'pointer',
+                }}
+              >
+                <Plus size={12} color="var(--primary)" />
+                <span>{isAr ? t.labelAr : t.labelEn}</span>
+              </button>
+            ))}
+          </div>
+        ) : (
+          <div style={{ fontSize: '12.5px', fontWeight: '800', color: 'var(--text-secondary)' }}>
+            {isAr ? 'عرض الأسئلة ونموذج الإجابة المعتمد من المعلم' : 'Exam Questions & Approved Answer Key'}
+          </div>
+        )}
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
           {[
@@ -214,8 +221,20 @@ export const ExamQuestionsTab = ({
                 </div>
 
                 <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                  {/* Points Input (commits on blur/Enter to prevent keystroke race conditions) */}
-                  {!isEditing && (
+                  {/* Points Display / Input */}
+                  {readOnly ? (
+                    <span style={{
+                      fontSize: '11.5px',
+                      fontWeight: '800',
+                      padding: '3px 9px',
+                      borderRadius: '6px',
+                      backgroundColor: 'var(--bg-subtle)',
+                      color: 'var(--text-primary)',
+                      border: '1px solid var(--border-subtle)',
+                    }}>
+                      {q.points} {isAr ? 'درجة' : 'pts'}
+                    </span>
+                  ) : !isEditing && (
                     <div style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '11.5px', color: 'var(--text-secondary)' }}>
                       <input
                         type="number"
@@ -253,7 +272,7 @@ export const ExamQuestionsTab = ({
                     </div>
                   )}
 
-                  {!isEditing ? (
+                  {!readOnly && (!isEditing ? (
                     <>
                       <button
                         type="button"
@@ -341,7 +360,7 @@ export const ExamQuestionsTab = ({
                         <span>{isAr ? 'حفظ السؤال' : 'Save'}</span>
                       </button>
                     </>
-                  )}
+                  ))}
                 </div>
               </div>
 

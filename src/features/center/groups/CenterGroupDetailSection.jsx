@@ -9,6 +9,7 @@ import {
   Camera,
   Check,
   CheckCircle2,
+  ClipboardList,
   Clock,
   Copy,
   CreditCard,
@@ -32,6 +33,7 @@ import { CameraBarcodeScanner } from '../../../components/common/CameraBarcodeSc
 import { CenterSubscriptionGate } from '../../../components/center/CenterSubscriptionGate';
 import { SBadge, SButton, SCard } from '../../../components/student/ui';
 import { formatTimeTo12h, playScannerBeep } from './centerGroupsUtils';
+import { CenterGroupExamResultsSection } from './CenterGroupExamResultsSection';
 
 export const CenterGroupDetailSection = ({
   activeGroup,
@@ -60,6 +62,7 @@ export const CenterGroupDetailSection = ({
 }) => {
   const isAr = lang === 'ar';
 
+  const [activeDetailTab, setActiveDetailTab] = useState('roster'); // 'roster' | 'exams'
   const [studentSearchTerm, setStudentSearchTerm] = useState('');
   const [studentStatusFilter, setStudentStatusFilter] = useState('ALL'); // 'ALL' | 'present' | 'absent'
   const [studentsViewMode, setStudentsViewMode] = useState(() =>
@@ -511,6 +514,72 @@ export const CenterGroupDetailSection = ({
         </div>
       </SCard>
 
+      {/* ── 2B. Group Workspace Tab Switcher: Roster & Attendance vs Exam Results ── */}
+      <div
+        role="tablist"
+        aria-label={isAr ? 'أقسام المجموعة' : 'Group sections'}
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: '8px',
+          flexWrap: 'wrap',
+        }}
+      >
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeDetailTab === 'roster'}
+          onClick={() => setActiveDetailTab('roster')}
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '7px',
+            padding: '10px 18px',
+            borderRadius: '11px',
+            border: `1.5px solid ${activeDetailTab === 'roster' ? 'var(--primary)' : 'var(--border-subtle)'}`,
+            backgroundColor: activeDetailTab === 'roster' ? 'var(--primary-surface)' : 'var(--bg-surface)',
+            color: activeDetailTab === 'roster' ? 'var(--primary)' : 'var(--text-secondary)',
+            fontSize: '13px',
+            fontWeight: '800',
+            cursor: 'pointer',
+          }}
+        >
+          <Users size={15} />
+          <span>{isAr ? `سجل الطلاب والحضور (${activeGroupStudents.length})` : `Students & Attendance (${activeGroupStudents.length})`}</span>
+        </button>
+
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeDetailTab === 'exams'}
+          onClick={() => setActiveDetailTab('exams')}
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '7px',
+            padding: '10px 18px',
+            borderRadius: '11px',
+            border: `1.5px solid ${activeDetailTab === 'exams' ? 'var(--primary)' : 'var(--border-subtle)'}`,
+            backgroundColor: activeDetailTab === 'exams' ? 'var(--primary-surface)' : 'var(--bg-surface)',
+            color: activeDetailTab === 'exams' ? 'var(--primary)' : 'var(--text-secondary)',
+            fontSize: '13px',
+            fontWeight: '800',
+            cursor: 'pointer',
+          }}
+        >
+          <ClipboardList size={15} />
+          <span>{isAr ? 'نتائج الامتحانات' : 'Exam Results'}</span>
+        </button>
+      </div>
+
+      {activeDetailTab === 'exams' ? (
+        <CenterGroupExamResultsSection
+          groupId={activeGroup.id}
+          lang={lang}
+          showToast={showToast}
+        />
+      ) : (
+        <>
       {/* ── 3. Pending Join Requests & Sent Invitations ── */}
       {pendingStudentsList.length > 0 && (
         <div
@@ -1417,6 +1486,8 @@ export const CenterGroupDetailSection = ({
           </div>
         )}
       </SCard>
+        </>
+      )}
     </div>
   );
 };

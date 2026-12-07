@@ -24,6 +24,7 @@ export const SubmissionGradingModal = ({
   isDark,
   onClose,
   onGraded,
+  examsApi = teacherApi.exams,
 }) => {
   const [detail, setDetail] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -49,7 +50,7 @@ export const SubmissionGradingModal = ({
 
     const loadSubmission = async () => {
       try {
-        const res = await teacherApi.exams.getSubmission(examId, submissionId);
+        const res = await examsApi.getSubmission(examId, submissionId);
         if (!mounted) return;
         const data = res?.data || null;
         setDetail(data);
@@ -77,7 +78,7 @@ export const SubmissionGradingModal = ({
 
     loadSubmission();
     return () => { mounted = false; };
-  }, [examId, submissionId, isAr]);
+  }, [examId, submissionId, isAr, examsApi]);
 
   const answers = useMemo(() => detail?.answers || [], [detail]);
   const essayAnswers = useMemo(
@@ -139,7 +140,7 @@ export const SubmissionGradingModal = ({
         };
       });
 
-      const res = await teacherApi.exams.gradeSubmission(examId, submissionId, {
+      const res = await examsApi.gradeSubmission(examId, submissionId, {
         answers: gradedEssayPayload,
         teacherFeedback: generalFeedback,
       });

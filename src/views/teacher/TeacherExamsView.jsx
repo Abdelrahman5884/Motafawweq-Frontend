@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import {
   ArrowRight,
   Unlock,
@@ -14,6 +15,8 @@ import {
   X,
   AlertTriangle,
   CheckCircle2,
+  Building2,
+  Users,
 } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { useTheme } from '../../context/ThemeContext';
@@ -33,14 +36,21 @@ import {
 } from '../../features/teacher/exams';
 
 export const TeacherExamsView = () => {
+  const [searchParams, setSearchParams] = useSearchParams();
   const { lang, isRtl } = useLanguage();
   const { isDark } = useTheme();
   const isAr = lang === 'ar';
 
-  const [viewMode, setViewMode] = useState('list'); // 'list' | 'detail' | 'create'
+  const initialGroupIdParam = searchParams.get('groupId') || '';
+  const initialCreateParam = searchParams.get('create') === '1';
+
+  const [viewMode, setViewMode] = useState(initialCreateParam ? 'create' : 'list'); // 'list' | 'detail' | 'create'
   const [detailTab, setDetailTab] = useState('questions'); // 'questions' | 'submissions'
   const [exams, setExams] = useState([]);
   const [availableCourses, setAvailableCourses] = useState([]);
+  const [personalGroups, setPersonalGroups] = useState([]);
+  const [centerGroups, setCenterGroups] = useState([]);
+  const [wizardInitialGroupId, setWizardInitialGroupId] = useState(initialGroupIdParam);
   const [selectedExamId, setSelectedExamId] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
@@ -93,14 +103,18 @@ export const TeacherExamsView = () => {
     setIsLoading(true);
     setLoadError('');
     try {
-      const [examsRes, coursesRes] = await Promise.all([
+      const [examsRes, coursesRes, groupsRes, centerGroupsRes] = await Promise.all([
         teacherApi.exams.list(),
         teacherApi.courses.list().catch(() => ({ data: [] })),
+        teacherApi.groups.list().catch(() => ({ data: [] })),
+        teacherApi.groups.centerAssigned().catch(() => ({ data: [] })),
       ]);
       const examList = Array.isArray(examsRes?.data) ? examsRes.data : [];
       setExams(examList);
       setSelectedExamId((prev) => (prev && examList.some((e) => e.id === prev) ? prev : (examList[0]?.id || null)));
       setAvailableCourses(Array.isArray(coursesRes?.data) ? coursesRes.data : []);
+      setPersonalGroups(Array.isArray(groupsRes?.data) ? groupsRes.data : []);
+      setCenterGroups(Array.isArray(centerGroupsRes?.data) ? centerGroupsRes.data : []);
     } catch (err) {
       setLoadError(err?.message || (isAr ? 'تعذر تحميل الاختبارات حالياً.' : 'Failed to load exams.'));
     } finally {
@@ -112,15 +126,19 @@ export const TeacherExamsView = () => {
     let active = true;
     const loadInitial = async () => {
       try {
-        const [examsRes, coursesRes] = await Promise.all([
+        const [examsRes, coursesRes, groupsRes, centerGroupsRes] = await Promise.all([
           teacherApi.exams.list(),
           teacherApi.courses.list().catch(() => ({ data: [] })),
+          teacherApi.groups.list().catch(() => ({ data: [] })),
+          teacherApi.groups.centerAssigned().catch(() => ({ data: [] })),
         ]);
         if (!active) return;
         const examList = Array.isArray(examsRes?.data) ? examsRes.data : [];
         setExams(examList);
         if (examList.length > 0) setSelectedExamId(examList[0].id);
         setAvailableCourses(Array.isArray(coursesRes?.data) ? coursesRes.data : []);
+        setPersonalGroups(Array.isArray(groupsRes?.data) ? groupsRes.data : []);
+        setCenterGroups(Array.isArray(centerGroupsRes?.data) ? centerGroupsRes.data : []);
       } catch (err) {
         if (active) {
           setLoadError(err?.message || (isAr ? 'تعذر تحميل الاختبارات حالياً.' : 'Failed to load exams.'));
@@ -166,7 +184,9 @@ export const TeacherExamsView = () => {
       return (
         (exam.titleAr || '').toLowerCase().includes(q) ||
         (exam.titleEn || '').toLowerCase().includes(q) ||
-        (exam.courseTitleAr || '').toLowerCase().includes(q)
+        (exam.courseTitleAr || '').toLowerCase().includes(q) ||
+        (exam.studyGroupNameAr || '').toLowerCase().includes(q) ||
+        (exam.centerNameAr || '').toLowerCase().includes(q)
       );
     });
   }, [exams, searchQuery, statusFilter]);
@@ -489,6 +509,7 @@ export const TeacherExamsView = () => {
           onRetry={fetchAll}
           onCreateNew={() => {
             setCreateError('');
+            setWizardInitialGroupId('');
             setViewMode('create');
             window.scrollTo({ top: 0, behavior: 'smooth' });
           }}
@@ -538,6 +559,18 @@ export const TeacherExamsView = () => {
               <span style={{ fontSize: '11.5px', fontWeight: '700', color: 'var(--text-secondary)', backgroundColor: 'var(--bg-subtle)', padding: '4px 9px', borderRadius: '6px' }}>
                 {selectedExam.courseTitleAr}
               </span>
+              {selectedExam.studyGroupNameAr && (
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '11.5px', fontWeight: '800', color: 'var(--primary)', backgroundColor: 'var(--primary-surface)', padding: '4px 9px', borderRadius: '6px' }}>
+                  <Users size={12} />
+                  <span>{selectedExam.studyGroupNameAr}</span>
+                </span>
+              )}
+              {selectedExam.centerNameAr && (
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '11.5px', fontWeight: '800', color: isDark ? '#C4B5FD' : '#6D28D9', backgroundColor: isDark ? 'rgba(139, 92, 246, 0.16)' : '#F5F3FF', padding: '4px 9px', borderRadius: '6px' }}>
+                  <Building2 size={12} />
+                  <span>{selectedExam.centerNameAr}</span>
+                </span>
+              )}
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', gap: '7px', flexWrap: 'wrap' }}>
@@ -882,12 +915,25 @@ export const TeacherExamsView = () => {
       {viewMode === 'create' && (
         <ExamCreateWizard
           courses={availableCourses}
+          studyGroups={personalGroups}
+          centerGroups={centerGroups}
+          initialStudyGroupId={wizardInitialGroupId}
           isAr={isAr}
           isRtl={isRtl}
           isSubmitting={isCreating}
           error={createError}
-          onCancel={() => setViewMode('list')}
-          onSubmit={handleCreateExam}
+          onCancel={() => {
+            setViewMode('list');
+            if (searchParams.has('create') || searchParams.has('groupId')) {
+              setSearchParams({}, { replace: true });
+            }
+          }}
+          onSubmit={async (payload) => {
+            await handleCreateExam(payload);
+            if (searchParams.has('create') || searchParams.has('groupId')) {
+              setSearchParams({}, { replace: true });
+            }
+          }}
         />
       )}
 

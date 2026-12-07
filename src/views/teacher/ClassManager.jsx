@@ -15,6 +15,9 @@ import {
   Loader2,
   Lock,
   Sparkles,
+  ClipboardList,
+  Users,
+  Clock,
 } from 'lucide-react';
 import { ClassCard, ClassQrModal, ClassFormModal } from '../../features/teacher/classes';
 import { TeacherWeeklySchedule } from '../../features/teacher/schedule';
@@ -107,18 +110,19 @@ export const ClassManager = ({ defaultTab }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCenter, setSelectedCenter] = useState('all');
   const [availableCourses, setAvailableCourses] = useState([]);
+  const [centerAssignedGroups, setCenterAssignedGroups] = useState([]);
   const [selectedClassForQr, setSelectedClassForQr] = useState(null);
 
   useEffect(() => {
     let active = true;
-    teacherApi.courses
-      .list()
-      .then((res) => {
-        if (!active) return;
-        const raw = Array.isArray(res?.data) ? res.data : [];
-        setAvailableCourses(raw);
-      })
-      .catch(() => {});
+    Promise.all([
+      teacherApi.courses.list().catch(() => ({ data: [] })),
+      teacherApi.groups.centerAssigned().catch(() => ({ data: [] })),
+    ]).then(([coursesRes, centerRes]) => {
+      if (!active) return;
+      setAvailableCourses(Array.isArray(coursesRes?.data) ? coursesRes.data : []);
+      setCenterAssignedGroups(Array.isArray(centerRes?.data) ? centerRes.data : []);
+    });
     return () => {
       active = false;
     };
@@ -525,6 +529,133 @@ export const ClassManager = ({ defaultTab }) => {
             <Sparkles size={14} />
             <span>{isAr ? `اشترك في ${nextGroupsPlan.nameAr}` : `Subscribe to ${nextGroupsPlan.nameEn}`}</span>
           </button>
+        </div>
+      )}
+
+      {/* Synced Educational Center Groups assigned to this Teacher */}
+      {activeTab === 'groups' && centerAssignedGroups.length > 0 && (
+        <div
+          style={{
+            marginBottom: '22px',
+            backgroundColor: 'var(--bg-surface)',
+            border: '1px solid rgba(124, 58, 237, 0.28)',
+            borderRadius: '18px',
+            padding: '18px 20px',
+            boxShadow: 'var(--shadow-xs)',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '10px', marginBottom: '14px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+              <div style={{
+                width: '36px',
+                height: '36px',
+                borderRadius: '10px',
+                backgroundColor: 'rgba(124, 58, 237, 0.12)',
+                color: '#7C3AED',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}>
+                <Building2 size={18} />
+              </div>
+              <div>
+                <h2 style={{ margin: 0, fontSize: '15.5px', fontWeight: '900', color: 'var(--text-primary)' }}>
+                  {isAr ? `مجموعات السناتر المسندة إليك (${centerAssignedGroups.length})` : `Assigned Center Groups (${centerAssignedGroups.length})`}
+                </h2>
+                <p style={{ margin: '2px 0 0', fontSize: '12px', color: 'var(--text-secondary)' }}>
+                  {isAr
+                    ? 'مجموعات أنشأتها السناتر التعليمية باسمك — يمكنك إنشاء امتحانات مباشرة لها لتظهر للطلاب والسنتر فوراً.'
+                    : 'Groups created by partner educational centers under your name — create exams directly to sync with students and center.'}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 310px), 1fr))', gap: '12px' }}>
+            {centerAssignedGroups.map((cg) => (
+              <div
+                key={cg.id}
+                style={{
+                  backgroundColor: 'var(--bg-app)',
+                  border: '1px solid var(--border-subtle)',
+                  borderRadius: '14px',
+                  padding: '14px 16px',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  justifyContent: 'space-between',
+                  gap: '12px',
+                }}
+              >
+                <div>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '6px', flexWrap: 'wrap', marginBottom: '6px' }}>
+                    <span style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '4px',
+                      fontSize: '10.5px',
+                      fontWeight: '800',
+                      padding: '2px 8px',
+                      borderRadius: '6px',
+                      backgroundColor: 'rgba(124, 58, 237, 0.12)',
+                      color: '#7C3AED',
+                    }}>
+                      <Building2 size={11} />
+                      <span>{cg.centerName}</span>
+                    </span>
+                    {cg.gradeAr && (
+                      <span style={{ fontSize: '10.5px', fontWeight: '700', color: 'var(--text-secondary)' }}>
+                        {cg.gradeAr}
+                      </span>
+                    )}
+                  </div>
+
+                  <div style={{ fontSize: '14.5px', fontWeight: '900', color: 'var(--text-primary)', marginBottom: '6px' }}>
+                    {cg.nameAr}
+                  </div>
+
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', fontSize: '11.5px', color: 'var(--text-secondary)' }}>
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                      <Users size={12} color="var(--primary)" />
+                      <strong>{cg.enrolledCount || 0}</strong> {isAr ? 'طالب' : 'students'}
+                    </span>
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                      <ClipboardList size={12} color="#7C3AED" />
+                      <strong>{cg.examsCount || 0}</strong> {isAr ? 'امتحان' : 'exams'}
+                    </span>
+                    {cg.scheduleAr && (
+                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                        <Clock size={12} />
+                        <span>{cg.scheduleAr}</span>
+                      </span>
+                    )}
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => navigate(`/teacher/exams?create=1&groupId=${encodeURIComponent(cg.id)}`)}
+                  style={{
+                    width: '100%',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: '6px',
+                    padding: '8px 12px',
+                    borderRadius: '9px',
+                    border: 'none',
+                    backgroundColor: 'var(--primary)',
+                    color: '#FFFFFF',
+                    fontSize: '12px',
+                    fontWeight: '800',
+                    cursor: 'pointer',
+                  }}
+                >
+                  <ClipboardList size={14} />
+                  <span>{isAr ? 'إنشاء امتحان لهذه المجموعة' : 'Create Exam for Cohort'}</span>
+                </button>
+              </div>
+            ))}
+          </div>
         </div>
       )}
 

@@ -252,6 +252,12 @@ export const ROUTE_HIERARCHY = {
     parent: '/center/dashboard',
     role: 'center'
   },
+  '/center/exams': {
+    titleAr: 'الامتحانات والنتائج',
+    titleEn: 'Exams & Results',
+    parent: '/center/dashboard',
+    role: 'center'
+  },
   '/center/halls': {
     titleAr: 'القاعات والجدول',
     titleEn: 'Halls & Schedule',

@@ -6,6 +6,7 @@ import {
   Loader2,
   AlertTriangle,
   Check,
+  Building2,
 } from 'lucide-react';
 import {
   ARABIC_OPTION_LETTERS,
@@ -37,6 +38,9 @@ const LABEL_STYLE = {
 
 export const ExamCreateWizard = ({
   courses = [],
+  studyGroups = [],
+  centerGroups = [],
+  initialStudyGroupId = '',
   isAr,
   isRtl,
   isSubmitting = false,
@@ -50,6 +54,7 @@ export const ExamCreateWizard = ({
   const [title, setTitle] = useState('');
   const [selectedCourseId, setSelectedCourseId] = useState(defaultCourse?.uuid || defaultCourse?.id || '');
   const [customCourseTitle, setCustomCourseTitle] = useState(defaultCourse?.titleAr || defaultCourse?.title || '');
+  const [selectedStudyGroupId, setSelectedStudyGroupId] = useState(initialStudyGroupId || '');
   const [duration, setDuration] = useState('45');
   const [fullMark, setFullMark] = useState('15');
   const [passScore, setPassScore] = useState('8');
@@ -136,14 +141,19 @@ export const ExamCreateWizard = ({
     const serialized = serializeQuestionsForApi(questions);
     const finalFullMark = serialized.reduce((sum, q) => sum + Number(q.points || 1), 0);
     const matchedCourse = courses.find((c) => (c.uuid || c.id) === selectedCourseId);
+    const matchedCenterGroup = centerGroups.find((g) => (g.uuid || g.id) === selectedStudyGroupId);
+    const matchedPersonalGroup = studyGroups.find((g) => (g.uuid || g.id) === selectedStudyGroupId);
+    const matchedGroup = matchedCenterGroup || matchedPersonalGroup || null;
 
     const payload = {
       title_ar: title.trim(),
       title_en: title.trim(),
       course_id: matchedCourse ? (matchedCourse.uuid || matchedCourse.id) : undefined,
+      study_group_id: matchedGroup ? (matchedGroup.uuid || matchedGroup.id) : undefined,
       course_title_ar: matchedCourse
         ? (matchedCourse.titleAr || matchedCourse.title)
-        : (customCourseTitle.trim() || 'المقرر الدراسي'),
+        : (customCourseTitle.trim() || matchedGroup?.subjectAr || 'المقرر الدراسي'),
+      grade_ar: matchedGroup?.gradeAr || undefined,
       duration_minutes: Number(duration),
       full_mark: finalFullMark,
       pass_score: Math.max(0, Math.min(finalFullMark, Number(passScore) || Math.ceil(finalFullMark * 0.5))),
@@ -295,6 +305,66 @@ export const ExamCreateWizard = ({
               />
             </div>
           </div>
+
+          {(centerGroups.length > 0 || studyGroups.length > 0) && (() => {
+            const activeCenterGroup = centerGroups.find((g) => (g.uuid || g.id) === selectedStudyGroupId);
+            return (
+              <div>
+                <label style={LABEL_STYLE}>
+                  {isAr ? 'المجموعة المستهدفة (مجموعات السنتر أو مجموعاتك الخاصة):' : 'Target Study Group (Center or Personal):'}
+                </label>
+                <select
+                  value={selectedStudyGroupId}
+                  onChange={(e) => setSelectedStudyGroupId(e.target.value)}
+                  style={INPUT_STYLE}
+                >
+                  <option value="">
+                    {isAr ? 'عام — متاح لجميع طلابك المرتبطين بالمقرر' : 'General — Available to all enrolled course students'}
+                  </option>
+                  {centerGroups.length > 0 && (
+                    <optgroup label={isAr ? '🏫 مجموعات السناتر المسندة إليك (تسمع تلقائياً عند السنتر)' : '🏫 Assigned Educational Center Groups'}>
+                      {centerGroups.map((g) => (
+                        <option key={g.uuid || g.id} value={g.uuid || g.id}>
+                          {g.nameAr} — {g.centerName} ({g.enrolledCount || 0} {isAr ? 'طالب' : 'students'})
+                        </option>
+                      ))}
+                    </optgroup>
+                  )}
+                  {studyGroups.length > 0 && (
+                    <optgroup label={isAr ? '👥 مجموعاتك الخاصة' : '👥 Your Personal Groups'}>
+                      {studyGroups.map((g) => (
+                        <option key={g.uuid || g.id} value={g.uuid || g.id}>
+                          {g.nameAr} {g.gradeAr ? `— ${g.gradeAr}` : ''}
+                        </option>
+                      ))}
+                    </optgroup>
+                  )}
+                </select>
+                {activeCenterGroup && (
+                  <div style={{
+                    marginTop: '8px',
+                    padding: '9px 12px',
+                    borderRadius: '8px',
+                    backgroundColor: 'rgba(139, 92, 246, 0.09)',
+                    border: '1px solid rgba(139, 92, 246, 0.3)',
+                    color: 'var(--text-primary)',
+                    fontSize: '12px',
+                    fontWeight: '700',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '8px',
+                  }}>
+                    <Building2 size={15} color="#7C3AED" style={{ flexShrink: 0 }} />
+                    <span>
+                      {isAr
+                        ? `سيتم ربط هذا الامتحان تلقائياً بسنتر «${activeCenterGroup.centerName}» ومجموعة «${activeCenterGroup.nameAr}»، وسيظهر لطلاب المجموعة وإدارة السنتر لمتابعة النتائج فوراً.`
+                        : `This exam will automatically sync with "${activeCenterGroup.centerName}" and cohort "${activeCenterGroup.nameAr}" for students and center tracking.`}
+                    </span>
+                  </div>
+                )}
+              </div>
+            );
+          })()}
 
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 150px), 1fr))', gap: '12px' }}>
             <div>

@@ -20,6 +20,7 @@ export const ExamSubmissionsTab = ({
   isDark,
   refreshKey = 0,
   onOpenGradeModal,
+  examsApi = teacherApi.exams,
 }) => {
   const [submissions, setSubmissions] = useState([]);
   const [meta, setMeta] = useState({
@@ -42,7 +43,7 @@ export const ExamSubmissionsTab = ({
     setIsLoading(true);
     setError('');
     try {
-      const res = await teacherApi.exams.listSubmissions(examId);
+      const res = await examsApi.listSubmissions(examId);
       setSubmissions(Array.isArray(res?.data) ? res.data : []);
       if (res?.meta) {
         setMeta({
@@ -59,7 +60,7 @@ export const ExamSubmissionsTab = ({
     } finally {
       setIsLoading(false);
     }
-  }, [examId, isAr]);
+  }, [examId, isAr, examsApi]);
 
   useLiveSync(fetchSubmissions, { enabled: Boolean(examId), intervalMs: 30000 });
 
@@ -68,7 +69,7 @@ export const ExamSubmissionsTab = ({
     let active = true;
     const load = async () => {
       try {
-        const res = await teacherApi.exams.listSubmissions(examId);
+        const res = await examsApi.listSubmissions(examId);
         if (!active) return;
         setSubmissions(Array.isArray(res?.data) ? res.data : []);
         if (res?.meta) {
@@ -91,7 +92,7 @@ export const ExamSubmissionsTab = ({
     };
     load();
     return () => { active = false; };
-  }, [examId, refreshKey, isAr]);
+  }, [examId, refreshKey, isAr, examsApi]);
 
   const filteredSubmissions = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();

@@ -14,6 +14,8 @@ import {
   FileCheck,
   RefreshCw,
   AlertTriangle,
+  Building2,
+  Users,
 } from 'lucide-react';
 import { FilterToolbar, Pagination } from '../../../components/common';
 
@@ -37,6 +39,15 @@ export const ExamsListView = ({
   onToggleResults,
   onDuplicate,
   onPromptDelete,
+  allowCreate = true,
+  allowDuplicate = true,
+  allowDelete = true,
+  badgeText,
+  titleText,
+  subtitleText,
+  emptyTitleText,
+  emptySubtitleText,
+  extraFilters = null,
 }) => {
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(9);
@@ -128,7 +139,7 @@ export const ExamsListView = ({
               padding: '3px 9px',
               borderRadius: '6px',
             }}>
-              {isAr ? 'بنك الأسئلة والامتحانات' : 'Question Bank & Exams'}
+              {badgeText || (isAr ? 'بنك الأسئلة والامتحانات' : 'Question Bank & Exams')}
             </span>
           </div>
 
@@ -139,36 +150,38 @@ export const ExamsListView = ({
             margin: 0,
             fontFamily: 'var(--font-heading), var(--font-arabic)',
           }}>
-            {isAr ? 'إدارة الاختبارات ومراجعة إجابات الطلاب' : 'Exam Management & Student Review'}
+            {titleText || (isAr ? 'إدارة الاختبارات ومراجعة إجابات الطلاب' : 'Exam Management & Student Review')}
           </h1>
           <p style={{ fontSize: '12.5px', color: 'var(--text-secondary)', margin: '3px 0 0' }}>
-            {isAr
+            {subtitleText || (isAr
               ? 'إنشاء وتعديل الامتحانات، مراجعة إجابات الطلاب وتصحيح الأسئلة المقالية واعتماد الدرجات النهائية'
-              : 'Create exams, review student submissions, grade essay answers, and approve final scores'}
+              : 'Create exams, review student submissions, grade essay answers, and approve final scores')}
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={onCreateNew}
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '6px',
-            padding: '10px 18px',
-            borderRadius: '8px',
-            backgroundColor: 'var(--primary)',
-            color: '#FFFFFF',
-            fontSize: '13px',
-            fontWeight: '800',
-            border: 'none',
-            cursor: 'pointer',
-            boxShadow: 'var(--shadow-sm)',
-          }}
-        >
-          <Plus size={16} />
-          <span>{isAr ? 'إنشاء اختبار جديد' : 'New Exam'}</span>
-        </button>
+        {allowCreate && onCreateNew && (
+          <button
+            type="button"
+            onClick={onCreateNew}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '6px',
+              padding: '10px 18px',
+              borderRadius: '8px',
+              backgroundColor: 'var(--primary)',
+              color: '#FFFFFF',
+              fontSize: '13px',
+              fontWeight: '800',
+              border: 'none',
+              cursor: 'pointer',
+              boxShadow: 'var(--shadow-sm)',
+            }}
+          >
+            <Plus size={16} />
+            <span>{isAr ? 'إنشاء اختبار جديد' : 'New Exam'}</span>
+          </button>
+        )}
       </div>
 
       {/* Summary Strip (hidden on load/error so fake zeros never show) */}
@@ -243,6 +256,7 @@ export const ExamsListView = ({
         }}
       />
       )}
+      {!loadError && extraFilters}
 
       {/* Error State */}
       {loadError && (
@@ -321,35 +335,37 @@ export const ExamsListView = ({
           <ClipboardList size={40} color="var(--text-muted)" style={{ opacity: 0.4, margin: '0 auto 12px', display: 'block' }} />
           <h3 style={{ fontSize: '16px', fontWeight: '800', color: 'var(--text-primary)', margin: '0 0 6px' }}>
             {exams.length === 0
-              ? (isAr ? 'لم تقم بإنشاء أي اختبارات بعد' : 'No exams created yet')
+              ? (emptyTitleText || (isAr ? 'لم تقم بإنشاء أي اختبارات بعد' : 'No exams created yet'))
               : (isAr ? 'لا توجد اختبارات مطابقة للبحث أو الفلتر' : 'No exams match your filters')}
           </h3>
           <p style={{ fontSize: '13px', color: 'var(--text-secondary)', margin: '0 0 18px' }}>
             {exams.length === 0
-              ? (isAr ? 'أنشئ أول اختبار (اختيار من متعدد، صح وخطأ، ومقالي) وابدأ تقييم طلابك.' : 'Create your first MCQ, True/False, or Essay exam to start assessing students.')
+              ? (emptySubtitleText || (isAr ? 'أنشئ أول اختبار (اختيار من متعدد، صح وخطأ، ومقالي) وابدأ تقييم طلابك.' : 'Create your first MCQ, True/False, or Essay exam to start assessing students.'))
               : (isAr ? 'جرّب تعديل البحث أو إعادة ضبط فلتر الحالة.' : 'Try clearing your search or status filter.')}
           </p>
           {exams.length === 0 ? (
-            <button
-              type="button"
-              onClick={onCreateNew}
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '6px',
-                padding: '10px 20px',
-                borderRadius: '8px',
-                backgroundColor: 'var(--primary)',
-                color: '#FFFFFF',
-                fontSize: '13px',
-                fontWeight: '800',
-                border: 'none',
-                cursor: 'pointer',
-              }}
-            >
-              <Plus size={15} />
-              <span>{isAr ? 'إنشاء أول اختبار' : 'Create First Exam'}</span>
-            </button>
+            allowCreate && onCreateNew ? (
+              <button
+                type="button"
+                onClick={onCreateNew}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  padding: '10px 20px',
+                  borderRadius: '8px',
+                  backgroundColor: 'var(--primary)',
+                  color: '#FFFFFF',
+                  fontSize: '13px',
+                  fontWeight: '800',
+                  border: 'none',
+                  cursor: 'pointer',
+                }}
+              >
+                <Plus size={15} />
+                <span>{isAr ? 'إنشاء أول اختبار' : 'Create First Exam'}</span>
+              </button>
+            ) : null
           ) : (
             <button
               type="button"
@@ -479,13 +495,63 @@ export const ExamsListView = ({
                       fontSize: '15px',
                       fontWeight: '800',
                       color: 'var(--text-primary)',
-                      margin: '0 0 10px',
+                      margin: '0 0 8px',
                       lineHeight: 1.4,
                       cursor: 'pointer',
                     }}
                   >
                     {isAr ? exam.titleAr : (exam.titleEn || exam.titleAr)}
                   </h3>
+
+                  {/* Linked Group / Center / Teacher Badges */}
+                  {(exam.studyGroupNameAr || exam.centerNameAr || exam.teacherNameAr) && (
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '5px', marginBottom: '10px' }}>
+                      {exam.studyGroupNameAr && (
+                        <span style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '4px',
+                          fontSize: '10.5px',
+                          fontWeight: '800',
+                          padding: '2px 7px',
+                          borderRadius: '5px',
+                          backgroundColor: 'var(--primary-surface)',
+                          color: 'var(--primary)',
+                        }}>
+                          <Users size={11} />
+                          <span>{exam.studyGroupNameAr}</span>
+                        </span>
+                      )}
+                      {exam.centerNameAr && (
+                        <span style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '4px',
+                          fontSize: '10.5px',
+                          fontWeight: '800',
+                          padding: '2px 7px',
+                          borderRadius: '5px',
+                          backgroundColor: isDark ? 'rgba(139, 92, 246, 0.16)' : '#F5F3FF',
+                          color: isDark ? '#C4B5FD' : '#6D28D9',
+                        }}>
+                          <Building2 size={11} />
+                          <span>{exam.centerNameAr}</span>
+                        </span>
+                      )}
+                      {!allowCreate && exam.teacherNameAr && (
+                        <span style={{
+                          fontSize: '10.5px',
+                          fontWeight: '700',
+                          padding: '2px 7px',
+                          borderRadius: '5px',
+                          backgroundColor: 'var(--bg-subtle)',
+                          color: 'var(--text-secondary)',
+                        }}>
+                          {isAr ? `أ/ ${exam.teacherNameAr}` : exam.teacherNameAr}
+                        </span>
+                      )}
+                    </div>
+                  )}
 
                   {/* Pending Grading Alert Pill */}
                   {pendingCount > 0 && (
@@ -597,45 +663,49 @@ export const ExamsListView = ({
                     </span>
                   </button>
 
-                  <button
-                    type="button"
-                    disabled={isBusy}
-                    onClick={() => onDuplicate(exam.id)}
-                    title={isAr ? 'نسخ ومضاعفة الامتحان' : 'Duplicate Exam'}
-                    aria-label={isAr ? 'نسخ الامتحان' : 'Duplicate Exam'}
-                    style={{
-                      padding: '7px 8px',
-                      borderRadius: '6px',
-                      backgroundColor: 'transparent',
-                      border: '1px solid var(--border-subtle)',
-                      color: 'var(--text-muted)',
-                      cursor: 'pointer',
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                    }}
-                  >
-                    <Copy size={13} />
-                  </button>
+                  {allowDuplicate && onDuplicate && (
+                    <button
+                      type="button"
+                      disabled={isBusy}
+                      onClick={() => onDuplicate(exam.id)}
+                      title={isAr ? 'نسخ ومضاعفة الامتحان' : 'Duplicate Exam'}
+                      aria-label={isAr ? 'نسخ الامتحان' : 'Duplicate Exam'}
+                      style={{
+                        padding: '7px 8px',
+                        borderRadius: '6px',
+                        backgroundColor: 'transparent',
+                        border: '1px solid var(--border-subtle)',
+                        color: 'var(--text-muted)',
+                        cursor: 'pointer',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                      }}
+                    >
+                      <Copy size={13} />
+                    </button>
+                  )}
 
-                  <button
-                    type="button"
-                    disabled={isBusy}
-                    onClick={() => onPromptDelete(exam)}
-                    title={isAr ? 'حذف الامتحان' : 'Delete Exam'}
-                    aria-label={isAr ? 'حذف الامتحان' : 'Delete Exam'}
-                    style={{
-                      padding: '7px 8px',
-                      borderRadius: '6px',
-                      backgroundColor: 'transparent',
-                      border: '1px solid var(--border-subtle)',
-                      color: 'var(--text-muted)',
-                      cursor: 'pointer',
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                    }}
-                  >
-                    <Trash2 size={13} />
-                  </button>
+                  {allowDelete && onPromptDelete && (
+                    <button
+                      type="button"
+                      disabled={isBusy}
+                      onClick={() => onPromptDelete(exam)}
+                      title={isAr ? 'حذف الامتحان' : 'Delete Exam'}
+                      aria-label={isAr ? 'حذف الامتحان' : 'Delete Exam'}
+                      style={{
+                        padding: '7px 8px',
+                        borderRadius: '6px',
+                        backgroundColor: 'transparent',
+                        border: '1px solid var(--border-subtle)',
+                        color: 'var(--text-muted)',
+                        cursor: 'pointer',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                      }}
+                    >
+                      <Trash2 size={13} />
+                    </button>
+                  )}
                 </div>
               </div>
             );
