@@ -7,19 +7,32 @@ test.describe('06. End-to-End Interactive Workflows (Sidebar Nav, Real Logout, A
 
     await loginViaUi(page, 'student');
 
+    const dismissTourIfOpen = async () => {
+      const closeBtn = page.locator('[role="dialog"] button[aria-label*="إغلاق" i], [role="dialog"] button[aria-label*="Close" i], button:has-text("إغلاق الشرح")').first();
+      if (await closeBtn.isVisible({ timeout: 1500 }).catch(() => false)) {
+        await closeBtn.click();
+        await page.waitForTimeout(200);
+      }
+    };
+
+    await dismissTourIfOpen();
+
     // Navigate via real Sidebar links (SPA client-side routing — no full page reload!)
     const sidebar = page.locator('aside, [role="complementary"]').first();
     await expect(sidebar).toBeVisible();
 
     await sidebar.locator('a[href="/student/courses"]').first().click();
     await page.waitForURL((u) => u.pathname === '/student/courses', { timeout: 15_000 });
+    await dismissTourIfOpen();
 
     await sidebar.locator('a[href="/student/homework"]').first().click();
     await page.waitForURL((u) => u.pathname === '/student/homework', { timeout: 15_000 });
+    await dismissTourIfOpen();
 
     await sidebar.locator('a[href="/student/lesson"]').first().click();
     await page.waitForURL((u) => u.pathname === '/student/lesson', { timeout: 15_000 });
     await page.waitForLoadState('networkidle').catch(() => {});
+    await dismissTourIfOpen();
 
     // Verify new student sees friendly empty state (NOT a 403 permission error!)
     const lessonBody = await page.evaluate(() => document.body.innerText);

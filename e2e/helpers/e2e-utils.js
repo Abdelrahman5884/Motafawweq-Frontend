@@ -87,9 +87,10 @@ export async function loginViaUi(page, role) {
   await page.waitForLoadState('networkidle').catch(() => {});
 
   // Dismiss student onboarding tour if it pops up on first login
-  const skipTourBtn = page.locator('button', { hasText: /تخطي|Skip/i }).first();
-  if (await skipTourBtn.isVisible().catch(() => false)) {
-    await skipTourBtn.click().catch(() => {});
+  const closeTourBtn = page.locator('[role="dialog"] button[aria-label*="إغلاق" i], [role="dialog"] button[aria-label*="Close" i], button:has-text("إغلاق الشرح"), button:has-text("تخطي")').first();
+  if (await closeTourBtn.isVisible({ timeout: 2500 }).catch(() => false)) {
+    await closeTourBtn.click().catch(() => {});
+    await page.waitForTimeout(200);
   }
 }
 
