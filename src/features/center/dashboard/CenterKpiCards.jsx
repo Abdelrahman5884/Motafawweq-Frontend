@@ -157,6 +157,7 @@ export const CenterKpiCards = ({
 
       {/* Responsive 4-Card Grid */}
       <div
+        className="mobile-kpi-grid"
         style={{
           display: 'grid',
           gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 245px), 1fr))',
@@ -170,6 +171,7 @@ export const CenterKpiCards = ({
             <button
               key={card.id}
               type="button"
+              className="mobile-kpi-card dash-kpi-card"
               onClick={() => onNavigate?.(card.to)}
               style={{
                 backgroundColor: 'var(--bg-surface-elevated)',
@@ -243,6 +245,7 @@ export const CenterKpiCards = ({
                 </div>
 
                 <span
+                  className="dash-kpi-badge"
                   style={{
                     fontSize: '11px',
                     fontWeight: '700',
@@ -259,6 +262,7 @@ export const CenterKpiCards = ({
 
               {/* Metric Value */}
               <div
+                className="dash-kpi-val"
                 style={{
                   fontSize: '26px',
                   fontWeight: '900',
@@ -286,7 +290,7 @@ export const CenterKpiCards = ({
                   color: 'var(--text-muted)',
                 }}
               >
-                <span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                <span className="dash-kpi-note" style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                   {card.note}
                 </span>
                 <span

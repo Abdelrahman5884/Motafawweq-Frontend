@@ -155,7 +155,7 @@ export const CenterGroupsListSection = ({
             : `Manage cohorts, student rosters, join codes, and instant barcode attendance.`
         }
         action={
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+          <div className="mobile-header-actions" style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
             {onOpenSchedule && (
               <SButton
                 variant="ghost"

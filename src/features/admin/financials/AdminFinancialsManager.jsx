@@ -394,7 +394,7 @@ export const AdminFinancialsManager = () => {
           boxShadow: 'var(--shadow-xs)',
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+        <div className="mobile-scroll-tabs" style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
           {tabs.map((tab) => {
             const selected = activeTab === tab.id;
             const TabIcon = tab.icon;

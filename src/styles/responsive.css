@@ -272,6 +272,218 @@ textarea,
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
   }
+
+  /* ── Native-App Mobile Design Layer (Strictly <= 640px; Desktop 100% Untouched) ── */
+
+  /* 1. Crisp 2x2 Mobile KPI Grids across Student, Teacher, Center, Exams & Admin */
+  .executive-kpi-grid,
+  .cg-kpi-grid,
+  .ch-kpi-grid,
+  .ch-kpi-grid-3,
+  .co-kpi-grid,
+  .admin-kpi-one-line-grid,
+  .mobile-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+
+  .executive-kpi-card,
+  .admin-animated-kpi-card,
+  .mobile-kpi-card {
+    padding: 12px 13px !important;
+    min-height: 0 !important;
+    border-radius: 14px !important;
+    gap: 6px !important;
+  }
+
+  .dash-kpi-card .dash-kpi-badge,
+  .dash-kpi-card .dash-kpi-note {
+    display: none !important;
+  }
+
+  .dash-kpi-card .dash-kpi-val {
+    font-size: 20px !important;
+    margin-bottom: 2px !important;
+  }
+
+  .executive-kpi-val {
+    font-size: 21px !important;
+    margin-top: 6px !important;
+    margin-bottom: 2px !important;
+  }
+
+  .executive-kpi-sub {
+    font-size: 11px !important;
+    line-height: 1.35 !important;
+  }
+
+  .executive-icon-box,
+  .cg-kpi-icon,
+  .ch-kpi-icon,
+  .co-kpi-icon,
+  .admin-kpi-icon-box {
+    width: 34px !important;
+    height: 34px !important;
+    border-radius: 10px !important;
+  }
+
+  .cg-kpi-card,
+  .ch-kpi-card,
+  .co-kpi-card {
+    padding: 12px 12px !important;
+    border-radius: 14px !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 8px !important;
+  }
+
+  /* 2. Pricing Page 3-Tab Segmented Switcher (fixes 5-line wrapped badge) */
+  .pricing-role-switcher {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    width: 100% !important;
+    gap: 4px !important;
+    padding: 5px !important;
+    overflow-x: visible !important;
+    border-radius: 14px !important;
+  }
+
+  .pricing-role-tab {
+    flex-direction: column !important;
+    justify-content: center !important;
+    align-items: center !important;
+    text-align: center !important;
+    padding: 9px 6px !important;
+    gap: 4px !important;
+    font-size: 11.5px !important;
+    line-height: 1.25 !important;
+    min-height: 54px !important;
+  }
+
+  .pricing-role-badge {
+    display: none !important;
+  }
+
+  /* 3. Unified FilterToolbar Mobile Ergonomics */
+  .ft-root {
+    padding: 10px 12px !important;
+    gap: 10px !important;
+    border-radius: 14px !important;
+    margin-bottom: 14px !important;
+  }
+
+  .ft-search {
+    max-width: 100% !important;
+    flex: 1 1 100% !important;
+  }
+
+  .ft-controls {
+    width: 100% !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 8px !important;
+  }
+
+  .ft-controls select {
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  .ft-tablist {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    scrollbar-width: none !important;
+    -webkit-overflow-scrolling: touch !important;
+    width: 100% !important;
+  }
+
+  .ft-tablist::-webkit-scrollbar {
+    display: none !important;
+  }
+
+  .ft-tablist button {
+    flex-shrink: 0 !important;
+    white-space: nowrap !important;
+  }
+
+  /* 4. Single-Row Touch-Swipeable Tab Strips (Admin Financials, Teacher Financials, Classes, Center Ops) */
+  .mobile-scroll-tabs {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    scrollbar-width: none !important;
+    -webkit-overflow-scrolling: touch !important;
+    max-width: 100% !important;
+    width: 100% !important;
+  }
+
+  .mobile-scroll-tabs::-webkit-scrollbar {
+    display: none !important;
+  }
+
+  .mobile-scroll-tabs > button {
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
+  }
+
+  .co-tab-btn,
+  .ch-tab-btn {
+    padding: 9px 12px !important;
+    font-size: 12.5px !important;
+  }
+
+  /* 5. Symmetric Mobile Header CTAs & Center Dashboard Filter Strip */
+  .mobile-header-cta {
+    width: 100% !important;
+    justify-content: center !important;
+    min-height: 44px !important;
+  }
+
+  .mobile-header-actions {
+    width: 100% !important;
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+  }
+
+  .mobile-header-actions > button {
+    width: 100% !important;
+    justify-content: center !important;
+    padding-inline: 10px !important;
+    font-size: 12.5px !important;
+    min-height: 42px !important;
+  }
+
+  .center-dash-filters {
+    width: 100% !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 8px !important;
+  }
+
+  .center-dash-filters select {
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  .center-dash-filters .center-dash-periods {
+    width: 100% !important;
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+
+  .center-dash-filters .center-dash-periods button {
+    justify-content: center !important;
+    padding: 0 6px !important;
+  }
+
+  /* 6. Compact Admin Command Hero Banner on Phones */
+  .admin-hero-banner {
+    padding: 16px 16px !important;
+    border-radius: 16px !important;
+    margin-bottom: 14px !important;
+  }
 }
 
 /* Also prevent iOS zoom on phones up to 767px (e.g. iPhone Plus / Pro Max / landscape) */

@@ -168,7 +168,7 @@ export const TeacherStatCards = ({ lang, stats }) => {
       </div>
 
       {/* Grid of 4 compact indicator cards */}
-      <div style={{
+      <div className="mobile-kpi-grid" style={{
         display: 'grid',
         gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 240px), 1fr))',
         gap: '14px',
@@ -180,6 +180,7 @@ export const TeacherStatCards = ({ lang, stats }) => {
             <button
               key={ind.id}
               type="button"
+              className="mobile-kpi-card dash-kpi-card"
               onClick={() => navigate(ind.route)}
               style={{
                 backgroundColor: 'var(--bg-surface-elevated)',
@@ -236,7 +237,7 @@ export const TeacherStatCards = ({ lang, stats }) => {
                   </div>
                 </div>
 
-                <span style={{
+                <span className="dash-kpi-badge" style={{
                   fontSize: '11px',
                   fontWeight: '700',
                   padding: '2px 7px',
@@ -250,7 +251,7 @@ export const TeacherStatCards = ({ lang, stats }) => {
               </div>
 
               {/* Main Metric Value */}
-              <div style={{
+              <div className="dash-kpi-val" style={{
                 fontSize: '23px',
                 fontWeight: '900',
                 color: 'var(--text-primary)',
@@ -273,7 +274,7 @@ export const TeacherStatCards = ({ lang, stats }) => {
                 borderTop: '1px solid var(--border-subtle)',
                 color: 'var(--text-muted)',
               }}>
-                <span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                <span className="dash-kpi-note" style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                   {ind.note}
                 </span>
                 <span style={{

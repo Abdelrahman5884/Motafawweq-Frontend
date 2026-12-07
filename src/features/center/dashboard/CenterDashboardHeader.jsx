@@ -171,7 +171,7 @@ export const CenterDashboardHeader = ({
       </div>
 
       {/* Filters & Refresh Controls */}
-      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '10px' }}>
+      <div className="center-dash-filters" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '10px' }}>
         <select
           aria-label={isAr ? 'تصفية حسب الفرع' : 'Filter by branch'}
           value={selectedBranchId}
@@ -198,6 +198,7 @@ export const CenterDashboardHeader = ({
         </select>
 
         <div
+          className="center-dash-periods"
           style={{
             height: '38px',
             display: 'inline-flex',

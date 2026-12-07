@@ -162,6 +162,7 @@ export const ExamsListView = ({
         {allowCreate && onCreateNew && (
           <button
             type="button"
+            className="mobile-header-cta"
             onClick={onCreateNew}
             style={{
               display: 'inline-flex',
@@ -186,7 +187,9 @@ export const ExamsListView = ({
 
       {/* Summary Strip (hidden on load/error so fake zeros never show) */}
       {!isLoading && !loadError && (
-      <div style={{
+      <div
+        className="mobile-kpi-grid"
+        style={{
         display: 'grid',
         gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 230px), 1fr))',
         gap: '12px',
@@ -197,6 +200,7 @@ export const ExamsListView = ({
           return (
             <div
               key={i}
+              className="mobile-kpi-card"
               role={stat.onClick ? 'button' : undefined}
               tabIndex={stat.onClick ? 0 : undefined}
               onClick={stat.onClick}

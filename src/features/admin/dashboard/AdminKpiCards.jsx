@@ -247,9 +247,6 @@ export const AdminKpiCards = memo(({ kpis = {}, loading = false, onNavigateTab }
         @media (max-width: 1100px) {
           .admin-kpi-one-line-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
         }
-        @media (max-width: 580px) {
-          .admin-kpi-one-line-grid { grid-template-columns: 1fr !important; }
-        }
         @keyframes adminKpiSlideUpEntrance {
           0% { opacity: 0; transform: translateY(14px); }
           100% { opacity: 1; transform: translateY(0); }

@@ -463,10 +463,11 @@ export const TeacherCoursesView = () => {
           </p>
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+        <div className="responsive-full-width-mobile" style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
           {isQuotaReached ? (
             <button
               type="button"
+              className="mobile-header-cta"
               onClick={() => navigate('/teacher/billing?plan=plus')}
               style={{
                 display: 'inline-flex',
@@ -488,6 +489,7 @@ export const TeacherCoursesView = () => {
           ) : (
             <button
               type="button"
+              className="mobile-header-cta"
               onClick={openCreateModal}
               style={{
                 display: 'inline-flex',
@@ -591,6 +593,7 @@ export const TeacherCoursesView = () => {
 
       {/* ── VIEW SWITCHER (Courses vs Enrollment Requests) ── */}
       <div
+        className="mobile-scroll-tabs"
         style={{
           display: 'inline-flex',
           alignItems: 'center',

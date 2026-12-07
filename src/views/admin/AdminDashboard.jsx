@@ -261,7 +261,7 @@ export const AdminDashboard = () => {
       }}
     >
       {/* ── Executive Hero Command Banner ── */}
-      <section style={{
+      <section className="admin-hero-banner" style={{
         position: 'relative',
         borderRadius: '24px',
         padding: '24px 26px',

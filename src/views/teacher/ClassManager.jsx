@@ -243,7 +243,7 @@ export const ClassManager = ({ defaultTab }) => {
           </p>
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+        <div className="responsive-full-width-mobile" style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
           {maxGroups !== null && (
             <span
               style={{
@@ -265,6 +265,7 @@ export const ClassManager = ({ defaultTab }) => {
           {isGroupQuotaReached ? (
             <button
               type="button"
+              className="mobile-header-cta"
               onClick={() => navigate(`/teacher/billing?plan=${nextGroupsTier}`)}
               style={{
                 display: 'inline-flex',
@@ -290,6 +291,7 @@ export const ClassManager = ({ defaultTab }) => {
           ) : (
             <button
               type="button"
+              className="mobile-header-cta"
               onClick={() => {
                 setEditingClass(null);
                 setFormModalOpen(true);
@@ -328,6 +330,7 @@ export const ClassManager = ({ defaultTab }) => {
         }}
       >
         <div
+          className="mobile-scroll-tabs"
           style={{
             display: 'flex',
             alignItems: 'center',

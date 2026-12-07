@@ -312,7 +312,7 @@ export const PricingPage = () => {
 
         {/* ══════════════════ ROLE SELECTOR TABS ══════════════════ */}
         <div 
-          className="responsive-tabs-bar"
+          className="responsive-tabs-bar pricing-role-switcher"
           style={{
             display: 'inline-flex',
             alignItems: 'center',
@@ -329,6 +329,7 @@ export const PricingPage = () => {
           }}
         >
           <button
+            className="pricing-role-tab"
             onClick={() => setSelectedRole('center')}
             style={{
               display: 'flex',
@@ -348,7 +349,9 @@ export const PricingPage = () => {
           >
             <Building2 size={16} />
             <span>{lang === 'ar' ? 'باقات السناتر التعليمية' : 'Center Academy Plans'}</span>
-            <span style={{
+            <span
+              className="pricing-role-badge"
+              style={{
               fontSize: '11px',
               padding: '2px 7px',
               borderRadius: '9999px',
@@ -360,6 +363,7 @@ export const PricingPage = () => {
           </button>
 
           <button
+            className="pricing-role-tab"
             onClick={() => setSelectedRole('teacher')}
             style={{
               display: 'flex',
@@ -382,6 +386,7 @@ export const PricingPage = () => {
           </button>
 
           <button
+            className="pricing-role-tab"
             onClick={() => setSelectedRole('student')}
             style={{
               display: 'flex',

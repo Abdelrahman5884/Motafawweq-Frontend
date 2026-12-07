@@ -84,6 +84,7 @@ export const TransactionsHistoryList = ({
 
         {/* Method Filter Pills */}
         <div
+          className="mobile-scroll-tabs"
           style={{
             display: 'inline-flex',
             alignItems: 'center',

@@ -367,6 +367,7 @@ export const StudentCoursesView = () => {
         >
           <div
             role="tablist"
+            className="mobile-scroll-tabs"
             style={{
               display: 'flex',
               alignItems: 'center',

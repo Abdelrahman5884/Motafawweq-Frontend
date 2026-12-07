@@ -255,7 +255,7 @@ export const AdminSystemSettings = () => {
           boxShadow: 'var(--shadow-xs)',
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+        <div className="mobile-scroll-tabs" style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
           {subTabs.map((t) => {
             const selected = activeSubTab === t.id;
             const TabIcon = t.icon;

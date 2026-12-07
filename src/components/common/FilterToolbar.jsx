@@ -24,6 +24,7 @@ export const FilterToolbar = ({
   return (
     <div
       id={id}
+      className="ft-root"
       style={{
         display: 'flex',
         alignItems: 'center',
@@ -43,6 +44,7 @@ export const FilterToolbar = ({
       {/* Unified Search Input */}
       {showSearch && (
         <div
+          className="ft-search"
           style={{
             position: 'relative',
             flex: '1 1 200px',
@@ -111,6 +113,7 @@ export const FilterToolbar = ({
       {/* Segmented Filter Tabs + Optional Extra Controls */}
       {(tabs.length > 0 || extra) && (
         <div
+          className="ft-controls"
           style={{
             display: 'flex',
             alignItems: 'center',
@@ -122,6 +125,7 @@ export const FilterToolbar = ({
           {tabs.length > 0 && (
             <div
               role="tablist"
+              className="ft-tablist"
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
