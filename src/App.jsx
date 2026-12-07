@@ -15,6 +15,7 @@ import { DialogProvider } from './context/DialogContext';
 // Layout Components (lightweight shell)
 import { Navbar } from './components/layout/Navbar';
 import { Sidebar } from './components/layout/Sidebar';
+import { MobileBottomNav } from './components/layout/MobileBottomNav';
 import { SearchModal } from './components/search/SearchModal';
 import { LiveNotificationToasts } from './components/common/LiveNotificationToasts';
 import { AdminSubscriptionAlarmBar } from './components/admin/AdminSubscriptionAlarmBar';
@@ -219,6 +220,21 @@ function AppShell({ children }) {
     setMobileSidebarOpen(false);
   }, [location.pathname]);
 
+  // Lock background scroll & support Escape key when mobile sidebar drawer is open
+  useEffect(() => {
+    if (!mobileSidebarOpen) return undefined;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setMobileSidebarOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [mobileSidebarOpen]);
+
   const authRoutes = ['/login', '/register', '/forgot-password'];
   const isAuthRoute = authRoutes.includes(location.pathname);
   const isPortalRoute = /^\/(student|teacher|center|parent|admin)(\/|$)/.test(location.pathname);
@@ -346,7 +362,7 @@ function AppShell({ children }) {
           </main>
         ) : (
           <main
-            className="app-main-content"
+            className={`app-main-content ${hasSidebar ? 'has-mobile-bottom-nav' : ''}`}
             style={{ flex: 1, minWidth: 0, overflowY: 'auto' }}
           >
             {/* Mobile sidebar backdrop */}
@@ -370,6 +386,14 @@ function AppShell({ children }) {
 
       {/* Global Universal Search (Ctrl+K) */}
       <SearchModal />
+
+      {/* Thumb-Zone Mobile Bottom Navigation Bar (<= 991px on authenticated dashboards) */}
+      {hasSidebar && (
+        <MobileBottomNav
+          onOpenMenu={() => setMobileSidebarOpen((v) => !v)}
+          mobileSidebarOpen={mobileSidebarOpen}
+        />
+      )}
 
       {/* Global Realtime Floating Notification Toasts (Student, Teacher, Center & Super Admin) */}
       <LiveNotificationToasts />

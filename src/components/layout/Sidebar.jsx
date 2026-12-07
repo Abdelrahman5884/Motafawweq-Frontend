@@ -534,12 +534,12 @@ export const Sidebar = ({ mobileSidebarOpen, onClose, isCollapsed, onToggleColla
               className="mobile-only"
               aria-label="إغلاق القائمة"
               style={{
-                width: '32px',
-                height: '32px',
-                borderRadius: '8px',
+                width: '40px',
+                height: '40px',
+                borderRadius: '10px',
                 border: '1px solid var(--border-subtle)',
-                backgroundColor: 'transparent',
-                color: 'var(--text-secondary)',
+                backgroundColor: 'var(--bg-subtle)',
+                color: 'var(--text-primary)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -547,7 +547,7 @@ export const Sidebar = ({ mobileSidebarOpen, onClose, isCollapsed, onToggleColla
                 flexShrink: 0
               }}
             >
-              <X size={16} />
+              <X size={18} />
             </button>
           </div>
         ) : (

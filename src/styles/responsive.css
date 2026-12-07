@@ -20,12 +20,121 @@ img, video, canvas, svg {
   max-width: 100%;
 }
 
-/* Touch momentum scrolling for iOS & modern mobile devices */
+/* Touch momentum scrolling & tap ergonomics for iOS & Android */
+button,
+a,
+input,
+select,
+textarea,
+[role="button"],
+[role="tab"] {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: rgba(21, 136, 199, 0.14);
+}
+
 .touch-scroll,
 .responsive-table-container,
 .responsive-tabs-bar {
   -webkit-overflow-scrolling: touch;
   touch-action: pan-x pan-y;
+}
+
+.app-sidebar,
+.responsive-modal-box {
+  overscroll-behavior-y: contain;
+}
+
+/* ── Thumb-Zone Mobile Bottom Navigation Bar (<= 991px) ── */
+.mobile-bottom-nav {
+  display: none;
+}
+
+@media (max-width: 991px) {
+  .mobile-bottom-nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 998;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    align-items: center;
+    background-color: var(--bg-surface);
+    border-top: 1px solid var(--border-subtle);
+    box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.08);
+    padding: 4px 6px calc(6px + env(safe-area-inset-bottom, 0px));
+    min-height: 62px;
+    width: 100%;
+    max-width: 100vw;
+  }
+
+  [data-theme="dark"] .mobile-bottom-nav {
+    box-shadow: 0 -4px 24px rgba(0, 0, 0, 0.42);
+  }
+
+  .mobile-bottom-nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    min-height: 48px;
+    min-width: 44px;
+    padding: 4px 2px;
+    border-radius: 12px;
+    border: none;
+    background: transparent;
+    color: var(--text-secondary);
+    text-decoration: none;
+    cursor: pointer;
+    font-family: inherit;
+    position: relative;
+    transition: color 0.15s ease, background-color 0.15s ease;
+  }
+
+  .mobile-bottom-nav-item.active {
+    color: var(--primary);
+  }
+
+  .mobile-bottom-nav-item.active .mobile-bottom-nav-icon {
+    background-color: var(--primary-surface);
+    color: var(--primary);
+  }
+
+  .mobile-bottom-nav-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 28px;
+    border-radius: 999px;
+    transition: background-color 0.15s ease, color 0.15s ease;
+  }
+
+  .mobile-bottom-nav-label {
+    font-size: 10.5px;
+    font-weight: 700;
+    line-height: 1.15;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+  }
+
+  .app-main-content.has-mobile-bottom-nav {
+    padding-bottom: calc(82px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  /* Keep floating onboarding/help FAB cleanly above the Mobile Bottom Navigation Bar */
+  .mtfq-spot-fab {
+    bottom: calc(78px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+}
+
+@media print {
+  .mobile-bottom-nav {
+    display: none !important;
+  }
 }
 
 /* Fluid Horizontal Scrollable Tabs Bar for Mobile & Tablet */
@@ -142,30 +251,50 @@ img, video, canvas, svg {
     padding-bottom: env(safe-area-inset-bottom, 0px);
   }
 
-  /* Prevent iOS Safari auto-zoom when focusing inputs */
-  input[type="text"],
-  input[type="email"],
-  input[type="password"],
-  input[type="tel"],
-  input[type="search"],
-  input[type="number"],
-  input[type="date"],
-  input[type="time"],
+  /* Prevent iOS Safari auto-zoom when focusing ANY text input/select/textarea on phones */
+  input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="range"]):not([type="file"]),
   select,
   textarea {
-    font-size: max(16px, 1em);
+    font-size: 16px !important;
+  }
+
+  /* Comfortable mobile touch targets on segmented controls & primary tabs */
+  .sn-seg-btn,
+  .cg-seg-btn,
+  [role="tablist"] button,
+  main button[type="submit"] {
+    min-height: 38px !important;
+  }
+
+  /* Reduce GPU backdrop-filter overhead on budget mobile devices for silky 60fps scroll */
+  header,
+  .app-sidebar {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
   }
 }
 
-/* Narrow phones (<= 430px): keep compact navbar controls within 360px cleanly */
+/* Also prevent iOS zoom on phones up to 767px (e.g. iPhone Plus / Pro Max / landscape) */
+@media (max-width: 767px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="range"]):not([type="file"]),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+
+/* Narrow phones (<= 430px): keep compact navbar controls within 360px cleanly in both RTL & LTR */
 @media (max-width: 430px) {
   .navbar-container,
   .navbar-container.navbar-dashboard {
-    padding: 0 12px !important;
-    gap: 8px !important;
+    padding: 0 10px !important;
+    gap: 6px !important;
   }
   .navbar-brand-text {
-    font-size: 13.5px !important;
+    font-size: 13px !important;
+    max-width: 96px;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 }
 

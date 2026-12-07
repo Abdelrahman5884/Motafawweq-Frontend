@@ -84,7 +84,7 @@ export async function loginViaUi(page, role) {
 
   const expectedDashboard = `/${role}/dashboard`;
   await page.waitForURL((url) => url.pathname.startsWith(expectedDashboard), { timeout: 25_000 });
-  await page.waitForLoadState('networkidle').catch(() => {});
+  await page.waitForLoadState('networkidle', { timeout: 3000 }).catch(() => {});
 
   // Dismiss student onboarding tour if it pops up on first login
   const closeTourBtn = page.locator('[role="dialog"] button[aria-label*="إغلاق" i], [role="dialog"] button[aria-label*="Close" i], button:has-text("إغلاق الشرح"), button:has-text("تخطي")').first();

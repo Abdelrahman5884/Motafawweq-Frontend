@@ -1,0 +1,26 @@
+{
+  "name": "متفوّق — Motafawweq",
+  "short_name": "متفوّق",
+  "description": "المنصة التعليمية الذكية الرائدة في مصر للطلاب والمعلمين والسناتر التعليمية وأولياء الأمور.",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#F8FAFC",
+  "theme_color": "#1588C7",
+  "dir": "rtl",
+  "lang": "ar",
+  "icons": [
+    {
+      "src": "/logo.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

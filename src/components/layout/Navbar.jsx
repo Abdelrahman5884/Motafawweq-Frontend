@@ -118,7 +118,7 @@ export const Navbar = ({ mobileSidebarOpen, setMobileSidebarOpen, isFullPage, ha
         {/* ── LEFT / START AREA ── */}
         {isDashboardLayout ? (
           /* Dashboard Mode: Desktop shows Breadcrumb / Route Title (NO duplicate logo), Mobile shows hamburger + compact logo */
-          <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0 }}>
             {/* Mobile Hamburger Toggle for Sidebar */}
             <button
               onClick={() => setMobileSidebarOpen && setMobileSidebarOpen(!mobileSidebarOpen)}
@@ -127,6 +127,9 @@ export const Navbar = ({ mobileSidebarOpen, setMobileSidebarOpen, isFullPage, ha
               style={{
                 width: '38px',
                 height: '38px',
+                minWidth: '38px',
+                minHeight: '38px',
+                flexShrink: 0,
                 borderRadius: '10px',
                 border: '1px solid var(--border-subtle)',
                 backgroundColor: mobileSidebarOpen ? 'var(--primary-surface)' : 'var(--bg-surface)',
@@ -266,7 +269,7 @@ export const Navbar = ({ mobileSidebarOpen, setMobileSidebarOpen, isFullPage, ha
         )}
 
         {/* ── RIGHT / END AREA: Global Controls & Actions ── */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0 }}>
           {/* Quick Portal Switcher (Hidden on Admin Console; never exposes Admin role switch) */}
           {currentPath.startsWith('/admin') ? (
             <div
@@ -356,8 +359,11 @@ export const Navbar = ({ mobileSidebarOpen, setMobileSidebarOpen, isFullPage, ha
             className="mobile-only"
             aria-label="Search"
             style={{
-              width: '36px',
-              height: '36px',
+              width: '38px',
+              height: '38px',
+              minWidth: '38px',
+              minHeight: '38px',
+              flexShrink: 0,
               borderRadius: 'var(--radius-md)',
               border: '1px solid var(--border-subtle)',
               backgroundColor: 'var(--bg-surface)',
@@ -367,7 +373,7 @@ export const Navbar = ({ mobileSidebarOpen, setMobileSidebarOpen, isFullPage, ha
               cursor: 'pointer'
             }}
           >
-            <Search size={16} />
+            <Search size={17} />
           </button>
 
           {/* Student, Teacher, Center, Parent & Super Admin Real-Time Notification Bells */}
@@ -384,14 +390,18 @@ export const Navbar = ({ mobileSidebarOpen, setMobileSidebarOpen, isFullPage, ha
             style={{
               display: 'flex',
               alignItems: 'center',
+              justifyContent: 'center',
               gap: '4px',
-              padding: '6px 9px',
+              minHeight: '38px',
+              minWidth: '46px',
+              padding: '0 10px',
+              flexShrink: 0,
               borderRadius: 'var(--radius-md)',
               border: '1px solid var(--border-subtle)',
               backgroundColor: 'var(--bg-surface)',
               color: 'var(--text-primary)',
               fontSize: '12px',
-              fontWeight: '600',
+              fontWeight: '700',
               cursor: 'pointer'
             }}
           >
@@ -403,9 +413,13 @@ export const Navbar = ({ mobileSidebarOpen, setMobileSidebarOpen, isFullPage, ha
           <button
             onClick={toggleTheme}
             title={theme === 'dark' ? 'Light mode' : 'Dark mode'}
+            aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
             style={{
-              width: '36px',
-              height: '36px',
+              width: '38px',
+              height: '38px',
+              minWidth: '38px',
+              minHeight: '38px',
+              flexShrink: 0,
               borderRadius: 'var(--radius-md)',
               border: '1px solid var(--border-subtle)',
               backgroundColor: 'var(--bg-surface)',
@@ -416,7 +430,7 @@ export const Navbar = ({ mobileSidebarOpen, setMobileSidebarOpen, isFullPage, ha
               cursor: 'pointer'
             }}
           >
-            {theme === 'dark' ? <Sun size={15} color="#F59E0B" /> : <Moon size={15} color="var(--text-secondary)" />}
+            {theme === 'dark' ? <Sun size={16} color="#F59E0B" /> : <Moon size={16} color="var(--text-secondary)" />}
           </button>
 
           {/* Desktop Authentication Actions */}
@@ -522,8 +536,11 @@ export const Navbar = ({ mobileSidebarOpen, setMobileSidebarOpen, isFullPage, ha
               className="mobile-only"
               aria-label="Toggle Menu"
               style={{
-                width: '36px',
-                height: '36px',
+                width: '38px',
+                height: '38px',
+                minWidth: '38px',
+                minHeight: '38px',
+                flexShrink: 0,
                 borderRadius: 'var(--radius-md)',
                 border: '1px solid var(--border-subtle)',
                 backgroundColor: mobileMenuOpen ? 'var(--primary-surface)' : 'var(--bg-surface)',
