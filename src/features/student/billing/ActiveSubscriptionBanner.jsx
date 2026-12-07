@@ -56,15 +56,11 @@ export const ActiveSubscriptionBanner = ({
     ? subtitleOverride
     : isFree
       ? isAr
-        ? 'حسابك مفعّل على الباقة المجانية — يمكنك الترقية إلى باقة بلس أو برو في أي لحظة لفتح أدوات الذكاء الاصطناعي والاختبارات غير المحدودة.'
-        : 'Your account is active on the Free tier — upgrade to Plus or Pro anytime to unlock AI tools and unlimited practice.'
-      : tier === 'pro'
-        ? isAr
-          ? 'تمتلك كامل صلاحيات باقة برو بما في ذلك تحويل المحاضرات الذكي بالـ AI وتوليد كويزات البابل شيت الفورية والشهادات المعتمدة.'
-          : 'Full Student Pro access unlocked: AI Lecture Converter, instant Bubble-Sheet quizzes, and verified certificates.'
-        : isAr
-          ? 'تمتلك صلاحيات باقة بلس: المنافسة في دوريات المتفوقين والأوسمة والتحديات الأسبوعية والشهادات المعتمدة بكود QR.'
-          : 'Student Plus active: full Honors Leagues, badges, weekly challenges, analytics, and official QR certificates.';
+        ? 'حسابك مفعّل على الباقة المجانية (شاملة الدوريات والأوسمة والشهادات والكويزات) — يمكنك الترقية إلى باقة برو في أي لحظة لفتح أدوات الذكاء الاصطناعي AI.'
+        : 'Your account is active on the Free plan (includes Leagues, badges, certificates & quizzes) — upgrade to Pro anytime to unlock AI tools.'
+      : isAr
+        ? 'تمتلك كامل صلاحيات باقة برو بما في ذلك تحويل المحاضرات الذكي بالـ AI وتوليد كويزات البابل شيت الفورية والشهادات المعتمدة.'
+        : 'Full Student Pro access unlocked: AI Lecture Converter, instant Bubble-Sheet quizzes, and verified certificates.';
 
   const upgradeLabel = upgradeLabelOverride
     ? upgradeLabelOverride

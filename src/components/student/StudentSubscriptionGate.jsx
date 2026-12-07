@@ -45,7 +45,7 @@ export const StudentSubscriptionGate = ({ feature, children }) => {
   }
 
   const currentPlan = STUDENT_PLANS[currentTier] || STUDENT_PLANS.free;
-  const requiredPlan = STUDENT_PLANS[gate.requiredTier] || STUDENT_PLANS.plus;
+  const requiredPlan = STUDENT_PLANS[gate.requiredTier] || STUDENT_PLANS.pro;
   const isPro = requiredPlan.tier === 'pro';
   const ArrowIcon = isRtl ? ArrowLeft : ArrowRight;
 

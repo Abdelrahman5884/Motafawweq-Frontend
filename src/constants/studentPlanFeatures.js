@@ -1,12 +1,13 @@
 /**
  * Motafawweq — Student Subscription Plans & Feature Gating Registry
  * Mirrors App\Enums\StudentPlanTier & StudentBillingService::getPlansCatalog().
+ * Student plans consist of 2 tiers: Free (includes Leagues, Gamification, Certificates, Quizzes & Analytics)
+ * and Pro (unlocks the complete AI study suite).
  */
 
 export const STUDENT_TIER_RANK = {
   free: 0,
-  plus: 1,
-  pro: 2,
+  pro: 1,
 };
 
 export const STUDENT_PLANS = {
@@ -17,14 +18,6 @@ export const STUDENT_PLANS = {
     shortAr: 'مجاني',
     shortEn: 'Free',
     monthlyPriceEgp: 0,
-  },
-  plus: {
-    tier: 'plus',
-    nameAr: 'باقة الطالب بلس (Plus)',
-    nameEn: 'Student Plus',
-    shortAr: 'Plus',
-    shortEn: 'Plus',
-    monthlyPriceEgp: 50,
   },
   pro: {
     tier: 'pro',
@@ -39,43 +32,35 @@ export const STUDENT_PLANS = {
 export const STUDENT_FEATURE_GATES = {
   league: {
     key: 'league',
-    requiredTier: 'plus',
+    requiredTier: 'free',
     titleAr: 'دوري المتفوقين والترتيب',
     titleEn: 'Honors League & Leaderboard',
-    descAr:
-      'المنافسة في دوري المعلمين ودوري أبطال الجمهورية ونظام النقاط والترتيب الرسمي متاحة فقط لمشتركي باقة الطالب بلس (Plus) أو باقة الطالب برو (Pro).',
-    descEn:
-      'Teacher Course Leagues, Republic League, and official rankings require an active Student Plus or Student Pro subscription.',
+    descAr: 'دوري المعلمين ودوري أبطال الجمهورية ونظام النقاط والترتيب متاح مجاناً لجميع الطلاب.',
+    descEn: 'Teacher Course Leagues, Republic League, and official rankings are included free for all students.',
   },
   gamification: {
     key: 'gamification',
-    requiredTier: 'plus',
+    requiredTier: 'free',
     titleAr: 'الإنجازات والجوائز والتحديات',
     titleEn: 'Achievements, Badges & Challenges',
-    descAr:
-      'لوحة إنجازاتك، التحديات الأسبوعية، شارات التميز، وخريطة الالتزام اليومي متاحة لمشتركي باقة الطالب بلس (Plus) أو باقة الطالب برو (Pro).',
-    descEn:
-      'Achievements hub, weekly challenges, badges, and activity heatmap require an active Student Plus or Student Pro subscription.',
+    descAr: 'لوحة إنجازاتك، التحديات الأسبوعية، شارات التميز، وخريطة الالتزام اليومي متاحة مجاناً لجميع الطلاب.',
+    descEn: 'Achievements hub, weekly challenges, badges, and activity heatmap are included free for all students.',
   },
   certificates: {
     key: 'certificates',
-    requiredTier: 'plus',
+    requiredTier: 'free',
     titleAr: 'الشهادات المعتمدة بكود QR',
     titleEn: 'Verified QR Certificates',
-    descAr:
-      'إصدار وتحميل شهادات الإتمام والتفوق الرسمية الموثّقة برقم تسلسلي وكود QR متاح لمشتركي باقة الطالب بلس (Plus) أو باقة الطالب برو (Pro).',
-    descEn:
-      'Official verified certificates with serial numbers and QR verification require an active Student Plus or Student Pro subscription.',
+    descAr: 'إصدار وتحميل شهادات الإتمام والتفوق الرسمية الموثّقة برقم تسلسلي وكود QR متاح مجاناً لجميع الطلاب.',
+    descEn: 'Official verified certificates with serial numbers and QR verification are included free for all students.',
   },
   quiz: {
     key: 'quiz',
-    requiredTier: 'plus',
+    requiredTier: 'free',
     titleAr: 'الكويزات والتدريبات الذكية',
     titleEn: 'Practice Quizzes & Question Banks',
-    descAr:
-      'الاختبارات التدريبية وبنوك الأسئلة غير المحدودة متاحة لمشتركي باقة الطالب بلس (Plus) أو باقة الطالب برو (Pro).',
-    descEn:
-      'Unlimited practice quizzes and question banks require an active Student Plus or Student Pro subscription.',
+    descAr: 'الاختبارات التدريبية وبنوك الأسئلة غير المحدودة متاحة مجاناً لجميع الطلاب.',
+    descEn: 'Unlimited practice quizzes and question banks are included free for all students.',
   },
   'smart-lecture': {
     key: 'smart-lecture',
@@ -121,7 +106,7 @@ export const STUDENT_FEATURE_GATES = {
 
 export function normalizeStudentPlanTier(raw) {
   const clean = String(raw || '').trim().toLowerCase();
-  return clean === 'pro' || clean === 'plus' ? clean : 'free';
+  return clean === 'pro' ? 'pro' : 'free';
 }
 
 export function getStudentFeatureGate(featureKey) {

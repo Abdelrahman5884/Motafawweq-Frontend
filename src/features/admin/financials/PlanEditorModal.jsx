@@ -306,7 +306,7 @@ export const PlanEditorModal = ({
       nameAr: nameAr.trim(),
       nameEn: nameEn.trim() || nameAr.trim(),
       targetRole,
-      tierKey: tierKey || 'custom',
+      tierKey: targetRole === 'student' && tierKey === 'plus' ? 'pro' : (tierKey || 'custom'),
       billingCycle: 'monthly',
       priceEgp: mSale,
       originalPriceEgp: mOrig,
@@ -732,7 +732,7 @@ export const PlanEditorModal = ({
                       required
                       value={nameAr}
                       onChange={(e) => setNameAr(e.target.value)}
-                      placeholder={isAr ? 'باقة الطالب بلس (Plus)' : 'Student Plus'}
+                      placeholder={isAr ? 'باقة الطالب برو (Pro)' : 'Student Pro'}
                       style={inputStyle}
                     />
                   </div>
@@ -744,7 +744,7 @@ export const PlanEditorModal = ({
                       type="text"
                       value={nameEn}
                       onChange={(e) => setNameEn(e.target.value)}
-                      placeholder="Student Plus"
+                      placeholder="Student Pro"
                       style={inputStyle}
                     />
                   </div>
@@ -767,9 +767,14 @@ export const PlanEditorModal = ({
                     <label style={{ display: 'block', fontSize: '11.5px', fontWeight: '800', color: 'var(--text-secondary)', marginBottom: '4px' }}>
                       {isAr ? 'فئة الباقة (Tier)' : 'Tier Key'}
                     </label>
-                    <select value={tierKey} onChange={(e) => setTierKey(e.target.value)} style={inputStyle}>
+                    <select
+                      aria-label={isAr ? 'فئة الباقة' : 'Tier Key'}
+                      value={targetRole === 'student' && tierKey === 'plus' ? 'pro' : tierKey}
+                      onChange={(e) => setTierKey(e.target.value)}
+                      style={inputStyle}
+                    >
                       <option value="free">Free (مجانية)</option>
-                      <option value="plus">Plus (بلس)</option>
+                      {targetRole !== 'student' && <option value="plus">Plus (بلس)</option>}
                       <option value="pro">Pro (برو)</option>
                       <option value="custom">Custom (إضافية)</option>
                     </select>

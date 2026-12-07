@@ -28,7 +28,7 @@ export const StudentBillingView = () => {
   const [searchParams] = useSearchParams();
   const plansGridRef = useRef(null);
   const requestedTier = searchParams.get('plan');
-  const requestedPlanInfo = requestedTier === 'plus' || requestedTier === 'pro' ? STUDENT_PLANS[requestedTier] : null;
+  const requestedPlanInfo = requestedTier === 'pro' ? STUDENT_PLANS.pro : null;
 
   useEffect(() => {
     if (!vm.loading && requestedPlanInfo && plansGridRef.current) {
@@ -82,8 +82,8 @@ export const StudentBillingView = () => {
             </h1>
             <p style={{ fontSize: '13.5px', color: 'var(--text-secondary)', margin: 0, lineHeight: 1.5 }}>
               {isAr
-                ? 'إدارة باقتك الحالية (الطالب المجاني، بلس، برو)، الترقية أو الإلغاء في أي لحظة، ومتابعة سجل الفواتير الرسمية'
-                : 'Manage your active plan (Free, Plus, Pro), upgrade or cancel anytime, and review verified payment invoices'}
+                ? 'إدارة باقتك الحالية (الطالب المجاني الشاملة للدوريات والشهادات، أو باقة برو للذكاء الاصطناعي)، الترقية أو الإلغاء في أي لحظة، ومتابعة سجل الفواتير الرسمية'
+                : 'Manage your active plan (Free with Leagues & Certificates, or Pro AI), upgrade or cancel anytime, and review verified payment invoices'}
             </p>
           </div>
         </div>

@@ -222,7 +222,7 @@ export const useStudentBilling = (lang = 'ar') => {
 
   const handleSelectPlan = useCallback(
     (planWithPricing) => {
-      const tier = planWithPricing?.tier || (planWithPricing?.id === 'plan-free' ? 'free' : 'plus');
+      const tier = planWithPricing?.tier || (planWithPricing?.id === 'plan-free' ? 'free' : 'pro');
 
       if (hasPendingRequest || mustCancelToSwitch) {
         openCancelModal(tier === 'free' ? null : planWithPricing);
@@ -233,8 +233,8 @@ export const useStudentBilling = (lang = 'ar') => {
         setNotice({
           type: 'info',
           text: isAr
-            ? 'أنت بالفعل على باقة الطالب المجانية، ويمكنك الترقية لباقة بلس أو برو في أي وقت.'
-            : 'You are already on the Student Free plan. You can upgrade anytime.',
+            ? 'أنت بالفعل على باقة الطالب المجانية الشاملة للدوريات والشهادات، ويمكنك الترقية لباقة برو للذكاء الاصطناعي في أي وقت.'
+            : 'You are already on the Student Free plan (includes Leagues & Certificates). You can upgrade to Pro AI anytime.',
         });
         return;
       }
@@ -348,7 +348,7 @@ export const useStudentBilling = (lang = 'ar') => {
 
       try {
         const payload = buildSubscriptionPayload({
-          planTier: selectedPlanForCheckout.tier || 'plus',
+          planTier: selectedPlanForCheckout.tier || 'pro',
           billingPeriod: selectedPlanForCheckout.billingPeriod || selectedPeriod,
           paymentMethod: paymentDetails.method || selectedPaymentMethod,
           couponCode: couponApplied ? couponCode.trim() : null,

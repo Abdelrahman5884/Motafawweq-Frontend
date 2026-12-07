@@ -49,93 +49,63 @@ export const PricingPage = () => {
   const discount = billingCycle === 'yearly' ? 0.8 : 1;
   const ActionArrow = isRtl ? ArrowLeft : ArrowRight;
 
-  // Student specific plans
+  // Student specific plans (Free with all Leagues/Certificates/Quizzes + Pro AI)
   const studentPlans = [
     {
       id: 'student-free',
       nameAr: 'طالب مجاني',
       nameEn: 'Student Free',
       tier: 'free',
-      taglineAr: 'للاطلاع على الحصص والمحتوى الأساسي',
-      taglineEn: 'Access base lecture materials & recordings',
+      taglineAr: 'الحصص والدوريات والتحديات والأوسمة والشهادات المعتمدة مجاناً',
+      taglineEn: 'Lessons, Honors Leagues, badges, challenges & verified QR certificates — 100% free',
       price: 0,
       periodAr: 'دائماً مجاناً',
       periodEn: 'Forever Free',
-      color: 'var(--text-secondary)',
+      color: '#047857',
       popular: false,
-      usersLimitAr: 'حساب شخصي لطالب واحد',
-      usersLimitEn: 'Single student account',
+      usersLimitAr: 'حساب شخصي لطالب واحد • شاملة الدوريات والشهادات',
+      usersLimitEn: 'Single student account • Leagues & Certificates included',
       featuresAr: [
-        'الوصول للحصص المسجلة والمرفوعة من المدرسين',
-        'حل الواجبات الأساسية واستلام الدرجات',
-        'متابعة جدول الحصص الأسبوعي',
-        'دعم عبر مجتمع الطلاب'
+        'الوصول للحصص المسجلة، الواجبات، والجدول الأسبوعي وسجل الحضور',
+        'المنافسة الكاملة في دوري المعلمين ودوري أبطال الجمهورية ونظام النقاط',
+        'لوحة إنجازاتي الكاملة: التحديات الأسبوعية وشارات التميز وخريطة الالتزام',
+        'شهادات إتمام وتفوق رسمية موثّقة برقم تسلسلي وكود QR',
+        'اختبارات تدريبية وبنوك أسئلة غير محدودة مع تحليلات الأداء وتقارير ولي الأمر'
       ],
       featuresEn: [
-        'Access recorded lessons uploaded by tutors',
-        'Submit standard homework & view scores',
-        'View weekly sessions schedule',
-        'Community forum support'
+        'Access recorded lessons, homework, weekly schedule & attendance',
+        'Full access to Course Leagues, Republic League & official rankings',
+        'Achievements hub: weekly challenges, badges & study activity heatmap',
+        'Verified certificates with serial ID and QR verification',
+        'Unlimited practice exams, performance analytics & weekly parent reports'
       ],
       role: 'student',
       ctaAr: 'ابدأ كطالب مجاناً',
       ctaEn: 'Start Free as Student'
     },
     {
-      id: 'student-plus',
-      nameAr: 'طالب بلس (Student Plus)',
-      nameEn: 'Student Plus',
-      tier: 'plus',
-      taglineAr: 'الدوريات والتحديات والأوسمة والشهادات المعتمدة',
-      taglineEn: 'Honors Leagues, badges, challenges & verified certificates',
-      price: Math.round(50 * discount),
-      periodAr: 'جنيه مصري / شهرياً',
-      periodEn: 'EGP / month',
-      color: '#0E6BA8',
-      popular: false,
-      usersLimitAr: 'حساب طالب متميز',
-      usersLimitEn: 'Plus Student account',
-      featuresAr: [
-        'المنافسة الكاملة في دوري المعلمين ودوري أبطال الجمهورية ونظام النقاط',
-        'لوحة إنجازاتي الكاملة: التحديات الأسبوعية وشارات التميز وخريطة الالتزام',
-        'شهادات إتمام وتفوق رسمية موثّقة برقم تسلسلي وكود QR',
-        'اختبارات تدريبية وبنوك أسئلة غير محدودة مع تحليلات الأداء',
-        'تقارير أسبوعية منتظمة لولي الأمر بمتابعة الالتزام والدرجات'
-      ],
-      featuresEn: [
-        'Full access to Course Leagues, Republic League & official rankings',
-        'Achievements hub: weekly challenges, badges & study activity heatmap',
-        'Verified certificates with serial ID and QR verification',
-        'Unlimited practice exams & detailed subject analytics',
-        'Weekly parent progress & attendance reports'
-      ],
-      role: 'student',
-      ctaAr: `اشترك كطالب بلس (${Math.round(50 * discount)} ج.م)`,
-      ctaEn: `Upgrade to Student Plus (${Math.round(50 * discount)} EGP)`
-    },
-    {
       id: 'student-pro',
       nameAr: 'طالب برو (Student Pro)',
       nameEn: 'Student Pro',
       tier: 'pro',
-      taglineAr: 'كل مزايا بلس والدوريات + كامل أدوات الذكاء الاصطناعي AI',
-      taglineEn: 'Everything in Plus & Leagues + full AI study suite',
+      taglineAr: 'كل مزايا الباقة المجانية والدوريات + كامل أدوات الذكاء الاصطناعي AI',
+      taglineEn: 'Everything in Student Free & Leagues + full AI study suite',
       price: Math.round(80 * discount),
       periodAr: 'جنيه مصري / شهرياً',
       periodEn: 'EGP / month',
-      color: 'var(--primary, #1588C7)',
+      color: 'var(--primary, #0E6BA8)',
       popular: true,
       usersLimitAr: 'حساب طالب VIP شامل AI',
       usersLimitEn: 'VIP Student Pro + AI account',
       featuresAr: [
-        'كل مزايا باقة طالب بلس (الدوريات والأوسمة والشهادات) بلا حدود',
+        'كل مزايا باقة الطالب المجانية (الدوريات والأوسمة والشهادات والكويزات) بلا حدود',
         'تحويل المحاضرات الذكي بالـ AI (تفريغ صوت وفيديو وPDF إلى ملخصات)',
         'توليد كويزات البابل شيت الفورية من المحاضرات مع شرح كل إجابة',
         'مركز تقوية نقاط الضعف الذكي وخرائط المفاهيم وخطة المراجعة الشخصية',
         'أولوية كاملة في معسكرات المراجعة النهائية ودعم فني سريع'
       ],
       featuresEn: [
-        'Everything in Student Plus (Leagues, Badges & Certificates) unlimited',
+        'Everything in Student Free (Leagues, Badges, Certificates & Quizzes) unlimited',
         'AI Smart Lecture Converter (Audio, Video & PDF to smart summaries)',
         'Instant Bubble-Sheet quizzes generated from lectures with explanations',
         'AI Weak Areas Diagnostics, concept maps & personalized revision plan',
