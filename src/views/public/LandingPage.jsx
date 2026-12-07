@@ -606,7 +606,7 @@ export const LandingPage = () => {
                     border: '1px solid rgba(16, 185, 129, 0.4)',
                     fontSize: '11px',
                     fontWeight: '700',
-                    color: '#10B981'
+                    color: '#047857'
                   }}>
                     {lang === 'ar' ? 'دورة كالفن وتكوين PGAL' : 'Calvin Cycle & PGAL'}
                   </div>
@@ -774,7 +774,7 @@ export const LandingPage = () => {
                 display: 'flex',
                 alignItems: 'center',
                 gap: '8px',
-                color: '#10B981',
+                color: '#047857',
                 fontWeight: '700',
                 fontSize: '13px',
                 textDecoration: 'none'
@@ -816,7 +816,7 @@ export const LandingPage = () => {
                 display: 'flex',
                 alignItems: 'center',
                 gap: '8px',
-                color: '#F59E0B',
+                color: '#B45309',
                 fontWeight: '700',
                 fontSize: '13px',
                 textDecoration: 'none'
@@ -965,7 +965,7 @@ export const LandingPage = () => {
                   <span style={{
                     fontSize: '11.5px',
                     fontWeight: '800',
-                    color: '#0284C7',
+                    color: '#0E6BA8',
                     backgroundColor: 'rgba(92, 182, 219, 0.12)',
                     padding: '4px 12px',
                     borderRadius: '99px'
@@ -1101,7 +1101,7 @@ export const LandingPage = () => {
             </div>
           </div>
           <div className="landing-stat-item">
-            <div style={{ fontSize: '36px', fontWeight: '900', color: '#10B981', fontFamily: 'var(--font-heading)' }}>
+            <div style={{ fontSize: '36px', fontWeight: '900', color: '#047857', fontFamily: 'var(--font-heading)' }}>
               {liveStats ? fmtCount((liveStats.coursesCount || 0) + (liveStats.lessonsCount || 0)) : '—'}
             </div>
             <div style={{ fontSize: '13px', fontWeight: '700', color: 'var(--text-secondary)', marginTop: '4px' }}>
@@ -1109,7 +1109,7 @@ export const LandingPage = () => {
             </div>
           </div>
           <div className="landing-stat-item">
-            <div style={{ fontSize: '36px', fontWeight: '900', color: '#F59E0B', fontFamily: 'var(--font-heading)' }}>
+            <div style={{ fontSize: '36px', fontWeight: '900', color: '#B45309', fontFamily: 'var(--font-heading)' }}>
               {liveStats ? fmtCount((liveStats.examsCount || 0) + (liveStats.studyGroupsCount || 0)) : '—'}
             </div>
             <div style={{ fontSize: '13px', fontWeight: '700', color: 'var(--text-secondary)', marginTop: '4px' }}>
@@ -1449,9 +1449,9 @@ export const LandingPage = () => {
 
           {/* Col 2: Platform Links */}
           <div>
-            <h4 style={{ fontSize: '14px', fontWeight: '800', color: 'var(--text-primary)', marginBottom: '14px' }}>
+            <h2 style={{ fontSize: '14px', fontWeight: '800', color: 'var(--text-primary)', marginTop: 0, marginBottom: '14px' }}>
               {lang === 'ar' ? 'بوابات المنصة' : 'Platform Portals'}
-            </h4>
+            </h2>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', fontSize: '13px' }}>
               <Link to="/teacher/dashboard" style={{ color: 'var(--text-secondary)', textDecoration: 'none' }}>{lang === 'ar' ? 'بوابة المعلم واستوديو التسجيل' : 'Teacher Suite'}</Link>
               <Link to="/student/dashboard" style={{ color: 'var(--text-secondary)', textDecoration: 'none' }}>{lang === 'ar' ? 'مكتب مذاكرة الطالب' : 'Student Desk'}</Link>
@@ -1464,9 +1464,9 @@ export const LandingPage = () => {
 
           {/* Col 3: Quick Navigation */}
           <div>
-            <h4 style={{ fontSize: '14px', fontWeight: '800', color: 'var(--text-primary)', marginBottom: '14px' }}>
+            <h2 style={{ fontSize: '14px', fontWeight: '800', color: 'var(--text-primary)', marginTop: 0, marginBottom: '14px' }}>
               {lang === 'ar' ? 'روابط سريعة' : 'Quick Links'}
-            </h4>
+            </h2>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', fontSize: '13px' }}>
               <Link to="/features" style={{ color: 'var(--text-secondary)', textDecoration: 'none' }}>{t('navFeatures')}</Link>
               <Link to="/pricing" style={{ color: 'var(--text-secondary)', textDecoration: 'none' }}>{t('navPricing')}</Link>
@@ -1478,9 +1478,9 @@ export const LandingPage = () => {
 
           {/* Col 4: Payments & Security */}
           <div>
-            <h4 style={{ fontSize: '14px', fontWeight: '800', color: 'var(--text-primary)', marginBottom: '14px' }}>
+            <h2 style={{ fontSize: '14px', fontWeight: '800', color: 'var(--text-primary)', marginTop: 0, marginBottom: '14px' }}>
               {lang === 'ar' ? 'طرق الدفع المعتمدة في مصر' : 'Egyptian Payment Methods'}
-            </h4>
+            </h2>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginBottom: '14px' }}>
               <span style={{ padding: '4px 10px', borderRadius: '6px', backgroundColor: 'var(--bg-subtle)', border: '1px solid var(--border-subtle)', fontWeight: '700', fontSize: '12px', color: 'var(--text-primary)' }}>إنستاباي (InstaPay)</span>
               <span style={{ padding: '4px 10px', borderRadius: '6px', backgroundColor: 'var(--bg-subtle)', border: '1px solid var(--border-subtle)', fontWeight: '700', fontSize: '12px', color: 'var(--text-primary)' }}>فودافون كاش</span>

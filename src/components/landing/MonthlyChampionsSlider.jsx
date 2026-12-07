@@ -110,7 +110,7 @@ export const MonthlyChampionsSlider = ({ isRtl: propIsRtl, lang: propLang }) => 
             border: '1.5px solid var(--border-subtle)',
             boxShadow: 'var(--shadow-md)',
             padding: '28px 22px',
-            minHeight: '360px',
+            minHeight: '420px',
             display: 'flex',
             flexDirection: 'column',
             alignItems: 'center',
@@ -134,11 +134,11 @@ export const MonthlyChampionsSlider = ({ isRtl: propIsRtl, lang: propLang }) => 
           >
             <Trophy size={30} />
           </div>
-          <h3 style={{ margin: 0, fontSize: '19px', fontWeight: '900', color: 'var(--text-primary)' }}>
+          <h2 style={{ margin: 0, fontSize: '19px', fontWeight: '900', color: 'var(--text-primary)' }}>
             {loading
               ? (lang === 'ar' ? 'جارٍ تحميل أبطال الدوري...' : 'Loading League Champions...')
               : (lang === 'ar' ? 'لوحة أبطال دوري المتفوّقين' : 'Motafawweq League Champions')}
-          </h3>
+          </h2>
           <p style={{ margin: 0, fontSize: '13.5px', lineHeight: 1.65, color: 'var(--text-secondary)', maxWidth: '300px' }}>
             {loading
               ? (lang === 'ar' ? 'يتم جلب أحدث نتائج أوائل الجمهورية من المنصة.' : 'Fetching the latest verified league standings.')

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useState } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { ThemeProvider } from './context/ThemeContext';
 import { LanguageProvider, useLanguage } from './context/LanguageContext';
@@ -12,85 +12,98 @@ import { ParentNotificationsProvider } from './context/ParentNotificationsContex
 import { BreadcrumbProvider } from './context/BreadcrumbContext';
 import { DialogProvider } from './context/DialogContext';
 
-// Layout Components
+// Layout Components (lightweight shell)
 import { Navbar } from './components/layout/Navbar';
 import { Sidebar } from './components/layout/Sidebar';
 import { SearchModal } from './components/search/SearchModal';
 import { LiveNotificationToasts } from './components/common/LiveNotificationToasts';
 import { AdminSubscriptionAlarmBar } from './components/admin/AdminSubscriptionAlarmBar';
 import { StudentOnboardingTour } from './components/student/StudentOnboardingTour';
-
-// Auth Views
-import { LoginPage } from './views/auth/LoginPage';
-import { RegisterPage } from './views/auth/RegisterPage';
-import { ForgotPasswordPage } from './views/auth/ForgotPasswordPage';
 import { EmailVerificationBanner } from './features/auth/common';
 
-// Public Views
+// Public Landing Page (eager for instant FCP/LCP on `/`)
 import { LandingPage } from './views/public/LandingPage';
-import { FeaturesPage } from './views/public/FeaturesPage';
-import { PricingPage } from './views/public/PricingPage';
-import { MarketplacePage } from './views/public/MarketplacePage';
-import { CertificateVerifyView } from './views/public/CertificateVerifyView';
-
-// Teacher Views
-import { TeacherDashboard } from './views/teacher/TeacherDashboard';
-import { TeacherCoursesView } from './views/teacher/TeacherCoursesView';
-import { TeacherExamsView } from './views/teacher/TeacherExamsView';
-import { TeacherHomeworkView } from './views/teacher/TeacherHomeworkView';
-import { TeacherLeagueView } from './views/teacher/TeacherLeagueView';
-import { TeacherCertificatesView } from './views/teacher/TeacherCertificatesView';
-import { TeacherSettingsView } from './views/teacher/TeacherSettingsView';
-import { TeacherNotificationsView } from './views/teacher/TeacherNotificationsView';
-import { TeacherBillingView } from './views/teacher/TeacherBillingView';
-import { RecordingStudio } from './views/teacher/RecordingStudio';
-import { LessonWorkspace } from './views/teacher/LessonWorkspace';
-import { ClassManager } from './views/teacher/ClassManager';
-import { StudentRoster } from './views/teacher/StudentRoster';
-import { TeacherFinancials } from './views/teacher/TeacherFinancials';
-import { AIProcessingScreen } from './views/teacher/AIProcessingScreen';
-import { TeacherSubscriptionGate } from './components/teacher/TeacherSubscriptionGate';
 
 import { GroupsProvider } from './context/GroupsContext';
-
-// Student Views
-import { StudentDashboard } from './views/student/StudentDashboard';
-import { StudentCoursesView } from './views/student/StudentCoursesView';
-import { StudentLessonView } from './views/student/StudentLessonView';
-import { StudentQuizView } from './views/student/StudentQuizView';
-import { StudentHomeworkView } from './views/student/StudentHomeworkView';
-import { ExamTakingView } from './views/student/ExamTakingView';
-import { StudentSmartLectureView } from './views/student/StudentSmartLectureView';
-import { StudentConvertedLecturesView } from './views/student/StudentConvertedLecturesView';
-import { StudentRevisionView } from './views/student/StudentRevisionView';
-import { StudentLeagueView } from './views/student/StudentLeagueView';
-import { StudentGamificationView } from './views/student/StudentGamificationView';
-import { StudentCertificatesView } from './views/student/StudentCertificatesView';
-import { StudentBillingView } from './views/student/StudentBillingView';
-import { WeakAreasHub } from './views/student/WeakAreasHub';
-import { StudentSettingsView } from './views/student/StudentSettingsView';
-import { StudentNotificationsView } from './views/student/StudentNotificationsView';
-import { StudentGroupsView } from './views/student/StudentGroupsView';
-import { StudentSubscriptionGate } from './components/student/StudentSubscriptionGate';
-
-// Parent Views
-import { ParentDashboard } from './views/parent/ParentDashboard';
-import { ParentNotificationsView } from './views/parent/ParentNotificationsView';
-
-import { CenterDashboard } from './views/center/CenterDashboard';
-import { CenterHallsView } from './views/center/CenterHallsView';
-import { CenterOperationsView } from './views/center/CenterOperationsView';
-import { CenterBillingView } from './views/center/CenterBillingView';
-import { CenterSettingsView } from './views/center/CenterSettingsView';
-import { CenterNotificationsView } from './views/center/CenterNotificationsView';
-import { CenterGroupsView } from './views/center/CenterGroupsView';
 import { CenterProvider } from './context/CenterContext';
-
-// Admin Views
-import { AdminDashboard } from './views/admin/AdminDashboard';
-import { AdminNotificationsView } from './views/admin/AdminNotificationsView';
+import { TeacherSubscriptionGate } from './components/teacher/TeacherSubscriptionGate';
+import { StudentSubscriptionGate } from './components/student/StudentSubscriptionGate';
 import { AdminRouteGuard } from './components/admin/AdminRouteGuard';
 import { ProtectedRoute, GuestOnlyRoute } from './components/auth/ProtectedRoute';
+
+const lazyNamed = (loader, name) => lazy(() => loader().then((m) => ({ default: m[name] })));
+
+// Auth Views (lazy)
+const LoginPage = lazyNamed(() => import('./views/auth/LoginPage'), 'LoginPage');
+const RegisterPage = lazyNamed(() => import('./views/auth/RegisterPage'), 'RegisterPage');
+const ForgotPasswordPage = lazyNamed(() => import('./views/auth/ForgotPasswordPage'), 'ForgotPasswordPage');
+
+// Secondary Public Views (lazy)
+const FeaturesPage = lazyNamed(() => import('./views/public/FeaturesPage'), 'FeaturesPage');
+const PricingPage = lazyNamed(() => import('./views/public/PricingPage'), 'PricingPage');
+const MarketplacePage = lazyNamed(() => import('./views/public/MarketplacePage'), 'MarketplacePage');
+const CertificateVerifyView = lazyNamed(() => import('./views/public/CertificateVerifyView'), 'CertificateVerifyView');
+
+// Teacher Views (lazy)
+const TeacherDashboard = lazyNamed(() => import('./views/teacher/TeacherDashboard'), 'TeacherDashboard');
+const TeacherCoursesView = lazyNamed(() => import('./views/teacher/TeacherCoursesView'), 'TeacherCoursesView');
+const TeacherExamsView = lazyNamed(() => import('./views/teacher/TeacherExamsView'), 'TeacherExamsView');
+const TeacherHomeworkView = lazyNamed(() => import('./views/teacher/TeacherHomeworkView'), 'TeacherHomeworkView');
+const TeacherLeagueView = lazyNamed(() => import('./views/teacher/TeacherLeagueView'), 'TeacherLeagueView');
+const TeacherCertificatesView = lazyNamed(() => import('./views/teacher/TeacherCertificatesView'), 'TeacherCertificatesView');
+const TeacherSettingsView = lazyNamed(() => import('./views/teacher/TeacherSettingsView'), 'TeacherSettingsView');
+const TeacherNotificationsView = lazyNamed(() => import('./views/teacher/TeacherNotificationsView'), 'TeacherNotificationsView');
+const TeacherBillingView = lazyNamed(() => import('./views/teacher/TeacherBillingView'), 'TeacherBillingView');
+const RecordingStudio = lazyNamed(() => import('./views/teacher/RecordingStudio'), 'RecordingStudio');
+const LessonWorkspace = lazyNamed(() => import('./views/teacher/LessonWorkspace'), 'LessonWorkspace');
+const ClassManager = lazyNamed(() => import('./views/teacher/ClassManager'), 'ClassManager');
+const StudentRoster = lazyNamed(() => import('./views/teacher/StudentRoster'), 'StudentRoster');
+const TeacherFinancials = lazyNamed(() => import('./views/teacher/TeacherFinancials'), 'TeacherFinancials');
+const AIProcessingScreen = lazyNamed(() => import('./views/teacher/AIProcessingScreen'), 'AIProcessingScreen');
+
+// Student Views (lazy)
+const StudentDashboard = lazyNamed(() => import('./views/student/StudentDashboard'), 'StudentDashboard');
+const StudentCoursesView = lazyNamed(() => import('./views/student/StudentCoursesView'), 'StudentCoursesView');
+const StudentLessonView = lazyNamed(() => import('./views/student/StudentLessonView'), 'StudentLessonView');
+const StudentQuizView = lazyNamed(() => import('./views/student/StudentQuizView'), 'StudentQuizView');
+const StudentHomeworkView = lazyNamed(() => import('./views/student/StudentHomeworkView'), 'StudentHomeworkView');
+const ExamTakingView = lazyNamed(() => import('./views/student/ExamTakingView'), 'ExamTakingView');
+const StudentSmartLectureView = lazyNamed(() => import('./views/student/StudentSmartLectureView'), 'StudentSmartLectureView');
+const StudentConvertedLecturesView = lazyNamed(() => import('./views/student/StudentConvertedLecturesView'), 'StudentConvertedLecturesView');
+const StudentRevisionView = lazyNamed(() => import('./views/student/StudentRevisionView'), 'StudentRevisionView');
+const StudentLeagueView = lazyNamed(() => import('./views/student/StudentLeagueView'), 'StudentLeagueView');
+const StudentGamificationView = lazyNamed(() => import('./views/student/StudentGamificationView'), 'StudentGamificationView');
+const StudentCertificatesView = lazyNamed(() => import('./views/student/StudentCertificatesView'), 'StudentCertificatesView');
+const StudentBillingView = lazyNamed(() => import('./views/student/StudentBillingView'), 'StudentBillingView');
+const WeakAreasHub = lazyNamed(() => import('./views/student/WeakAreasHub'), 'WeakAreasHub');
+const StudentSettingsView = lazyNamed(() => import('./views/student/StudentSettingsView'), 'StudentSettingsView');
+const StudentNotificationsView = lazyNamed(() => import('./views/student/StudentNotificationsView'), 'StudentNotificationsView');
+const StudentGroupsView = lazyNamed(() => import('./views/student/StudentGroupsView'), 'StudentGroupsView');
+
+// Parent Views (lazy)
+const ParentDashboard = lazyNamed(() => import('./views/parent/ParentDashboard'), 'ParentDashboard');
+const ParentNotificationsView = lazyNamed(() => import('./views/parent/ParentNotificationsView'), 'ParentNotificationsView');
+
+// Center Views (lazy)
+const CenterDashboard = lazyNamed(() => import('./views/center/CenterDashboard'), 'CenterDashboard');
+const CenterHallsView = lazyNamed(() => import('./views/center/CenterHallsView'), 'CenterHallsView');
+const CenterOperationsView = lazyNamed(() => import('./views/center/CenterOperationsView'), 'CenterOperationsView');
+const CenterBillingView = lazyNamed(() => import('./views/center/CenterBillingView'), 'CenterBillingView');
+const CenterSettingsView = lazyNamed(() => import('./views/center/CenterSettingsView'), 'CenterSettingsView');
+const CenterNotificationsView = lazyNamed(() => import('./views/center/CenterNotificationsView'), 'CenterNotificationsView');
+const CenterGroupsView = lazyNamed(() => import('./views/center/CenterGroupsView'), 'CenterGroupsView');
+
+// Admin Views (lazy)
+const AdminDashboard = lazyNamed(() => import('./views/admin/AdminDashboard'), 'AdminDashboard');
+const AdminNotificationsView = lazyNamed(() => import('./views/admin/AdminNotificationsView'), 'AdminNotificationsView');
+
+function RouteLoadingFallback() {
+  return (
+    <div style={{ minHeight: '60vh', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-secondary)', fontWeight: 700 }}>
+      <div style={{ width: '28px', height: '28px', borderRadius: '50%', border: '3px solid var(--border-subtle)', borderTopColor: 'var(--primary)' }} className="spin" />
+    </div>
+  );
+}
 
 const SIDEBAR_EXPANDED = 260;
 const SIDEBAR_COLLAPSED = 76;
@@ -394,6 +407,7 @@ export default function App() {
                 <DialogProvider>
                   <BreadcrumbProvider>
                   <AppShell>
+                    <Suspense fallback={<RouteLoadingFallback />}>
                     <Routes>
                     {/* Public & Website Routes */}
                     <Route path="/" element={<LandingPage />} />
@@ -492,6 +506,7 @@ export default function App() {
                     {/* Fallback Catch-all Route */}
                     <Route path="*" element={<Navigate to="/" replace />} />
                   </Routes>
+                    </Suspense>
                 </AppShell>
               </BreadcrumbProvider>
               </DialogProvider>

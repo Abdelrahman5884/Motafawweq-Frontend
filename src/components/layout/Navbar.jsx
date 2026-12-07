@@ -290,6 +290,7 @@ export const Navbar = ({ mobileSidebarOpen, setMobileSidebarOpen, isFullPage, ha
           ) : isPublicPage && !isAuthenticated ? (
             <div className="desktop-only" style={{ display: 'flex', alignItems: 'center' }}>
               <select
+                aria-label={lang === 'ar' ? 'اختر البوابة' : 'Select portal'}
                 value={currentPath.startsWith('/center') ? 'center' : (currentPath.startsWith('/teacher') ? 'teacher' : (currentPath.startsWith('/student') ? 'student' : (currentPath.startsWith('/parent') ? 'parent' : (currentRole === 'admin' ? 'student' : currentRole))))}
                 onChange={(e) => {
                   switchRole(e.target.value);
@@ -548,6 +549,7 @@ export const Navbar = ({ mobileSidebarOpen, setMobileSidebarOpen, isFullPage, ha
               {lang === 'ar' ? 'التبديل الفوري بين البوابات:' : 'Switch Active Portal:'}
             </label>
             <select
+              aria-label={lang === 'ar' ? 'التبديل الفوري بين البوابات' : 'Switch Active Portal'}
               value={currentPath.startsWith('/center') ? 'center' : (currentPath.startsWith('/teacher') ? 'teacher' : (currentPath.startsWith('/student') ? 'student' : currentRole))}
               onChange={(e) => {
                 switchRole(e.target.value);

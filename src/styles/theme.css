@@ -9,8 +9,7 @@
  * Use var(--color-primary), var(--primary), etc. in all components.
  */
 
-/* ── Google Fonts ─────────────────────────────────────────────────────────── */
-@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Inter:wght@300;400;500;600;700&family=Outfit:wght@500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+/* Fonts loaded non-blocking via index.html */
 
 /* ══════════════════════════════════════════════════════════════════════════════
    LIGHT MODE (default)
@@ -18,16 +17,16 @@
 :root {
   color-scheme: light;
 
-  /* ── 1. BRAND IDENTITY (the 3 core brand hexes — change here only) ── */
-  --color-primary:        #1588C7;
+  /* ── 1. BRAND IDENTITY (WCAG AA contrast >= 5.1:1 on white & primary-surface) ── */
+  --color-primary:        #0E6BA8;
   --color-primary-light:  #5CB6DB;
   --color-brand-dark:     #06254E;
 
   /* ── 2. SEMANTIC STATUS COLORS ── */
-  --color-success:        #16A34A;
-  --color-warning:        #F59E0B;
+  --color-success:        #15803D;
+  --color-warning:        #B45309;
   --color-danger:         #DC2626;
-  --color-info:           #1588C7;
+  --color-info:           #0E6BA8;
 
   /* ── 3. BACKGROUNDS ── */
   --color-bg:             #F7FAFC;
@@ -35,16 +34,16 @@
   --color-subtle:         #F1F5F9;
   --color-hover:          #E2E8F0;
 
-  /* ── 4. TEXT ── */
+  /* ── 4. TEXT (WCAG AA compliant on white & subtle surfaces) ── */
   --color-text-primary:   #06254E;
-  --color-text-secondary: #64748B;
-  --color-text-muted:     #94A3B8;
+  --color-text-secondary: #475569;
+  --color-text-muted:     #526071;
   --color-text-inverse:   #FFFFFF;
 
   /* ── 5. BORDERS ── */
   --color-border:         #E2E8F0;
   --color-border-medium:  #CBD5E1;
-  --color-border-active:  #1588C7;
+  --color-border-active:  #0E6BA8;
 
   /* ═════════════════════════════════════════════════════════════════════════
      ALIASES — backwards-compatible variable names used throughout codebase.
@@ -56,7 +55,7 @@
   --brand-primary-light:    var(--color-primary-light);
   --brand-dark:             var(--color-brand-dark);
   --primary:                var(--color-primary);
-  --primary-hover:          #0E6FA4;
+  --primary-hover:          #0B5588;
   --primary-light:          rgba(92, 182, 219, 0.15);
   --primary-surface:        #F0F7FB;
   --primary-glow:           rgba(21, 136, 199, 0.25);
