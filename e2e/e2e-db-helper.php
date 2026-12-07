@@ -38,7 +38,10 @@ $action = $argv[1] ?? 'setup';
 $password = 'E2eTest@2026!';
 
 $cleanup = static function (): void {
-    $e2eUsers = User::query()->where('email', 'like', '%@motafawweq.test')->get();
+    $e2eUsers = User::query()
+        ->where('email', 'like', '%@motafawweq.test')
+        ->orWhereIn('phone', ['01099990001', '01099990002', '01099990003', '01099990004', '01099990005'])
+        ->get();
     if ($e2eUsers->isEmpty()) {
         return;
     }
