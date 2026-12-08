@@ -9,7 +9,7 @@ export const config = {
 
 const UPSTREAM_ORIGIN = (
   process.env.VITE_BACKEND_ORIGIN ||
-  'https://toothlike-intermetatarsal-avah.ngrok-free.dev'
+  'https://motafawweq-backend.thevibehosting.com'
 ).replace(/\/+$/, '');
 const SAFE_MEDIA_PATH_RE = /^[A-Za-z0-9/_-]+$/;
 const BLOCKED_ACTIVE_MIMES = ['text/html', 'application/xhtml+xml', 'image/svg+xml', 'text/xml', 'application/xml'];

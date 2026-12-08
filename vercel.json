@@ -34,11 +34,11 @@
     },
     {
       "source": "/api/:path*",
-      "destination": "https://toothlike-intermetatarsal-avah.ngrok-free.dev/api/:path*"
+      "destination": "https://motafawweq-backend.thevibehosting.com/api/:path*"
     },
     {
       "source": "/storage/:path*",
-      "destination": "https://toothlike-intermetatarsal-avah.ngrok-free.dev/storage/:path*"
+      "destination": "https://motafawweq-backend.thevibehosting.com/storage/:path*"
     },
     {
       "source": "/(.*)",
