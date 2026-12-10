@@ -262,7 +262,7 @@ export const LandingPage = () => {
                   }}
                 >
                   <BookOpen size={16} color="var(--primary)" />
-                  <span>{lang === 'ar' ? 'استعراض تجربة الطالب (الحصص)' : 'View Student Lesson View'}</span>
+                  <span>{lang === 'ar' ? 'استعراض تجربة الطالب' : 'View Student Lesson View'}</span>
                 </Link>
 
                 <Link
