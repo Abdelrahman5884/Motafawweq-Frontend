@@ -194,7 +194,8 @@ export const QuizResultsScreen = ({
         </div>
 
         <button
-          onClick={() => navigate('/student/achievements')}
+          type="button"
+          onClick={() => navigate('/student/gamification')}
           style={{
             display: 'flex',
             alignItems: 'center',

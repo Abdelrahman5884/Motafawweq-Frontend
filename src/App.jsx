@@ -477,6 +477,7 @@ export default function App() {
                     <Route path="/student/league" element={<ProtectedRoute allowedRoles={['student']}><StudentSubscriptionGate feature="league"><StudentLeagueView /></StudentSubscriptionGate></ProtectedRoute>} />
                     <Route path="/student/analytics" element={<ProtectedRoute allowedRoles={['student']}><Navigate to="/student/league" replace /></ProtectedRoute>} />
                     <Route path="/student/gamification" element={<ProtectedRoute allowedRoles={['student']}><StudentSubscriptionGate feature="gamification"><StudentGamificationView /></StudentSubscriptionGate></ProtectedRoute>} />
+                    <Route path="/student/achievements" element={<ProtectedRoute allowedRoles={['student']}><Navigate to="/student/gamification" replace /></ProtectedRoute>} />
                     <Route path="/student/certificates" element={<ProtectedRoute allowedRoles={['student']}><StudentSubscriptionGate feature="certificates"><StudentCertificatesView /></StudentSubscriptionGate></ProtectedRoute>} />
                     <Route path="/student/billing" element={<ProtectedRoute allowedRoles={['student']}><StudentBillingView /></ProtectedRoute>} />
                     <Route path="/student/weak-areas" element={<ProtectedRoute allowedRoles={['student']}><StudentSubscriptionGate feature="weak-areas"><WeakAreasHub /></StudentSubscriptionGate></ProtectedRoute>} />
