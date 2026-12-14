@@ -4,4 +4,11 @@ export { WorkspaceTranscriptTab } from './WorkspaceTranscriptTab';
 export { WorkspaceMindMapTab } from './WorkspaceMindMapTab';
 export { EditLessonModal } from './EditLessonModal';
 export { DeleteLessonModal } from './DeleteLessonModal';
-export { mapLesson, extractMediaDurationSeconds } from './workspaceUtils';
+export {
+  mapLesson,
+  extractMediaDurationSeconds,
+  lessonHasMedia,
+  lessonHasAttachments,
+  lessonHasAiSource,
+  countConceptNodes,
+} from './workspaceUtils';

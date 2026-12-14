@@ -35,6 +35,26 @@ export function mapLesson(l) {
   };
 }
 
+export function lessonHasMedia(lesson) {
+  if (!lesson) return false;
+  return Boolean(lesson.mediaStreamUrl || lesson.embedUrl || lesson.videoUrl);
+}
+
+export function lessonHasAttachments(lesson) {
+  if (!lesson) return false;
+  return Boolean((lesson.lessonPdfs?.length || 0) > 0 || (lesson.lessonImages?.length || 0) > 0);
+}
+
+export function lessonHasAiSource(lesson) {
+  return lessonHasMedia(lesson) || lessonHasAttachments(lesson);
+}
+
+export function countConceptNodes(node) {
+  if (!node || typeof node !== 'object') return 0;
+  const children = Array.isArray(node.children) ? node.children : [];
+  return 1 + children.reduce((acc, child) => acc + countConceptNodes(child), 0);
+}
+
 export function formatBytesLabel(bytes) {
   const num = Number(bytes || 0);
   if (!num || num <= 0) return '';

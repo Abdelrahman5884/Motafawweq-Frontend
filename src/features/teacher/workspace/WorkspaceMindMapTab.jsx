@@ -11,7 +11,12 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { NotebookMindMapCanvas } from '../../../components/knowledge-map/NotebookMindMapCanvas';
-import { formatSecondsToTimestamp, parseTimestampToSeconds } from './workspaceUtils';
+import {
+  formatSecondsToTimestamp,
+  parseTimestampToSeconds,
+  lessonHasAiSource,
+  countConceptNodes,
+} from './workspaceUtils';
 
 function cloneTree(node) {
   if (!node) return null;
@@ -67,7 +72,7 @@ const TreeNodeEditor = ({ node, path, depth, isAr, onUpdate, onAddChild, onRemov
   return (
     <div
       style={{
-        marginInlineStart: depth > 0 ? '20px' : 0,
+        marginInlineStart: depth > 0 ? '18px' : 0,
         padding: '10px 12px',
         borderRadius: '10px',
         backgroundColor: depth === 0 ? 'var(--primary-surface)' : 'var(--bg-subtle)',
@@ -80,59 +85,23 @@ const TreeNodeEditor = ({ node, path, depth, isAr, onUpdate, onAddChild, onRemov
       <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
         <input
           type="text"
+          className="lw-input"
           value={node.labelAr}
           onChange={(e) => onUpdate(path, (n) => ({ ...n, labelAr: e.target.value }))}
           placeholder={depth === 0 ? (isAr ? 'العنوان الرئيسي للخريطة' : 'Root topic') : isAr ? 'اسم المفهوم الفرعي' : 'Sub-concept label'}
-          style={{
-            flex: 1,
-            minWidth: '160px',
-            padding: '7px 10px',
-            borderRadius: '7px',
-            border: '1px solid var(--border-subtle)',
-            backgroundColor: 'var(--bg-surface-elevated)',
-            color: 'var(--text-primary)',
-            fontSize: '13px',
-            fontWeight: '700',
-            fontFamily: 'inherit',
-          }}
+          style={{ flex: 1, minWidth: '160px', height: '32px', fontWeight: 700 }}
         />
         <input
           type="text"
           dir="ltr"
+          className="lw-input lw-tabular"
           value={node.timestamp}
           onChange={(e) => onUpdate(path, (n) => ({ ...n, timestamp: e.target.value }))}
           placeholder="00:00"
-          style={{
-            width: '70px',
-            padding: '7px 8px',
-            borderRadius: '7px',
-            border: '1px solid var(--border-subtle)',
-            backgroundColor: 'var(--bg-surface-elevated)',
-            color: 'var(--primary)',
-            fontFamily: 'var(--font-mono)',
-            fontSize: '12px',
-            fontWeight: '700',
-            textAlign: 'center',
-          }}
+          style={{ width: '72px', height: '32px', textAlign: 'center', fontFamily: 'var(--font-mono)', fontSize: '12px', fontWeight: 700, color: 'var(--primary)' }}
         />
         {depth < MAX_EDIT_DEPTH && (
-          <button
-            type="button"
-            onClick={() => onAddChild(path)}
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '4px',
-              padding: '6px 9px',
-              borderRadius: '7px',
-              border: '1px solid var(--primary)',
-              backgroundColor: 'var(--bg-surface-elevated)',
-              color: 'var(--primary)',
-              fontSize: '11.5px',
-              fontWeight: '700',
-              cursor: 'pointer',
-            }}
-          >
+          <button type="button" className="lw-btn lw-btn-sm lw-btn-tinted" onClick={() => onAddChild(path)}>
             <Plus size={12} />
             <span>{isAr ? 'فرع' : 'Child'}</span>
           </button>
@@ -140,16 +109,9 @@ const TreeNodeEditor = ({ node, path, depth, isAr, onUpdate, onAddChild, onRemov
         {depth > 0 && (
           <button
             type="button"
+            className="lw-btn lw-btn-icon-sm lw-btn-danger-ghost"
             onClick={() => onRemove(path)}
-            style={{
-              padding: '6px',
-              borderRadius: '7px',
-              border: 'none',
-              backgroundColor: 'rgba(239, 68, 68, 0.1)',
-              color: '#EF4444',
-              cursor: 'pointer',
-              display: 'flex',
-            }}
+            aria-label={isAr ? 'حذف العقدة' : 'Remove node'}
           >
             <Trash2 size={13} />
           </button>
@@ -158,20 +120,11 @@ const TreeNodeEditor = ({ node, path, depth, isAr, onUpdate, onAddChild, onRemov
 
       <input
         type="text"
+        className="lw-input"
         value={node.summaryAr}
         onChange={(e) => onUpdate(path, (n) => ({ ...n, summaryAr: e.target.value }))}
         placeholder={isAr ? 'شرح مختصر للمفهوم (اختياري)...' : 'Short explanation (optional)...'}
-        style={{
-          width: '100%',
-          padding: '6px 10px',
-          borderRadius: '7px',
-          border: '1px solid var(--border-subtle)',
-          backgroundColor: 'var(--bg-surface-elevated)',
-          color: 'var(--text-secondary)',
-          fontSize: '12px',
-          fontFamily: 'inherit',
-          boxSizing: 'border-box',
-        }}
+        style={{ height: '31px', fontSize: '12px' }}
       />
 
       {node.children?.length > 0 && (
@@ -224,9 +177,11 @@ export const WorkspaceMindMapTab = ({
       : sttJob?.status === 'queued' || sttJob?.status === 'processing'
         ? Math.max(6, Math.round(Number(sttJob.progress || 10) * 0.55))
         : 0;
+
   const canGenerateWithAi =
     Boolean(onGenerateAiConceptGraph) &&
-    Boolean(lesson.transcript?.length > 0 || lesson.mediaStreamUrl || lesson.embedUrl);
+    Boolean(lesson.transcript?.length > 0 || lessonHasAiSource(lesson));
+  const nodesTotal = countConceptNodes(lesson.notebookMindMap);
 
   const handleGenerateAi = async () => {
     if (!onGenerateAiConceptGraph || isAiRunning) return;
@@ -309,31 +264,19 @@ export const WorkspaceMindMapTab = ({
   };
 
   return (
-    <div
-      style={{
-        backgroundColor: 'var(--bg-surface-elevated)',
-        border: '1px solid var(--border-subtle)',
-        borderRadius: 'var(--radius-xl)',
-        padding: '22px 24px',
-        boxShadow: 'var(--shadow-sm)',
-      }}
-    >
-      {/* Header */}
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          flexWrap: 'wrap',
-          gap: '10px',
-          marginBottom: '16px',
-        }}
-      >
+    <div className="lw-stage-body">
+      {/* Toolbar */}
+      <div className="lw-ai-toolbar">
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <Share2 size={17} color="var(--primary)" />
-          <h3 style={{ fontSize: '16px', fontWeight: '800', color: 'var(--text-primary)', margin: 0 }}>
-            {isAr ? 'خريطة المفاهيم الشجرية' : 'Concept Map Tree'}
+          <Share2 size={16} color="var(--primary)" />
+          <h3 className="lw-section-title" style={{ margin: 0 }}>
+            {isAr ? 'خريطة المفاهيم التفاعلية' : 'Interactive Concept Map'}
           </h3>
+          {nodesTotal > 0 && (
+            <span className="lw-tab-badge lw-tabular">
+              {nodesTotal} {isAr ? 'مفهوم' : 'nodes'}
+            </span>
+          )}
         </div>
 
         {!isEditing ? (
@@ -341,63 +284,34 @@ export const WorkspaceMindMapTab = ({
             {canGenerateWithAi && (
               <button
                 type="button"
+                className="lw-btn lw-btn-sm lw-btn-primary"
                 disabled={isAiRunning}
                 onClick={handleGenerateAi}
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '6px',
-                  padding: '7px 14px',
-                  borderRadius: 'var(--radius-md)',
-                  border: 'none',
-                  backgroundColor: 'var(--primary)',
-                  color: '#FFFFFF',
-                  fontSize: '12.5px',
-                  fontWeight: '800',
-                  cursor: isAiRunning ? 'wait' : 'pointer',
-                  opacity: isAiRunning ? 0.8 : 1,
-                }}
               >
-                {isAiRunning ? <Loader2 size={14} className="lw-spin" /> : <Sparkles size={14} />}
+                {isAiRunning ? <Loader2 size={13} className="lw-spin" /> : <Sparkles size={13} />}
                 <span>
                   {isAiRunning
                     ? isAr
-                      ? `جاري البناء بالـ AI (${aiProgress}%)...`
-                      : `Generating with AI (${aiProgress}%)...`
+                      ? `جاري البناء (${aiProgress}%)`
+                      : `Generating (${aiProgress}%)`
                     : lesson.notebookMindMap
                       ? isAr
                         ? 'إعادة التوليد بالـ AI'
                         : 'Regenerate with AI'
                       : isAr
-                        ? 'توليد خريطة المفاهيم بالـ AI'
-                        : 'Generate Mind Map (AI)'}
+                        ? 'توليد بالـ AI'
+                        : 'Generate with AI'}
                 </span>
               </button>
             )}
 
-            <button
-              type="button"
-              onClick={openEditor}
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '6px',
-                padding: '7px 14px',
-                borderRadius: 'var(--radius-md)',
-                border: '1px solid var(--primary)',
-                backgroundColor: 'var(--primary-surface)',
-                color: 'var(--primary)',
-                fontSize: '12.5px',
-                fontWeight: '700',
-                cursor: 'pointer',
-              }}
-            >
-              <Edit3 size={14} />
+            <button type="button" className="lw-btn lw-btn-sm" onClick={openEditor}>
+              <Edit3 size={13} />
               <span>
                 {lesson.notebookMindMap
                   ? isAr
-                    ? 'تعديل خريطة المفاهيم'
-                    : 'Edit Mind Map'
+                    ? 'تعديل الهيكل'
+                    : 'Edit Tree'
                   : isAr
                     ? 'بناء يدوي'
                     : 'Build Manually'}
@@ -408,38 +322,19 @@ export const WorkspaceMindMapTab = ({
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <button
               type="button"
+              className="lw-btn lw-btn-sm lw-btn-primary"
               disabled={saving}
               onClick={handleSave}
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '6px',
-                padding: '7px 14px',
-                borderRadius: 'var(--radius-md)',
-                border: 'none',
-                backgroundColor: 'var(--primary)',
-                color: '#FFFFFF',
-                fontSize: '12.5px',
-                fontWeight: '800',
-                cursor: saving ? 'not-allowed' : 'pointer',
-              }}
             >
-              {saving ? <Loader2 size={14} className="lw-spin" /> : <Save size={14} />}
-              <span>{isAr ? 'حفظ الخريطة' : 'Save Mind Map'}</span>
+              {saving ? <Loader2 size={13} className="lw-spin" /> : <Save size={13} />}
+              <span>{isAr ? 'حفظ الخريطة' : 'Save Map'}</span>
             </button>
             <button
               type="button"
+              className="lw-btn lw-btn-icon-sm lw-btn-ghost"
               disabled={saving}
               onClick={() => setIsEditing(false)}
-              style={{
-                padding: '7px 10px',
-                borderRadius: 'var(--radius-md)',
-                border: '1px solid var(--border-subtle)',
-                backgroundColor: 'var(--bg-subtle)',
-                color: 'var(--text-secondary)',
-                cursor: 'pointer',
-                display: 'flex',
-              }}
+              aria-label={isAr ? 'إلغاء' : 'Cancel'}
             >
               <X size={15} />
             </button>
@@ -447,55 +342,8 @@ export const WorkspaceMindMapTab = ({
         )}
       </div>
 
-      {isAiRunning && (
-        <div
-          style={{
-            marginBottom: '14px',
-            padding: '12px 14px',
-            borderRadius: '10px',
-            backgroundColor: 'var(--primary-surface)',
-            border: '1px solid var(--primary)',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '8px',
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '12.5px', fontWeight: '800', color: 'var(--primary)' }}>
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '7px' }}>
-              <Loader2 size={14} className="lw-spin" />
-              <span>
-                {sttJob?.status === 'queued' || sttJob?.status === 'processing'
-                  ? isAr
-                    ? 'جاري التفريغ الصوتي للحصة تمهيداً لبناء خريطة المفاهيم...'
-                    : 'Transcribing lesson audio before building the concept map...'
-                  : isAr
-                    ? 'جاري استخراج المفاهيم وربط العلاقات الشجرية (NotebookLM AI)...'
-                    : 'Extracting concepts and building the interactive NotebookLM tree...'}
-              </span>
-            </span>
-            <span style={{ fontFamily: 'var(--font-mono)' }}>{aiProgress}%</span>
-          </div>
-          <div style={{ height: '6px', borderRadius: '999px', backgroundColor: 'var(--border-subtle)', overflow: 'hidden' }}>
-            <div style={{ width: `${aiProgress}%`, height: '100%', backgroundColor: 'var(--primary)', transition: 'width 0.35s ease' }} />
-          </div>
-        </div>
-      )}
-
       {error && (
-        <div
-          style={{
-            marginBottom: '14px',
-            padding: '10px 12px',
-            borderRadius: '8px',
-            backgroundColor: 'rgba(239, 68, 68, 0.1)',
-            color: '#EF4444',
-            fontSize: '12.5px',
-            fontWeight: '700',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '7px',
-          }}
-        >
+        <div className="lw-alert">
           <AlertCircle size={15} />
           <span>{error}</span>
         </div>
@@ -512,43 +360,39 @@ export const WorkspaceMindMapTab = ({
           onRemove={handleRemoveNode}
         />
       ) : !lesson.notebookMindMap ? (
-        <div
-          style={{
-            padding: '36px 20px',
-            borderRadius: 'var(--radius-lg)',
-            backgroundColor: 'var(--bg-subtle)',
-            textAlign: 'center',
-            color: 'var(--text-secondary)',
-            fontSize: '13.5px',
-          }}
-        >
-          <Share2 size={26} color="var(--primary)" style={{ margin: '0 auto 10px', display: 'block', opacity: 0.7 }} />
-          <div style={{ marginBottom: canGenerateWithAi ? '14px' : 0 }}>
-            {isAr
-              ? 'لم يتم إنشاء خريطة مفاهيم لهذه الحصة بعد. يمكنك توليدها تلقائياً بالذكاء الاصطناعي (NotebookLM) أو بناؤها يدوياً.'
-              : 'No concept map yet. Generate one automatically with AI (NotebookLM) or build it manually.'}
+        <div className="lw-empty-box">
+          <div
+            style={{
+              width: '44px',
+              height: '44px',
+              borderRadius: '11px',
+              backgroundColor: 'var(--primary-surface)',
+              color: 'var(--primary)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <Share2 size={20} />
           </div>
+          <div style={{ fontSize: '15px', fontWeight: 800, color: 'var(--text-primary)' }}>
+            {isAr ? 'لا توجد خريطة مفاهيم بعد' : 'No Concept Map Yet'}
+          </div>
+          <p style={{ margin: 0, maxWidth: '50ch', fontSize: '13px', color: 'var(--text-secondary)', lineHeight: 1.6 }}>
+            {isAr
+              ? 'ولّد شجرة مفاهيم تفاعلية متفرعة تلقائياً من الحصة والمرفقات بالذكاء الاصطناعي، أو ابنِها يدوياً.'
+              : 'Automatically build an interactive hierarchical concept tree from your lesson or attachments, or construct it manually.'}
+          </p>
           {canGenerateWithAi && (
             <button
               type="button"
+              className="lw-btn lw-btn-primary"
+              style={{ marginTop: '6px' }}
               disabled={isAiRunning}
               onClick={handleGenerateAi}
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '7px',
-                padding: '9px 18px',
-                borderRadius: 'var(--radius-md)',
-                border: 'none',
-                backgroundColor: 'var(--primary)',
-                color: '#FFFFFF',
-                fontSize: '13px',
-                fontWeight: '800',
-                cursor: isAiRunning ? 'wait' : 'pointer',
-              }}
             >
-              {isAiRunning ? <Loader2 size={15} className="lw-spin" /> : <Sparkles size={15} />}
-              <span>{isAr ? 'توليد خريطة المفاهيم الآن بالذكاء الاصطناعي' : 'Generate Concept Map Now with AI'}</span>
+              {isAiRunning ? <Loader2 size={14} className="lw-spin" /> : <Sparkles size={14} />}
+              <span>{isAr ? 'توليد خريطة المفاهيم الآن' : 'Generate Concept Map Now'}</span>
             </button>
           )}
         </div>

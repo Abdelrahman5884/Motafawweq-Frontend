@@ -1,5 +1,16 @@
 import React from 'react';
-import { Search, X, Video, Mic, Trash2, Clock, Layers } from 'lucide-react';
+import {
+  Search,
+  X,
+  Video,
+  Mic,
+  Trash2,
+  Clock,
+  Layers,
+  Image as ImageIcon,
+  FileText,
+} from 'lucide-react';
+import { lessonHasMedia } from './workspaceUtils';
 
 export const WorkspaceSidebar = ({
   lessons,
@@ -12,242 +23,224 @@ export const WorkspaceSidebar = ({
   mediaFilter,
   onMediaFilterChange,
   lang,
-  isRtl,
+  isMobileOpen = false,
+  onCloseMobile,
   onSelectLesson,
   onRequestDelete,
 }) => {
   const isAr = lang === 'ar';
 
-  return (
-    <aside
-      className="lw-sidebar"
-      style={{
-        backgroundColor: 'var(--bg-surface-elevated)',
-        border: '1px solid var(--border-subtle)',
-        borderRadius: 'var(--radius-xl)',
-        padding: '16px',
-        boxShadow: 'var(--shadow-sm)',
-      }}
-    >
-      {/* Search Input */}
-      <div style={{ position: 'relative', marginBottom: '10px' }}>
-        <Search
-          size={15}
-          color="var(--text-tertiary)"
-          style={{
-            position: 'absolute',
-            top: '50%',
-            transform: 'translateY(-50%)',
-            [isRtl ? 'right' : 'left']: '12px',
-            pointerEvents: 'none',
-          }}
-        />
-        <input
-          type="text"
-          value={searchQuery}
-          onChange={(e) => onSearchChange(e.target.value)}
-          placeholder={isAr ? 'ابحث في الحصص...' : 'Search lessons...'}
-          style={{
-            width: '100%',
-            padding: isRtl ? '9px 36px 9px 30px' : '9px 30px 9px 36px',
-            borderRadius: 'var(--radius-md)',
-            border: '1px solid var(--border-subtle)',
-            backgroundColor: 'var(--bg-subtle)',
-            color: 'var(--text-primary)',
-            fontSize: '13px',
-            fontFamily: 'inherit',
-            outline: 'none',
-            boxSizing: 'border-box',
-          }}
-        />
-        {searchQuery && (
-          <button
-            type="button"
-            onClick={() => onSearchChange('')}
-            style={{
-              position: 'absolute',
-              top: '50%',
-              transform: 'translateY(-50%)',
-              [isRtl ? 'left' : 'right']: '10px',
-              background: 'none',
-              border: 'none',
-              color: 'var(--text-muted)',
-              cursor: 'pointer',
-              padding: 0,
-              display: 'flex',
-            }}
-          >
-            <X size={14} />
-          </button>
-        )}
-      </div>
+  const getLessonIcon = (lesson) => {
+    if (lessonHasMedia(lesson)) {
+      return lesson.mediaType === 'video' ? <Video size={14} /> : <Mic size={14} />;
+    }
+    if (lesson.lessonImages?.length > 0) return <ImageIcon size={14} />;
+    if (lesson.lessonPdfs?.length > 0) return <FileText size={14} />;
+    return <Mic size={14} />;
+  };
 
-      {/* Course Filter Dropdown */}
-      {courses.length > 0 && (
-        <select
-          value={courseFilter}
-          onChange={(e) => onCourseFilterChange(e.target.value)}
-          style={{
-            width: '100%',
-            padding: '8px 10px',
-            borderRadius: 'var(--radius-md)',
-            border: '1px solid var(--border-subtle)',
-            backgroundColor: 'var(--bg-subtle)',
-            color: 'var(--text-primary)',
-            fontSize: '12.5px',
-            fontFamily: 'inherit',
-            marginBottom: '10px',
-            outline: 'none',
-            boxSizing: 'border-box',
-          }}
-        >
-          <option value="all">{isAr ? 'جميع المقررات والكورسات' : 'All Courses'}</option>
-          {courses.map((c) => (
-            <option key={c.uuid || c.id} value={c.uuid || c.id}>
-              {c.titleAr || c.title}
-            </option>
-          ))}
-        </select>
+  return (
+    <>
+      {isMobileOpen && (
+        <div
+          className="lw-mobile-drawer-backdrop"
+          onClick={onCloseMobile}
+          aria-hidden="true"
+        />
       )}
 
-      {/* Media Filter Pills */}
-      <div style={{ display: 'flex', gap: '6px', marginBottom: '14px' }}>
-        {[
-          { key: 'all', labelAr: 'الكل', labelEn: 'All' },
-          { key: 'audio', labelAr: 'صوتي', labelEn: 'Audio' },
-          { key: 'video', labelAr: 'فيديو', labelEn: 'Video' },
-        ].map((pill) => {
-          const active = mediaFilter === pill.key;
-          return (
-            <button
-              key={pill.key}
-              type="button"
-              onClick={() => onMediaFilterChange(pill.key)}
-              style={{
-                flex: 1,
-                padding: '6px 10px',
-                borderRadius: 'var(--radius-md)',
-                border: '1px solid ' + (active ? 'var(--primary)' : 'var(--border-subtle)'),
-                backgroundColor: active ? 'var(--primary-surface)' : 'transparent',
-                color: active ? 'var(--primary)' : 'var(--text-secondary)',
-                fontSize: '12px',
-                fontWeight: '700',
-                cursor: 'pointer',
-              }}
-            >
-              {isAr ? pill.labelAr : pill.labelEn}
-            </button>
-          );
-        })}
-      </div>
-
-      {/* Lessons List */}
-      <div
-        style={{
-          display: 'flex',
-          flexDirection: 'column',
-          gap: '8px',
-          maxHeight: '62vh',
-          overflowY: 'auto',
-        }}
+      <aside
+        className={`lw-rail${isMobileOpen ? ' is-mobile-open' : ''}`}
+        aria-label={isAr ? 'قائمة الحصص' : 'Lessons library'}
       >
-        {lessons.length === 0 ? (
-          <div style={{ padding: '24px 12px', textAlign: 'center', fontSize: '13px', color: 'var(--text-tertiary)' }}>
-            {isAr ? 'لا توجد حصص مطابقة للبحث' : 'No matching lessons'}
-          </div>
-        ) : (
-          lessons.map((lesson) => {
-            const isSelected = selectedLessonId === lesson.id;
-            const attachmentsCount = (lesson.lessonPdfs?.length || 0) + (lesson.lessonImages?.length || 0);
-            return (
-              <div
-                key={lesson.id}
-                onClick={() => onSelectLesson(lesson.id)}
-                style={{
-                  padding: '12px 13px',
-                  borderRadius: 'var(--radius-lg)',
-                  border: `1.5px solid ${isSelected ? 'var(--primary)' : 'var(--border-subtle)'}`,
-                  backgroundColor: isSelected ? 'var(--primary-surface)' : 'var(--bg-subtle)',
-                  cursor: 'pointer',
-                  transition: 'all 0.15s ease',
-                }}
+        {/* Rail Header */}
+        <div className="lw-rail-header">
+          {isMobileOpen && (
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '2px' }}>
+              <span style={{ fontSize: '14px', fontWeight: 800, color: 'var(--text-primary)' }}>
+                {isAr ? 'مكتبة الحصص' : 'Lessons Library'}
+              </span>
+              <button
+                type="button"
+                className="lw-btn lw-btn-icon-sm lw-btn-ghost"
+                onClick={onCloseMobile}
+                aria-label={isAr ? 'إغلاق القائمة' : 'Close library'}
               >
-                <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '8px', marginBottom: '6px' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0 }}>
-                    <div
-                      style={{
-                        width: '30px',
-                        height: '30px',
-                        borderRadius: '8px',
-                        backgroundColor: isSelected ? 'var(--primary)' : 'var(--bg-surface-elevated)',
-                        color: isSelected ? '#FFFFFF' : 'var(--primary)',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        flexShrink: 0,
-                      }}
-                    >
-                      {lesson.mediaType === 'video' ? <Video size={15} /> : <Mic size={15} />}
+                <X size={16} />
+              </button>
+            </div>
+          )}
+
+          {/* Search */}
+          <div className="lw-rail-search">
+            <span className="lw-rail-search-icon" aria-hidden="true">
+              <Search size={14} />
+            </span>
+            <input
+              type="text"
+              className="lw-input"
+              value={searchQuery}
+              onChange={(e) => onSearchChange(e.target.value)}
+              placeholder={isAr ? 'ابحث بعنوان الحصة أو المادة...' : 'Search lessons or subject...'}
+              aria-label={isAr ? 'البحث في الحصص' : 'Search lessons'}
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                className="lw-rail-search-clear"
+                onClick={() => onSearchChange('')}
+                aria-label={isAr ? 'مسح البحث' : 'Clear search'}
+              >
+                <X size={13} />
+              </button>
+            )}
+          </div>
+
+          {/* Course Filter */}
+          {courses.length > 0 && (
+            <select
+              className="lw-select"
+              style={{ height: '33px', fontSize: '12.5px' }}
+              value={courseFilter}
+              onChange={(e) => onCourseFilterChange(e.target.value)}
+              aria-label={isAr ? 'تصفية حسب الكورس' : 'Filter by course'}
+            >
+              <option value="all">{isAr ? 'كل الكورسات والمقررات' : 'All Courses'}</option>
+              {courses.map((c) => (
+                <option key={c.uuid || c.id} value={c.uuid || c.id}>
+                  {c.titleAr || c.title}
+                </option>
+              ))}
+            </select>
+          )}
+
+          {/* Segmented Media Filter */}
+          <div className="lw-segmented" role="group" aria-label={isAr ? 'تصفية النوع' : 'Filter type'}>
+            {[
+              { key: 'all', labelAr: 'الكل', labelEn: 'All' },
+              { key: 'video', labelAr: 'فيديو', labelEn: 'Video' },
+              { key: 'audio', labelAr: 'صوت', labelEn: 'Audio' },
+              { key: 'files', labelAr: 'مرفقات', labelEn: 'Files' },
+            ].map((pill) => (
+              <button
+                key={pill.key}
+                type="button"
+                onClick={() => onMediaFilterChange(pill.key)}
+                className={`lw-segmented-btn${mediaFilter === pill.key ? ' is-active' : ''}`}
+              >
+                {isAr ? pill.labelAr : pill.labelEn}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Count Sub-header */}
+        <div className="lw-rail-count">
+          <span>{isAr ? 'الحصص المتاحة' : 'Lessons'}</span>
+          <span className="lw-tabular">{lessons.length}</span>
+        </div>
+
+        {/* Lessons List */}
+        <div className="lw-rail-list" role="listbox" aria-label={isAr ? 'الحصص' : 'Lessons'}>
+          {lessons.length === 0 ? (
+            <div style={{ padding: '32px 12px', textAlign: 'center', fontSize: '12.5px', color: 'var(--text-muted)' }}>
+              {isAr ? 'لا توجد حصص مطابقة للتصفية الحالية.' : 'No lessons match the current filter.'}
+            </div>
+          ) : (
+            lessons.map((lesson) => {
+              const isSelected = selectedLessonId === lesson.id;
+              const attachmentsCount = (lesson.lessonPdfs?.length || 0) + (lesson.lessonImages?.length || 0);
+              const hasExp = Boolean(lesson.aiExplanation?.sections?.length);
+              const hasChap = (lesson.chapters?.length || 0) > 0;
+              const hasMap = Boolean(lesson.notebookMindMap);
+
+              return (
+                <div
+                  key={lesson.id}
+                  role="option"
+                  tabIndex={0}
+                  aria-selected={isSelected}
+                  onClick={() => {
+                    onSelectLesson(lesson.id);
+                    if (isMobileOpen && onCloseMobile) onCloseMobile();
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      onSelectLesson(lesson.id);
+                      if (isMobileOpen && onCloseMobile) onCloseMobile();
+                    }
+                  }}
+                  className={`lw-lesson-row${isSelected ? ' is-selected' : ''}`}
+                >
+                  <div className="lw-lesson-row-top">
+                    <div className="lw-lesson-type-icon" aria-hidden="true">
+                      {getLessonIcon(lesson)}
                     </div>
-                    <div
-                      style={{
-                        fontSize: '13px',
-                        fontWeight: '800',
-                        color: 'var(--text-primary)',
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis',
-                        whiteSpace: 'nowrap',
-                      }}
-                    >
+                    <div className="lw-lesson-row-title" dir="auto">
                       {isAr ? lesson.titleAr : lesson.title}
                     </div>
+                    <button
+                      type="button"
+                      className="lw-btn lw-btn-icon-sm lw-btn-danger-ghost lw-lesson-row-delete"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onRequestDelete(lesson);
+                      }}
+                      title={isAr ? 'حذف الحصة' : 'Delete lesson'}
+                      aria-label={isAr ? 'حذف الحصة' : 'Delete lesson'}
+                    >
+                      <Trash2 size={13} />
+                    </button>
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      onRequestDelete(lesson);
-                    }}
-                    title={isAr ? 'حذف الحصة' : 'Delete lesson'}
-                    style={{
-                      background: 'transparent',
-                      border: 'none',
-                      color: 'var(--text-tertiary)',
-                      cursor: 'pointer',
-                      padding: '4px',
-                      borderRadius: '6px',
-                      flexShrink: 0,
-                    }}
-                  >
-                    <Trash2 size={14} />
-                  </button>
-                </div>
-
-                <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '6px', fontSize: '11.5px', color: 'var(--text-secondary)' }}>
-                  {lesson.subjectAr && <span>{lesson.subjectAr}</span>}
-                  {lesson.courseTitleAr && (
-                    <span style={{ color: '#10B981', fontWeight: '700' }}>• {lesson.courseTitleAr}</span>
+                  {(lesson.subjectAr || lesson.courseTitleAr) && (
+                    <div className="lw-lesson-row-sub">
+                      {lesson.subjectAr && <span>{lesson.subjectAr}</span>}
+                      {lesson.subjectAr && lesson.courseTitleAr && <span className="lw-dot-sep" />}
+                      {lesson.courseTitleAr && (
+                        <span style={{ color: 'var(--primary)', fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                          {lesson.courseTitleAr}
+                        </span>
+                      )}
+                    </div>
                   )}
-                </div>
 
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: '8px', fontSize: '11px', color: 'var(--text-tertiary)' }}>
-                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                    <Clock size={12} />
-                    {lesson.durationFormatted}
-                  </span>
-                  {attachmentsCount > 0 && (
-                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', color: 'var(--primary)', fontWeight: '700' }}>
-                      <Layers size={12} />
-                      {attachmentsCount} {isAr ? 'مرفق' : 'files'}
-                    </span>
-                  )}
+                  <div className="lw-lesson-row-foot">
+                    <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+                      {lesson.durationSeconds > 0 && (
+                        <span className="lw-tabular" style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                          <Clock size={11} />
+                          {lesson.durationFormatted}
+                        </span>
+                      )}
+                      {attachmentsCount > 0 && (
+                        <span className="lw-tabular" style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', color: 'var(--text-secondary)', fontWeight: 700 }}>
+                          <Layers size={11} />
+                          {attachmentsCount}
+                        </span>
+                      )}
+                    </div>
+
+                    <div
+                      className="lw-ai-dots"
+                      title={
+                        isAr
+                          ? `الذكاء الاصطناعي: ${hasExp ? 'شرح جاهز' : 'بدون شرح'} · ${hasChap ? 'فصول جاهزة' : 'بدون فصول'} · ${hasMap ? 'خريطة جاهزة' : 'بدون خريطة'}`
+                          : `AI: Explanation ${hasExp ? 'ready' : 'pending'}, Chapters ${hasChap ? 'ready' : 'pending'}, Mind Map ${hasMap ? 'ready' : 'pending'}`
+                      }
+                    >
+                      <span className={`lw-ai-dot${hasExp ? ' is-ready' : ''}`} />
+                      <span className={`lw-ai-dot${hasChap ? ' is-ready' : ''}`} />
+                      <span className={`lw-ai-dot${hasMap ? ' is-ready' : ''}`} />
+                    </div>
+                  </div>
                 </div>
-              </div>
-            );
-          })
-        )}
-      </div>
-    </aside>
+              );
+            })
+          )}
+        </div>
+      </aside>
+    </>
   );
 };

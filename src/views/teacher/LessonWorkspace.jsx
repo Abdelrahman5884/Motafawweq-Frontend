@@ -20,6 +20,15 @@ import {
   RefreshCw,
   ExternalLink,
   Lock,
+  Sparkles,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Layers,
+  ChevronLeft,
+  ChevronRight,
+  Users,
+  FileText,
+  Image as ImageIcon,
 } from 'lucide-react';
 import { TeacherSubscriptionGate } from '../../components/teacher/TeacherSubscriptionGate';
 import { hasTeacherFeatureAccess } from '../../constants/teacherPlanFeatures';
@@ -32,7 +41,12 @@ import {
   DeleteLessonModal,
   mapLesson,
   extractMediaDurationSeconds,
+  lessonHasMedia,
+  lessonHasAttachments,
+  lessonHasAiSource,
+  countConceptNodes,
 } from '../../features/teacher/workspace';
+import '../../features/teacher/workspace/LessonWorkspace.css';
 
 export const LessonWorkspace = () => {
   const [searchParams] = useSearchParams();
@@ -51,6 +65,10 @@ export const LessonWorkspace = () => {
   const [loadError, setLoadError] = useState('');
   const [selectedLessonId, setSelectedLessonId] = useState('');
 
+  // Layout rail state (desktop collapse + mobile slide-over drawer)
+  const [isRailCollapsed, setIsRailCollapsed] = useState(false);
+  const [isMobileRailOpen, setIsMobileRailOpen] = useState(false);
+
   // Sidebar Filters
   const [lessonSearch, setLessonSearch] = useState('');
   const [courseFilter, setCourseFilter] = useState(requestedCourseId || 'all');
@@ -60,14 +78,15 @@ export const LessonWorkspace = () => {
   const [activeSection, setActiveSection] = useState(() =>
     ['media', 'transcript', 'graph'].includes(requestedTab) ? requestedTab : 'media'
   );
+  const [startingFullAiLessonId, setStartingFullAiLessonId] = useState('');
   const [startingSttLessonId, setStartingSttLessonId] = useState('');
   const [startingExplanationLessonId, setStartingExplanationLessonId] = useState('');
   const [startingChaptersLessonId, setStartingChaptersLessonId] = useState('');
   const [startingMindMapLessonId, setStartingMindMapLessonId] = useState('');
   const sttPollTimerRef = useRef(null);
 
-  // Modals: Lightbox, PDF Preview, Edit, Delete
-  const [lightboxImage, setLightboxImage] = useState(null);
+  // Modals: Lightbox (with gallery navigation), PDF Preview, Edit, Delete
+  const [lightboxState, setLightboxState] = useState(null); // { images: [], index: 0 }
   const [previewPdf, setPreviewPdf] = useState(null);
   const [lessonToDelete, setLessonToDelete] = useState(null);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -110,7 +129,7 @@ export const LessonWorkspace = () => {
     toastTimerRef.current = window.setTimeout(() => {
       setToast(null);
       toastTimerRef.current = null;
-    }, 3500);
+    }, 3600);
   }, []);
 
   useEffect(() => {
@@ -118,6 +137,36 @@ export const LessonWorkspace = () => {
       if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
     };
   }, []);
+
+  // Keyboard shortcuts for Lightbox & PDF modal & mobile drawer
+  useEffect(() => {
+    if (!lightboxState && !previewPdf && !isMobileRailOpen) return undefined;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        if (lightboxState) setLightboxState(null);
+        else if (previewPdf) setPreviewPdf(null);
+        else if (isMobileRailOpen) setIsMobileRailOpen(false);
+        return;
+      }
+      if (lightboxState && lightboxState.images.length > 1) {
+        if (e.key === 'ArrowRight') {
+          setLightboxState((prev) =>
+            prev
+              ? { ...prev, index: (prev.index + (isRtl ? -1 : 1) + prev.images.length) % prev.images.length }
+              : null
+          );
+        } else if (e.key === 'ArrowLeft') {
+          setLightboxState((prev) =>
+            prev
+              ? { ...prev, index: (prev.index + (isRtl ? 1 : -1) + prev.images.length) % prev.images.length }
+              : null
+          );
+        }
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [lightboxState, previewPdf, isMobileRailOpen, isRtl]);
 
   const fetchWorkspaceData = useCallback(async () => {
     setIsLoading(true);
@@ -138,7 +187,6 @@ export const LessonWorkspace = () => {
       setLessonsList(mapped);
       setCoursesList(Array.isArray(coursesRes?.data) ? coursesRes.data : []);
       setGroupsList(Array.isArray(groupsRes?.data) ? groupsRes.data : []);
-
       return mapped;
     } catch (err) {
       setLoadError(
@@ -213,15 +261,16 @@ export const LessonWorkspace = () => {
     return null;
   }, []);
 
-  // Computed live KPI stats
+  // Compact summary figures for the top command strip
   const workspaceStats = useMemo(() => {
     const totalSeconds = lessonsList.reduce((acc, l) => acc + Number(l.durationSeconds || 0), 0);
-    const videoCount = lessonsList.filter((l) => l.mediaType === 'video').length;
+    const aiReadyCount = lessonsList.filter(
+      (l) => Boolean(l.aiExplanation?.sections?.length) || Boolean(l.notebookMindMap?.children?.length)
+    ).length;
     return {
       totalLessons: lessonsList.length,
       totalHours: Math.round((totalSeconds / 3600) * 10) / 10,
-      videoCount,
-      audioCount: lessonsList.length - videoCount,
+      aiReadyCount,
     };
   }, [lessonsList]);
 
@@ -229,7 +278,9 @@ export const LessonWorkspace = () => {
     const q = lessonSearch.trim().toLowerCase();
     return lessonsList.filter((l) => {
       if (courseFilter !== 'all' && String(l.courseId) !== String(courseFilter)) return false;
-      if (mediaFilter !== 'all' && l.mediaType !== mediaFilter) return false;
+      if (mediaFilter === 'video' && !(lessonHasMedia(l) && l.mediaType === 'video')) return false;
+      if (mediaFilter === 'audio' && !(lessonHasMedia(l) && l.mediaType === 'audio')) return false;
+      if (mediaFilter === 'files' && !lessonHasAttachments(l)) return false;
       if (!q) return true;
       return (
         (l.titleAr || '').toLowerCase().includes(q) ||
@@ -248,6 +299,7 @@ export const LessonWorkspace = () => {
   const handleSelectLesson = (lessonId) => {
     setSelectedLessonId(lessonId);
     setActiveSection('media');
+    setIsMobileRailOpen(false);
     try {
       sessionStorage.setItem('currentLessonUuid', lessonId);
     } catch {
@@ -274,7 +326,7 @@ export const LessonWorkspace = () => {
     }, 60);
   };
 
-  // Workspace Interactive Mutations (Chapters, Transcript, Concept Graph, Reorder, Delete Attachment)
+  // Workspace Interactive Mutations
   const handleSyncChapters = async (lessonId, chapters) => {
     const res = await teacherApi.workspace.syncChapters(lessonId, chapters);
     const updatedChapters = Array.isArray(res?.data) ? res.data : [];
@@ -291,6 +343,59 @@ export const LessonWorkspace = () => {
       prev.map((l) => (l.id === lessonId ? { ...l, transcript: updatedSegments } : l))
     );
     showToast(isAr ? 'تم حفظ التفريغ النصي بنجاح.' : 'Transcript saved.');
+  };
+
+  const handleStartFullAiPipeline = async (lessonId) => {
+    setStartingFullAiLessonId(lessonId);
+    try {
+      const res = await teacherApi.workspace.startAiPipeline(lessonId, {
+        features: {
+          speechToText: true,
+          chapterIndexing: true,
+          conceptGraph: true,
+        },
+        language: 'mix',
+        explanationLanguage: 'mix',
+        force: true,
+      });
+      const data = res?.data || {};
+      setLessonsList((prev) =>
+        prev.map((l) =>
+          l.id === lessonId
+            ? {
+                ...l,
+                aiSttJob: data.sttJob ?? data.job ?? l.aiSttJob,
+                aiAnalysisJob: data.analysisJob ?? l.aiAnalysisJob,
+                aiExplanation: data.aiExplanation ?? l.aiExplanation,
+                chapters: Array.isArray(data.chapters) ? data.chapters : l.chapters,
+                notebookMindMap: data.notebookMindMap ?? l.notebookMindMap,
+              }
+            : l
+        )
+      );
+      if (data.overallStatus === 'completed') {
+        await refreshSingleLesson(lessonId);
+        showToast(
+          isAr
+            ? 'اكتمل تحليل الحصة الكامل (الشرح + الفصول + خريطة المفاهيم)!'
+            : 'Full lesson AI analysis complete!'
+        );
+      } else {
+        showToast(
+          isAr
+            ? 'بدأ التحليل الذكي الشامل للحصة (استخراج النص، الشرح، الفصول، والخريطة)...'
+            : 'Full AI pipeline started (extracting text, tutor notes, chapters & map)...'
+        );
+      }
+    } catch (err) {
+      showToast(
+        err?.message ||
+          (isAr ? 'تعذر بدء التحليل الذكي الشامل للحصة.' : 'Failed to start full AI analysis.'),
+        'error'
+      );
+    } finally {
+      setStartingFullAiLessonId('');
+    }
   };
 
   const handleStartAiTranscription = async (lessonId, { language = 'mix', force = true } = {}) => {
@@ -318,18 +423,17 @@ export const LessonWorkspace = () => {
       );
       if (data.overallStatus === 'completed' || (sttJob?.status === 'completed' && !analysisJob)) {
         await refreshSingleLesson(lessonId);
-        showToast(isAr ? 'اكتمل التفريغ النصي والشرح الذكي بنجاح!' : 'AI transcript & explanation ready!');
+        showToast(isAr ? 'اكتمل استخراج النص والشرح الذكي بنجاح!' : 'AI text extraction & explanation ready!');
       } else {
         showToast(
           isAr
-            ? 'بدأ التفريغ الصوتي وتصحيح العربية وتوليد الشرح الذكي للحصة...'
-            : 'Motafawweq AI transcription, proofreading & explanation started...'
+            ? 'بدأ استخراج النص وتصحيح العربية وتوليد الشرح الذكي للحصة...'
+            : 'Motafawweq AI extraction, proofreading & explanation started...'
         );
       }
     } catch (err) {
       showToast(
-        err?.message ||
-          (isAr ? 'تعذر بدء التفريغ النصي الذكي.' : 'Failed to start AI transcription.'),
+        err?.message || (isAr ? 'تعذر بدء استخراج النص الذكي.' : 'Failed to start AI extraction.'),
         'error'
       );
       throw err;
@@ -364,16 +468,20 @@ export const LessonWorkspace = () => {
           )
         );
       }
-      const modeLabelAr = chosenMode === 'ar' ? 'بالعربية الخالصة' : chosenMode === 'en' ? 'بالإنجليزية الخالصة' : 'بنفس لغة المصدر';
+      const modeLabelAr =
+        chosenMode === 'ar'
+          ? 'بالعربية الخالصة'
+          : chosenMode === 'en'
+            ? 'بالإنجليزية الخالصة'
+            : 'بنفس لغة المصدر';
       showToast(
         isAr
           ? `بدأ توليد الشرح الذكي الكامل للحصة (${modeLabelAr})...`
-          : 'AI Tutor explanation generation started (NotebookLM AI)...'
+          : 'AI Tutor explanation generation started...'
       );
     } catch (err) {
       showToast(
-        err?.message ||
-          (isAr ? 'تعذر بدء توليد الشرح الذكي.' : 'Failed to start AI explanation.'),
+        err?.message || (isAr ? 'تعذر بدء توليد الشرح الذكي.' : 'Failed to start AI explanation.'),
         'error'
       );
     } finally {
@@ -401,14 +509,11 @@ export const LessonWorkspace = () => {
         );
       }
       showToast(
-        isAr
-          ? 'بدأ استخراج وفهرسة فصول الحصة بالذكاء الاصطناعي...'
-          : 'AI chapter indexing started...'
+        isAr ? 'بدأ استخراج وفهرسة فصول الحصة بالذكاء الاصطناعي...' : 'AI chapter indexing started...'
       );
     } catch (err) {
       showToast(
-        err?.message ||
-          (isAr ? 'تعذر بدء فهرسة الفصول بالذكاء الاصطناعي.' : 'Failed to start AI chapter indexing.'),
+        err?.message || (isAr ? 'تعذر بدء فهرسة الفصول بالذكاء الاصطناعي.' : 'Failed to start AI chapter indexing.'),
         'error'
       );
     } finally {
@@ -436,9 +541,7 @@ export const LessonWorkspace = () => {
         );
       }
       showToast(
-        isAr
-          ? 'بدأ بناء خريطة المفاهيم التفاعلية (NotebookLM AI)...'
-          : 'AI NotebookLM concept map generation started...'
+        isAr ? 'بدأ بناء خريطة المفاهيم التفاعلية بالذكاء الاصطناعي...' : 'AI concept map generation started...'
       );
     } catch (err) {
       showToast(
@@ -452,7 +555,7 @@ export const LessonWorkspace = () => {
     }
   };
 
-  // Poll live AI jobs (STT + Chapter Indexing + NotebookLM Concept Graph) while active
+  // Poll live AI jobs while active
   const activeSttStatus = currentLesson?.aiSttJob?.status;
   const activeAnalysisStatus = currentLesson?.aiAnalysisJob?.status;
   const activeAiLessonId = currentLesson?.id;
@@ -504,8 +607,8 @@ export const LessonWorkspace = () => {
           if (completedTasks.includes('concept_graph') && completedTasks.includes('chapters')) {
             showToast(
               isAr
-                ? `اكتملت الفصول (${data.chaptersCount || 0}) وخريطة المفاهيم (${data.conceptsCount || 0} مفهوم) بالذكاء الاصطناعي!`
-                : `AI chapters (${data.chaptersCount || 0}) & concept map (${data.conceptsCount || 0} nodes) ready!`
+                ? `اكتمل التحليل: ${data.chaptersCount || 0} فصول و ${data.conceptsCount || 0} مفهوم!`
+                : `AI complete: ${data.chaptersCount || 0} chapters & ${data.conceptsCount || 0} concepts!`
             );
           } else if (completedTasks.includes('concept_graph')) {
             showToast(
@@ -522,14 +625,14 @@ export const LessonWorkspace = () => {
           } else if (completedTasks.includes('explanation')) {
             showToast(
               isAr
-                ? 'تم تصحيح النص العربي وتوليد الشرح الذكي الكامل للحصة بنجاح!'
-                : 'Arabic transcript proofread & AI Tutor explanation ready!'
+                ? 'تم تصحيح النص وتوليد الشرح الذكي الكامل للحصة بنجاح!'
+                : 'Transcript proofread & AI Tutor explanation ready!'
             );
           } else {
             showToast(
               isAr
-                ? `اكتمل التفريغ النصي بنجاح (${data.transcriptCount || 0} فقرة)!`
-                : `AI transcript ready (${data.transcriptCount || 0} segments)!`
+                ? `اكتمل استخراج النص بنجاح (${data.transcriptCount || 0} فقرة)!`
+                : `AI text ready (${data.transcriptCount || 0} segments)!`
             );
           }
           return;
@@ -714,260 +817,210 @@ export const LessonWorkspace = () => {
     }
   };
 
+  // Compute current lesson AI status ribbon & badge counts
+  const activeJobForRibbon = useMemo(() => {
+    if (!currentLesson) return null;
+    const stt = currentLesson.aiSttJob;
+    const analysis = currentLesson.aiAnalysisJob;
+    if (stt && (stt.status === 'queued' || stt.status === 'processing')) return stt;
+    if (analysis && (analysis.status === 'queued' || analysis.status === 'processing')) return analysis;
+    if (analysis?.status === 'failed') return analysis;
+    if (stt?.status === 'failed') return stt;
+    return null;
+  }, [currentLesson]);
+
+  const currentLessonHasAiSource = currentLesson ? lessonHasAiSource(currentLesson) : false;
+  const currentLessonConceptCount = currentLesson ? countConceptNodes(currentLesson.notebookMindMap) : 0;
+  const currentLessonAttachmentsCount = currentLesson
+    ? (currentLesson.lessonPdfs?.length || 0) + (currentLesson.lessonImages?.length || 0)
+    : 0;
+  const isFullAiBusy =
+    Boolean(currentLesson && startingFullAiLessonId === currentLesson.id) || hasActiveAiJob;
+  const hasAnyAiOutput = Boolean(
+    currentLesson &&
+      (currentLesson.aiExplanation?.sections?.length > 0 ||
+        currentLesson.chapters?.length > 0 ||
+        currentLessonConceptCount > 0)
+  );
+
+  const activeLightboxItem = lightboxState?.images?.[lightboxState.index] || null;
+
   return (
     <div
-      className="lw-container"
+      className="lw-root"
       style={{
-        maxWidth: '1320px',
-        margin: '0 auto',
         fontFamily: isRtl ? 'var(--font-arabic)' : 'inherit',
         direction: isRtl ? 'rtl' : 'ltr',
       }}
     >
-      <style>{`
-        .lw-container { padding: 28px 24px 64px; }
-        @keyframes lwSpin { to { transform: rotate(360deg); } }
-        .lw-spin { animation: lwSpin 0.85s linear infinite; }
-        .lw-split-grid {
-          display: grid;
-          grid-template-columns: minmax(280px, 330px) minmax(0, 1fr);
-          gap: 20px;
-          align-items: start;
-        }
-        .lw-sidebar {
-          position: sticky;
-          top: 20px;
-        }
-        @media (max-width: 960px) {
-          .lw-container { padding: 16px 12px 64px !important; }
-          .lw-split-grid { grid-template-columns: 1fr !important; }
-          .lw-sidebar { position: static !important; }
-        }
-      `}</style>
-
-      {/* Inline Toast */}
+      {/* Toast Notification */}
       {toast && (
         <div
-          style={{
-            position: 'fixed',
-            bottom: '24px',
-            left: isRtl ? '24px' : 'auto',
-            right: isRtl ? 'auto' : '24px',
-            zIndex: 99999,
-            backgroundColor: toast.type === 'error' ? '#EF4444' : '#059669',
-            color: '#FFFFFF',
-            padding: '11px 16px',
-            borderRadius: '10px',
-            boxShadow: 'var(--shadow-lg)',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '8px',
-            fontSize: '13px',
-            fontWeight: '800',
-          }}
+          role="status"
+          aria-live="polite"
+          className={`lw-toast ${toast.type === 'error' ? 'is-error' : 'is-success'}`}
         >
           {toast.type === 'error' ? <AlertCircle size={16} /> : <CheckCircle2 size={16} />}
           <span>{toast.message}</span>
         </div>
       )}
 
-      {/* Top Header */}
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          flexWrap: 'wrap',
-          gap: '16px',
-          marginBottom: '20px',
-        }}
-      >
-        <div>
-          <h1 style={{ fontSize: '24px', fontWeight: '800', color: 'var(--text-primary)', margin: '0 0 4px 0' }}>
-            {isAr ? 'خريطة الحصة' : 'Lesson Workspace'}
-          </h1>
-          <p style={{ fontSize: '13.5px', color: 'var(--text-secondary)', margin: 0 }}>
-            {isAr
-              ? 'إدارة الحصص المسجلة، الفصول الزمنية، الملازم وصور السبورة، التفريغ النصي وخريطة المفاهيم.'
-              : 'Manage recorded lessons, timestamped chapters, attachments, transcripts, and concept maps.'}
-          </p>
-        </div>
-
-        <button
-          type="button"
-          onClick={() => navigate('/teacher/studio')}
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '8px',
-            padding: '10px 18px',
-            borderRadius: 'var(--radius-lg)',
-            border: 'none',
-            backgroundColor: 'var(--primary)',
-            color: '#FFFFFF',
-            fontSize: '13.5px',
-            fontWeight: '700',
-            cursor: 'pointer',
-            boxShadow: 'var(--shadow-sm)',
-          }}
-        >
-          <Plus size={17} />
-          <span>{isAr ? 'تسجيل أو رفع حصة جديدة' : 'New Lesson'}</span>
-        </button>
-      </div>
-
-      {/* Workspace KPI Strip */}
-      {!isLoading && !loadError && lessonsList.length > 0 && (
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 155px), 1fr))',
-            gap: '12px',
-            marginBottom: '20px',
-          }}
-        >
-          {[
-            { label: isAr ? 'إجمالي الحصص' : 'Total Lessons', value: workspaceStats.totalLessons, color: 'var(--text-primary)' },
-            { label: isAr ? 'إجمالي الساعات' : 'Total Hours', value: `${workspaceStats.totalHours} ${isAr ? 'ساعة' : 'hrs'}`, color: 'var(--primary)' },
-            { label: isAr ? 'حصص الفيديو' : 'Video Lessons', value: workspaceStats.videoCount, color: '#0EA5E9' },
-            { label: isAr ? 'الحصص الصوتية' : 'Audio Lessons', value: workspaceStats.audioCount, color: '#10B981' },
-          ].map((stat) => (
-            <div
-              key={stat.label}
-              style={{
-                backgroundColor: 'var(--bg-surface-elevated)',
-                border: '1px solid var(--border-subtle)',
-                borderRadius: 'var(--radius-lg)',
-                padding: '13px 16px',
-                boxShadow: 'var(--shadow-xs)',
-              }}
+      {/* Compact Top Command Strip */}
+      <header className="lw-topbar">
+        <div className="lw-topbar-start">
+          {/* Desktop rail toggle */}
+          {!isLoading && lessonsList.length > 0 && (
+            <button
+              type="button"
+              className="lw-btn lw-btn-icon lw-desktop-only"
+              onClick={() => setIsRailCollapsed((v) => !v)}
+              title={
+                isRailCollapsed
+                  ? isAr
+                    ? 'إظهار مكتبة الحصص'
+                    : 'Show lessons rail'
+                  : isAr
+                    ? 'إخفاء مكتبة الحصص'
+                    : 'Collapse lessons rail'
+              }
+              aria-label={isRailCollapsed ? 'Expand library rail' : 'Collapse library rail'}
             >
-              <div style={{ fontSize: '11.5px', color: 'var(--text-secondary)', fontWeight: '700' }}>{stat.label}</div>
-              <div style={{ fontSize: '20px', fontWeight: '900', color: stat.color, marginTop: '4px' }}>{stat.value}</div>
-            </div>
-          ))}
-        </div>
-      )}
+              {isRailCollapsed ? <PanelLeftOpen size={17} /> : <PanelLeftClose size={17} />}
+            </button>
+          )}
 
-      {/* Error Banner */}
-      {loadError && !isLoading && (
-        <div
-          style={{
-            backgroundColor: 'rgba(239, 68, 68, 0.08)',
-            border: '1px solid rgba(239, 68, 68, 0.3)',
-            borderRadius: 'var(--radius-xl)',
-            padding: '22px',
-            marginBottom: '20px',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            flexWrap: 'wrap',
-            gap: '12px',
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', color: '#EF4444', fontWeight: '700', fontSize: '13.5px' }}>
-            <AlertCircle size={18} />
-            <span>{loadError}</span>
+          {/* Mobile rail drawer button */}
+          {!isLoading && lessonsList.length > 0 && (
+            <button
+              type="button"
+              className="lw-btn lw-btn-sm lw-mobile-only"
+              onClick={() => setIsMobileRailOpen(true)}
+            >
+              <Layers size={14} />
+              <span>{isAr ? `الحصص (${lessonsList.length})` : `Lessons (${lessonsList.length})`}</span>
+            </button>
+          )}
+
+          <div style={{ minWidth: 0 }}>
+            <h1 className="lw-topbar-title">
+              {isAr ? 'مكتبة الحصص والذكاء الاصطناعي' : 'Lesson Studio Workspace'}
+            </h1>
+            {!isLoading && !loadError && (
+              <div className="lw-topbar-meta lw-tabular">
+                <span>
+                  {workspaceStats.totalLessons} {isAr ? 'حصة' : 'lessons'}
+                </span>
+                {workspaceStats.totalHours > 0 && (
+                  <>
+                    <span className="lw-dot-sep" aria-hidden="true" />
+                    <span>
+                      {workspaceStats.totalHours} {isAr ? 'ساعة شرح' : 'hrs'}
+                    </span>
+                  </>
+                )}
+                {workspaceStats.aiReadyCount > 0 && (
+                  <>
+                    <span className="lw-dot-sep" aria-hidden="true" />
+                    <span style={{ color: 'var(--color-success)' }}>
+                      {workspaceStats.aiReadyCount} {isAr ? 'مجهزة بالذكاء' : 'AI ready'}
+                    </span>
+                  </>
+                )}
+              </div>
+            )}
           </div>
+        </div>
+
+        <div className="lw-topbar-actions">
           <button
             type="button"
-            onClick={fetchWorkspaceData}
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '6px',
-              padding: '8px 14px',
-              borderRadius: '8px',
-              backgroundColor: '#EF4444',
-              color: '#FFFFFF',
-              border: 'none',
-              fontSize: '12.5px',
-              fontWeight: '800',
-              cursor: 'pointer',
-            }}
+            className="lw-btn lw-btn-primary"
+            onClick={() => navigate('/teacher/studio')}
           >
+            <Plus size={16} />
+            <span>{isAr ? 'رفع حصة جديدة' : 'New Lesson'}</span>
+          </button>
+        </div>
+      </header>
+
+      {/* Loading Skeleton matching the Two-Pane Workbench */}
+      {isLoading ? (
+        <div className="lw-workbench" aria-busy="true" aria-label={isAr ? 'جاري التحميل' : 'Loading workspace'}>
+          <div className="lw-rail" style={{ padding: '14px', gap: '10px' }}>
+            <div className="lw-skeleton" style={{ height: '34px' }} />
+            <div className="lw-skeleton" style={{ height: '30px' }} />
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginTop: '6px' }}>
+              {[0, 1, 2, 3, 4].map((i) => (
+                <div key={i} className="lw-skeleton" style={{ height: '66px' }} />
+              ))}
+            </div>
+          </div>
+          <div className="lw-stage" style={{ padding: '24px', gap: '18px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', gap: '16px' }}>
+              <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                <div className="lw-skeleton" style={{ height: '26px', width: '52%' }} />
+                <div className="lw-skeleton" style={{ height: '16px', width: '34%' }} />
+              </div>
+              <div className="lw-skeleton" style={{ height: '36px', width: '160px' }} />
+            </div>
+            <div className="lw-skeleton" style={{ height: '38px', width: '320px' }} />
+            <div className="lw-skeleton" style={{ height: '320px' }} />
+          </div>
+        </div>
+      ) : loadError ? (
+        /* Error State */
+        <div className="lw-empty-box" style={{ borderStyle: 'solid', borderColor: 'rgba(220, 38, 38, 0.25)' }}>
+          <AlertCircle size={32} style={{ color: 'var(--danger)' }} />
+          <div style={{ fontSize: '15px', fontWeight: 800, color: 'var(--text-primary)' }}>
+            {loadError}
+          </div>
+          <button type="button" className="lw-btn lw-btn-primary" onClick={fetchWorkspaceData}>
             <RefreshCw size={14} />
             <span>{isAr ? 'إعادة المحاولة' : 'Retry'}</span>
           </button>
         </div>
-      )}
-
-      {/* Main Content */}
-      {isLoading ? (
-        <div
-          style={{
-            backgroundColor: 'var(--bg-surface-elevated)',
-            border: '1px solid var(--border-subtle)',
-            borderRadius: 'var(--radius-xl)',
-            padding: '64px 24px',
-            textAlign: 'center',
-          }}
-        >
-          <Loader2 size={32} color="var(--primary)" className="lw-spin" style={{ margin: '0 auto 12px' }} />
-          <div style={{ fontSize: '14px', fontWeight: '700', color: 'var(--text-secondary)' }}>
-            {isAr ? 'جاري تحميل حصصك...' : 'Loading your lessons...'}
-          </div>
-        </div>
-      ) : !loadError && lessonsList.length === 0 ? (
-        <div
-          style={{
-            backgroundColor: 'var(--bg-surface-elevated)',
-            border: '1px solid var(--border-subtle)',
-            borderRadius: 'var(--radius-xl)',
-            padding: '64px 24px',
-            textAlign: 'center',
-          }}
-        >
+      ) : lessonsList.length === 0 ? (
+        /* Guided Empty State */
+        <div className="lw-empty-box" style={{ padding: '64px 24px' }}>
           <div
             style={{
-              width: '64px',
-              height: '64px',
-              borderRadius: '18px',
+              width: '52px',
+              height: '52px',
+              borderRadius: '14px',
               backgroundColor: 'var(--primary-surface)',
               color: 'var(--primary)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              margin: '0 auto 16px',
             }}
           >
-            <BookOpen size={30} />
+            <Headphones size={26} />
           </div>
-          <h3 style={{ fontSize: '18px', fontWeight: '800', color: 'var(--text-primary)', margin: '0 0 8px' }}>
-            {isAr ? 'لا توجد حصص مسجلة بعد' : 'No Lessons Yet'}
-          </h3>
-          <p style={{ fontSize: '13.5px', color: 'var(--text-secondary)', margin: '0 0 20px' }}>
+          <h2 style={{ margin: '4px 0 0', fontSize: '18px', fontWeight: 800, color: 'var(--text-primary)' }}>
+            {isAr ? 'مكتبة حصصك فارغة حالياً' : 'Your lesson library is empty'}
+          </h2>
+          <p style={{ margin: 0, maxWidth: '420px', fontSize: '13.5px', lineHeight: 1.65, color: 'var(--text-secondary)' }}>
             {isAr
-              ? 'ابدأ بتسجيل أول حصة أو رفع ملف صوتي/فيديو وملازم الشرح من الاستوديو الذكي.'
-              : 'Record or upload your first lesson from the Smart Studio.'}
+              ? 'ارفع أول حصة (فيديو، صوت، ملازم PDF أو صور سبورة) ليقوم الذكاء الاصطناعي ببناء الشرح والفصول وخريطة المفاهيم تلقائياً.'
+              : 'Upload your first lesson (video, audio, PDF notes, or whiteboard photos) and let AI build the explanation, chapters, and concept map.'}
           </p>
           <button
             type="button"
+            className="lw-btn lw-btn-primary"
+            style={{ marginTop: '6px' }}
             onClick={() => navigate('/teacher/studio')}
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '8px',
-              padding: '10px 20px',
-              borderRadius: 'var(--radius-lg)',
-              border: 'none',
-              backgroundColor: 'var(--primary)',
-              color: '#FFFFFF',
-              fontSize: '13.5px',
-              fontWeight: '700',
-              cursor: 'pointer',
-            }}
           >
             <Plus size={16} />
-            <span>{isAr ? 'الذهاب لاستوديو التسجيل' : 'Go to Studio'}</span>
+            <span>{isAr ? 'إضافة أول حصة الآن' : 'Upload First Lesson'}</span>
           </button>
         </div>
-      ) : lessonsList.length > 0 ? (
-        <div className="lw-split-grid">
+      ) : (
+        /* Unified Two-Pane Academic Studio Workbench */
+        <div className={`lw-workbench${isRailCollapsed ? ' is-rail-collapsed' : ''}`}>
           <WorkspaceSidebar
             lessons={filteredLessons}
             courses={coursesList}
-            selectedLessonId={currentLesson?.id || ''}
+            selectedLessonId={currentLesson?.id}
             searchQuery={lessonSearch}
             onSearchChange={setLessonSearch}
             courseFilter={courseFilter}
@@ -975,7 +1028,8 @@ export const LessonWorkspace = () => {
             mediaFilter={mediaFilter}
             onMediaFilterChange={setMediaFilter}
             lang={lang}
-            isRtl={isRtl}
+            isMobileOpen={isMobileRailOpen}
+            onCloseMobile={() => setIsMobileRailOpen(false)}
             onSelectLesson={handleSelectLesson}
             onRequestDelete={(lesson) => {
               setDeleteError('');
@@ -984,281 +1038,392 @@ export const LessonWorkspace = () => {
           />
 
           {currentLesson && (
-            <main style={{ display: 'flex', flexDirection: 'column', gap: '18px', minWidth: 0 }}>
-              {/* Lesson Header Card */}
-              <div
-                style={{
-                  backgroundColor: 'var(--bg-surface-elevated)',
-                  border: '1px solid var(--border-subtle)',
-                  borderRadius: 'var(--radius-xl)',
-                  padding: '22px 24px',
-                  boxShadow: 'var(--shadow-sm)',
-                }}
-              >
-                <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px', marginBottom: '10px' }}>
-                  <div>
-                    <h2 style={{ fontSize: '20px', fontWeight: '800', color: 'var(--text-primary)', margin: '0 0 8px 0' }}>
-                      {isAr ? currentLesson.titleAr : currentLesson.title}
-                    </h2>
-                    <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
-                      {currentLesson.subjectAr && (
-                        <span style={{ fontSize: '12px', fontWeight: '700', padding: '4px 10px', borderRadius: '999px', backgroundColor: 'var(--primary-surface)', color: 'var(--primary)' }}>
-                          {currentLesson.subjectAr}
+            <main className="lw-stage">
+              {/* Focused Lesson Header */}
+              <div className="lw-stage-header">
+                <div className="lw-stage-title-row">
+                  <div style={{ minWidth: 0, flex: '1 1 320px' }}>
+                    <h2 className="lw-stage-title">{currentLesson.titleAr}</h2>
+
+                    {/* Clean dot-separated metadata */}
+                    <div className="lw-stage-meta lw-tabular">
+                      {(currentLesson.courseTitleAr || currentLesson.subjectAr) && (
+                        <span className="lw-stage-meta-item lw-stage-meta-accent">
+                          <BookOpen size={13} />
+                          <span>{currentLesson.courseTitleAr || currentLesson.subjectAr}</span>
                         </span>
                       )}
-                      {currentLesson.gradeAr && (
-                        <span style={{ fontSize: '12px', fontWeight: '700', padding: '4px 10px', borderRadius: '999px', backgroundColor: 'var(--bg-subtle)', color: 'var(--text-secondary)' }}>
-                          {currentLesson.gradeAr}
-                        </span>
-                      )}
-                      {currentLesson.courseTitleAr && (
-                        <span style={{ fontSize: '12px', fontWeight: '700', padding: '4px 10px', borderRadius: '999px', backgroundColor: 'rgba(16, 185, 129, 0.12)', color: '#10B981' }}>
-                          {currentLesson.courseTitleAr}
-                        </span>
-                      )}
-                      {(() => {
-                        const rawGroup = String(currentLesson.classGroup || '').trim();
-                        if (!rawGroup) return null;
-                        const matchedGroup = groupsList.find(
-                          (g) =>
-                            String(g.uuid || '') === rawGroup ||
-                            String(g.id || '') === rawGroup ||
-                            String(g.joinCode || g.join_code || '') === rawGroup
-                        );
-                        const isRawUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(rawGroup);
-                        const groupLabel = matchedGroup
-                          ? (isAr ? matchedGroup.nameAr || matchedGroup.name : matchedGroup.nameEn || matchedGroup.nameAr || matchedGroup.name)
-                          : isRawUuid
-                            ? ''
-                            : rawGroup;
-                        if (!groupLabel) return null;
-                        return (
-                          <span style={{ fontSize: '12px', fontWeight: '700', padding: '4px 10px', borderRadius: '999px', backgroundColor: 'var(--bg-subtle)', color: 'var(--text-secondary)' }}>
-                            {groupLabel}
+
+                      {currentLesson.classGroup && (
+                        <>
+                          <span className="lw-dot-sep" aria-hidden="true" />
+                          <span className="lw-stage-meta-item">
+                            <Users size={13} />
+                            <span>{currentLesson.classGroup}</span>
                           </span>
-                        );
-                      })()}
+                        </>
+                      )}
+
+                      {currentLesson.durationFormatted && currentLesson.durationFormatted !== '00:00' && (
+                        <>
+                          <span className="lw-dot-sep" aria-hidden="true" />
+                          <span className="lw-stage-meta-item">
+                            <Clock size={13} />
+                            <span>{currentLesson.durationFormatted}</span>
+                          </span>
+                        </>
+                      )}
+
+                      {currentLessonAttachmentsCount > 0 && (
+                        <>
+                          <span className="lw-dot-sep" aria-hidden="true" />
+                          <span className="lw-stage-meta-item">
+                            {currentLesson.lessonImages?.length > 0 ? <ImageIcon size={13} /> : <FileText size={13} />}
+                            <span>
+                              {currentLessonAttachmentsCount} {isAr ? 'مرفق' : 'files'}
+                            </span>
+                          </span>
+                        </>
+                      )}
+
+                      {currentLesson.date && (
+                        <>
+                          <span className="lw-dot-sep" aria-hidden="true" />
+                          <span className="lw-stage-meta-item">
+                            <Calendar size={13} />
+                            <span>{currentLesson.date}</span>
+                          </span>
+                        </>
+                      )}
                     </div>
                   </div>
 
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap', fontSize: '12.5px', color: 'var(--text-secondary)' }}>
-                    {currentLesson.recordedDate && (
-                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
-                        <Calendar size={14} />
-                        {currentLesson.recordedDate}
-                      </span>
+                  {/* Primary Lesson Actions */}
+                  <div className="lw-stage-actions">
+                    {canUseLessonAi && (
+                      <button
+                        type="button"
+                        className="lw-btn lw-btn-primary"
+                        disabled={isFullAiBusy || !currentLessonHasAiSource}
+                        onClick={() => handleStartFullAiPipeline(currentLesson.id)}
+                        title={
+                          !currentLessonHasAiSource
+                            ? isAr
+                              ? 'ارفع فيديو أو صوت أو صور سبورة أو ملف PDF أولاً'
+                              : 'Upload video, audio, whiteboard photos, or PDF first'
+                            : isAr
+                              ? 'استخراج النص + الشرح الذكي + الفصول + خريطة المفاهيم بضغطة واحدة'
+                              : 'Run full AI analysis: extract text, explanation, chapters & concept map'
+                        }
+                      >
+                        {isFullAiBusy ? <Loader2 size={15} className="lw-spin" /> : <Sparkles size={15} />}
+                        <span>
+                          {isFullAiBusy
+                            ? isAr
+                              ? 'جاري التحليل الذكي...'
+                              : 'Analyzing...'
+                            : hasAnyAiOutput
+                              ? isAr
+                                ? 'تحديث تحليل AI'
+                                : 'Refresh Full AI'
+                              : isAr
+                                ? 'تحليل الحصة بالذكاء'
+                                : 'Run Full AI'}
+                        </span>
+                      </button>
                     )}
-                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', fontFamily: 'var(--font-mono)' }}>
-                      <Clock size={14} />
-                      {currentLesson.durationFormatted}
-                    </span>
+
                     <button
                       type="button"
+                      className="lw-btn"
                       onClick={handleOpenEditModal}
-                      style={{
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: '6px',
-                        padding: '7px 14px',
-                        borderRadius: 'var(--radius-md)',
-                        border: '1px solid var(--primary)',
-                        backgroundColor: 'var(--primary-surface)',
-                        color: 'var(--primary)',
-                        fontSize: '12.5px',
-                        fontWeight: '700',
-                        cursor: 'pointer',
-                      }}
                     >
                       <Edit3 size={14} />
-                      <span>{isAr ? 'تعديل الحصة' : 'Edit Lesson'}</span>
+                      <span>{isAr ? 'تعديل والمرفقات' : 'Edit & Files'}</span>
                     </button>
                   </div>
                 </div>
 
                 {currentLesson.descriptionAr && (
-                  <p
-                    style={{
-                      fontSize: '13.5px',
-                      color: 'var(--text-secondary)',
-                      lineHeight: 1.6,
-                      margin: '10px 0 0 0',
-                      padding: '12px 14px',
-                      borderRadius: 'var(--radius-md)',
-                      backgroundColor: 'var(--bg-subtle)',
-                    }}
-                  >
-                    {currentLesson.descriptionAr}
-                  </p>
+                  <p className="lw-stage-desc">{currentLesson.descriptionAr}</p>
                 )}
 
-                {/* Section Switcher */}
-                <div
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '8px',
-                    flexWrap: 'wrap',
-                    marginTop: '18px',
-                    paddingTop: '16px',
-                    borderTop: '1px solid var(--border-subtle)',
-                  }}
-                >
+                {/* Persistent Live AI Progress / Error Ribbon (visible on every tab) */}
+                {canUseLessonAi && activeJobForRibbon && (
+                  <div
+                    className={`lw-ai-ribbon${activeJobForRibbon.status === 'failed' ? ' is-error' : ''}`}
+                    role="status"
+                  >
+                    <div className="lw-ai-ribbon-row">
+                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', minWidth: 0 }}>
+                        {activeJobForRibbon.status === 'failed' ? (
+                          <AlertCircle size={15} style={{ flexShrink: 0 }} />
+                        ) : (
+                          <Loader2 size={15} className="lw-spin" style={{ flexShrink: 0 }} />
+                        )}
+                        <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                          {activeJobForRibbon.status === 'failed'
+                            ? activeJobForRibbon.error ||
+                              (isAr ? 'فشل التحليل الذكي، يمكنك المحاولة مجدداً.' : 'AI processing failed.')
+                            : activeJobForRibbon.stageLabelAr ||
+                              (isAr ? 'جاري تحليل الحصة بالذكاء الاصطناعي...' : 'Analyzing lesson with AI...')}
+                        </span>
+                      </span>
+
+                      {activeJobForRibbon.status === 'failed' ? (
+                        <button
+                          type="button"
+                          className="lw-btn lw-btn-sm"
+                          disabled={isFullAiBusy || !currentLessonHasAiSource}
+                          onClick={() => handleStartFullAiPipeline(currentLesson.id)}
+                        >
+                          <RefreshCw size={12} />
+                          <span>{isAr ? 'إعادة المحاولة' : 'Retry'}</span>
+                        </button>
+                      ) : (
+                        <span className="lw-tabular" style={{ flexShrink: 0 }}>
+                          {activeJobForRibbon.progress || 10}%
+                        </span>
+                      )}
+                    </div>
+
+                    {activeJobForRibbon.status !== 'failed' && (
+                      <div className="lw-progress-track">
+                        <div
+                          className="lw-progress-fill"
+                          style={{ width: `${Math.max(8, activeJobForRibbon.progress || 10)}%` }}
+                        />
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {/* Underline Tab Strip */}
+                <div className="lw-tabs" role="tablist" aria-label={isAr ? 'أقسام الحصة' : 'Lesson sections'}>
                   {[
-                    { id: 'media', icon: Headphones, labelAr: 'الوسائط والمرفقات والفصول', labelEn: 'Media, Chapters & Files', requiresPro: false },
-                    { id: 'transcript', icon: BookOpen, labelAr: 'الشرح الذكي للحصة', labelEn: 'AI Lesson Explanation', requiresPro: true },
-                    { id: 'graph', icon: Share2, labelAr: 'خريطة المفاهيم', labelEn: 'Mind Map', requiresPro: true },
+                    {
+                      id: 'media',
+                      label: isAr ? 'المحتوى والمرفقات' : 'Media & Files',
+                      icon: Headphones,
+                      badge:
+                        (currentLesson.chapters?.length || 0) + currentLessonAttachmentsCount || null,
+                      proOnly: false,
+                    },
+                    {
+                      id: 'transcript',
+                      label: isAr ? 'الشرح الذكي والنص' : 'AI Tutor & Text',
+                      icon: Sparkles,
+                      badge:
+                        currentLesson.aiExplanation?.sections?.length ||
+                        currentLesson.transcript?.length ||
+                        null,
+                      proOnly: true,
+                    },
+                    {
+                      id: 'graph',
+                      label: isAr ? 'خريطة المفاهيم' : 'Concept Map',
+                      icon: Share2,
+                      badge: currentLessonConceptCount || null,
+                      proOnly: true,
+                    },
                   ].map((tab) => {
                     const Icon = tab.icon;
-                    const active = activeSection === tab.id;
-                    const lockedTab = tab.requiresPro && !canUseLessonAi;
+                    const isActive = activeSection === tab.id;
+                    const isLocked = tab.proOnly && !canUseLessonAi;
                     return (
                       <button
                         key={tab.id}
                         type="button"
+                        role="tab"
+                        aria-selected={isActive}
+                        className={`lw-tab${isActive ? ' is-active' : ''}`}
                         onClick={() => setActiveSection(tab.id)}
-                        style={{
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          gap: '7px',
-                          padding: '8px 15px',
-                          borderRadius: 'var(--radius-md)',
-                          border: '1px solid ' + (active ? 'var(--primary)' : 'var(--border-subtle)'),
-                          backgroundColor: active ? 'var(--primary)' : 'var(--bg-subtle)',
-                          color: active ? '#FFFFFF' : 'var(--text-secondary)',
-                          fontSize: '13px',
-                          fontWeight: '700',
-                          cursor: 'pointer',
-                        }}
                       >
                         <Icon size={15} />
-                        <span>{isAr ? tab.labelAr : tab.labelEn}</span>
-                        {lockedTab && (
-                          <span
-                            style={{
-                              display: 'inline-flex',
-                              alignItems: 'center',
-                              gap: '3px',
-                              padding: '1px 6px',
-                              borderRadius: '999px',
-                              fontSize: '10px',
-                              fontWeight: '800',
-                              backgroundColor: active ? 'rgba(255,255,255,0.22)' : 'rgba(21, 136, 199, 0.14)',
-                              color: active ? '#FFFFFF' : 'var(--primary)',
-                            }}
-                          >
-                            <Lock size={10} />
-                            <span>Pro AI</span>
+                        <span>{tab.label}</span>
+                        {isLocked ? (
+                          <span className="lw-tab-lock">
+                            <Lock size={9} />
+                            <span>Pro</span>
                           </span>
-                        )}
+                        ) : tab.badge ? (
+                          <span className="lw-tab-badge lw-tabular">{tab.badge}</span>
+                        ) : null}
                       </button>
                     );
                   })}
                 </div>
               </div>
 
-              {activeSection === 'media' && (
-                <WorkspaceMediaTab
-                  key={currentLesson.id}
-                  lesson={currentLesson}
-                  audioRef={audioRef}
-                  videoRef={videoRef}
-                  lang={lang}
-                  isRtl={isRtl}
-                  canUseLessonAi={canUseLessonAi}
-                  onJumpToTimestamp={handleJumpToTimestamp}
-                  onGetCurrentTime={getCurrentPlayerTime}
-                  onSyncChapters={handleSyncChapters}
-                  onGenerateAiChapters={handleGenerateAiChapters}
-                  isStartingChaptersAi={startingChaptersLessonId === currentLesson.id}
-                  onReorderWhiteboards={handleReorderWhiteboards}
-                  onDeleteAttachment={handleDeleteAttachment}
-                  onOpenLightbox={setLightboxImage}
-                  onPreviewPdf={setPreviewPdf}
-                />
-              )}
-
-              {activeSection === 'transcript' && (
-                <TeacherSubscriptionGate feature="ai_transcript" inline>
-                  <WorkspaceTranscriptTab
-                    key={`${currentLesson.id}-${Boolean(currentLesson.aiExplanation)}`}
-                    lesson={currentLesson}
-                    lang={lang}
-                    isRtl={isRtl}
-                    onJumpToTimestamp={handleJumpToTimestamp}
-                    onGetCurrentTime={getCurrentPlayerTime}
-                    onSyncTranscript={handleSyncTranscript}
-                    onStartAiTranscription={handleStartAiTranscription}
-                    onGenerateExplanation={handleGenerateAiExplanation}
-                    isStartingAi={startingSttLessonId === currentLesson.id}
-                    isGeneratingExplanation={startingExplanationLessonId === currentLesson.id}
-                  />
-                </TeacherSubscriptionGate>
-              )}
-
-              {activeSection === 'graph' && (
-                <TeacherSubscriptionGate feature="ai_mindmap" inline>
-                  <WorkspaceMindMapTab
+              {/* Active Tab Body */}
+              <div className="lw-stage-body">
+                {activeSection === 'media' && (
+                  <WorkspaceMediaTab
                     key={currentLesson.id}
                     lesson={currentLesson}
+                    audioRef={audioRef}
+                    videoRef={videoRef}
                     lang={lang}
-                    isRtl={isRtl}
+                    canUseLessonAi={canUseLessonAi}
                     onJumpToTimestamp={handleJumpToTimestamp}
-                    onSaveConceptGraph={handleSaveConceptGraph}
-                    onGenerateAiConceptGraph={handleGenerateAiConceptGraph}
-                    isStartingAi={startingMindMapLessonId === currentLesson.id}
+                    onGetCurrentTime={getCurrentPlayerTime}
+                    onSyncChapters={handleSyncChapters}
+                    onGenerateAiChapters={handleGenerateAiChapters}
+                    isStartingChaptersAi={startingChaptersLessonId === currentLesson.id}
+                    onReorderWhiteboards={handleReorderWhiteboards}
+                    onDeleteAttachment={handleDeleteAttachment}
+                    onOpenLightbox={(img, idx) => {
+                      const imgs = currentLesson.lessonImages || [];
+                      const resolvedIndex =
+                        typeof idx === 'number'
+                          ? idx
+                          : Math.max(0, imgs.findIndex((item) => item.id === img?.id || item.url === img?.url));
+                      setLightboxState({
+                        images: imgs.length > 0 ? imgs : img ? [img] : [],
+                        index: resolvedIndex,
+                      });
+                    }}
+                    onPreviewPdf={setPreviewPdf}
+                    onOpenEditModal={handleOpenEditModal}
                   />
-                </TeacherSubscriptionGate>
-              )}
+                )}
+
+                {activeSection === 'transcript' && (
+                  <TeacherSubscriptionGate feature="ai_transcript" inline>
+                    <WorkspaceTranscriptTab
+                      key={`${currentLesson.id}-${Boolean(currentLesson.aiExplanation)}`}
+                      lesson={currentLesson}
+                      lang={lang}
+                      onJumpToTimestamp={handleJumpToTimestamp}
+                      onGetCurrentTime={getCurrentPlayerTime}
+                      onSyncTranscript={handleSyncTranscript}
+                      onStartAiTranscription={handleStartAiTranscription}
+                      onGenerateExplanation={handleGenerateAiExplanation}
+                      isStartingAi={startingSttLessonId === currentLesson.id}
+                      isGeneratingExplanation={startingExplanationLessonId === currentLesson.id}
+                    />
+                  </TeacherSubscriptionGate>
+                )}
+
+                {activeSection === 'graph' && (
+                  <TeacherSubscriptionGate feature="ai_mindmap" inline>
+                    <WorkspaceMindMapTab
+                      key={currentLesson.id}
+                      lesson={currentLesson}
+                      lang={lang}
+                      isRtl={isRtl}
+                      onJumpToTimestamp={handleJumpToTimestamp}
+                      onSaveConceptGraph={handleSaveConceptGraph}
+                      onGenerateAiConceptGraph={handleGenerateAiConceptGraph}
+                      isStartingAi={startingMindMapLessonId === currentLesson.id}
+                    />
+                  </TeacherSubscriptionGate>
+                )}
+              </div>
             </main>
           )}
         </div>
-      ) : null}
+      )}
 
-      {/* Whiteboard Lightbox Modal */}
-      {lightboxImage && (
+      {/* Whiteboard Lightbox Modal (with prev/next keyboard & button navigation) */}
+      {activeLightboxItem && (
         <div
           role="dialog"
           aria-modal="true"
-          onClick={() => setLightboxImage(null)}
-          style={{
-            position: 'fixed',
-            inset: 0,
-            backgroundColor: 'rgba(15, 23, 42, 0.85)',
-            zIndex: 9999,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            padding: '24px',
-          }}
+          aria-label={activeLightboxItem.title || (isAr ? 'معاينة صورة السبورة' : 'Whiteboard preview')}
+          className="lw-overlay"
+          onClick={() => setLightboxState(null)}
         >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            style={{
-              maxWidth: '920px',
-              width: '100%',
-              backgroundColor: 'var(--bg-surface-elevated)',
-              borderRadius: 'var(--radius-xl)',
-              overflow: 'hidden',
-              boxShadow: 'var(--shadow-xl)',
-            }}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '14px 18px', borderBottom: '1px solid var(--border-subtle)' }}>
-              <span style={{ fontSize: '14px', fontWeight: '800', color: 'var(--text-primary)' }}>
-                {lightboxImage.title}
-              </span>
-              <button
-                type="button"
-                onClick={() => setLightboxImage(null)}
-                style={{ background: 'transparent', border: 'none', color: 'var(--text-secondary)', cursor: 'pointer' }}
-              >
-                <X size={20} />
-              </button>
+          <div className="lw-modal-surface" onClick={(e) => e.stopPropagation()}>
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: '12px',
+                padding: '12px 16px',
+                borderBottom: '1px solid var(--border-subtle)',
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0 }}>
+                {lightboxState.images.length > 1 && (
+                  <span className="lw-timestamp-chip lw-tabular">
+                    {lightboxState.index + 1} / {lightboxState.images.length}
+                  </span>
+                )}
+                <span
+                  style={{
+                    fontSize: '14px',
+                    fontWeight: 800,
+                    color: 'var(--text-primary)',
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  {activeLightboxItem.title}
+                </span>
+              </div>
+
+              <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                {lightboxState.images.length > 1 && (
+                  <>
+                    <button
+                      type="button"
+                      className="lw-btn lw-btn-icon-sm"
+                      aria-label={isAr ? 'الصورة السابقة' : 'Previous image'}
+                      onClick={() =>
+                        setLightboxState((prev) => ({
+                          ...prev,
+                          index: (prev.index - 1 + prev.images.length) % prev.images.length,
+                        }))
+                      }
+                    >
+                      {isRtl ? <ChevronRight size={15} /> : <ChevronLeft size={15} />}
+                    </button>
+                    <button
+                      type="button"
+                      className="lw-btn lw-btn-icon-sm"
+                      aria-label={isAr ? 'الصورة التالية' : 'Next image'}
+                      onClick={() =>
+                        setLightboxState((prev) => ({
+                          ...prev,
+                          index: (prev.index + 1) % prev.images.length,
+                        }))
+                      }
+                    >
+                      {isRtl ? <ChevronLeft size={15} /> : <ChevronRight size={15} />}
+                    </button>
+                  </>
+                )}
+                <a
+                  href={activeLightboxItem.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="lw-btn lw-btn-sm"
+                  style={{ textDecoration: 'none' }}
+                >
+                  <ExternalLink size={13} />
+                  <span>{isAr ? 'فتح' : 'Open'}</span>
+                </a>
+                <button
+                  type="button"
+                  className="lw-btn lw-btn-icon-sm lw-btn-ghost"
+                  onClick={() => setLightboxState(null)}
+                  aria-label={isAr ? 'إغلاق' : 'Close'}
+                >
+                  <X size={18} />
+                </button>
+              </div>
             </div>
-            <img
-              src={lightboxImage.url}
-              alt={lightboxImage.title}
-              style={{ width: '100%', maxHeight: '75vh', objectFit: 'contain', display: 'block', backgroundColor: '#000' }}
-            />
+
+            <div style={{ backgroundColor: '#090d16', display: 'flex', justifyContent: 'center' }}>
+              <img
+                src={activeLightboxItem.url}
+                alt={activeLightboxItem.title}
+                style={{ width: '100%', maxHeight: '78vh', objectFit: 'contain', display: 'block' }}
+              />
+            </div>
           </div>
         </div>
       )}
@@ -1268,31 +1433,31 @@ export const LessonWorkspace = () => {
         <div
           role="dialog"
           aria-modal="true"
+          aria-label={previewPdf.title || previewPdf.fileName || 'PDF Preview'}
+          className="lw-overlay"
           onClick={() => setPreviewPdf(null)}
-          style={{
-            position: 'fixed',
-            inset: 0,
-            backgroundColor: 'rgba(15, 23, 42, 0.8)',
-            zIndex: 9999,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            padding: '20px',
-          }}
         >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            style={{
-              maxWidth: '920px',
-              width: '100%',
-              backgroundColor: 'var(--bg-surface-elevated)',
-              borderRadius: 'var(--radius-xl)',
-              overflow: 'hidden',
-              boxShadow: 'var(--shadow-xl)',
-            }}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '14px 18px', borderBottom: '1px solid var(--border-subtle)', gap: '10px' }}>
-              <span style={{ fontSize: '14px', fontWeight: '800', color: 'var(--text-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+          <div className="lw-modal-surface" onClick={(e) => e.stopPropagation()}>
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: '12px',
+                padding: '12px 16px',
+                borderBottom: '1px solid var(--border-subtle)',
+              }}
+            >
+              <span
+                style={{
+                  fontSize: '14px',
+                  fontWeight: 800,
+                  color: 'var(--text-primary)',
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
+                  whiteSpace: 'nowrap',
+                }}
+              >
                 {previewPdf.title || previewPdf.fileName}
               </span>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -1300,35 +1465,26 @@ export const LessonWorkspace = () => {
                   href={previewPdf.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '5px',
-                    padding: '5px 11px',
-                    borderRadius: '7px',
-                    backgroundColor: 'var(--primary)',
-                    color: '#FFFFFF',
-                    fontSize: '12px',
-                    fontWeight: '700',
-                    textDecoration: 'none',
-                  }}
+                  className="lw-btn lw-btn-sm lw-btn-primary"
+                  style={{ textDecoration: 'none' }}
                 >
                   <ExternalLink size={13} />
                   <span>{isAr ? 'فتح في تبويب جديد' : 'Open'}</span>
                 </a>
                 <button
                   type="button"
+                  className="lw-btn lw-btn-icon-sm lw-btn-ghost"
                   onClick={() => setPreviewPdf(null)}
-                  style={{ background: 'transparent', border: 'none', color: 'var(--text-secondary)', cursor: 'pointer', display: 'flex' }}
+                  aria-label={isAr ? 'إغلاق' : 'Close'}
                 >
-                  <X size={20} />
+                  <X size={18} />
                 </button>
               </div>
             </div>
             <iframe
               src={previewPdf.url}
               title={previewPdf.title || 'PDF'}
-              style={{ width: '100%', height: '75vh', border: 'none', display: 'block', backgroundColor: '#FFFFFF' }}
+              style={{ width: '100%', height: '78vh', border: 'none', display: 'block', backgroundColor: '#ffffff' }}
             />
           </div>
         </div>
