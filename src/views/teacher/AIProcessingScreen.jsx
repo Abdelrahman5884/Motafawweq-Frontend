@@ -21,12 +21,15 @@ import { ProcessingStepper } from '../../features/teacher/ai-processing';
 const STAGE_LABELS = {
   queued: { ar: 'في قائمة الانتظار لبدء المعالجة الذكية...', en: 'Queued for AI processing...' },
   downloading_media: { ar: 'جاري تجهيز الصوت من رابط الفيديو...', en: 'Extracting audio from video link...' },
+  extracting_attachments: { ar: 'جاري قراءة المرفقات وصور السبورة وملفات PDF بالذكاء الاصطناعي...', en: 'Reading PDFs & whiteboard photos with AI Vision...' },
   extracting_audio: { ar: 'جاري استخراج الصوت وعزل الضوضاء وضبط الوضوح...', en: 'Extracting audio & suppressing noise...' },
   loading_model: { ar: 'جاري تجهيز محرك التفريغ الصوتي الذكي...', en: 'Loading AI Speech-to-Text engine...' },
   detecting_language: { ar: 'جاري اكتشاف لغة الشرح تلقائياً...', en: 'Auto-detecting spoken language...' },
   transcribing: { ar: 'جاري التفريغ النصي الذكي وتوقيت الفقرات...', en: 'Transcribing speech with timestamps...' },
+  polishing_transcript: { ar: 'جاري مراجعة النص وتصحيح المصطلحات العلمية...', en: 'Proofreading text & academic terms...' },
+  generating_explanation: { ar: 'جاري كتابة الشرح الذكي الكامل للحصة محور بمحور...', en: 'Generating comprehensive AI Tutor explanation...' },
   preparing_context: { ar: 'جاري تجهيز سياق الحصة للتحليل الذكي...', en: 'Preparing lesson transcript for AI analysis...' },
-  loading_llm: { ar: 'جاري تجهيز محرك التحليل الذكي (Qwen2.5 LLM)...', en: 'Loading bilingual AI analysis model...' },
+  loading_llm: { ar: 'جاري تجهيز محرك التحليل الذكي...', en: 'Loading bilingual AI analysis engine...' },
   generating_chapters: { ar: 'جاري فهرسة فصول الحصة واستخراج التوقيتات الزمنية...', en: 'Indexing timestamped lesson chapters...' },
   generating_concept_graph: { ar: 'جاري بناء خريطة المفاهيم التفاعلية (NotebookLM)...', en: 'Building interactive NotebookLM concept map...' },
   generating_quiz: { ar: 'جاري توليد أسئلة المراجعة...', en: 'Generating review questions...' },
@@ -393,8 +396,8 @@ export const AIProcessingScreen = () => {
                 ? 'توقفت المعالجة الذكية'
                 : 'AI Processing Interrupted'
               : isAr
-                ? 'محرك متفوق للذكاء الاصطناعي (QwenCleo-ASR + Qwen2.5 LLM)'
-                : 'Motafawweq AI Engine (QwenCleo-ASR + Qwen2.5 LLM)'}
+                ? 'محرك متفوق للذكاء الاصطناعي (Motafawweq AI)'
+                : 'Motafawweq AI Intelligence Engine'}
           </span>
         </div>
 
