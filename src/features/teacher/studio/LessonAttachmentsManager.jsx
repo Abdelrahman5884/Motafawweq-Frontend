@@ -30,7 +30,6 @@ export const LessonAttachmentsManager = ({
   images = [],
   setImages,
   lang = 'ar',
-  isRtl = true,
 }) => {
   const isAr = lang === 'ar';
   const [activeSubTab, setActiveSubTab] = useState('pdfs');
@@ -51,6 +50,16 @@ export const LessonAttachmentsManager = ({
       urls.clear();
     };
   }, []);
+
+  // Close preview modal with Escape
+  useEffect(() => {
+    if (!previewItem) return undefined;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setPreviewItem(null);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [previewItem]);
 
   const trackBlobUrl = (file) => {
     const u = URL.createObjectURL(file);
@@ -80,9 +89,7 @@ export const LessonAttachmentsManager = ({
       }
       if (file.size > MAX_STORAGE_FILE_SIZE_BYTES) {
         errors.push(
-          isAr
-            ? `«${file.name}» يتجاوز الحد الأقصى (50 ميجابايت).`
-            : `"${file.name}" exceeds the 50 MB limit.`
+          isAr ? `«${file.name}» يتجاوز الحد الأقصى (50 ميجابايت).` : `"${file.name}" exceeds the 50 MB limit.`
         );
         return;
       }
@@ -135,9 +142,7 @@ export const LessonAttachmentsManager = ({
       }
       if (file.size > MAX_STORAGE_FILE_SIZE_BYTES) {
         errors.push(
-          isAr
-            ? `«${file.name}» يتجاوز الحد الأقصى (50 ميجابايت).`
-            : `"${file.name}" exceeds the 50 MB limit.`
+          isAr ? `«${file.name}» يتجاوز الحد الأقصى (50 ميجابايت).` : `"${file.name}" exceeds the 50 MB limit.`
         );
         return;
       }
@@ -185,159 +190,57 @@ export const LessonAttachmentsManager = ({
   };
 
   return (
-    <div
-      style={{
-        backgroundColor: 'var(--bg-surface-elevated)',
-        border: '1px solid var(--border-subtle)',
-        borderRadius: 'var(--radius-xl)',
-        padding: '22px',
-        boxShadow: 'var(--shadow-sm)',
-        textAlign: isRtl ? 'right' : 'left',
-      }}
-    >
-      {/* Header */}
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          flexWrap: 'wrap',
-          gap: '12px',
-          marginBottom: '18px',
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-          <div
-            style={{
-              width: '28px',
-              height: '28px',
-              borderRadius: '8px',
-              backgroundColor: 'var(--primary-surface)',
-              color: 'var(--primary)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              fontSize: '13px',
-              fontWeight: '800',
-              flexShrink: 0,
-            }}
-          >
-            3
-          </div>
-          <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <Layers size={15} color="var(--primary)" />
-              <h3 style={{ fontSize: '15px', fontWeight: '800', color: 'var(--text-primary)', margin: 0 }}>
-                {isAr ? 'مرفقات وملازم الحصة (PDF وصور السبورة)' : 'Lesson Attachments (PDFs & Whiteboards)'}
-              </h3>
-            </div>
-            <p style={{ fontSize: '12px', color: 'var(--text-secondary)', margin: '2px 0 0' }}>
-              {isAr
-                ? 'أرفق ملازم الشرح وصور السبورة بالترتيب — تُرفع جميعها تلقائياً على الخادم السحابي'
-                : 'Attach PDF booklets and ordered whiteboard photos — uploaded securely to cloud storage'}
-            </p>
-          </div>
+    <section className="rs-section" aria-label={isAr ? 'مرفقات وملازم الحصة' : 'Lesson Attachments'}>
+      {/* Section Header */}
+      <div className="rs-section-head">
+        <div>
+          <h2 className="rs-section-title">
+            <Layers size={16} style={{ color: 'var(--primary)' }} />
+            <span>{isAr ? 'الملازم وصور السبورة' : 'PDF Booklets & Whiteboards'}</span>
+          </h2>
+          <p className="rs-section-sub">
+            {isAr
+              ? 'يمكنك نشر حصة بالصور أو ملازم PDF فقط — الذكاء الاصطناعي يقرأها ويشرحها تلقائياً.'
+              : 'You can publish using PDFs or whiteboard photos alone — AI reads and explains them automatically.'}
+          </p>
         </div>
 
         {/* Subtabs */}
-        <div
-          style={{
-            display: 'flex',
-            backgroundColor: 'var(--bg-subtle)',
-            borderRadius: '10px',
-            padding: '4px',
-            gap: '4px',
-          }}
-        >
+        <div className="rs-subtabs" role="tablist">
           <button
             type="button"
+            role="tab"
+            aria-selected={activeSubTab === 'pdfs'}
+            className={`rs-subtab${activeSubTab === 'pdfs' ? ' is-active' : ''}`}
             onClick={() => {
               setActiveSubTab('pdfs');
               setUploadError('');
             }}
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '6px',
-              padding: '6px 12px',
-              borderRadius: '7px',
-              border: 'none',
-              backgroundColor: activeSubTab === 'pdfs' ? 'var(--primary)' : 'transparent',
-              color: activeSubTab === 'pdfs' ? '#FFFFFF' : 'var(--text-secondary)',
-              fontSize: '12px',
-              fontWeight: '700',
-              cursor: 'pointer',
-            }}
           >
-            <FileText size={14} />
+            <FileText size={13} />
             <span>{isAr ? 'ملازم PDF' : 'PDFs'}</span>
-            <span
-              style={{
-                fontSize: '11px',
-                padding: '1px 6px',
-                borderRadius: '6px',
-                backgroundColor: activeSubTab === 'pdfs' ? 'rgba(255,255,255,0.25)' : 'var(--border-subtle)',
-                color: activeSubTab === 'pdfs' ? '#FFFFFF' : 'var(--text-muted)',
-              }}
-            >
-              {pdfs.length}
-            </span>
+            <span className="rs-subtab-badge rs-tabular">{pdfs.length}</span>
           </button>
 
           <button
             type="button"
+            role="tab"
+            aria-selected={activeSubTab === 'images'}
+            className={`rs-subtab${activeSubTab === 'images' ? ' is-active' : ''}`}
             onClick={() => {
               setActiveSubTab('images');
               setUploadError('');
             }}
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '6px',
-              padding: '6px 12px',
-              borderRadius: '7px',
-              border: 'none',
-              backgroundColor: activeSubTab === 'images' ? 'var(--primary)' : 'transparent',
-              color: activeSubTab === 'images' ? '#FFFFFF' : 'var(--text-secondary)',
-              fontSize: '12px',
-              fontWeight: '700',
-              cursor: 'pointer',
-            }}
           >
-            <ImageIcon size={14} />
+            <ImageIcon size={13} />
             <span>{isAr ? 'صور السبورة' : 'Whiteboards'}</span>
-            <span
-              style={{
-                fontSize: '11px',
-                padding: '1px 6px',
-                borderRadius: '6px',
-                backgroundColor: activeSubTab === 'images' ? 'rgba(255,255,255,0.25)' : 'var(--border-subtle)',
-                color: activeSubTab === 'images' ? '#FFFFFF' : 'var(--text-muted)',
-              }}
-            >
-              {images.length}
-            </span>
+            <span className="rs-subtab-badge rs-tabular">{images.length}</span>
           </button>
         </div>
       </div>
 
-      {/* Inline Upload Validation Error */}
       {uploadError && (
-        <div
-          style={{
-            marginBottom: '12px',
-            padding: '9px 12px',
-            borderRadius: '8px',
-            backgroundColor: 'rgba(239, 68, 68, 0.1)',
-            border: '1px solid rgba(239, 68, 68, 0.25)',
-            color: '#EF4444',
-            fontSize: '12px',
-            fontWeight: '700',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '8px',
-          }}
-        >
+        <div className="rs-inline-alert" style={{ marginTop: 0, marginBottom: '12px' }} role="alert">
           <AlertCircle size={15} style={{ flexShrink: 0 }} />
           <span>{uploadError}</span>
         </div>
@@ -347,6 +250,9 @@ export const LessonAttachmentsManager = ({
       {activeSubTab === 'pdfs' && (
         <div>
           <div
+            role="button"
+            tabIndex={0}
+            className={`rs-dropzone rs-dropzone-compact${isDraggingPdf ? ' is-dragging' : ''}`}
             onDragOver={(e) => {
               e.preventDefault();
               setIsDraggingPdf(true);
@@ -358,14 +264,11 @@ export const LessonAttachmentsManager = ({
               if (e.dataTransfer.files) handlePdfUpload(e.dataTransfer.files);
             }}
             onClick={() => pdfInputRef.current?.click()}
-            style={{
-              border: `2px dashed ${isDraggingPdf ? 'var(--primary)' : 'var(--border-medium)'}`,
-              borderRadius: '14px',
-              padding: '20px 16px',
-              backgroundColor: isDraggingPdf ? 'var(--primary-surface)' : 'var(--bg-subtle)',
-              textAlign: 'center',
-              cursor: 'pointer',
-              marginBottom: '14px',
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                pdfInputRef.current?.click();
+              }
             }}
           >
             <input
@@ -379,122 +282,51 @@ export const LessonAttachmentsManager = ({
                 e.target.value = '';
               }}
             />
-            <UploadCloud size={22} color="var(--primary)" style={{ margin: '0 auto 6px', display: 'block' }} />
-            <div style={{ fontSize: '13px', fontWeight: '800', color: 'var(--text-primary)' }}>
-              {isAr ? 'اضغط لرفع ملفات PDF أو اسحبها إلى هنا' : 'Click or drag & drop PDF files'}
+            <UploadCloud size={20} style={{ color: 'var(--primary)', margin: '0 auto 5px', display: 'block' }} />
+            <div style={{ fontSize: '13px', fontWeight: 800, color: 'var(--text-primary)' }}>
+              {isAr ? 'اضغط لإرفاق ملفات PDF أو اسحبها إلى هنا' : 'Click or drag & drop PDF files'}
             </div>
-            <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginTop: '3px' }}>
-              {isAr ? 'حتى 50 ميجابايت لكل ملف PDF' : 'Up to 50 MB per PDF file'}
+            <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginTop: '2px' }}>
+              {isAr ? 'حتى 50 ميجابايت لكل ملف' : 'Up to 50 MB per PDF file'}
             </div>
           </div>
 
-          {pdfs.length === 0 ? (
-            <div
-              style={{
-                padding: '18px',
-                textAlign: 'center',
-                backgroundColor: 'var(--bg-subtle)',
-                borderRadius: '10px',
-                border: '1px dashed var(--border-subtle)',
-                color: 'var(--text-muted)',
-                fontSize: '12.5px',
-              }}
-            >
-              {isAr ? 'لم تقم بإرفاق ملفات PDF لهذه الحصة بعد.' : 'No PDF booklets attached yet.'}
-            </div>
-          ) : (
+          {pdfs.length > 0 && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
               {pdfs.map((pdf) => (
-                <div
-                  key={pdf.id}
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    padding: '10px 12px',
-                    borderRadius: '10px',
-                    backgroundColor: 'var(--bg-subtle)',
-                    border: '1px solid var(--border-subtle)',
-                    gap: '10px',
-                  }}
-                >
+                <div key={pdf.id} className="rs-file-row">
                   <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0, flex: 1 }}>
-                    <div
-                      style={{
-                        width: '36px',
-                        height: '36px',
-                        borderRadius: '8px',
-                        backgroundColor: 'rgba(239, 68, 68, 0.12)',
-                        color: '#EF4444',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        flexShrink: 0,
-                      }}
-                    >
-                      <FileText size={18} />
+                    <div className="rs-file-icon is-pdf">
+                      <FileText size={16} />
                     </div>
                     <div style={{ minWidth: 0, flex: 1 }}>
                       <input
                         type="text"
+                        className="rs-inline-title-input"
                         value={pdf.title}
                         onChange={(e) => handleRenamePdf(pdf.id, e.target.value)}
-                        style={{
-                          width: '100%',
-                          border: 'none',
-                          background: 'transparent',
-                          color: 'var(--text-primary)',
-                          fontSize: '13px',
-                          fontWeight: '700',
-                          fontFamily: 'inherit',
-                          outline: 'none',
-                          padding: 0,
-                        }}
+                        aria-label={isAr ? 'عنوان الملزمة' : 'PDF title'}
                       />
-                      <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '2px' }}>
-                        {pdf.fileName} • {pdf.fileSize}
+                      <div style={{ fontSize: '11px', color: 'var(--text-muted)' }} className="rs-tabular">
+                        {pdf.fileName} · {pdf.fileSize}
                       </div>
                     </div>
                   </div>
 
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
                     <button
                       type="button"
+                      className="rs-btn rs-btn-sm"
                       onClick={() => setPreviewItem({ type: 'pdf', item: pdf })}
-                      title={isAr ? 'معاينة' : 'Preview'}
-                      style={{
-                        padding: '6px 10px',
-                        borderRadius: '7px',
-                        backgroundColor: 'var(--bg-surface-elevated)',
-                        border: '1px solid var(--border-subtle)',
-                        color: 'var(--text-primary)',
-                        fontSize: '11.5px',
-                        fontWeight: '700',
-                        cursor: 'pointer',
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: '4px',
-                      }}
                     >
                       <Eye size={13} />
                       <span>{isAr ? 'معاينة' : 'Preview'}</span>
                     </button>
                     <button
                       type="button"
+                      className="rs-btn rs-btn-icon-sm rs-btn-danger-ghost"
                       onClick={() => handleRemovePdf(pdf.id)}
-                      title={isAr ? 'حذف' : 'Delete'}
-                      style={{
-                        width: '30px',
-                        height: '30px',
-                        borderRadius: '7px',
-                        backgroundColor: 'rgba(239, 68, 68, 0.1)',
-                        border: 'none',
-                        color: '#EF4444',
-                        cursor: 'pointer',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                      }}
+                      aria-label={isAr ? 'حذف الملزمة' : 'Delete PDF'}
                     >
                       <Trash2 size={14} />
                     </button>
@@ -510,6 +342,9 @@ export const LessonAttachmentsManager = ({
       {activeSubTab === 'images' && (
         <div>
           <div
+            role="button"
+            tabIndex={0}
+            className={`rs-dropzone rs-dropzone-compact${isDraggingImage ? ' is-dragging' : ''}`}
             onDragOver={(e) => {
               e.preventDefault();
               setIsDraggingImage(true);
@@ -521,14 +356,11 @@ export const LessonAttachmentsManager = ({
               if (e.dataTransfer.files) handleImageUpload(e.dataTransfer.files);
             }}
             onClick={() => imageInputRef.current?.click()}
-            style={{
-              border: `2px dashed ${isDraggingImage ? 'var(--primary)' : 'var(--border-medium)'}`,
-              borderRadius: '14px',
-              padding: '20px 16px',
-              backgroundColor: isDraggingImage ? 'var(--primary-surface)' : 'var(--bg-subtle)',
-              textAlign: 'center',
-              cursor: 'pointer',
-              marginBottom: '14px',
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                imageInputRef.current?.click();
+              }
             }}
           >
             <input
@@ -542,181 +374,110 @@ export const LessonAttachmentsManager = ({
                 e.target.value = '';
               }}
             />
-            <ImageIcon size={22} color="var(--primary)" style={{ margin: '0 auto 6px', display: 'block' }} />
-            <div style={{ fontSize: '13px', fontWeight: '800', color: 'var(--text-primary)' }}>
-              {isAr ? 'اضغط لرفع صور السبورة أو اسحبها إلى هنا' : 'Click or drop whiteboard photos'}
+            <ImageIcon size={20} style={{ color: 'var(--primary)', margin: '0 auto 5px', display: 'block' }} />
+            <div style={{ fontSize: '13px', fontWeight: 800, color: 'var(--text-primary)' }}>
+              {isAr ? 'اضغط لإرفاق صور السبورة أو اسحبها إلى هنا' : 'Click or drop whiteboard photos'}
             </div>
-            <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginTop: '3px' }}>
+            <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginTop: '2px' }}>
               {isAr ? 'PNG, JPG, WEBP — يمكنك ترتيبها بالأسهم حسب تسلسل الشرح' : 'PNG, JPG, WEBP — reorder with arrows'}
             </div>
           </div>
 
-          {images.length === 0 ? (
-            <div
-              style={{
-                padding: '18px',
-                textAlign: 'center',
-                backgroundColor: 'var(--bg-subtle)',
-                borderRadius: '10px',
-                border: '1px dashed var(--border-subtle)',
-                color: 'var(--text-muted)',
-                fontSize: '12.5px',
-              }}
-            >
-              {isAr ? 'لم تضف صور سبورة لهذه الحصة بعد.' : 'No whiteboard images added yet.'}
-            </div>
-          ) : (
+          {images.length > 0 && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
               {images.map((img, idx) => (
-                <div
-                  key={img.id}
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    padding: '10px 12px',
-                    borderRadius: '12px',
-                    backgroundColor: 'var(--bg-subtle)',
-                    border: '1px solid var(--border-subtle)',
-                    gap: '10px',
-                    flexWrap: 'wrap',
-                  }}
-                >
+                <div key={img.id} className="rs-file-row" style={{ flexWrap: 'wrap' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0, flex: 1 }}>
-                    <div
+                    <span
+                      className="rs-tabular"
                       style={{
-                        width: '28px',
-                        height: '28px',
-                        borderRadius: '8px',
+                        width: '26px',
+                        height: '26px',
+                        borderRadius: '7px',
                         backgroundColor: 'var(--primary)',
-                        color: '#FFFFFF',
+                        color: '#ffffff',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
-                        fontSize: '12px',
-                        fontWeight: '800',
+                        fontSize: '11.5px',
+                        fontWeight: 800,
                         flexShrink: 0,
                       }}
                     >
                       #{img.order || idx + 1}
-                    </div>
-                    <div
+                    </span>
+
+                    <button
+                      type="button"
                       onClick={() => setPreviewItem({ type: 'image', item: img })}
+                      aria-label={isAr ? 'معاينة الصورة' : 'Preview image'}
                       style={{
                         width: '48px',
-                        height: '48px',
-                        borderRadius: '8px',
+                        height: '36px',
+                        padding: 0,
+                        borderRadius: '7px',
                         overflow: 'hidden',
                         flexShrink: 0,
-                        cursor: 'pointer',
+                        cursor: 'zoom-in',
                         border: '1px solid var(--border-subtle)',
+                        background: '#090d16',
                       }}
                     >
-                      <img src={img.url} alt={img.title} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                    </div>
+                      <img src={img.url} alt={img.title} style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+                    </button>
+
                     <div style={{ minWidth: 0, flex: 1 }}>
                       <input
                         type="text"
+                        className="rs-inline-title-input"
                         value={img.title}
                         onChange={(e) => handleUpdateImageTitle(img.id, e.target.value)}
-                        style={{
-                          width: '100%',
-                          border: 'none',
-                          background: 'transparent',
-                          color: 'var(--text-primary)',
-                          fontSize: '13px',
-                          fontWeight: '700',
-                          fontFamily: 'inherit',
-                          outline: 'none',
-                          padding: 0,
-                        }}
+                        aria-label={isAr ? 'عنوان الصورة' : 'Image title'}
                       />
-                      <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '2px' }}>
-                        {img.fileName} • {img.fileSize}
+                      <div style={{ fontSize: '11px', color: 'var(--text-muted)' }} className="rs-tabular">
+                        {img.fileName} · {img.fileSize}
                       </div>
                     </div>
                   </div>
 
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
                     <button
                       type="button"
+                      className="rs-btn rs-btn-icon-sm"
                       disabled={idx === 0}
                       onClick={() => handleMoveImage(idx, -1)}
-                      title={isAr ? 'تقديم للأعلى' : 'Move up'}
-                      style={{
-                        width: '30px',
-                        height: '30px',
-                        borderRadius: '7px',
-                        backgroundColor: 'var(--bg-surface-elevated)',
-                        border: '1px solid var(--border-subtle)',
-                        color: 'var(--text-primary)',
-                        cursor: idx === 0 ? 'not-allowed' : 'pointer',
-                        opacity: idx === 0 ? 0.4 : 1,
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                      }}
+                      title={isAr ? 'تقديم' : 'Move up'}
+                      aria-label={isAr ? 'تقديم الصورة' : 'Move image up'}
                     >
-                      <ArrowUp size={14} />
+                      <ArrowUp size={13} />
                     </button>
                     <button
                       type="button"
+                      className="rs-btn rs-btn-icon-sm"
                       disabled={idx === images.length - 1}
                       onClick={() => handleMoveImage(idx, 1)}
-                      title={isAr ? 'تأخير للأسفل' : 'Move down'}
-                      style={{
-                        width: '30px',
-                        height: '30px',
-                        borderRadius: '7px',
-                        backgroundColor: 'var(--bg-surface-elevated)',
-                        border: '1px solid var(--border-subtle)',
-                        color: 'var(--text-primary)',
-                        cursor: idx === images.length - 1 ? 'not-allowed' : 'pointer',
-                        opacity: idx === images.length - 1 ? 0.4 : 1,
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                      }}
+                      title={isAr ? 'تأخير' : 'Move down'}
+                      aria-label={isAr ? 'تأخير الصورة' : 'Move image down'}
                     >
-                      <ArrowDown size={14} />
+                      <ArrowDown size={13} />
                     </button>
                     <button
                       type="button"
+                      className="rs-btn rs-btn-icon-sm"
                       onClick={() => setPreviewItem({ type: 'image', item: img })}
                       title={isAr ? 'معاينة' : 'Preview'}
-                      style={{
-                        width: '30px',
-                        height: '30px',
-                        borderRadius: '7px',
-                        backgroundColor: 'var(--bg-surface-elevated)',
-                        border: '1px solid var(--border-subtle)',
-                        color: 'var(--text-primary)',
-                        cursor: 'pointer',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                      }}
+                      aria-label={isAr ? 'معاينة' : 'Preview'}
                     >
-                      <Eye size={14} />
+                      <Eye size={13} />
                     </button>
                     <button
                       type="button"
+                      className="rs-btn rs-btn-icon-sm rs-btn-danger-ghost"
                       onClick={() => handleRemoveImage(img.id)}
                       title={isAr ? 'حذف' : 'Delete'}
-                      style={{
-                        width: '30px',
-                        height: '30px',
-                        borderRadius: '7px',
-                        backgroundColor: 'rgba(239, 68, 68, 0.1)',
-                        border: 'none',
-                        color: '#EF4444',
-                        cursor: 'pointer',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                      }}
+                      aria-label={isAr ? 'حذف الصورة' : 'Delete image'}
                     >
-                      <Trash2 size={14} />
+                      <Trash2 size={13} />
                     </button>
                   </div>
                 </div>
@@ -726,121 +487,91 @@ export const LessonAttachmentsManager = ({
         </div>
       )}
 
-      {/* REAL Preview Modal (iframe for PDF + img for Whiteboard) */}
+      {/* Preview Modal */}
       {previewItem && (
         <div
           role="dialog"
           aria-modal="true"
+          aria-label={previewItem.item?.title || previewItem.item?.fileName || 'Preview'}
+          className="rs-overlay"
           onClick={() => setPreviewItem(null)}
-          style={{
-            position: 'fixed',
-            inset: 0,
-            backgroundColor: 'rgba(0, 0, 0, 0.72)',
-            backdropFilter: 'blur(4px)',
-            zIndex: 99999,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            padding: '20px',
-          }}
         >
           <div
+            className="rs-modal-surface"
+            style={{ maxWidth: '880px', maxHeight: '90vh', display: 'flex', flexDirection: 'column' }}
             onClick={(e) => e.stopPropagation()}
-            style={{
-              backgroundColor: 'var(--bg-surface-elevated)',
-              border: '1px solid var(--border-medium)',
-              borderRadius: '16px',
-              maxWidth: '880px',
-              width: '100%',
-              maxHeight: '90vh',
-              display: 'flex',
-              flexDirection: 'column',
-              overflow: 'hidden',
-              boxShadow: '0 25px 60px rgba(0,0,0,0.4)',
-            }}
           >
             <div
               style={{
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',
-                padding: '14px 18px',
+                gap: '10px',
+                padding: '12px 16px',
                 borderBottom: '1px solid var(--border-subtle)',
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0 }}>
                 {previewItem.type === 'pdf' ? (
-                  <FileText size={17} color="#EF4444" />
+                  <FileText size={16} style={{ color: 'var(--danger)', flexShrink: 0 }} />
                 ) : (
-                  <ImageIcon size={17} color="var(--primary)" />
+                  <ImageIcon size={16} style={{ color: 'var(--primary)', flexShrink: 0 }} />
                 )}
-                <span style={{ fontSize: '14px', fontWeight: '800', color: 'var(--text-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                <span
+                  style={{
+                    fontSize: '14px',
+                    fontWeight: 800,
+                    color: 'var(--text-primary)',
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                    whiteSpace: 'nowrap',
+                  }}
+                >
                   {previewItem.item?.title || previewItem.item?.fileName}
                 </span>
               </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                 {previewItem.item?.url && (
                   <a
                     href={previewItem.item.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '5px',
-                      padding: '5px 10px',
-                      borderRadius: '7px',
-                      backgroundColor: 'var(--primary)',
-                      color: '#FFFFFF',
-                      fontSize: '12px',
-                      fontWeight: '700',
-                      textDecoration: 'none',
-                    }}
+                    className="rs-btn rs-btn-sm rs-btn-primary"
+                    style={{ textDecoration: 'none' }}
                   >
                     <ExternalLink size={13} />
-                    <span>{isAr ? 'فتح' : 'Open'}</span>
+                    <span>{isAr ? 'فتح في تبويب جديد' : 'Open'}</span>
                   </a>
                 )}
                 <button
                   type="button"
+                  className="rs-btn rs-btn-icon-sm rs-btn-ghost"
                   onClick={() => setPreviewItem(null)}
-                  style={{
-                    width: '30px',
-                    height: '30px',
-                    borderRadius: '50%',
-                    border: 'none',
-                    backgroundColor: 'var(--bg-subtle)',
-                    color: 'var(--text-secondary)',
-                    cursor: 'pointer',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}
+                  aria-label={isAr ? 'إغلاق' : 'Close'}
                 >
-                  <X size={16} />
+                  <X size={18} />
                 </button>
               </div>
             </div>
 
-            <div style={{ padding: '16px', overflowY: 'auto', textAlign: 'center', backgroundColor: 'var(--bg-subtle)' }}>
-              {previewItem.type === 'image' ? (
+            {previewItem.type === 'pdf' ? (
+              <iframe
+                src={previewItem.item?.url}
+                title={previewItem.item?.title || 'PDF preview'}
+                style={{ width: '100%', height: '74vh', border: 'none', display: 'block', backgroundColor: '#ffffff' }}
+              />
+            ) : (
+              <div style={{ backgroundColor: '#090d16', display: 'flex', justifyContent: 'center' }}>
                 <img
                   src={previewItem.item?.url}
-                  alt={previewItem.item?.title}
-                  style={{ maxWidth: '100%', maxHeight: '70vh', objectFit: 'contain', borderRadius: '10px' }}
+                  alt={previewItem.item?.title || 'Whiteboard'}
+                  style={{ width: '100%', maxHeight: '76vh', objectFit: 'contain', display: 'block' }}
                 />
-              ) : (
-                <iframe
-                  src={previewItem.item?.url}
-                  title={previewItem.item?.fileName || 'PDF'}
-                  sandbox=""
-                  style={{ width: '100%', height: '70vh', border: 'none', borderRadius: '10px', backgroundColor: '#FFFFFF' }}
-                />
-              )}
-            </div>
+              </div>
+            )}
           </div>
         </div>
       )}
-    </div>
+    </section>
   );
 };

@@ -1,5 +1,5 @@
 import React, { useRef, useState, useMemo, useEffect } from 'react';
-import { UploadCloud, Sparkles, Music, Trash2, AlertCircle, CheckCircle2 } from 'lucide-react';
+import { UploadCloud, Music, Trash2, AlertCircle, RotateCcw } from 'lucide-react';
 import { MAX_STORAGE_FILE_SIZE_BYTES } from '../../../services/storageService';
 
 const ALLOWED_AUDIO_EXTS = new Set(['mp3', 'wav', 'm4a', 'aac', 'ogg', 'webm', 'flac']);
@@ -13,10 +13,8 @@ function formatBytes(bytes) {
 export const AudioFileUploader = ({
   uploadedFile,
   lang,
-  isProAiActive = false,
   isSubmitting = false,
   onSelectFile,
-  onStartProcessing,
 }) => {
   const isAr = lang === 'ar';
   const fileInputRef = useRef(null);
@@ -41,8 +39,8 @@ export const AudioFileUploader = ({
     if (!isAudio) {
       setError(
         isAr
-          ? 'صيغة الملف غير مدعومة. يرجى اختيار ملف صوتي (MP3, WAV, M4A, AAC, OGG, WebM).'
-          : 'Unsupported file format. Please choose an audio file (MP3, WAV, M4A, AAC, OGG, WebM).'
+          ? 'صيغة الملف غير مدعومة. اختر ملف صوتي (MP3, WAV, M4A, AAC, OGG, WebM).'
+          : 'Unsupported format. Choose an audio file (MP3, WAV, M4A, AAC, OGG, WebM).'
       );
       return;
     }
@@ -50,8 +48,8 @@ export const AudioFileUploader = ({
     if (file.size > MAX_STORAGE_FILE_SIZE_BYTES) {
       setError(
         isAr
-          ? `حجم الملف (${formatBytes(file.size)}) يتجاوز الحد الأقصى للتخزين السحابي (50 ميجابايت).`
-          : `File (${formatBytes(file.size)}) exceeds the 50 MB cloud storage limit.`
+          ? `حجم الملف (${formatBytes(file.size)}) يتجاوز الحد الأقصى (50 ميجابايت).`
+          : `File (${formatBytes(file.size)}) exceeds the 50 MB cloud limit.`
       );
       return;
     }
@@ -78,6 +76,9 @@ export const AudioFileUploader = ({
 
       {!uploadedFile ? (
         <div
+          role="button"
+          tabIndex={0}
+          className={`rs-dropzone${isDragging ? ' is-dragging' : ''}`}
           onDragOver={(e) => {
             e.preventDefault();
             setIsDragging(true);
@@ -89,103 +90,38 @@ export const AudioFileUploader = ({
             if (e.dataTransfer.files) handleFiles(e.dataTransfer.files);
           }}
           onClick={() => fileInputRef.current?.click()}
-          style={{
-            border: `2px dashed ${isDragging ? 'var(--primary)' : 'var(--border-medium)'}`,
-            borderRadius: 'var(--radius-lg)',
-            padding: '44px 24px',
-            backgroundColor: isDragging ? 'var(--primary-surface)' : 'var(--bg-subtle)',
-            cursor: 'pointer',
-            transition: 'all 0.2s ease',
-            textAlign: 'center',
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              fileInputRef.current?.click();
+            }
           }}
         >
-          <div
-            style={{
-              width: '60px',
-              height: '60px',
-              borderRadius: '16px',
-              backgroundColor: 'var(--primary-surface)',
-              color: 'var(--primary)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              margin: '0 auto 14px',
-            }}
-          >
-            <UploadCloud size={30} />
+          <div className="rs-dropzone-icon">
+            <UploadCloud size={22} />
           </div>
-          <h4 style={{ fontSize: '16px', fontWeight: '800', color: 'var(--text-primary)', margin: '0 0 6px' }}>
-            {isAr ? 'اسحب ملف الحصة الصوتي إلى هنا أو اضغط للاختيار' : 'Drag & drop lecture audio or click to browse'}
-          </h4>
-          <p style={{ fontSize: '12.5px', color: 'var(--text-secondary)', margin: '0 0 16px' }}>
-            {isAr ? 'يدعم صيغ MP3, WAV, M4A, AAC, OGG, WebM حتى 50 ميجابايت' : 'Supports MP3, WAV, M4A, AAC, OGG, WebM up to 50 MB'}
+          <div style={{ fontSize: '14.5px', fontWeight: 800, color: 'var(--text-primary)', marginBottom: '4px' }}>
+            {isAr ? 'اسحب ملف الصوت إلى هنا أو اضغط للاختيار' : 'Drag & drop lecture audio or click to browse'}
+          </div>
+          <p style={{ fontSize: '12.5px', color: 'var(--text-secondary)', margin: '0 0 14px' }}>
+            {isAr ? 'MP3, WAV, M4A, AAC, OGG, WebM — حتى 50 ميجابايت' : 'MP3, WAV, M4A, AAC, OGG, WebM — up to 50 MB'}
           </p>
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              fileInputRef.current?.click();
-            }}
-            style={{
-              padding: '9px 22px',
-              borderRadius: 'var(--radius-full)',
-              backgroundColor: 'var(--primary)',
-              color: '#FFFFFF',
-              border: 'none',
-              fontSize: '13px',
-              fontWeight: '700',
-              cursor: 'pointer',
-              boxShadow: '0 4px 14px rgba(21, 136, 199, 0.3)',
-            }}
-          >
-            {isAr ? 'اختيار ملف صوتي من جهازك' : 'Browse Audio File'}
-          </button>
+          <span className="rs-btn rs-btn-sm rs-btn-tinted">
+            {isAr ? 'اختيار ملف صوتي' : 'Browse Audio File'}
+          </span>
         </div>
       ) : (
-        <div
-          style={{
-            backgroundColor: 'var(--bg-subtle)',
-            borderRadius: 'var(--radius-lg)',
-            border: '1px solid var(--border-subtle)',
-            padding: '20px',
-            textAlign: 'center',
-          }}
-        >
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              padding: '14px 16px',
-              borderRadius: '12px',
-              backgroundColor: 'var(--bg-surface-elevated)',
-              border: '1px solid var(--border-subtle)',
-              marginBottom: '16px',
-              gap: '12px',
-              flexWrap: 'wrap',
-            }}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0, flex: 1 }}>
-              <div
-                style={{
-                  width: '40px',
-                  height: '40px',
-                  borderRadius: '10px',
-                  backgroundColor: 'var(--primary-surface)',
-                  color: 'var(--primary)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  flexShrink: 0,
-                }}
-              >
-                <Music size={20} />
+        <div className="rs-media-ready">
+          <div className="rs-file-row">
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0, flex: 1 }}>
+              <div className="rs-file-icon">
+                <Music size={18} />
               </div>
               <div style={{ textAlign: 'start', minWidth: 0, flex: 1 }}>
                 <div
                   style={{
                     fontSize: '13.5px',
-                    fontWeight: '800',
+                    fontWeight: 700,
                     color: 'var(--text-primary)',
                     overflow: 'hidden',
                     textOverflow: 'ellipsis',
@@ -194,117 +130,44 @@ export const AudioFileUploader = ({
                 >
                   {uploadedFile.name}
                 </div>
-                <div style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>
-                  {uploadedFile.size} • {isAr ? 'جاهز للرفع على الخادم السحابي' : 'Ready to upload to cloud'}
+                <div style={{ fontSize: '11.5px', color: 'var(--text-secondary)' }} className="rs-tabular">
+                  {uploadedFile.size} · {isAr ? 'جاهز للرفع مع الحصة' : 'Ready to publish'}
                 </div>
               </div>
             </div>
 
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
               <button
                 type="button"
+                className="rs-btn rs-btn-sm"
                 disabled={isSubmitting}
                 onClick={() => fileInputRef.current?.click()}
-                style={{
-                  padding: '6px 12px',
-                  borderRadius: '8px',
-                  backgroundColor: 'var(--bg-subtle)',
-                  border: '1px solid var(--border-subtle)',
-                  color: 'var(--text-primary)',
-                  fontSize: '12px',
-                  fontWeight: '700',
-                  cursor: isSubmitting ? 'not-allowed' : 'pointer',
-                }}
               >
-                {isAr ? 'تغيير الملف' : 'Change'}
+                <RotateCcw size={13} />
+                <span>{isAr ? 'تغيير' : 'Change'}</span>
               </button>
               <button
                 type="button"
+                className="rs-btn rs-btn-icon-sm rs-btn-danger-ghost"
                 disabled={isSubmitting}
                 onClick={() => {
                   setError('');
                   onSelectFile(null);
                 }}
-                style={{
-                  width: '32px',
-                  height: '32px',
-                  borderRadius: '8px',
-                  backgroundColor: 'rgba(239, 68, 68, 0.1)',
-                  border: 'none',
-                  color: '#EF4444',
-                  cursor: isSubmitting ? 'not-allowed' : 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}
-                title={isAr ? 'حذف الملف' : 'Delete file'}
+                title={isAr ? 'إزالة الملف' : 'Remove file'}
+                aria-label={isAr ? 'إزالة الملف' : 'Remove file'}
               >
-                <Trash2 size={15} />
+                <Trash2 size={14} />
               </button>
             </div>
           </div>
 
-          {previewUrl && (
-            <div style={{ marginBottom: '18px' }}>
-              <audio
-                controls
-                src={previewUrl}
-                style={{ width: '100%', maxWidth: '500px', margin: '0 auto', display: 'block' }}
-              />
-            </div>
-          )}
-
-          <button
-            type="button"
-            disabled={isSubmitting}
-            onClick={onStartProcessing}
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '8px',
-              padding: '12px 28px',
-              borderRadius: 'var(--radius-full)',
-              backgroundColor: 'var(--primary)',
-              color: '#FFFFFF',
-              border: 'none',
-              fontSize: '14px',
-              fontWeight: '800',
-              cursor: isSubmitting ? 'not-allowed' : 'pointer',
-              opacity: isSubmitting ? 0.7 : 1,
-              boxShadow: '0 6px 20px rgba(21, 136, 199, 0.35)',
-            }}
-          >
-            {isProAiActive ? <Sparkles size={17} /> : <CheckCircle2 size={17} />}
-            <span>
-              {isProAiActive
-                ? isAr
-                  ? 'رفع الحصة وبدء المعالجة بالذكاء الاصطناعي'
-                  : 'Upload & Start AI Processing'
-                : isAr
-                  ? 'رفع وحفظ الحصة الصوتية الآن'
-                  : 'Upload & Publish Audio Lesson'}
-            </span>
-          </button>
+          {previewUrl && <audio controls src={previewUrl} style={{ width: '100%' }} />}
         </div>
       )}
 
       {error && (
-        <div
-          style={{
-            marginTop: '12px',
-            padding: '10px 14px',
-            borderRadius: '10px',
-            backgroundColor: 'rgba(239, 68, 68, 0.1)',
-            border: '1px solid rgba(239, 68, 68, 0.25)',
-            color: '#EF4444',
-            fontSize: '12.5px',
-            fontWeight: '700',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '8px',
-            textAlign: 'start',
-          }}
-        >
+        <div className="rs-inline-alert" role="alert">
           <AlertCircle size={15} style={{ flexShrink: 0 }} />
           <span>{error}</span>
         </div>

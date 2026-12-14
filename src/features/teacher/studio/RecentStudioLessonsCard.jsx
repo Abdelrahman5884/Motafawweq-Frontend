@@ -15,7 +15,6 @@ export const RecentStudioLessonsCard = ({
   lessons = [],
   isLoading = false,
   lang = 'ar',
-  isRtl = true,
   onOpenWorkspace,
   onDeleteLesson,
 }) => {
@@ -33,125 +32,72 @@ export const RecentStudioLessonsCard = ({
     }
   };
 
-  return (
-    <div
-      style={{
-        marginTop: '24px',
-        backgroundColor: 'var(--bg-surface-elevated)',
-        border: '1px solid var(--border-subtle)',
-        borderRadius: 'var(--radius-xl)',
-        padding: '20px 22px',
-        boxShadow: 'var(--shadow-xs)',
-        textAlign: isRtl ? 'right' : 'left',
-      }}
-    >
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          flexWrap: 'wrap',
-          gap: '10px',
-          marginBottom: '14px',
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <Layers size={17} color="var(--primary)" />
-          <h3 style={{ fontSize: '15px', fontWeight: '800', color: 'var(--text-primary)', margin: 0 }}>
-            {isAr ? `أحدث الحصص المرفوعة (${lessons.length})` : `Recent Uploaded Lessons (${lessons.length})`}
-          </h3>
-        </div>
+  const getRowIcon = (lesson) => {
+    const hasVideo =
+      (lesson.mediaType === 'video' || lesson.mode === 'video' || lesson.mode === 'embed') &&
+      Boolean(lesson.mediaUrl || lesson.embedUrl);
+    if (hasVideo) return <Video size={16} />;
+    if (lesson.mediaUrl) return <Mic size={16} />;
+    if (Array.isArray(lesson.lessonImages) && lesson.lessonImages.length > 0) return <ImageIcon size={16} />;
+    if (Array.isArray(lesson.lessonPdfs) && lesson.lessonPdfs.length > 0) return <FileText size={16} />;
+    return <Mic size={16} />;
+  };
 
-        <button
-          type="button"
-          onClick={() => onOpenWorkspace('')}
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '5px',
-            padding: '6px 12px',
-            borderRadius: '8px',
-            border: '1px solid var(--border-subtle)',
-            backgroundColor: 'var(--bg-subtle)',
-            color: 'var(--primary)',
-            fontSize: '12px',
-            fontWeight: '700',
-            cursor: 'pointer',
-          }}
-        >
+  return (
+    <section className="rs-recent" aria-label={isAr ? 'أحدث الحصص المرفوعة' : 'Recent Uploaded Lessons'}>
+      <div className="rs-recent-head">
+        <h2 className="rs-section-title">
+          <Layers size={16} style={{ color: 'var(--primary)' }} />
+          <span>{isAr ? 'أحدث الحصص المرفوعة' : 'Recent Uploaded Lessons'}</span>
+          {!isLoading && (
+            <span className="rs-subtab-badge rs-tabular">{lessons.length}</span>
+          )}
+        </h2>
+
+        <button type="button" className="rs-btn rs-btn-sm rs-btn-tinted" onClick={() => onOpenWorkspace('')}>
           <ExternalLink size={13} />
           <span>{isAr ? 'فتح مكتبة الحصص الكاملة' : 'Open Full Library'}</span>
         </button>
       </div>
 
       {isLoading ? (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-          {[1, 2].map((i) => (
-            <div key={i} style={{ height: '54px', borderRadius: '10px', backgroundColor: 'var(--bg-subtle)' }} />
+        <div style={{ padding: '14px 22px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+          {[1, 2, 3].map((i) => (
+            <div key={i} className="rs-skeleton" style={{ height: '48px' }} />
           ))}
         </div>
       ) : lessons.length === 0 ? (
         <div
           style={{
-            padding: '22px',
+            padding: '28px 20px',
             textAlign: 'center',
-            borderRadius: '10px',
-            border: '1px dashed var(--border-subtle)',
             color: 'var(--text-muted)',
-            fontSize: '12.5px',
+            fontSize: '13px',
           }}
         >
           {isAr
-            ? 'لا توجد حصص مرفوعة بعد. ابدأ بتسجيل أو رفع أول حصة من الاستوديو أعلاه.'
+            ? 'لا توجد حصص مرفوعة بعد. سجّل أو ارفع أول حصة من الاستوديو أعلاه.'
             : 'No uploaded lessons yet. Record or upload your first lesson above.'}
         </div>
       ) : (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+        <div className="rs-recent-list">
           {lessons.slice(0, 6).map((lesson) => {
             const lid = lesson.id || lesson.uuid;
-            const isVideo = lesson.mediaType === 'video' || lesson.mode === 'video' || lesson.mode === 'embed';
             const pdfCount = Array.isArray(lesson.lessonPdfs) ? lesson.lessonPdfs.length : 0;
             const imgCount = Array.isArray(lesson.lessonImages) ? lesson.lessonImages.length : 0;
             const isConfirming = confirmDeleteId === lid;
             const isDeletingThis = deletingId === lid;
 
             return (
-              <div
-                key={lid}
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  flexWrap: 'wrap',
-                  gap: '10px',
-                  padding: '12px 14px',
-                  borderRadius: '12px',
-                  backgroundColor: 'var(--bg-subtle)',
-                  border: '1px solid var(--border-subtle)',
-                }}
-              >
+              <div key={lid} className="rs-recent-row">
                 <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0, flex: 1 }}>
-                  <div
-                    style={{
-                      width: '38px',
-                      height: '38px',
-                      borderRadius: '10px',
-                      backgroundColor: 'var(--primary-surface)',
-                      color: 'var(--primary)',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      flexShrink: 0,
-                    }}
-                  >
-                    {isVideo ? <Video size={18} /> : <Mic size={18} />}
-                  </div>
+                  <div className="rs-file-icon">{getRowIcon(lesson)}</div>
 
                   <div style={{ minWidth: 0, flex: 1 }}>
                     <div
                       style={{
                         fontSize: '13.5px',
-                        fontWeight: '800',
+                        fontWeight: 700,
                         color: 'var(--text-primary)',
                         overflow: 'hidden',
                         textOverflow: 'ellipsis',
@@ -161,6 +107,7 @@ export const RecentStudioLessonsCard = ({
                       {lesson.titleAr || lesson.title}
                     </div>
                     <div
+                      className="rs-tabular"
                       style={{
                         display: 'flex',
                         alignItems: 'center',
@@ -174,17 +121,20 @@ export const RecentStudioLessonsCard = ({
                       {lesson.courseTitleAr && <span>{lesson.courseTitleAr}</span>}
                       {lesson.durationLabel && lesson.durationLabel !== '00:00' && (
                         <span style={{ display: 'inline-flex', alignItems: 'center', gap: '3px' }}>
-                          <Clock size={11} /> {lesson.durationLabel}
+                          <Clock size={11} />
+                          <span>{lesson.durationLabel}</span>
                         </span>
                       )}
                       {pdfCount > 0 && (
                         <span style={{ display: 'inline-flex', alignItems: 'center', gap: '3px' }}>
-                          <FileText size={11} /> {pdfCount} PDF
+                          <FileText size={11} />
+                          <span>{pdfCount} PDF</span>
                         </span>
                       )}
                       {imgCount > 0 && (
                         <span style={{ display: 'inline-flex', alignItems: 'center', gap: '3px' }}>
-                          <ImageIcon size={11} /> {imgCount}
+                          <ImageIcon size={11} />
+                          <span>{imgCount}</span>
                         </span>
                       )}
                     </div>
@@ -196,77 +146,33 @@ export const RecentStudioLessonsCard = ({
                     <>
                       <button
                         type="button"
+                        className="rs-btn rs-btn-sm rs-btn-danger"
                         disabled={isDeletingThis}
                         onClick={() => handleConfirmDelete(lid)}
-                        style={{
-                          padding: '6px 11px',
-                          borderRadius: '7px',
-                          border: 'none',
-                          backgroundColor: '#EF4444',
-                          color: '#FFFFFF',
-                          fontSize: '11.5px',
-                          fontWeight: '800',
-                          cursor: isDeletingThis ? 'not-allowed' : 'pointer',
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          gap: '5px',
-                        }}
                       >
-                        {isDeletingThis && <Loader2 size={12} className="studio-spin" />}
+                        {isDeletingThis && <Loader2 size={12} className="rs-spin" />}
                         <span>{isAr ? 'تأكيد الحذف' : 'Confirm'}</span>
                       </button>
                       <button
                         type="button"
+                        className="rs-btn rs-btn-sm"
                         disabled={isDeletingThis}
                         onClick={() => setConfirmDeleteId(null)}
-                        style={{
-                          padding: '6px 10px',
-                          borderRadius: '7px',
-                          border: '1px solid var(--border-subtle)',
-                          backgroundColor: 'var(--bg-surface-elevated)',
-                          color: 'var(--text-secondary)',
-                          fontSize: '11.5px',
-                          fontWeight: '700',
-                          cursor: 'pointer',
-                        }}
                       >
                         {isAr ? 'إلغاء' : 'Cancel'}
                       </button>
                     </>
                   ) : (
                     <>
-                      <button
-                        type="button"
-                        onClick={() => onOpenWorkspace(lid)}
-                        style={{
-                          padding: '6px 12px',
-                          borderRadius: '7px',
-                          border: '1px solid var(--border-subtle)',
-                          backgroundColor: 'var(--bg-surface-elevated)',
-                          color: 'var(--text-primary)',
-                          fontSize: '12px',
-                          fontWeight: '700',
-                          cursor: 'pointer',
-                        }}
-                      >
-                        {isAr ? 'عرض / تعديل' : 'Open'}
+                      <button type="button" className="rs-btn rs-btn-sm" onClick={() => onOpenWorkspace(lid)}>
+                        {isAr ? 'فتح في المكتبة' : 'Open'}
                       </button>
                       <button
                         type="button"
+                        className="rs-btn rs-btn-icon-sm rs-btn-danger-ghost"
                         onClick={() => setConfirmDeleteId(lid)}
                         title={isAr ? 'حذف الحصة' : 'Delete lesson'}
-                        style={{
-                          width: '30px',
-                          height: '30px',
-                          borderRadius: '7px',
-                          border: 'none',
-                          backgroundColor: 'rgba(239, 68, 68, 0.1)',
-                          color: '#EF4444',
-                          cursor: 'pointer',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                        }}
+                        aria-label={isAr ? 'حذف الحصة' : 'Delete lesson'}
                       >
                         <Trash2 size={14} />
                       </button>
@@ -278,6 +184,6 @@ export const RecentStudioLessonsCard = ({
           })}
         </div>
       )}
-    </div>
+    </section>
   );
 };

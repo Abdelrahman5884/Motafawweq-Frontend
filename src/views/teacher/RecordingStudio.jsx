@@ -1,10 +1,10 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
+import { useSetBreadcrumbs } from '../../context/BreadcrumbContext';
 import { teacherApi } from '../../services/teacherApi';
 import { MAX_STORAGE_FILE_SIZE_BYTES } from '../../services/storageService';
 import {
-  Radio,
   Mic,
   UploadCloud,
   Video,
@@ -19,6 +19,8 @@ import {
   Loader2,
   AlertCircle,
   X,
+  ExternalLink,
+  Radio,
 } from 'lucide-react';
 import {
   StudioLessonConfigCard,
@@ -28,6 +30,7 @@ import {
   LessonAttachmentsManager,
   RecentStudioLessonsCard,
 } from '../../features/teacher/studio';
+import '../../features/teacher/studio/RecordingStudio.css';
 
 function formatTimer(secs) {
   const h = Math.floor(secs / 3600);
@@ -75,6 +78,13 @@ export const RecordingStudio = () => {
   const { navigate, teacherPlanTier, teacherPlanQuotas } = useAuth();
   const { lang, isRtl } = useLanguage();
   const isAr = lang === 'ar';
+
+  useSetBreadcrumbs([
+    {
+      labelAr: 'استوديو إعداد الحصص',
+      labelEn: 'Recording Studio',
+    },
+  ]);
 
   // Media mode: 'mic' | 'audio' | 'video'
   const [mode, setMode] = useState('mic');
@@ -165,8 +175,7 @@ export const RecordingStudio = () => {
       if (!mounted) return;
 
       if (groupsRes.status === 'fulfilled' && Array.isArray(groupsRes.value?.data)) {
-        const grps = groupsRes.value.data;
-        setAvailableGroups(grps);
+        setAvailableGroups(groupsRes.value.data);
       }
 
       if (coursesRes.status === 'fulfilled' && Array.isArray(coursesRes.value?.data)) {
@@ -223,7 +232,8 @@ export const RecordingStudio = () => {
   const effectiveSubject = selectedCourse?.subjectAr || selectedCourse?.subject || defaultSubject || '';
   const effectiveGrade = selectedCourse?.gradeAr || selectedCourse?.grade || defaultGrade || '';
 
-  const effectiveMaxLessons = lessonsMeta.maxLessons !== undefined ? lessonsMeta.maxLessons : (teacherPlanQuotas?.maxLessons ?? null);
+  const effectiveMaxLessons =
+    lessonsMeta.maxLessons !== undefined ? lessonsMeta.maxLessons : (teacherPlanQuotas?.maxLessons ?? null);
   const currentLessonsCount = recentLessons.length;
   const isLessonQuotaReached = effectiveMaxLessons !== null && currentLessonsCount >= effectiveMaxLessons;
 
@@ -253,12 +263,12 @@ export const RecordingStudio = () => {
 
   const uploadAttachmentsSequentially = async (lessonUuid) => {
     const failedNames = [];
-    const totalAttachments = lessonPdfs.filter((p) => p.fileObj).length + lessonImages.filter((i) => i.fileObj).length;
+    const totalAttachments =
+      lessonPdfs.filter((p) => p.fileObj).length + lessonImages.filter((i) => i.fileObj).length;
     if (totalAttachments === 0) return failedNames;
 
     let completed = 0;
 
-    // Upload PDFs sequentially to preserve order and accurate progress
     for (const pdf of lessonPdfs) {
       if (!pdf.fileObj) continue;
       setUploadStatusText(
@@ -275,7 +285,6 @@ export const RecordingStudio = () => {
       setUploadProgress(Math.min(99, 75 + Math.round((completed / totalAttachments) * 24)));
     }
 
-    // Upload whiteboard images sequentially with explicit order so #1, #2, #3 stay exact
     for (let idx = 0; idx < lessonImages.length; idx += 1) {
       const img = lessonImages[idx];
       if (!img.fileObj) continue;
@@ -314,8 +323,8 @@ export const RecordingStudio = () => {
     if (isLessonQuotaReached && !draftLessonUuidRef.current) {
       setStudioError(
         isAr
-          ? `لقد وصلت للحد الأقصى للحصص في الباقة المجانية (${effectiveMaxLessons} حصص). اشترك في باقة المعلم بلس (120 ج.م/شهر) لرفع حصص غير محدودة.`
-          : `You reached the Free plan lesson limit (${effectiveMaxLessons} lessons). Subscribe to Teacher Plus (120 EGP/mo) for unlimited lessons.`
+          ? `وصلت للحد الأقصى للباقة المجانية (${effectiveMaxLessons} حصص). اشترك في باقة المعلم بلس (120 ج.م/شهر) لرفع حصص غير محدودة.`
+          : `You reached the Free plan lesson limit (${effectiveMaxLessons} lessons). Subscribe to Teacher Plus for unlimited lessons.`
       );
       return;
     }
@@ -323,8 +332,8 @@ export const RecordingStudio = () => {
     if (!selectedCourseId) {
       setStudioError(
         isAr
-          ? 'يجب اختيار مقرر دراسي أولاً قبل إنشاء أو رفع الحصة. إذا لم يكن لديك مقرر بعد، أنشئ مقرراً من صفحة «المقررات الدراسية».'
-          : 'You must select a target course first before creating or uploading a lesson.'
+          ? 'يرجى اختيار مقرر دراسي أولاً قبل نشر الحصة.'
+          : 'Please select a target course before publishing the lesson.'
       );
       return;
     }
@@ -385,7 +394,7 @@ export const RecordingStudio = () => {
         ai_features_requested: effectiveAiFeatures,
       };
 
-      // Reuse draft lesson UUID if retrying after an interrupted upload (prevents duplicate orphan lessons)
+      // Reuse draft lesson UUID if retrying after an interrupted upload
       let lessonUuid = draftLessonUuidRef.current;
       if (lessonUuid) {
         await teacherApi.studio.updateLesson(lessonUuid, lessonPayload);
@@ -401,7 +410,7 @@ export const RecordingStudio = () => {
       setUploadProgress(20);
       sessionStorage.setItem('currentLessonUuid', lessonUuid);
 
-      // Step 2: Upload Media to Supabase S3 (Direct Presigned PUT with server-to-Supabase fallback)
+      // Step 2: Upload Media (Direct Presigned PUT with server fallback)
       if (mediaFile) {
         setUploadStatusText(isAr ? 'جاري رفع ملف الحصة إلى السحابة (0%)...' : 'Uploading media to cloud (0%)...');
         try {
@@ -450,7 +459,8 @@ export const RecordingStudio = () => {
       finalLessonUuid = lessonUuid;
     } catch (err) {
       setStudioError(
-        err?.message || (isAr ? 'حدث خطأ أثناء رفع وحفظ الحصة. يرجى المحاولة مرة أخرى.' : 'Failed to upload lesson. Please try again.')
+        err?.message ||
+          (isAr ? 'حدث خطأ أثناء رفع وحفظ الحصة. يرجى المحاولة مرة أخرى.' : 'Failed to upload lesson. Please try again.')
       );
     } finally {
       setIsSubmitting(false);
@@ -458,10 +468,13 @@ export const RecordingStudio = () => {
       setUploadProgress(0);
 
       if (finalLessonUuid) {
-        const hasAudioOrVideo = Boolean(mediaFile || embedUrl);
-        const target = isProAiActive && hasAudioOrVideo
-          ? `/teacher/processing?lesson=${encodeURIComponent(finalLessonUuid)}`
-          : `/teacher/workspace?lesson=${encodeURIComponent(finalLessonUuid)}`;
+        const hasAiSource = Boolean(
+          mediaFile || embedUrl || lessonPdfs.length > 0 || lessonImages.length > 0
+        );
+        const target =
+          isProAiActive && hasAiSource
+            ? `/teacher/processing?lesson=${encodeURIComponent(finalLessonUuid)}`
+            : `/teacher/workspace?lesson=${encodeURIComponent(finalLessonUuid)}`;
         navigate(target);
       }
     }
@@ -517,32 +530,6 @@ export const RecordingStudio = () => {
     });
   };
 
-  const handleAudioStartProcessing = async () => {
-    const audioFile = uploadedAudioFile?.rawFile || null;
-    await submitLessonAndUpload({
-      mediaMode: 'audio',
-      mediaFile: audioFile,
-      durationSeconds: 0,
-      defaultTitle: isAr ? 'حصة صوتية جديدة' : 'New Audio Lesson',
-    });
-  };
-
-  const handleVideoStartProcessing = async (vidData) => {
-    const current = vidData || videoData;
-    const videoFile = current?.type === 'file' ? current.file : null;
-    const rawUrl = current?.type === 'url' ? current.url || '' : '';
-    const safeEmbedUrl = rawUrl.startsWith('https://') ? rawUrl : '';
-
-    await submitLessonAndUpload({
-      mediaMode: safeEmbedUrl ? 'embed' : 'video',
-      mediaFile: videoFile,
-      embedUrl: safeEmbedUrl,
-      isYoutube: Boolean(current?.isYoutube),
-      durationSeconds: current?.durationSeconds || 0,
-      defaultTitle: isAr ? 'حصة فيديو جديدة' : 'New Video Lesson',
-    });
-  };
-
   const handleDeleteRecentLesson = async (lessonId) => {
     setStudioError('');
     try {
@@ -554,410 +541,170 @@ export const RecordingStudio = () => {
     }
   };
 
+  // Readiness indicators for the Publish Dock
+  const hasAnyMedia = Boolean(recordedMicFile || uploadedAudioFile || videoData);
+  const hasAnyAttachments = lessonPdfs.length > 0 || lessonImages.length > 0;
+  const hasAnySource = hasAnyMedia || hasAnyAttachments;
+  const mediaSummaryLabel = recordedMicFile
+    ? isAr
+      ? `تسجيل ميكروفون (${formatTimer(elapsedSeconds)})`
+      : `Mic recording (${formatTimer(elapsedSeconds)})`
+    : uploadedAudioFile
+      ? isAr
+        ? 'ملف صوتي مرفق'
+        : 'Audio file attached'
+      : videoData
+        ? videoData.type === 'url'
+          ? isAr
+            ? 'رابط فيديو مضمّن'
+            : 'Video link embedded'
+          : isAr
+            ? 'ملف فيديو مرفق'
+            : 'Video file attached'
+        : hasAnyAttachments
+          ? isAr
+            ? 'ملازم وصور سبورة فقط'
+            : 'PDFs / Whiteboards only'
+          : isAr
+            ? 'لم يُرفق محتوى بعد'
+            : 'No media or files yet';
+
   return (
     <div
+      className="rs-root"
       style={{
-        maxWidth: '1260px',
-        margin: '0 auto',
-        padding: '28px 24px 72px',
         fontFamily: isRtl ? 'var(--font-arabic)' : 'inherit',
         direction: isRtl ? 'rtl' : 'ltr',
       }}
     >
-      <style>{`
-        @keyframes studioSpin { to { transform: rotate(360deg); } }
-        .studio-spin { animation: studioSpin 0.85s linear infinite; }
-      `}</style>
-
-      {/* Inline Toast */}
+      {/* Toast */}
       {toastMessage && (
-        <div
-          style={{
-            position: 'fixed',
-            bottom: '24px',
-            left: isRtl ? '24px' : 'auto',
-            right: isRtl ? 'auto' : '24px',
-            zIndex: 9999,
-            backgroundColor: '#059669',
-            color: '#FFFFFF',
-            padding: '11px 16px',
-            borderRadius: '10px',
-            boxShadow: 'var(--shadow-lg)',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '8px',
-            fontSize: '13px',
-            fontWeight: '800',
-          }}
-        >
+        <div role="status" aria-live="polite" className="rs-toast">
           <CheckCircle2 size={16} />
           <span>{toastMessage}</span>
         </div>
       )}
 
-      {/* Studio Header */}
-      <div style={{ marginBottom: '22px' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginBottom: '6px' }}>
-          <Radio size={18} color="var(--primary)" />
-          <span style={{ fontSize: '12px', fontWeight: '700', color: 'var(--primary)' }}>
-            {isAr ? 'استوديو التسجيل' : 'Recording Studio'}
-          </span>
-          {effectiveMaxLessons !== null && (
-            <span
-              style={{
-                fontSize: '11.5px',
-                fontWeight: '800',
-                padding: '3px 10px',
-                borderRadius: '999px',
-                backgroundColor: isLessonQuotaReached ? 'rgba(245, 158, 11, 0.14)' : 'var(--bg-subtle)',
-                color: isLessonQuotaReached ? '#D97706' : 'var(--text-secondary)',
-                border: `1px solid ${isLessonQuotaReached ? 'rgba(245, 158, 11, 0.35)' : 'var(--border-subtle)'}`,
-              }}
-            >
-              {isAr
-                ? `رصيد الحصص: ${currentLessonsCount} / ${effectiveMaxLessons} حصة`
-                : `Lessons Quota: ${currentLessonsCount} / ${effectiveMaxLessons}`}
-            </span>
-          )}
-        </div>
-        <h1
-          style={{
-            fontSize: '24px',
-            fontWeight: '800',
-            color: 'var(--text-primary)',
-            margin: '0 0 6px 0',
-            fontFamily: isRtl ? 'var(--font-arabic)' : 'var(--font-heading)',
-          }}
-        >
-          {isAr ? 'إعداد وتسجيل حصة جديدة' : 'Setup & Record New Lesson'}
-        </h1>
-        <p style={{ fontSize: '13.5px', color: 'var(--text-secondary)', lineHeight: 1.6, margin: 0, maxWidth: '760px' }}>
-          {isAr
-            ? 'أدخل بيانات الحصة والمقرر، ثم سجل الصوت أو ارفع ملف صوت/فيديو وأرفق ملازم الشرح (PDF) وصور السبورة.'
-            : 'Enter lesson details, then record or upload audio/video and attach PDF booklets & whiteboard photos.'}
-        </p>
-      </div>
-
-      {/* Free Plan 3-Lesson Limit Banner */}
-      {isLessonQuotaReached && (
-        <div
-          style={{
-            marginBottom: '18px',
-            padding: '14px 18px',
-            borderRadius: '14px',
-            backgroundColor: 'rgba(245, 158, 11, 0.08)',
-            border: '1.5px solid rgba(245, 158, 11, 0.4)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            flexWrap: 'wrap',
-            gap: '12px',
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '13px', fontWeight: '800', color: '#B45309' }}>
-            <Lock size={17} style={{ flexShrink: 0 }} />
+      {/* Compact Top Command Strip */}
+      <header className="rs-topbar">
+        <div style={{ minWidth: 0 }}>
+          <h1 className="rs-topbar-title">
+            {isAr ? 'استوديو إعداد ورفع الحصص' : 'Lesson Recording Studio'}
+          </h1>
+          <div className="rs-topbar-meta rs-tabular">
             <span>
               {isAr
-                ? `لقد استهلكت الحد الأقصى للباقة المجانية (${effectiveMaxLessons} حصص بدون AI). اشترك في باقة المعلم بلس (120 ج.م/شهر) لرفع عدد غير محدود من الحصص، أو باقة برو (150 ج.م/شهر) مع أدوات الذكاء الاصطناعي.`
-                : `You reached the Free tier limit (${effectiveMaxLessons} lessons without AI). Subscribe to Teacher Plus (120 EGP/mo) for unlimited lessons, or Teacher Pro (150 EGP/mo) with full AI tools.`}
+                ? 'سجل صوتك أو ارفع فيديو وملفات PDF وصور السبورة في مكان واحد'
+                : 'Record live audio or upload video, PDF booklets, and whiteboard photos'}
+            </span>
+            {effectiveMaxLessons !== null && (
+              <>
+                <span className="rs-dot-sep" aria-hidden="true" />
+                <span className={`rs-quota-pill${isLessonQuotaReached ? ' is-warning' : ''}`}>
+                  {isAr
+                    ? `رصيد الحصص: ${currentLessonsCount} / ${effectiveMaxLessons}`
+                    : `Quota: ${currentLessonsCount} / ${effectiveMaxLessons}`}
+                </span>
+              </>
+            )}
+          </div>
+        </div>
+
+        <button
+          type="button"
+          className="rs-btn"
+          onClick={() => navigate('/teacher/workspace')}
+        >
+          <ExternalLink size={14} />
+          <span>{isAr ? 'مكتبة الحصص' : 'Lesson Library'}</span>
+        </button>
+      </header>
+
+      {/* Free Plan Quota Banner */}
+      {isLessonQuotaReached && (
+        <div className="rs-banner is-warning" role="alert">
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flex: '1 1 320px' }}>
+            <Lock size={16} style={{ flexShrink: 0 }} />
+            <span>
+              {isAr
+                ? `وصلت للحد الأقصى للباقة المجانية (${effectiveMaxLessons} حصص). اشترك في المعلم بلس (120 ج.م/شهر) لحصص غير محدودة، أو برو (150 ج.م/شهر) مع أدوات الذكاء الاصطناعي.`
+                : `Free plan limit reached (${effectiveMaxLessons} lessons). Upgrade to Teacher Plus (120 EGP/mo) or Pro (150 EGP/mo) for unlimited lessons & AI.`}
             </span>
           </div>
           <button
             type="button"
+            className="rs-btn rs-btn-sm rs-btn-primary"
             onClick={() => navigate('/teacher/billing?plan=plus')}
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '6px',
-              padding: '8px 15px',
-              borderRadius: '10px',
-              backgroundColor: 'var(--primary)',
-              color: '#FFFFFF',
-              border: 'none',
-              fontSize: '12.5px',
-              fontWeight: '800',
-              cursor: 'pointer',
-            }}
           >
-            <Crown size={14} />
-            <span>{isAr ? 'ترقية إلى باقة المعلم بلس' : 'Upgrade to Teacher Plus'}</span>
+            <Crown size={13} />
+            <span>{isAr ? 'ترقية الباقة' : 'Upgrade Plan'}</span>
           </button>
         </div>
       )}
 
       {/* Global Inline Error Banner */}
       {studioError && (
-        <div
-          style={{
-            marginBottom: '18px',
-            padding: '12px 16px',
-            borderRadius: '12px',
-            backgroundColor: 'rgba(239, 68, 68, 0.1)',
-            border: '1px solid rgba(239, 68, 68, 0.3)',
-            color: '#EF4444',
-            fontSize: '13px',
-            fontWeight: '700',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: '12px',
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <AlertCircle size={17} style={{ flexShrink: 0 }} />
+        <div className="rs-banner is-error" role="alert">
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flex: 1 }}>
+            <AlertCircle size={16} style={{ flexShrink: 0 }} />
             <span>{studioError}</span>
           </div>
           <button
             type="button"
+            className="rs-btn rs-btn-icon-sm rs-btn-ghost"
             onClick={() => setStudioError('')}
-            style={{ background: 'none', border: 'none', color: '#EF4444', cursor: 'pointer', padding: '2px', display: 'flex' }}
+            aria-label={isAr ? 'إغلاق التنبيه' : 'Dismiss error'}
+            style={{ color: 'var(--danger)' }}
           >
-            <X size={16} />
+            <X size={15} />
           </button>
         </div>
       )}
 
-      {/* 2-Column Studio Grid */}
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 360px), 1fr))',
-          gap: '22px',
-          alignItems: 'start',
-        }}
-      >
-        {/* Column 1: Lesson Details + AI Pro Settings */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
-          <StudioLessonConfigCard
-            title={title}
-            setTitle={setTitle}
-            description={description}
-            setDescription={setDescription}
-            classGroup={classGroup}
-            setClassGroup={setClassGroup}
-            groups={availableGroups}
-            courses={availableCourses}
-            selectedCourseId={selectedCourseId}
-            setSelectedCourseId={setSelectedCourseId}
-            subject={effectiveSubject}
-            grade={effectiveGrade}
-            lang={lang}
-            isRtl={isRtl}
-          />
-
-          {/* AI Output Modules Card */}
-          <div
-            style={{
-              backgroundColor: 'var(--bg-surface-elevated)',
-              border: '1px solid var(--border-subtle)',
-              borderRadius: 'var(--radius-xl)',
-              padding: '22px',
-              boxShadow: 'var(--shadow-sm)',
-              textAlign: isRtl ? 'right' : 'left',
-            }}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '10px', marginBottom: '8px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <Sparkles size={17} color="var(--primary)" />
-                <h3 style={{ fontSize: '15px', fontWeight: '800', color: 'var(--text-primary)', margin: 0 }}>
-                  {isAr ? 'مخرجات الذكاء الاصطناعي' : 'AI Output Capabilities'}
-                </h3>
-                {!isProPlan && (
-                  <span
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '4px',
-                      padding: '2px 9px',
-                      borderRadius: 'var(--radius-full)',
-                      backgroundColor: 'rgba(245, 158, 11, 0.14)',
-                      color: '#D97706',
-                      fontSize: '11px',
-                      fontWeight: '800',
-                    }}
-                  >
-                    <Crown size={11} />
-                    <span>{isAr ? 'Pro فقط' : 'Pro Only'}</span>
-                  </span>
-                )}
+      {/* Unified Two-Pane Studio Console */}
+      <div className="rs-workbench">
+        {/* Primary Creation Canvas: Media Capture + Attachments */}
+        <div className="rs-canvas">
+          {/* Media Input Section */}
+          <section className="rs-section" aria-label={isAr ? 'وسائط الحصة' : 'Lesson Media'}>
+            <div className="rs-section-head">
+              <div>
+                <h2 className="rs-section-title">
+                  <Radio size={16} style={{ color: 'var(--primary)' }} />
+                  <span>{isAr ? 'تسجيل أو رفع شرح الحصة' : 'Record or Upload Lesson Media'}</span>
+                </h2>
+                <p className="rs-section-sub">
+                  {isAr
+                    ? 'اختياري إذا كنت ستنشر الحصة بملازم PDF أو صور السبورة فقط.'
+                    : 'Optional if you are publishing with PDF booklets or whiteboard photos only.'}
+                </p>
               </div>
-
-              {!isProPlan && (
-                <button
-                  type="button"
-                  onClick={() => navigate('/teacher/billing?plan=pro')}
-                  style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '5px',
-                    padding: '6px 12px',
-                    borderRadius: 'var(--radius-full)',
-                    border: 'none',
-                    backgroundColor: '#D97706',
-                    color: '#FFFFFF',
-                    fontSize: '11.5px',
-                    fontWeight: '700',
-                    cursor: 'pointer',
-                  }}
-                >
-                  <Lock size={12} />
-                  <span>{isAr ? 'اشترك في Pro (150 ج.م/شهر)' : 'Upgrade to Pro (150 EGP/mo)'}</span>
-                </button>
-              )}
             </div>
 
-            <p style={{ fontSize: '12.5px', color: 'var(--text-secondary)', margin: '0 0 14px 0', lineHeight: 1.5 }}>
-              {!isProPlan
-                ? isAr
-                  ? 'التفريغ النصي وخريطة المفاهيم وفهرسة الفصول متاحة لمشتركي باقة Pro فقط.'
-                  : 'AI transcription, concept graph, and chapters require a Pro subscription.'
-                : isAr
-                  ? 'اختر التحليلات التي تريد توليدها تلقائياً بعد رفع الحصة.'
-                  : 'Select AI outputs to generate automatically after upload.'}
-            </p>
-
-            <div
-              style={{
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '10px',
-                opacity: isProPlan ? 1 : 0.52,
-                pointerEvents: isProPlan ? 'auto' : 'none',
-              }}
-            >
+            {/* 3-Way Mode Switcher */}
+            <div className="rs-mode-tabs" role="tablist" aria-label={isAr ? 'طريقة إضافة الشرح' : 'Media source'}>
               {[
                 {
-                  key: 'speechToText',
-                  icon: FileText,
-                  color: 'var(--primary)',
-                  bg: 'var(--primary-surface)',
-                  titleAr: 'الشرح الذكي للحصة (AI Tutor)',
-                  titleEn: 'AI Tutor Lesson Explanation',
-                  descAr: 'تحليل صوت الحصة بالعربية واللهجة المصرية وتوليد شرح تفصيلي كامل للطالب محور بمحور مع الأمثلة والمصطلحات.',
-                  descEn: 'High-accuracy Arabic/Egyptian & multilingual audio understanding + full AI tutor explanation.',
+                  id: 'mic',
+                  icon: Mic,
+                  labelAr: 'تسجيل بالميكروفون',
+                  labelEn: 'Live Mic',
+                  hasSource: Boolean(recordedMicFile || isRecording),
                 },
                 {
-                  key: 'conceptGraph',
-                  icon: Share2,
-                  color: '#0EA5E9',
-                  bg: 'rgba(14, 165, 233, 0.08)',
-                  titleAr: 'خريطة المفاهيم (NotebookLM)',
-                  titleEn: 'Interactive Concept Graph',
-                  descAr: 'استخراج شجرة المفاهيم المترابطة التفاعلية.',
-                  descEn: 'Interactive hierarchical knowledge tree.',
+                  id: 'audio',
+                  icon: UploadCloud,
+                  labelAr: 'رفع ملف صوتي',
+                  labelEn: 'Upload Audio',
+                  hasSource: Boolean(uploadedAudioFile),
                 },
                 {
-                  key: 'chapterIndexing',
-                  icon: Clock,
-                  color: '#10B981',
-                  bg: 'rgba(16, 185, 129, 0.08)',
-                  titleAr: 'فهرسة الفصول والتوقيتات',
-                  titleEn: 'Smart Chapter Indexing',
-                  descAr: 'تقسيم الحصة إلى فصول زمنية للقفز السريع.',
-                  descEn: 'Automatic chapter timestamps.',
+                  id: 'video',
+                  icon: Video,
+                  labelAr: 'فيديو / يوتيوب',
+                  labelEn: 'Video / Link',
+                  hasSource: Boolean(videoData),
                 },
-              ].map((item) => {
-                const Icon = item.icon;
-                const active = Boolean(aiFeatures[item.key]);
-                return (
-                  <div
-                    key={item.key}
-                    onClick={() => handleToggleAIFeature(item.key)}
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '12px',
-                      padding: '12px 14px',
-                      borderRadius: 'var(--radius-lg)',
-                      border: `1.5px solid ${active ? item.color : 'var(--border-subtle)'}`,
-                      backgroundColor: active ? item.bg : 'var(--bg-subtle)',
-                      cursor: 'pointer',
-                    }}
-                  >
-                    <div
-                      style={{
-                        width: '20px',
-                        height: '20px',
-                        borderRadius: '6px',
-                        border: `2px solid ${active ? item.color : 'var(--border-medium)'}`,
-                        backgroundColor: active ? item.color : 'transparent',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        color: '#FFFFFF',
-                        flexShrink: 0,
-                      }}
-                    >
-                      {active && <Check size={13} strokeWidth={3} />}
-                    </div>
-                    <Icon size={16} color={item.color} style={{ flexShrink: 0 }} />
-                    <div style={{ flex: 1, minWidth: 0 }}>
-                      <div style={{ fontSize: '13px', fontWeight: '800', color: 'var(--text-primary)' }}>
-                        {isAr ? item.titleAr : item.titleEn}
-                      </div>
-                      <div style={{ fontSize: '11.5px', color: 'var(--text-secondary)', marginTop: '2px' }}>
-                        {isAr ? item.descAr : item.descEn}
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-
-        {/* Column 2: Media Recording/Upload + Attachments */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
-          {/* Step 2: Media Input Card */}
-          <div
-            style={{
-              backgroundColor: 'var(--bg-surface-elevated)',
-              border: '1px solid var(--border-subtle)',
-              borderRadius: 'var(--radius-xl)',
-              padding: '22px',
-              boxShadow: 'var(--shadow-sm)',
-              textAlign: 'center',
-            }}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '18px', textAlign: isRtl ? 'right' : 'left' }}>
-              <div
-                style={{
-                  width: '28px',
-                  height: '28px',
-                  borderRadius: '8px',
-                  backgroundColor: 'var(--primary-surface)',
-                  color: 'var(--primary)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  fontSize: '13px',
-                  fontWeight: '800',
-                }}
-              >
-                2
-              </div>
-              <h3 style={{ fontSize: '15.5px', fontWeight: '800', color: 'var(--text-primary)', margin: 0 }}>
-                {isAr ? 'تسجيل أو رفع ملف الحصة' : 'Record or Upload Lesson Media'}
-              </h3>
-            </div>
-
-            {/* 3 Media Mode Tabs */}
-            <div
-              style={{
-                display: 'inline-flex',
-                backgroundColor: 'var(--bg-subtle)',
-                padding: '5px',
-                borderRadius: 'var(--radius-full)',
-                marginBottom: '22px',
-                gap: '6px',
-                flexWrap: 'wrap',
-                justifyContent: 'center',
-              }}
-            >
-              {[
-                { id: 'mic', icon: Mic, labelAr: 'تسجيل بالميكروفون', labelEn: 'Live Mic' },
-                { id: 'audio', icon: UploadCloud, labelAr: 'رفع ملف صوتي', labelEn: 'Upload Audio' },
-                { id: 'video', icon: Video, labelAr: 'فيديو / يوتيوب', labelEn: 'Video / YouTube' },
               ].map((tab) => {
                 const TabIcon = tab.icon;
                 const active = mode === tab.id;
@@ -965,23 +712,14 @@ export const RecordingStudio = () => {
                   <button
                     key={tab.id}
                     type="button"
+                    role="tab"
+                    aria-selected={active}
+                    className={`rs-mode-tab${active ? ' is-active' : ''}`}
                     onClick={() => setMode(tab.id)}
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '7px',
-                      padding: '8px 15px',
-                      borderRadius: 'var(--radius-full)',
-                      border: 'none',
-                      backgroundColor: active ? 'var(--primary)' : 'transparent',
-                      color: active ? '#FFFFFF' : 'var(--text-secondary)',
-                      fontSize: '12.5px',
-                      fontWeight: '700',
-                      cursor: 'pointer',
-                    }}
                   >
                     <TabIcon size={15} />
                     <span>{isAr ? tab.labelAr : tab.labelEn}</span>
+                    {tab.hasSource && <span className="rs-mode-ready-dot" aria-hidden="true" />}
                   </button>
                 );
               })}
@@ -1013,10 +751,8 @@ export const RecordingStudio = () => {
               <AudioFileUploader
                 uploadedFile={uploadedAudioFile}
                 lang={lang}
-                isProAiActive={isProAiActive}
                 isSubmitting={isSubmitting}
                 onSelectFile={setUploadedAudioFile}
-                onStartProcessing={handleAudioStartProcessing}
               />
             )}
 
@@ -1026,183 +762,243 @@ export const RecordingStudio = () => {
                 setVideoData={setVideoData}
                 lang={lang}
                 isRtl={isRtl}
-                isProAiActive={isProAiActive}
                 isSubmitting={isSubmitting}
-                onStartProcessing={handleVideoStartProcessing}
               />
             )}
-          </div>
+          </section>
 
-          {/* Step 3: Lesson Attachments Manager */}
+          {/* Attachments Section (PDFs & Ordered Whiteboards) */}
           <LessonAttachmentsManager
             pdfs={lessonPdfs}
             setPdfs={setLessonPdfs}
             images={lessonImages}
             setImages={setLessonImages}
             lang={lang}
-            isRtl={isRtl}
           />
         </div>
-      </div>
 
-      {/* Unified Publish Bar */}
-      <div
-        style={{
-          marginTop: '24px',
-          backgroundColor: 'var(--bg-surface-elevated)',
-          border: '1px solid var(--border-medium)',
-          borderRadius: 'var(--radius-xl)',
-          padding: '18px 24px',
-          boxShadow: 'var(--shadow-md)',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          flexWrap: 'wrap',
-          gap: '16px',
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '10px', fontSize: '13px', color: 'var(--text-secondary)' }}>
-          <CheckCircle2 size={18} color="var(--primary)" />
-          <span style={{ fontWeight: '800', color: 'var(--text-primary)' }}>
-            {title.trim() ? title.trim() : isAr ? 'حصة جديدة جاهزة للحفظ' : 'Ready to publish lesson'}
-          </span>
-          <span>•</span>
-          <span>
-            {recordedMicFile || uploadedAudioFile
-              ? isAr
-                ? 'ملف صوتي مرفق'
-                : 'Audio ready'
-              : videoData
+        {/* Inspector Rail: Lesson Metadata + AI Modules + Single Publish Dock */}
+        <aside className="rs-rail" aria-label={isAr ? 'إعدادات الحصة والنشر' : 'Lesson settings and publish'}>
+          <StudioLessonConfigCard
+            title={title}
+            setTitle={setTitle}
+            description={description}
+            setDescription={setDescription}
+            classGroup={classGroup}
+            setClassGroup={setClassGroup}
+            groups={availableGroups}
+            courses={availableCourses}
+            selectedCourseId={selectedCourseId}
+            setSelectedCourseId={setSelectedCourseId}
+            subject={effectiveSubject}
+            grade={effectiveGrade}
+            lang={lang}
+            onCreateCourse={() => navigate('/teacher/courses')}
+          />
+
+          {/* AI Output Capabilities */}
+          <section className="rs-rail-section" aria-label={isAr ? 'مخرجات الذكاء الاصطناعي' : 'AI Output Capabilities'}>
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: '8px',
+                marginBottom: '6px',
+                flexWrap: 'wrap',
+              }}
+            >
+              <h2 className="rs-rail-title">
+                <Sparkles size={15} style={{ color: 'var(--primary)' }} />
+                <span>{isAr ? 'مخرجات الذكاء الاصطناعي' : 'AI Automation'}</span>
+              </h2>
+
+              {!isProPlan && (
+                <button
+                  type="button"
+                  className="rs-btn rs-btn-sm rs-btn-warning"
+                  style={{ height: '26px', padding: '0 9px', fontSize: '11px' }}
+                  onClick={() => navigate('/teacher/billing?plan=pro')}
+                >
+                  <Crown size={11} />
+                  <span>{isAr ? 'ترقية إلى Pro' : 'Upgrade Pro'}</span>
+                </button>
+              )}
+            </div>
+
+            <p style={{ margin: '0 0 12px', fontSize: '12px', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+              {!isProPlan
                 ? isAr
-                  ? 'فيديو مرفق'
-                  : 'Video ready'
+                  ? 'الشرح الذكي وخريطة المفاهيم وفهرسة الفصول متاحة في باقة Pro.'
+                  : 'AI tutor notes, concept maps, and chapters require Teacher Pro.'
                 : isAr
-                  ? 'بدون صوت/فيديو (مرفقات أو ملاحظات فقط)'
-                  : 'Attachments / notes only'}
-          </span>
-          {(lessonPdfs.length > 0 || lessonImages.length > 0) && (
-            <>
-              <span>•</span>
-              <span style={{ color: 'var(--primary)', fontWeight: '700' }}>
-                {lessonPdfs.length} PDF / {lessonImages.length} {isAr ? 'صور سبورة' : 'images'}
-              </span>
-            </>
-          )}
-        </div>
+                  ? 'يعمل تلقائياً على الصوت والفيديو وصور السبورة وملفات PDF.'
+                  : 'Runs automatically on audio, video, PDFs, and whiteboard photos.'}
+            </p>
 
-        {isLessonQuotaReached ? (
-          <button
-            type="button"
-            onClick={() => navigate('/teacher/billing?plan=plus')}
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '8px',
-              padding: '12px 24px',
-              borderRadius: 'var(--radius-lg)',
-              border: '1.5px solid rgba(245, 158, 11, 0.45)',
-              backgroundColor: 'rgba(245, 158, 11, 0.14)',
-              color: '#B45309',
-              fontSize: '13.5px',
-              fontWeight: '800',
-              cursor: 'pointer',
-            }}
-          >
-            <Lock size={16} />
-            <span>{isAr ? 'ترقية إلى Plus لرفع المزيد من الحصص' : 'Upgrade to Plus to Upload More Lessons'}</span>
-          </button>
-        ) : (
-          <button
-            type="button"
-            disabled={isSubmitting}
-            onClick={handleFinalSubmitAll}
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '8px',
-              padding: '12px 26px',
-              borderRadius: 'var(--radius-lg)',
-              border: 'none',
-              backgroundColor: 'var(--primary)',
-              color: '#FFFFFF',
-              fontSize: '14px',
-              fontWeight: '800',
-              cursor: isSubmitting ? 'not-allowed' : 'pointer',
-              boxShadow: '0 6px 18px rgba(21, 136, 199, 0.35)',
-              opacity: isSubmitting ? 0.72 : 1,
-            }}
-          >
-            {isSubmitting ? <Loader2 size={17} className="studio-spin" /> : <CheckCircle2 size={17} />}
-            <span>{isAr ? 'حفظ ونشر الحصة ومرفقاتها' : 'Save & Publish Lesson'}</span>
-          </button>
-        )}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', opacity: isProPlan ? 1 : 0.55 }}>
+              {[
+                {
+                  key: 'speechToText',
+                  icon: FileText,
+                  titleAr: 'الشرح الذكي واستخراج النص',
+                  titleEn: 'AI Tutor & Text Extraction',
+                  descAr: 'تفريغ الصوت أو قراءة الصور وPDF وتوليد شرح منظم للطالب.',
+                  descEn: 'Transcribe audio or OCR files & generate structured tutor notes.',
+                },
+                {
+                  key: 'conceptGraph',
+                  icon: Share2,
+                  titleAr: 'خريطة المفاهيم التفاعلية',
+                  titleEn: 'Interactive Concept Map',
+                  descAr: 'شجرة مفاهيم مترابطة لتسهيل المراجعة السريعة.',
+                  descEn: 'Hierarchical concept tree for rapid revision.',
+                },
+                {
+                  key: 'chapterIndexing',
+                  icon: Clock,
+                  titleAr: 'فهرسة الفصول والمحاور',
+                  titleEn: 'Smart Chapter Indexing',
+                  descAr: 'تقسيم الحصة إلى فصول وعناوين للقفز السريع.',
+                  descEn: 'Automatic topic chapters & timestamps.',
+                },
+              ].map((item) => {
+                const Icon = item.icon;
+                const active = Boolean(isProPlan && aiFeatures[item.key]);
+                return (
+                  <button
+                    key={item.key}
+                    type="button"
+                    role="checkbox"
+                    aria-checked={active}
+                    disabled={!isProPlan}
+                    className={`rs-ai-option${active ? ' is-active' : ''}`}
+                    onClick={() => handleToggleAIFeature(item.key)}
+                  >
+                    <span className="rs-check-box" aria-hidden="true">
+                      {active && <Check size={12} strokeWidth={3} />}
+                    </span>
+                    <Icon size={15} style={{ color: 'var(--primary)', flexShrink: 0, marginTop: '2px' }} />
+                    <span style={{ flex: 1, minWidth: 0 }}>
+                      <span style={{ display: 'block', fontSize: '12.5px', fontWeight: 800, color: 'var(--text-primary)' }}>
+                        {isAr ? item.titleAr : item.titleEn}
+                      </span>
+                      <span style={{ display: 'block', fontSize: '11.5px', color: 'var(--text-secondary)', marginTop: '2px', lineHeight: 1.45 }}>
+                        {isAr ? item.descAr : item.descEn}
+                      </span>
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+
+          {/* Single Authoritative Publish Dock */}
+          <div className="rs-publish-dock">
+            <div className="rs-checklist rs-tabular">
+              <div className="rs-check-row">
+                <span className="rs-check-row-start">
+                  <span className={`rs-check-dot${selectedCourseId ? ' is-ready' : ''}`} />
+                  <span>{isAr ? 'المقرر الدراسي' : 'Target Course'}</span>
+                </span>
+                <span style={{ color: selectedCourseId ? 'var(--text-primary)' : 'var(--danger)', fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: '170px' }}>
+                  {selectedCourse
+                    ? isAr
+                      ? selectedCourse.titleAr || selectedCourse.title
+                      : selectedCourse.titleEn || selectedCourse.title
+                    : isAr
+                      ? 'مطلوب'
+                      : 'Required'}
+                </span>
+              </div>
+
+              <div className="rs-check-row">
+                <span className="rs-check-row-start">
+                  <span className={`rs-check-dot${hasAnySource ? ' is-ready' : ''}`} />
+                  <span>{isAr ? 'محتوى الحصة' : 'Lesson Content'}</span>
+                </span>
+                <span style={{ color: 'var(--text-primary)', fontWeight: 700 }}>{mediaSummaryLabel}</span>
+              </div>
+
+              {hasAnyAttachments && (
+                <div className="rs-check-row">
+                  <span className="rs-check-row-start">
+                    <span className="rs-check-dot is-ready" />
+                    <span>{isAr ? 'المرفقات' : 'Attachments'}</span>
+                  </span>
+                  <span style={{ color: 'var(--primary)', fontWeight: 700 }}>
+                    {lessonPdfs.length} PDF · {lessonImages.length} {isAr ? 'سبورة' : 'boards'}
+                  </span>
+                </div>
+              )}
+            </div>
+
+            {isLessonQuotaReached ? (
+              <button
+                type="button"
+                className="rs-btn rs-btn-lg rs-btn-warning"
+                style={{ width: '100%' }}
+                onClick={() => navigate('/teacher/billing?plan=plus')}
+              >
+                <Lock size={15} />
+                <span>{isAr ? 'ترقية إلى Plus لرفع المزيد' : 'Upgrade to Plus'}</span>
+              </button>
+            ) : (
+              <button
+                type="button"
+                className="rs-btn rs-btn-lg rs-btn-primary"
+                style={{ width: '100%' }}
+                disabled={isSubmitting || isRecording}
+                onClick={handleFinalSubmitAll}
+              >
+                {isSubmitting ? (
+                  <Loader2 size={17} className="rs-spin" />
+                ) : isProAiActive && hasAnySource ? (
+                  <Sparkles size={17} />
+                ) : (
+                  <CheckCircle2 size={17} />
+                )}
+                <span>
+                  {isProAiActive && hasAnySource
+                    ? isAr
+                      ? 'حفظ الحصة وبدء التحليل بالذكاء'
+                      : 'Publish & Run AI Analysis'
+                    : isAr
+                      ? 'حفظ ونشر الحصة ومرفقاتها'
+                      : 'Save & Publish Lesson'}
+                </span>
+              </button>
+            )}
+          </div>
+        </aside>
       </div>
 
-      {/* Live Recent Studio Lessons */}
+      {/* Recent Uploaded Lessons */}
       <RecentStudioLessonsCard
         lessons={recentLessons}
         isLoading={loadingLessons}
         lang={lang}
-        isRtl={isRtl}
         onOpenWorkspace={(lessonId) =>
           navigate(lessonId ? `/teacher/workspace?lesson=${encodeURIComponent(lessonId)}` : '/teacher/workspace')
         }
         onDeleteLesson={handleDeleteRecentLesson}
       />
 
-      {/* Real Progress Uploading Overlay */}
+      {/* Upload Progress Overlay */}
       {isSubmitting && (
-        <div
-          style={{
-            position: 'fixed',
-            inset: 0,
-            backgroundColor: 'rgba(15, 23, 42, 0.58)',
-            backdropFilter: 'blur(4px)',
-            zIndex: 9999,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            padding: '24px',
-          }}
-        >
-          <div
-            style={{
-              backgroundColor: 'var(--bg-surface-elevated)',
-              border: '1px solid var(--border-medium)',
-              borderRadius: 'var(--radius-xl)',
-              padding: '28px 34px',
-              textAlign: 'center',
-              maxWidth: '400px',
-              width: '100%',
-              boxShadow: 'var(--shadow-xl)',
-            }}
-          >
-            <Loader2 size={36} color="var(--primary)" className="studio-spin" style={{ margin: '0 auto 14px' }} />
-            <div style={{ fontSize: '15.5px', fontWeight: '800', color: 'var(--text-primary)', marginBottom: '6px' }}>
+        <div className="rs-overlay" role="dialog" aria-modal="true" aria-label={isAr ? 'جاري رفع الحصة' : 'Uploading lesson'}>
+          <div className="rs-modal-surface" style={{ maxWidth: '390px', padding: '26px 28px', textAlign: 'center' }}>
+            <Loader2 size={32} className="rs-spin" style={{ color: 'var(--primary)', margin: '0 auto 12px' }} />
+            <div style={{ fontSize: '15px', fontWeight: 800, color: 'var(--text-primary)', marginBottom: '4px' }}>
               {uploadStatusText || (isAr ? 'جاري رفع ملفات الحصة...' : 'Uploading lesson files...')}
             </div>
             <div style={{ fontSize: '12.5px', color: 'var(--text-secondary)', marginBottom: '16px' }}>
-              {isAr ? 'يرجى الانتظار حتى يكتمل الرفع إلى الخادم السحابي.' : 'Please wait until cloud upload completes.'}
+              {isAr ? 'يرجى الانتظار حتى يكتمل الحفظ السحابي.' : 'Please wait until cloud upload completes.'}
             </div>
-            <div
-              style={{
-                width: '100%',
-                height: '8px',
-                borderRadius: '999px',
-                backgroundColor: 'var(--bg-subtle)',
-                overflow: 'hidden',
-              }}
-            >
-              <div
-                style={{
-                  width: `${Math.max(6, uploadProgress)}%`,
-                  height: '100%',
-                  backgroundColor: 'var(--primary)',
-                  transition: 'width 0.2s ease',
-                }}
-              />
+            <div className="rs-progress-track">
+              <div className="rs-progress-fill" style={{ width: `${Math.max(6, uploadProgress)}%` }} />
             </div>
-            <div style={{ marginTop: '8px', fontSize: '12px', fontWeight: '800', color: 'var(--primary)' }}>
+            <div className="rs-tabular" style={{ marginTop: '8px', fontSize: '12px', fontWeight: 800, color: 'var(--primary)' }}>
               {uploadProgress}%
             </div>
           </div>

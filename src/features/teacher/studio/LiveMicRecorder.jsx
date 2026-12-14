@@ -1,5 +1,5 @@
 import React, { useRef, useState, useEffect, useMemo } from 'react';
-import { Mic, Play, Pause, Square, AlertCircle, Trash2 } from 'lucide-react';
+import { Mic, Play, Pause, Square, AlertCircle, Trash2, CheckCircle2 } from 'lucide-react';
 import { getOptimalAudioConfig, MAX_STORAGE_FILE_SIZE_BYTES } from '../../../services/storageService';
 
 function formatBytes(bytes) {
@@ -117,10 +117,10 @@ export const LiveMicRecorder = ({
       setMicError(
         denied
           ? isAr
-            ? 'تم رفض صلاحية الوصول للميكروفون. يرجى السماح بالوصول للميكروفون من إعدادات المتصفح ثم المحاولة مرة أخرى.'
-            : 'Microphone permission was denied. Please allow access in your browser settings.'
+            ? 'تم رفض صلاحية الوصول للميكروفون. اسمح بالوصول من إعدادات المتصفح ثم أعد المحاولة.'
+            : 'Microphone permission denied. Please allow access in your browser settings.'
           : isAr
-            ? 'تعذر العثور على ميكروفون متصل بهذا الجهاز. يمكنك رفع ملف صوتي جاهز من تبويب «رفع ملف صوتي».'
+            ? 'تعذر العثور على ميكروفون متصل. يمكنك رفع ملف صوتي جاهز من تبويب «رفع صوت».'
             : `Microphone unavailable: ${err?.message || 'No device found'}`
       );
     }
@@ -151,8 +151,8 @@ export const LiveMicRecorder = ({
         if (audioBlob.size === 0) {
           setMicError(
             isAr
-              ? 'لم يتم التقاط أي صوت في التسجيل. تأكد من عمل الميكروفون ثم أعد المحاولة.'
-              : 'No audio data was captured. Please check your microphone and try again.'
+              ? 'لم يتم التقاط أي صوت. تأكد من عمل الميكروفون ثم أعد المحاولة.'
+              : 'No audio data captured. Check your microphone and try again.'
           );
           if (onRecordedFileReady) onRecordedFileReady(null);
           return;
@@ -161,7 +161,7 @@ export const LiveMicRecorder = ({
         if (audioBlob.size > MAX_STORAGE_FILE_SIZE_BYTES) {
           setMicError(
             isAr
-              ? 'حجم التسجيل يتجاوز الحد الأقصى المسموح به (50 ميجابايت). يرجى تقليل مدة التسجيل.'
+              ? 'حجم التسجيل يتجاوز الحد الأقصى المسموح به (50 ميجابايت).'
               : 'Recording exceeds the 50 MB cloud storage limit.'
           );
           if (onRecordedFileReady) onRecordedFileReady(null);
@@ -186,81 +186,66 @@ export const LiveMicRecorder = ({
     if (onRecordedFileReady) onRecordedFileReady(null);
   };
 
+  const statusLabel = isRecording
+    ? isPaused
+      ? isAr
+        ? 'متوقف مؤقتاً'
+        : 'Paused'
+      : isAr
+        ? 'جاري التسجيل المباشر'
+        : 'Recording Live'
+    : recordedFile
+      ? isAr
+        ? 'تسجيل جاهز للنشر'
+        : 'Recording Ready'
+      : isAr
+        ? 'جاهز للتسجيل (64 kbps)'
+        : 'Ready to Record (64 kbps)';
+
   return (
-    <div>
-      {/* Waveform Visualizer */}
-      <div
-        style={{
-          height: '68px',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          gap: '4px',
-          marginBottom: '20px',
-          padding: '0 12px',
-        }}
-      >
-        {Array.from({ length: 38 }).map((_, idx) => {
+    <div className="rs-mic-deck">
+      <div className={`rs-mic-status${isRecording && !isPaused ? ' is-live' : ''}`}>
+        <span className="rs-live-dot" aria-hidden="true" />
+        <span>{statusLabel}</span>
+      </div>
+
+      {/* Waveform Bars */}
+      <div className="rs-waveform" aria-hidden="true">
+        {Array.from({ length: 34 }).map((_, idx) => {
           const height =
             isRecording && !isPaused
-              ? Math.max(10, Math.sin(idx * 0.45 + elapsedSeconds * 2.5) * 26 + 34)
-              : 12;
+              ? Math.max(8, Math.sin(idx * 0.48 + elapsedSeconds * 2.4) * 22 + 28)
+              : isRecording && isPaused
+                ? 14
+                : 10 + (idx % 4) * 3;
           return (
             <div
               key={idx}
+              className="rs-waveform-bar"
               style={{
-                width: '4px',
                 height: `${height}px`,
-                borderRadius: '3px',
-                backgroundColor: isRecording
-                  ? idx % 2 === 0
-                    ? 'var(--primary)'
-                    : 'var(--primary-light)'
-                  : 'var(--border-subtle)',
-                transition: 'height 0.14s ease, background-color 0.2s ease',
+                backgroundColor:
+                  isRecording && !isPaused
+                    ? idx % 2 === 0
+                      ? 'var(--primary)'
+                      : 'var(--primary-hover)'
+                    : 'var(--border-medium)',
               }}
             />
           );
         })}
       </div>
 
-      {/* Timer Display */}
-      <div
-        dir="ltr"
-        style={{
-          fontSize: '42px',
-          fontWeight: '900',
-          fontFamily: 'var(--font-mono)',
-          color: isRecording ? 'var(--primary)' : 'var(--text-primary)',
-          marginBottom: '22px',
-          letterSpacing: '2px',
-        }}
-      >
+      {/* Monospace Timer */}
+      <div dir="ltr" className={`rs-timer rs-tabular${isRecording ? ' is-live' : ''}`}>
         {formatTime(elapsedSeconds)}
       </div>
 
       {/* Controls */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '14px', flexWrap: 'wrap' }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px', flexWrap: 'wrap' }}>
         {!isRecording ? (
-          <button
-            type="button"
-            onClick={startRealRecording}
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '10px',
-              padding: '14px 32px',
-              borderRadius: 'var(--radius-full)',
-              backgroundColor: 'var(--primary)',
-              color: '#FFFFFF',
-              border: 'none',
-              fontSize: '15px',
-              fontWeight: '800',
-              cursor: 'pointer',
-              boxShadow: '0 8px 22px rgba(21, 136, 199, 0.35)',
-            }}
-          >
-            <Mic size={20} />
+          <button type="button" className="rs-btn rs-btn-lg rs-btn-primary" onClick={startRealRecording}>
+            <Mic size={18} />
             <span>
               {recordedFile
                 ? isAr
@@ -273,70 +258,22 @@ export const LiveMicRecorder = ({
           </button>
         ) : (
           <>
-            <button
-              type="button"
-              onClick={pauseRealRecording}
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '8px',
-                padding: '12px 22px',
-                borderRadius: 'var(--radius-full)',
-                backgroundColor: 'var(--bg-subtle)',
-                border: '1px solid var(--border-subtle)',
-                color: 'var(--text-primary)',
-                fontSize: '14px',
-                fontWeight: '700',
-                cursor: 'pointer',
-              }}
-            >
+            <button type="button" className="rs-btn rs-btn-lg" onClick={pauseRealRecording}>
               {isPaused ? <Play size={16} /> : <Pause size={16} />}
               <span>{isPaused ? (isAr ? 'استئناف' : 'Resume') : isAr ? 'إيقاف مؤقت' : 'Pause'}</span>
             </button>
 
-            <button
-              type="button"
-              onClick={stopRealRecording}
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '10px',
-                padding: '13px 28px',
-                borderRadius: 'var(--radius-full)',
-                backgroundColor: '#EF4444',
-                color: '#FFFFFF',
-                border: 'none',
-                fontSize: '14.5px',
-                fontWeight: '800',
-                cursor: 'pointer',
-                boxShadow: '0 6px 20px rgba(220, 38, 38, 0.35)',
-              }}
-            >
-              <Square size={15} fill="#FFFFFF" />
-              <span>{isAr ? 'إيقاف وحفظ التسجيل' : 'Stop & Save Recording'}</span>
+            <button type="button" className="rs-btn rs-btn-lg rs-btn-danger" onClick={stopRealRecording}>
+              <Square size={14} fill="#ffffff" />
+              <span>{isAr ? 'إيقاف وحفظ التسجيل' : 'Stop & Save'}</span>
             </button>
           </>
         )}
       </div>
 
-      {/* Inline Mic Error */}
+      {/* Mic Error */}
       {micError && (
-        <div
-          style={{
-            marginTop: '14px',
-            padding: '10px 14px',
-            borderRadius: '10px',
-            backgroundColor: 'rgba(239, 68, 68, 0.1)',
-            border: '1px solid rgba(239, 68, 68, 0.25)',
-            color: '#EF4444',
-            fontSize: '12.5px',
-            fontWeight: '700',
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '8px',
-            textAlign: 'start',
-          }}
-        >
+        <div className="rs-inline-alert" role="alert">
           <AlertCircle size={15} style={{ flexShrink: 0 }} />
           <span>{micError}</span>
         </div>
@@ -346,58 +283,49 @@ export const LiveMicRecorder = ({
       {recordedAudioUrl && recordedFile && !isRecording && (
         <div
           style={{
-            marginTop: '18px',
-            padding: '14px 16px',
-            borderRadius: '12px',
-            backgroundColor: 'var(--bg-subtle)',
+            marginTop: '16px',
+            padding: '12px 14px',
+            borderRadius: '10px',
+            backgroundColor: 'var(--bg-surface)',
             border: '1px solid var(--border-subtle)',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '10px',
           }}
         >
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              gap: '10px',
-              flexWrap: 'wrap',
-              marginBottom: '10px',
-            }}
-          >
-            <span style={{ fontSize: '12.5px', fontWeight: '800', color: '#10B981' }}>
-              {isAr
-                ? `✓ تسجيل جاهز للرفع (${formatBytes(recordedFile.size)})`
-                : `✓ Recording ready (${formatBytes(recordedFile.size)})`}
-            </span>
-            <button
-              type="button"
-              onClick={handleDeleteRecording}
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap' }}>
+            <span
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
-                gap: '5px',
-                padding: '5px 12px',
-                borderRadius: '8px',
-                border: '1px solid rgba(239, 68, 68, 0.35)',
-                backgroundColor: 'rgba(239, 68, 68, 0.08)',
-                color: '#EF4444',
-                fontSize: '12px',
-                fontWeight: '700',
-                cursor: 'pointer',
+                gap: '6px',
+                fontSize: '12.5px',
+                fontWeight: 700,
+                color: 'var(--color-success)',
               }}
+              className="rs-tabular"
             >
+              <CheckCircle2 size={14} />
+              <span>
+                {isAr
+                  ? `تسجيل جاهز للرفع (${formatBytes(recordedFile.size)})`
+                  : `Recording ready (${formatBytes(recordedFile.size)})`}
+              </span>
+            </span>
+            <button type="button" className="rs-btn rs-btn-sm rs-btn-danger-ghost" onClick={handleDeleteRecording}>
               <Trash2 size={13} />
-              <span>{isAr ? 'حذف التسجيل' : 'Delete Recording'}</span>
+              <span>{isAr ? 'حذف التسجيل' : 'Discard'}</span>
             </button>
           </div>
-          <audio controls src={recordedAudioUrl} style={{ width: '100%', maxWidth: '460px' }} />
+          <audio controls src={recordedAudioUrl} style={{ width: '100%' }} />
         </div>
       )}
 
-      <div style={{ marginTop: '14px', fontSize: '12px', color: 'var(--text-secondary)' }}>
+      <p style={{ margin: '12px 0 0', fontSize: '12px', color: 'var(--text-muted)' }}>
         {isAr
-          ? 'تسجيل صوتي عالي الوضوح مضغوط تلقائياً (64 kbps) مناسب لساعة كاملة وحجم أقل من 50 ميجابايت'
-          : 'Auto-compressed crisp speech (64 kbps) — fits ~60 min lectures comfortably under the 50 MB cloud limit'}
-      </div>
+          ? 'ضغط تلقائي عالي الوضوح (64 kbps) — يستوعب ساعة شرح كاملة بأقل من 50 ميجابايت.'
+          : 'Auto-compressed speech (64 kbps) — fits ~60 min lectures under the 50 MB limit.'}
+      </p>
     </div>
   );
 };
