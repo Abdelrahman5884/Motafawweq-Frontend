@@ -7,7 +7,7 @@ import { apiPost, apiGet, ApiError } from './api';
 
 export const MAX_STORAGE_FILE_SIZE_BYTES = 52428800; // 50 MB max single direct upload cap
 
-export const isCloudStorageDisk = (disk) => ['r2', 'supabase', 's3'].includes(disk);
+export const isCloudStorageDisk = (disk) => ['b2', 'r2', 'supabase', 's3'].includes(disk);
 
 /**
  * Returns optimized MediaRecorder audio settings to ensure 1-hour recordings

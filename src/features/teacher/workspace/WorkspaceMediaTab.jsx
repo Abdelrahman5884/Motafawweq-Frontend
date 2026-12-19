@@ -597,7 +597,7 @@ export const WorkspaceMediaTab = ({
                     ? 'التسجيل الصوتي'
                     : 'Audio Recording'}
               </span>
-              {['r2', 'supabase', 's3'].includes(lesson.mediaDisk) && !useEmbed && (
+              {['b2', 'r2', 'supabase', 's3'].includes(lesson.mediaDisk) && !useEmbed && (
                 <span
                   style={{
                     display: 'inline-flex',

@@ -213,7 +213,7 @@ export const HomeworkGradingDesk = ({
                       ({activeSubmission.attachmentSizeLabel})
                     </span>
                   )}
-                  {['r2', 'supabase', 's3'].includes(activeSubmission.attachmentDisk) && (
+                  {['b2', 'r2', 'supabase', 's3'].includes(activeSubmission.attachmentDisk) && (
                     <Cloud size={13} color="var(--success)" title={isAr ? 'مرفوع على السحابة' : 'Cloud Storage'} />
                   )}
                 </div>
