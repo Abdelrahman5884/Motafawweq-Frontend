@@ -942,6 +942,8 @@ export const CenterProvider = ({ children }) => {
     assertBackendCenter();
     try {
       const roleMap = {
+        'أسيستنت (مساعد معلم وتصحيح)': 'assistant',
+        'أسيستنت': 'assistant',
         'مدير فرع': 'manager',
         'مدير الفرع العام': 'manager',
         'سكرتارية واستقبال': 'receptionist',
@@ -986,6 +988,8 @@ export const CenterProvider = ({ children }) => {
     assertBackendCenter();
     try {
       const roleMap = {
+        'أسيستنت (مساعد معلم وتصحيح)': 'assistant',
+        'أسيستنت': 'assistant',
         'مدير فرع': 'manager',
         'مدير الفرع العام': 'manager',
         'سكرتارية واستقبال': 'receptionist',

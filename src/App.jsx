@@ -95,6 +95,7 @@ const CenterSettingsView = lazyNamed(() => import('./views/center/CenterSettings
 const CenterNotificationsView = lazyNamed(() => import('./views/center/CenterNotificationsView'), 'CenterNotificationsView');
 const CenterGroupsView = lazyNamed(() => import('./views/center/CenterGroupsView'), 'CenterGroupsView');
 const CenterExamsView = lazyNamed(() => import('./views/center/CenterExamsView'), 'CenterExamsView');
+const CenterHomeworkView = lazyNamed(() => import('./views/center/CenterHomeworkView'), 'CenterHomeworkView');
 
 // Admin Views (lazy)
 const AdminDashboard = lazyNamed(() => import('./views/admin/AdminDashboard'), 'AdminDashboard');
@@ -495,6 +496,7 @@ export default function App() {
                     <Route path="/center/groups" element={<ProtectedRoute allowedRoles={['center']}><CenterGroupsView /></ProtectedRoute>} />
                     <Route path="/center/groups/:groupId" element={<ProtectedRoute allowedRoles={['center']}><CenterGroupsView /></ProtectedRoute>} />
                     <Route path="/center/exams" element={<ProtectedRoute allowedRoles={['center']}><CenterExamsView /></ProtectedRoute>} />
+                    <Route path="/center/homework" element={<ProtectedRoute allowedRoles={['center']}><CenterHomeworkView /></ProtectedRoute>} />
                     <Route path="/center/halls" element={<ProtectedRoute allowedRoles={['center']}><CenterHallsView /></ProtectedRoute>} />
                     <Route path="/center/attendance" element={<ProtectedRoute allowedRoles={['center']}><Navigate to="/center/groups" replace /></ProtectedRoute>} />
                     <Route path="/center/financials" element={<ProtectedRoute allowedRoles={['center']}><Navigate to="/center/operations" replace /></ProtectedRoute>} />

@@ -337,7 +337,13 @@ export const GroupsProvider = ({ children }) => {
         scheduleAr: g.scheduleAr || g.schedule_ar || 'الأحد والأربعاء 4:00 عصراً',
         scheduleEn: g.scheduleEn || g.schedule_en || 'Sundays & Wednesdays 4:00 PM',
         centerName: g.centerName || g.center_name || 'سنتر الرواد التعليمي',
+        branchNameAr: g.branchNameAr || g.branch_name_ar || '',
         hallName: g.hallName || g.hall_name || 'القاعة الرئيسية',
+        centerId: g.centerId ?? g.center_id ?? null,
+        isCenterGroup: Boolean(g.isCenterGroup || g.is_center_group || g.centerId || g.center_id),
+        readOnly: Boolean(g.readOnly || g.isCenterGroup || g.is_center_group || g.centerId || g.center_id),
+        examsCount: Number(g.examsCount ?? g.exams_count ?? 0),
+        homeworksCount: Number(g.homeworksCount ?? g.homeworks_count ?? 0),
         priceEgp: (g.priceEgp !== undefined && g.priceEgp !== null && !Number.isNaN(Number(g.priceEgp)))
           ? Number(g.priceEgp)
           : (g.price_egp !== undefined && g.price_egp !== null && !Number.isNaN(Number(g.price_egp)))

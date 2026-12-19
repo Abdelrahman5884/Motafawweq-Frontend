@@ -10,6 +10,7 @@ import {
   MapPin,
   Users,
   BookOpen,
+  Building2,
   Cloud,
   AlertCircle,
   RefreshCw,
@@ -18,12 +19,12 @@ import { FilterToolbar, Pagination } from '../../../components/common';
 
 export const HomeworkListView = ({
   homeworks,
-  availableCourses,
+  availableCourses = [],
   isLoading,
   loadError,
   searchQuery,
   onSearchChange,
-  filterCourse,
+  filterCourse = 'all',
   onFilterCourseChange,
   filterStatus,
   onFilterStatusChange,
@@ -34,6 +35,13 @@ export const HomeworkListView = ({
   onOpenEdit,
   onOpenDetail,
   onPromptDelete,
+  headerBadge,
+  headerTitle,
+  headerSubtitle,
+  extraFiltersNode = null,
+  showTeacherMeta = false,
+  emptyTitle,
+  emptySubtitle,
 }) => {
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(9);
@@ -58,7 +66,9 @@ export const HomeworkListView = ({
         const matchCourse = (hw.courseTitleAr || '').toLowerCase().includes(q);
         const matchLesson = (hw.lessonAr || '').toLowerCase().includes(q);
         const matchLocation = (hw.targetLocationAr || '').toLowerCase().includes(q);
-        if (!matchTitle && !matchCourse && !matchLesson && !matchLocation) return false;
+        const matchGroup = (hw.studyGroupNameAr || '').toLowerCase().includes(q);
+        const matchTeacher = (hw.teacherNameAr || '').toLowerCase().includes(q);
+        if (!matchTitle && !matchCourse && !matchLesson && !matchLocation && !matchGroup && !matchTeacher) return false;
       }
       if (filterCourse !== 'all' && hw.courseTitleAr !== filterCourse) return false;
       if (filterStatus === 'pending' && Number(hw.pendingGrading || 0) === 0) return false;
@@ -102,7 +112,7 @@ export const HomeworkListView = ({
               }}
             >
               <BookOpen size={13} />
-              <span>{isAr ? 'تصحيح الواجبات' : 'Homework & Grading'}</span>
+              <span>{headerBadge || (isAr ? 'تصحيح الواجبات' : 'Homework & Grading')}</span>
             </span>
           </div>
 
@@ -115,15 +125,16 @@ export const HomeworkListView = ({
               fontFamily: 'var(--font-heading), var(--font-arabic)',
             }}
           >
-            {isAr ? 'إدارة وتصحيح الواجبات المنزلية' : 'Homework Grading & Feedback'}
+            {headerTitle || (isAr ? 'إدارة وتصحيح الواجبات المنزلية' : 'Homework Grading & Feedback')}
           </h1>
           <p style={{ fontSize: '13px', color: 'var(--text-secondary)', margin: '4px 0 0' }}>
-            {isAr
+            {headerSubtitle || (isAr
               ? 'نشر الواجبات ورفع ملفاتها على الخادم، مراجعة حلول الطلاب، ورصد الدرجات والتغذية الراجعة'
-              : 'Publish assignments to cloud storage, review student submissions, and send graded feedback'}
+              : 'Publish assignments to cloud storage, review student submissions, and send graded feedback')}
           </p>
         </div>
 
+        {onOpenCreate && (
         <button
           type="button"
           className="hw-header-btn"
@@ -146,6 +157,7 @@ export const HomeworkListView = ({
           <Plus size={16} />
           <span>{isAr ? 'إضافة واجب جديد' : 'New Assignment'}</span>
         </button>
+        )}
       </div>
 
       {/* Overview Stats Ribbon (only after successful fetch) */}
@@ -278,31 +290,35 @@ export const HomeworkListView = ({
           setCurrentPage(1);
         }}
         extra={
-          <select
-            value={filterCourse}
-            onChange={(e) => {
-              onFilterCourseChange(e.target.value);
-              setCurrentPage(1);
-            }}
-            style={{
-              padding: '7px 12px',
-              borderRadius: '10px',
-              border: '1px solid var(--border-subtle)',
-              backgroundColor: 'var(--bg-subtle)',
-              color: 'var(--text-primary)',
-              fontSize: '12.5px',
-              fontFamily: 'inherit',
-              outline: 'none',
-              cursor: 'pointer',
-            }}
-          >
-            <option value="all">{isAr ? 'جميع المقررات والكورسات' : 'All Courses'}</option>
-            {courseOptions.map((name) => (
-              <option key={name} value={name}>
-                {name}
-              </option>
-            ))}
-          </select>
+          extraFiltersNode !== null ? (
+            extraFiltersNode
+          ) : onFilterCourseChange ? (
+            <select
+              value={filterCourse}
+              onChange={(e) => {
+                onFilterCourseChange(e.target.value);
+                setCurrentPage(1);
+              }}
+              style={{
+                padding: '7px 12px',
+                borderRadius: '10px',
+                border: '1px solid var(--border-subtle)',
+                backgroundColor: 'var(--bg-subtle)',
+                color: 'var(--text-primary)',
+                fontSize: '12.5px',
+                fontFamily: 'inherit',
+                outline: 'none',
+                cursor: 'pointer',
+              }}
+            >
+              <option value="all">{isAr ? 'جميع المقررات والكورسات' : 'All Courses'}</option>
+              {courseOptions.map((name) => (
+                <option key={name} value={name}>
+                  {name}
+                </option>
+              ))}
+            </select>
+          ) : null
         }
       />
       )}
@@ -405,23 +421,22 @@ export const HomeworkListView = ({
               <FileText size={40} style={{ margin: '0 auto 12px', opacity: 0.35, display: 'block' }} />
               <p style={{ margin: 0, fontSize: '15px', fontWeight: '700', color: 'var(--text-primary)' }}>
                 {homeworks.length === 0
-                  ? isAr
-                    ? 'لا توجد واجبات مضافة حتى الآن'
-                    : 'No homework assignments yet'
+                  ? emptyTitle || (isAr ? 'لا توجد واجبات مضافة حتى الآن' : 'No homework assignments yet')
                   : isAr
                     ? 'لا توجد واجبات مطابقة لخيارات البحث الحالية'
                     : 'No assignments match your filters'}
               </p>
               <p style={{ margin: '6px 0 16px', fontSize: '13px' }}>
                 {homeworks.length === 0
-                  ? isAr
+                  ? emptySubtitle || (isAr
                     ? 'اضغط على زر «إضافة واجب جديد» لإنشاء أول واجب ورفع ملفاته على الخادم.'
-                    : 'Click "New Assignment" to create your first homework.'
+                    : 'Click "New Assignment" to create your first homework.')
                   : isAr
                     ? 'جرّب مسح كلمات البحث أو تغيير الفلاتر.'
                     : 'Try clearing your search or changing filters.'}
               </p>
               {homeworks.length === 0 ? (
+                onOpenCreate ? (
                 <button
                   type="button"
                   onClick={onOpenCreate}
@@ -438,12 +453,13 @@ export const HomeworkListView = ({
                 >
                   {isAr ? 'إضافة واجب جديد الآن' : 'Create Homework Now'}
                 </button>
+                ) : null
               ) : (
                 <button
                   type="button"
                   onClick={() => {
                     onSearchChange('');
-                    onFilterCourseChange('all');
+                    onFilterCourseChange?.('all');
                     onFilterStatusChange('all');
                   }}
                   style={{
@@ -545,6 +561,26 @@ export const HomeworkListView = ({
                           </span>
                         </span>
 
+                        {hw.isCenterHomework && (
+                          <span
+                            style={{
+                              fontSize: '10.5px',
+                              fontWeight: '800',
+                              padding: '3px 8px',
+                              borderRadius: '6px',
+                              backgroundColor: 'rgba(124, 58, 237, 0.12)',
+                              color: '#7C3AED',
+                              border: '1px solid rgba(124, 58, 237, 0.25)',
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: '4px',
+                            }}
+                          >
+                            <Building2 size={11} />
+                            <span>{hw.studyGroupNameAr || hw.centerName || (isAr ? 'مجموعة سنتر' : 'Center Cohort')}</span>
+                          </span>
+                        )}
+
                         {hasAttachment && isCloud && (
                           <span
                             title={isAr ? 'مرفوع على الخادم السحابي' : 'Stored on Cloud Server'}
@@ -567,7 +603,9 @@ export const HomeworkListView = ({
                         )}
                       </div>
 
+                      {(onOpenEdit || onPromptDelete) && (
                       <div style={{ display: 'flex', alignItems: 'center', gap: '4px', flexShrink: 0 }}>
+                        {onOpenEdit && (
                         <button
                           type="button"
                           onClick={(e) => {
@@ -587,7 +625,9 @@ export const HomeworkListView = ({
                         >
                           <Edit3 size={13} />
                         </button>
+                        )}
 
+                        {onPromptDelete && (
                         <button
                           type="button"
                           onClick={(e) => onPromptDelete(hw.id, hw.titleAr, e)}
@@ -604,7 +644,9 @@ export const HomeworkListView = ({
                         >
                           <Trash2 size={13} />
                         </button>
+                        )}
                       </div>
+                      )}
                     </div>
 
                     {/* Title */}
@@ -623,6 +665,12 @@ export const HomeworkListView = ({
 
                     {/* Metadata */}
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '5px', marginBottom: '16px' }}>
+                      {showTeacherMeta && hw.teacherNameAr && (
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', fontWeight: '700', color: 'var(--primary)' }}>
+                          <Users size={13} style={{ flexShrink: 0 }} />
+                          <span>{isAr ? `المعلم: أ/ ${hw.teacherNameAr}` : `Teacher: ${hw.teacherNameAr}`}</span>
+                        </div>
+                      )}
                       {hw.lessonAr && (
                         <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', color: 'var(--text-secondary)' }}>
                           <Layers size={13} color="var(--primary)" style={{ flexShrink: 0 }} />

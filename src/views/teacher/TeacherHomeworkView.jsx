@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { CheckCircle2, AlertCircle } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { useTheme } from '../../context/ThemeContext';
@@ -16,9 +17,11 @@ import {
 } from '../../features/teacher/homework';
 
 export const TeacherHomeworkView = () => {
+  const [searchParams, setSearchParams] = useSearchParams();
   const { lang, isRtl } = useLanguage();
   const { isDark } = useTheme();
   const isAr = lang === 'ar';
+  const consumedCreateQueryRef = useRef(false);
 
   const [homeworks, setHomeworks] = useState([]);
   const [availableCourses, setAvailableCourses] = useState([]);
@@ -120,10 +123,38 @@ export const TeacherHomeworkView = () => {
           teacherApi.groups.list().catch(() => ({ data: [] })),
         ]);
         if (!active) return;
+        const coursesList = Array.isArray(coursesRes?.data) ? coursesRes.data : [];
+        const groupsList = Array.isArray(groupsRes?.data) ? groupsRes.data : [];
         setHomeworks(Array.isArray(hwRes?.data) ? hwRes.data : []);
-        setAvailableCourses(Array.isArray(coursesRes?.data) ? coursesRes.data : []);
+        setAvailableCourses(coursesList);
         setAvailableLessons(Array.isArray(lessonsRes?.data) ? lessonsRes.data : []);
-        setAvailableGroups(Array.isArray(groupsRes?.data) ? groupsRes.data : []);
+        setAvailableGroups(groupsList);
+
+        // Support deep link `/teacher/homework?create=1&groupId=<uuid>` from ClassCard / StudentRoster
+        if (!consumedCreateQueryRef.current && searchParams.get('create') === '1') {
+          consumedCreateQueryRef.current = true;
+          const requestedGroupId = (searchParams.get('groupId') || '').trim();
+          const opts = buildLocationOptions(groupsList, isAr);
+          const matchedLoc = requestedGroupId
+            ? opts.find((l) => String(l.id) === requestedGroupId)
+            : null;
+          const baseForm = createEmptyHomeworkForm(coursesList[0] || null);
+          if (matchedLoc) {
+            baseForm.targetLocationId = matchedLoc.id;
+            baseForm.targetLocationAr = matchedLoc.label;
+          }
+          setEditingHomework(null);
+          setFormState(baseForm);
+          setSelectedFile(null);
+          setFormError('');
+          setUploadProgress(0);
+          setShowFormModal(true);
+
+          const nextParams = new URLSearchParams(searchParams);
+          nextParams.delete('create');
+          nextParams.delete('groupId');
+          setSearchParams(nextParams, { replace: true });
+        }
       } catch (err) {
         if (active) {
           setLoadError(
@@ -138,7 +169,7 @@ export const TeacherHomeworkView = () => {
     return () => {
       active = false;
     };
-  }, [isAr]);
+  }, [isAr, searchParams, setSearchParams]);
 
   const fetchSubmissions = useCallback(
     async (hwId) => {
@@ -269,6 +300,7 @@ export const TeacherHomeworkView = () => {
       course_title_ar: formState.courseTitle || '',
       lesson_id: formState.lessonId || '',
       lesson_title_ar: formState.lessonTitle || '',
+      study_group_id: selectedLoc?.isGroup ? selectedLoc.id : '',
       target_location_id: formState.targetLocationId || 'all',
       target_location_ar: selectedLoc?.label || formState.targetLocationAr || '',
       type: formState.type,

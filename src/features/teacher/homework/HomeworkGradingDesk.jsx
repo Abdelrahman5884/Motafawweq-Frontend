@@ -38,6 +38,9 @@ export const HomeworkGradingDesk = ({
   onSaveGrading,
   onRejectSubmission,
   onPreviewAttachment,
+  assistants = null,
+  assistantName = '',
+  onAssistantNameChange = null,
 }) => {
   const currentIndex = submissions.findIndex((s) => s.id === activeSubmission.id);
   const hasPrev = currentIndex > 0;
@@ -467,6 +470,78 @@ export const HomeworkGradingDesk = ({
           )}
 
           <form onSubmit={onSaveGrading} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+            {onAssistantNameChange && (
+              <div>
+                <label style={{ fontSize: '12px', fontWeight: '800', color: 'var(--text-secondary)', display: 'block', marginBottom: '6px' }}>
+                  {isAr ? 'اسم الأسيستنت / المُصحح (اختياري — يظهر في إشعار الطالب وسجل التدقيق):' : 'Grading Assistant Name (Optional):'}
+                </label>
+                {Array.isArray(assistants) && assistants.length > 0 ? (
+                  <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                    <select
+                      value={assistants.some((a) => a.nameAr === assistantName) ? assistantName : ''}
+                      onChange={(e) => onAssistantNameChange(e.target.value)}
+                      style={{
+                        flex: '1 1 160px',
+                        padding: '8px 10px',
+                        borderRadius: '8px',
+                        border: '1px solid var(--border-subtle)',
+                        backgroundColor: 'var(--bg-subtle)',
+                        color: 'var(--text-primary)',
+                        fontSize: '12.5px',
+                        fontWeight: '700',
+                        fontFamily: 'inherit',
+                        outline: 'none',
+                      }}
+                    >
+                      <option value="">{isAr ? '— اختيار من قائمة الأسيستنت —' : '— Select Assistant —'}</option>
+                      {assistants.map((a) => (
+                        <option key={a.id} value={a.nameAr}>{a.nameAr}</option>
+                      ))}
+                    </select>
+                    <input
+                      type="text"
+                      maxLength={120}
+                      value={assistantName}
+                      onChange={(e) => onAssistantNameChange(e.target.value)}
+                      placeholder={isAr ? 'أو اكتب اسم الأسيستنت...' : 'Or type assistant name...'}
+                      style={{
+                        flex: '1 1 160px',
+                        padding: '8px 10px',
+                        borderRadius: '8px',
+                        border: '1px solid var(--border-subtle)',
+                        backgroundColor: 'var(--bg-subtle)',
+                        color: 'var(--text-primary)',
+                        fontSize: '12.5px',
+                        fontFamily: 'inherit',
+                        outline: 'none',
+                        boxSizing: 'border-box',
+                      }}
+                    />
+                  </div>
+                ) : (
+                  <input
+                    type="text"
+                    maxLength={120}
+                    value={assistantName}
+                    onChange={(e) => onAssistantNameChange(e.target.value)}
+                    placeholder={isAr ? 'مثال: أ/ أحمد — أسيستنت المادة (اختياري)' : 'e.g. Assistant name (optional)'}
+                    style={{
+                      width: '100%',
+                      padding: '8px 12px',
+                      borderRadius: '8px',
+                      border: '1px solid var(--border-subtle)',
+                      backgroundColor: 'var(--bg-subtle)',
+                      color: 'var(--text-primary)',
+                      fontSize: '12.5px',
+                      fontFamily: 'inherit',
+                      outline: 'none',
+                      boxSizing: 'border-box',
+                    }}
+                  />
+                )}
+              </div>
+            )}
+
             <div>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px' }}>
                 <label style={{ fontSize: '12.5px', fontWeight: '800', color: 'var(--text-secondary)' }}>

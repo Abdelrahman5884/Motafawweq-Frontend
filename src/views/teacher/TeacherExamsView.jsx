@@ -113,8 +113,16 @@ export const TeacherExamsView = () => {
       setExams(examList);
       setSelectedExamId((prev) => (prev && examList.some((e) => e.id === prev) ? prev : (examList[0]?.id || null)));
       setAvailableCourses(Array.isArray(coursesRes?.data) ? coursesRes.data : []);
-      setPersonalGroups(Array.isArray(groupsRes?.data) ? groupsRes.data : []);
-      setCenterGroups(Array.isArray(centerGroupsRes?.data) ? centerGroupsRes.data : []);
+      const allGroups = Array.isArray(groupsRes?.data) ? groupsRes.data : [];
+      const extraCenterGroups = Array.isArray(centerGroupsRes?.data) ? centerGroupsRes.data : [];
+      const personalList = allGroups.filter((g) => !g.isCenterGroup && !g.centerId);
+      const centerMap = new Map();
+      allGroups.filter((g) => g.isCenterGroup || g.centerId).forEach((g) => centerMap.set(String(g.id), g));
+      extraCenterGroups.forEach((g) => {
+        if (!centerMap.has(String(g.id))) centerMap.set(String(g.id), g);
+      });
+      setPersonalGroups(personalList);
+      setCenterGroups(Array.from(centerMap.values()));
     } catch (err) {
       setLoadError(err?.message || (isAr ? 'تعذر تحميل الاختبارات حالياً.' : 'Failed to load exams.'));
     } finally {
@@ -137,8 +145,16 @@ export const TeacherExamsView = () => {
         setExams(examList);
         if (examList.length > 0) setSelectedExamId(examList[0].id);
         setAvailableCourses(Array.isArray(coursesRes?.data) ? coursesRes.data : []);
-        setPersonalGroups(Array.isArray(groupsRes?.data) ? groupsRes.data : []);
-        setCenterGroups(Array.isArray(centerGroupsRes?.data) ? centerGroupsRes.data : []);
+        const allGroups = Array.isArray(groupsRes?.data) ? groupsRes.data : [];
+        const extraCenterGroups = Array.isArray(centerGroupsRes?.data) ? centerGroupsRes.data : [];
+        const personalList = allGroups.filter((g) => !g.isCenterGroup && !g.centerId);
+        const centerMap = new Map();
+        allGroups.filter((g) => g.isCenterGroup || g.centerId).forEach((g) => centerMap.set(String(g.id), g));
+        extraCenterGroups.forEach((g) => {
+          if (!centerMap.has(String(g.id))) centerMap.set(String(g.id), g);
+        });
+        setPersonalGroups(personalList);
+        setCenterGroups(Array.from(centerMap.values()));
       } catch (err) {
         if (active) {
           setLoadError(err?.message || (isAr ? 'تعذر تحميل الاختبارات حالياً.' : 'Failed to load exams.'));

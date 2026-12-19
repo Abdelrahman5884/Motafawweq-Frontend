@@ -10,7 +10,10 @@ import {
   BookOpen,
   Edit2,
   Trash2,
-  Users
+  Users,
+  Building2,
+  FileText,
+  ClipboardList,
 } from 'lucide-react';
 
 export const ClassCard = ({
@@ -23,9 +26,12 @@ export const ClassCard = ({
   onOpenQr,
   onCopyCode,
   onViewRoster,
+  onCreateHomework,
+  onCreateExam,
   onEdit,
   onDelete
 }) => {
+  const isCenterGroup = Boolean(cls?.isCenterGroup || cls?.readOnly);
   return (
     <div
       style={{
@@ -89,6 +95,25 @@ export const ClassCard = ({
               </span>
             </span>
 
+            {/* Center-owned group badge */}
+            {isCenterGroup && (
+              <span style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '4px',
+                fontSize: '11px',
+                fontWeight: '800',
+                padding: '3px 9px',
+                borderRadius: '8px',
+                backgroundColor: 'rgba(124, 58, 237, 0.12)',
+                color: '#7C3AED',
+                border: '1px solid rgba(124, 58, 237, 0.25)',
+              }}>
+                <Building2 size={11} />
+                <span>{lang === 'ar' ? `سنتر: ${cls.centerName}` : `Center: ${cls.centerName}`}</span>
+              </span>
+            )}
+
             {/* Pending Requests Badge if any */}
             {pendingCount > 0 && (
               <span style={{
@@ -108,7 +133,8 @@ export const ClassCard = ({
             )}
           </div>
 
-          {/* Quick Edit & Delete Controls */}
+          {/* Quick Edit & Delete Controls (hidden for Center-managed cohorts) */}
+          {!isCenterGroup && (
           <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
             <button
               onClick={onEdit}
@@ -158,6 +184,7 @@ export const ClassCard = ({
               <Trash2 size={14} />
             </button>
           </div>
+          )}
         </div>
 
         {/* Group Name & Subject Name */}
@@ -235,6 +262,76 @@ export const ClassCard = ({
           </div>
         </div>
       </div>
+
+      {/* Quick Homework & Exam Creation Strip (unified across personal & center groups) */}
+      {(onCreateHomework || onCreateExam) && (
+        <div style={{
+          display: 'grid',
+          gridTemplateColumns: onCreateHomework && onCreateExam ? '1fr 1fr' : '1fr',
+          gap: '8px',
+          paddingTop: '12px',
+          borderTop: '1px dashed var(--border-subtle)',
+        }}>
+          {onCreateHomework && (
+            <button
+              type="button"
+              onClick={onCreateHomework}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '6px',
+                padding: '8px 10px',
+                borderRadius: '10px',
+                backgroundColor: 'var(--primary-surface)',
+                border: '1px solid rgba(21, 136, 199, 0.22)',
+                color: 'var(--primary)',
+                fontSize: '12px',
+                fontWeight: '800',
+                cursor: 'pointer',
+                transition: 'opacity 0.15s ease',
+              }}
+              onMouseEnter={(e) => { e.currentTarget.style.opacity = '0.88'; }}
+              onMouseLeave={(e) => { e.currentTarget.style.opacity = '1'; }}
+            >
+              <FileText size={13} />
+              <span>
+                {lang === 'ar' ? 'إضافة واجب' : 'Add Homework'}
+                {Number(cls.homeworksCount || 0) > 0 ? ` (${cls.homeworksCount})` : ''}
+              </span>
+            </button>
+          )}
+          {onCreateExam && (
+            <button
+              type="button"
+              onClick={onCreateExam}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '6px',
+                padding: '8px 10px',
+                borderRadius: '10px',
+                backgroundColor: 'rgba(124, 58, 237, 0.08)',
+                border: '1px solid rgba(124, 58, 237, 0.22)',
+                color: '#7C3AED',
+                fontSize: '12px',
+                fontWeight: '800',
+                cursor: 'pointer',
+                transition: 'opacity 0.15s ease',
+              }}
+              onMouseEnter={(e) => { e.currentTarget.style.opacity = '0.88'; }}
+              onMouseLeave={(e) => { e.currentTarget.style.opacity = '1'; }}
+            >
+              <ClipboardList size={13} />
+              <span>
+                {lang === 'ar' ? 'إضافة امتحان' : 'Add Exam'}
+                {Number(cls.examsCount || 0) > 0 ? ` (${cls.examsCount})` : ''}
+              </span>
+            </button>
+          )}
+        </div>
+      )}
 
       {/* Join Code, QR & Roster Actions */}
       <div style={{

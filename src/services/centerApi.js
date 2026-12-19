@@ -147,6 +147,8 @@ export const centerApi = {
       apiGet(`/center/groups/${uuid}/roster${buildQuery(params)}`),
     getExamResults: (uuid, params = {}) =>
       apiGet(`/center/groups/${uuid}/exam-results${buildQuery(params)}`),
+    getHomeworks: (uuid) =>
+      apiGet(`/center/groups/${uuid}/homeworks`),
     searchStudents: (q, limit = 20) =>
       apiGet(`/center/students/search${buildQuery({ q, limit })}`),
     enrollStudent: (uuid, data) => apiPost(`/center/groups/${uuid}/students`, data),
@@ -198,6 +200,27 @@ export const centerApi = {
           teacher_feedback: a.teacherFeedback ?? a.teacher_feedback ?? '',
         })),
         teacher_feedback: teacherFeedback,
+      }),
+  },
+
+  // ─── 7C. Center Homeworks & Assistant Grading Desk (Synced from Center-Group Teachers)
+  homeworks: {
+    list: (params = {}) => apiGet(`/center/homeworks${buildQuery(params)}`),
+    get: (uuid) => apiGet(`/center/homeworks/${uuid}`),
+    listSubmissions: (uuid, params = {}) =>
+      apiGet(`/center/homeworks/${uuid}/submissions${buildQuery(params)}`),
+    getSubmission: (uuid, submissionUuid) =>
+      apiGet(`/center/homeworks/${uuid}/submissions/${submissionUuid}`),
+    gradeSubmission: (
+      uuid,
+      submissionUuid,
+      { status = 'graded', score, gradeScore, feedbackAr = '', assistantName = '' }
+    ) =>
+      apiPatch(`/center/homeworks/${uuid}/submissions/${submissionUuid}/grade`, {
+        status,
+        score: score !== undefined ? score : gradeScore,
+        feedback_ar: feedbackAr,
+        ...(assistantName ? { assistant_name: assistantName } : {}),
       }),
   },
 

@@ -225,6 +225,7 @@ export const Sidebar = ({ mobileSidebarOpen, onClose, isCollapsed, onToggleColla
               { id: 'center-portal', path: '/center/dashboard', label: lang === 'ar' ? 'لوحة التحكم' : 'Dashboard', icon: Building2 },
               { id: 'center-groups', path: '/center/groups', label: lang === 'ar' ? 'المجموعات' : 'Cohorts', icon: Users },
               { id: 'center-exams', path: '/center/exams', label: lang === 'ar' ? 'الامتحانات والنتائج' : 'Exams & Results', icon: ClipboardList },
+              { id: 'center-homework', path: '/center/homework', label: lang === 'ar' ? 'الواجبات والتصحيح' : 'Homework & Grading', icon: FileText },
               { id: 'center-halls', path: '/center/halls', label: lang === 'ar' ? 'القاعات والجدول' : 'Halls & Schedule', icon: Calendar },
             ]
           },

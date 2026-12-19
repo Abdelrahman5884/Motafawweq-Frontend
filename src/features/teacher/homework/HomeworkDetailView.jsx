@@ -18,6 +18,7 @@ import {
   Award,
   AlertCircle,
   Cloud,
+  Building2,
 } from 'lucide-react';
 import { Avatar } from '../../../components/common/Avatar';
 import { useLiveSync } from '../../../hooks/useLiveSync';
@@ -178,7 +179,9 @@ export const HomeworkDetailView = ({
           <span>{isAr ? 'الرجوع لقائمة الواجبات' : 'Back to Assignments'}</span>
         </button>
 
+        {(onOpenEdit || onPromptDelete) && (
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+          {onOpenEdit && (
           <button
             type="button"
             onClick={() => onOpenEdit(homework)}
@@ -199,7 +202,9 @@ export const HomeworkDetailView = ({
             <Edit3 size={13} />
             <span>{isAr ? 'تعديل الواجب' : 'Edit Homework'}</span>
           </button>
+          )}
 
+          {onPromptDelete && (
           <button
             type="button"
             onClick={(e) => onPromptDelete(homework.id, homework.titleAr, e)}
@@ -220,7 +225,9 @@ export const HomeworkDetailView = ({
             <Trash2 size={13} />
             <span>{isAr ? 'حذف الواجب' : 'Delete'}</span>
           </button>
+          )}
         </div>
+        )}
       </div>
 
       {/* Homework Specs Card */}
@@ -261,6 +268,42 @@ export const HomeworkDetailView = ({
               }}
             >
               {homework.lessonAr}
+            </span>
+          )}
+          {homework.isCenterHomework && (
+            <span
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '4px',
+                fontSize: '11px',
+                fontWeight: '800',
+                padding: '3px 9px',
+                borderRadius: '6px',
+                backgroundColor: 'rgba(124, 58, 237, 0.12)',
+                color: '#7C3AED',
+                border: '1px solid rgba(124, 58, 237, 0.25)',
+              }}
+            >
+              <Building2 size={11} />
+              <span>
+                {homework.studyGroupNameAr || homework.centerName || (isAr ? 'متزامن مع السنتر' : 'Synced with Center')}
+              </span>
+            </span>
+          )}
+          {homework.teacherNameAr && !onOpenEdit && (
+            <span
+              style={{
+                fontSize: '11px',
+                fontWeight: '800',
+                padding: '3px 8px',
+                borderRadius: '6px',
+                backgroundColor: 'var(--primary-surface)',
+                color: 'var(--primary)',
+                border: '1px solid rgba(0, 102, 204, 0.2)',
+              }}
+            >
+              {isAr ? `المعلم: أ/ ${homework.teacherNameAr}` : `Teacher: ${homework.teacherNameAr}`}
             </span>
           )}
           {homework.targetLocationAr && (

@@ -64,6 +64,7 @@ export const RosterTable = ({
   students = [],
   attendanceDate = null,
   hasFilters = false,
+  readOnlyRoster = false,
   lang = 'ar',
   isRtl = true,
   isMobile = false,
@@ -395,6 +396,7 @@ export const RosterTable = ({
                     <span style={{ fontSize: '11.5px', color: 'var(--text-muted)' }}>—</span>
                   )}
 
+                  {!readOnlyRoster && (
                   <button
                     type="button"
                     onClick={() => {
@@ -418,6 +420,7 @@ export const RosterTable = ({
                     <Trash2 size={12} />
                     <span>{isAr ? 'إلغاء القيد' : 'Remove'}</span>
                   </button>
+                  )}
                 </div>
               </div>
             );
@@ -652,6 +655,11 @@ export const RosterTable = ({
                       </td>
 
                       <td style={{ padding: '13px 16px', textAlign: 'center' }}>
+                        {readOnlyRoster ? (
+                          <span style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: '700' }}>
+                            {isAr ? 'إدارة السنتر' : 'Center'}
+                          </span>
+                        ) : (
                         <button
                           type="button"
                           onClick={() => {
@@ -671,6 +679,7 @@ export const RosterTable = ({
                         >
                           <Trash2 size={14} />
                         </button>
+                        )}
                       </td>
                     </tr>
                   );

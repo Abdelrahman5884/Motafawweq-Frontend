@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { InfoTooltip } from '../../../components/common/InfoTooltip';
 import { Html5Qrcode, Html5QrcodeSupportedFormats } from 'html5-qrcode';
 import {
@@ -13,6 +14,7 @@ import {
   Clock,
   Copy,
   CreditCard,
+  FileText,
   Keyboard,
   LayoutGrid,
   List,
@@ -60,6 +62,7 @@ export const CenterGroupDetailSection = ({
   lang = 'ar',
   isRtl = true,
 }) => {
+  const navigate = useNavigate();
   const isAr = lang === 'ar';
 
   const [activeDetailTab, setActiveDetailTab] = useState('roster'); // 'roster' | 'exams'
@@ -569,6 +572,27 @@ export const CenterGroupDetailSection = ({
         >
           <ClipboardList size={15} />
           <span>{isAr ? 'نتائج الامتحانات' : 'Exam Results'}</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => navigate(`/center/homework?groupId=${encodeURIComponent(activeGroup.id)}`)}
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '7px',
+            padding: '10px 18px',
+            borderRadius: '11px',
+            border: '1.5px solid var(--border-subtle)',
+            backgroundColor: 'var(--bg-surface)',
+            color: 'var(--text-secondary)',
+            fontSize: '13px',
+            fontWeight: '800',
+            cursor: 'pointer',
+          }}
+        >
+          <FileText size={15} />
+          <span>{isAr ? 'واجبات وتصحيح المجموعة' : 'Cohort Homeworks & Grading'}</span>
         </button>
       </div>
 

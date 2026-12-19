@@ -18,6 +18,9 @@ import {
   Award,
   CheckCircle2,
   Lock,
+  Building2,
+  FileText,
+  ClipboardList,
 } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { useAuth } from '../../context/AuthContext';
@@ -411,6 +414,26 @@ export const StudentRoster = () => {
                   <span>{isAr ? activeGroup.subjectAr : activeGroup.subjectEn || activeGroup.subjectAr}</span>
                 </span>
 
+                {activeGroup.isCenterGroup && (
+                  <span
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '5px',
+                      padding: '4px 10px',
+                      borderRadius: '8px',
+                      backgroundColor: 'rgba(124, 58, 237, 0.12)',
+                      color: '#7C3AED',
+                      border: '1px solid rgba(124, 58, 237, 0.25)',
+                      fontSize: '11.5px',
+                      fontWeight: '800',
+                    }}
+                  >
+                    <Building2 size={12} />
+                    <span>{isAr ? `سنتر: ${activeGroup.centerName}` : `Center: ${activeGroup.centerName}`}</span>
+                  </span>
+                )}
+
                 <span
                   style={{
                     fontSize: '11.5px',
@@ -500,7 +523,53 @@ export const StudentRoster = () => {
               </div>
             </div>
 
-            {isPlanStudentLimitReached ? (
+            {activeGroup.isCenterGroup ? (
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', flexShrink: 0 }}>
+                <button
+                  type="button"
+                  onClick={() => navigate(`/teacher/homework?create=1&groupId=${encodeURIComponent(activeGroup.id)}`)}
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: '7px',
+                    padding: '10px 16px',
+                    borderRadius: '12px',
+                    backgroundColor: 'var(--primary)',
+                    color: '#FFFFFF',
+                    border: 'none',
+                    fontSize: '12.5px',
+                    fontWeight: '800',
+                    cursor: 'pointer',
+                    boxShadow: 'var(--shadow-primary)',
+                  }}
+                >
+                  <FileText size={14} />
+                  <span>{isAr ? 'إضافة واجب للمجموعة' : 'Add Homework'}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => navigate(`/teacher/exams?create=1&groupId=${encodeURIComponent(activeGroup.id)}`)}
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: '7px',
+                    padding: '10px 16px',
+                    borderRadius: '12px',
+                    backgroundColor: 'rgba(124, 58, 237, 0.1)',
+                    color: '#7C3AED',
+                    border: '1px solid rgba(124, 58, 237, 0.28)',
+                    fontSize: '12.5px',
+                    fontWeight: '800',
+                    cursor: 'pointer',
+                  }}
+                >
+                  <ClipboardList size={14} />
+                  <span>{isAr ? 'إضافة امتحان للمجموعة' : 'Add Exam'}</span>
+                </button>
+              </div>
+            ) : isPlanStudentLimitReached ? (
               <button
                 type="button"
                 onClick={() => navigate('/teacher/billing?plan=plus')}
@@ -909,10 +978,11 @@ export const StudentRoster = () => {
                 students={filteredEnrolled}
                 attendanceDate={attendanceDate}
                 hasFilters={Boolean(searchQuery.trim() || statusFilter !== 'all')}
+                readOnlyRoster={Boolean(activeGroup.isCenterGroup)}
                 lang={lang}
                 isRtl={isRtl}
                 isMobile={isMobile}
-                onOpenInviteModal={() => setInviteModalOpen(true)}
+                onOpenInviteModal={activeGroup.isCenterGroup ? null : () => setInviteModalOpen(true)}
                 onResetFilters={() => {
                   setSearchQuery('');
                   setStatusFilter('all');

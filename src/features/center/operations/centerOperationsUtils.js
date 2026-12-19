@@ -1,5 +1,11 @@
 export const STAFF_ROLE_OPTIONS = [
   {
+    role: 'assistant',
+    roleAr: 'أسيستنت (مساعد معلم وتصحيح)',
+    roleEn: 'Teaching & Grading Assistant',
+    defaultPermissions: ['تصحيح الواجبات', 'تصحيح الامتحانات', 'إدارة الحضور بالباركود', 'متابعة الطابور اليومي'],
+  },
+  {
     role: 'receptionist',
     roleAr: 'سكرتارية واستقبال',
     roleEn: 'Reception & Registration',
@@ -26,6 +32,8 @@ export const STAFF_ROLE_OPTIONS = [
 ];
 
 export const ALL_STAFF_PERMISSIONS = [
+  'تصحيح الواجبات',
+  'تصحيح الامتحانات',
   'إدارة الفرع بالكامل',
   'جدولة القاعات',
   'إدارة الحضور بالباركود',

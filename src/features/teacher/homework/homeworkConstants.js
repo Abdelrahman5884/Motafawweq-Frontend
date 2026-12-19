@@ -76,14 +76,15 @@ export function buildLocationOptions(groups = [], isAr = true) {
   const seen = new Set(['all', 'ctr-online']);
   for (const group of groups) {
     const rawId = String(group.uuid || group.id || '').trim();
-    const label = String(group.centerName || group.nameAr || group.name || '').trim();
+    const label = String(group.nameAr || group.name || group.centerName || '').trim();
     if (!rawId || !label || seen.has(rawId)) continue;
     seen.add(rawId);
-    const fullLabel =
-      group.centerName && group.nameAr && group.centerName !== group.nameAr
-        ? `${group.centerName} — ${group.nameAr}`
-        : label;
-    base.push({ id: rawId, label: fullLabel });
+    const isCenter = Boolean(group.isCenterGroup || group.centerId);
+    const centerPrefix = group.centerName && group.centerName !== group.nameAr
+      ? (isCenter ? `${isAr ? 'سنتر' : 'Center'}: ${group.centerName} — ` : `${group.centerName} — `)
+      : '';
+    const fullLabel = `${centerPrefix}${group.nameAr || label}`;
+    base.push({ id: rawId, label: fullLabel, isGroup: true, isCenterGroup: isCenter });
   }
 
   return base;
@@ -115,7 +116,7 @@ export function homeworkToForm(hw) {
     courseTitle: hw.courseTitleAr || '',
     lessonId: hw.lessonId || '',
     lessonTitle: hw.lessonAr || '',
-    targetLocationId: hw.targetLocationId || 'all',
+    targetLocationId: hw.studyGroupId || hw.targetLocationId || 'all',
     targetLocationAr: hw.targetLocationAr || 'جميع الأماكن (كل المجموعات + الأونلاين)',
     type: hw.attachmentUrl || hw.type === 'file' ? 'file' : 'text',
     textContent: hw.textContent || '',

@@ -258,6 +258,12 @@ export const ROUTE_HIERARCHY = {
     parent: '/center/dashboard',
     role: 'center'
   },
+  '/center/homework': {
+    titleAr: 'الواجبات والتصحيح',
+    titleEn: 'Homework & Grading',
+    parent: '/center/dashboard',
+    role: 'center'
+  },
   '/center/halls': {
     titleAr: 'القاعات والجدول',
     titleEn: 'Halls & Schedule',
