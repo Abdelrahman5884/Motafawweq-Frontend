@@ -1,5 +1,10 @@
 import React from 'react';
-import { BookOpen, Layers, FileText, ClipboardCheck, Landmark, Award, Video } from 'lucide-react';
+import { BookOpen, Layers, FileText, ClipboardCheck, Landmark, Award, Video, Network } from 'lucide-react';
+
+const TERM_LABELS = {
+  first: { ar: 'الترم الأول', en: 'Term 1' },
+  second: { ar: 'الترم الثاني', en: 'Term 2' },
+};
 
 export const MinistryCurriculumCard = ({ item, lang = 'ar', onOpenModal, onTakeMinistryExam }) => {
   const isAr = lang === 'ar';
@@ -33,19 +38,36 @@ export const MinistryCurriculumCard = ({ item, lang = 'ar', onOpenModal, onTakeM
             marginBottom: '12px',
           }}
         >
-          <span
-            style={{
-              fontSize: '12px',
-              fontWeight: '700',
-              padding: '3px 10px',
-              borderRadius: '8px',
-              backgroundColor: 'var(--bg-subtle)',
-              color: 'var(--text-primary)',
-              border: '1px solid var(--border-subtle)',
-            }}
-          >
-            {isAr ? item.subjectAr : item.subjectEn || item.subjectAr}
-          </span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+            <span
+              style={{
+                fontSize: '12px',
+                fontWeight: '700',
+                padding: '3px 10px',
+                borderRadius: '8px',
+                backgroundColor: 'var(--bg-subtle)',
+                color: 'var(--text-primary)',
+                border: '1px solid var(--border-subtle)',
+              }}
+            >
+              {isAr ? item.subjectAr : item.subjectEn || item.subjectAr}
+            </span>
+            {TERM_LABELS[item.term] && (
+              <span
+                style={{
+                  fontSize: '11px',
+                  fontWeight: '800',
+                  padding: '3px 9px',
+                  borderRadius: '8px',
+                  backgroundColor: 'rgba(21, 136, 199, 0.1)',
+                  color: 'var(--primary)',
+                  border: '1px solid rgba(21, 136, 199, 0.22)',
+                }}
+              >
+                {isAr ? TERM_LABELS[item.term].ar : TERM_LABELS[item.term].en}
+              </span>
+            )}
+          </div>
 
           <span
             style={{
@@ -185,6 +207,24 @@ export const MinistryCurriculumCard = ({ item, lang = 'ar', onOpenModal, onTakeM
               <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', color: 'var(--primary)', fontWeight: '800' }}>
                 <Video size={13} />
                 {item.lessonsCount || item.videosCount} {isAr ? 'حصة' : 'lessons'}
+              </span>
+            </>
+          )}
+          {Number(item.mindmapsCount || 0) > 0 && (
+            <>
+              <span>•</span>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', color: '#7C3AED', fontWeight: '800' }}>
+                <Network size={13} />
+                {item.mindmapsCount} {isAr ? 'خريطة مفاهيم' : 'mind maps'}
+              </span>
+            </>
+          )}
+          {Number(item.lessonExamsCount || 0) > 0 && (
+            <>
+              <span>•</span>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', color: '#059669', fontWeight: '800' }}>
+                <ClipboardCheck size={13} />
+                {item.lessonExamsCount} {isAr ? 'اختبار حصة' : 'lesson exams'}
               </span>
             </>
           )}
