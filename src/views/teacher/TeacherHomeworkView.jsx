@@ -343,7 +343,7 @@ export const TeacherHomeworkView = () => {
         setSubmissions([]);
         setViewMode('detail');
         showToast(
-          savedHw.attachmentDisk === 'supabase'
+          ['r2', 'supabase', 's3'].includes(savedHw.attachmentDisk)
             ? isAr
               ? 'تم نشر الواجب ورفع الملف على الخادم السحابي بنجاح.'
               : 'Homework published and uploaded to cloud storage.'

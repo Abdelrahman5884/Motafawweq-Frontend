@@ -506,7 +506,7 @@ export const teacherApi = {
     decline: (uuid) => apiPost(`/teacher/center-invitations/${uuid}/decline`, {}),
   },
 
-  // Centralized Supabase Storage
+  // Centralized Cloud Storage (Cloudflare R2)
   storage: storageService,
 };
 

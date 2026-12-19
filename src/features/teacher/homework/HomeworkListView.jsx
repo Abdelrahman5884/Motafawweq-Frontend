@@ -485,7 +485,7 @@ export const HomeworkListView = ({
               )
               .map((hw) => {
               const hasAttachment = Boolean(hw.attachmentUrl);
-              const isCloud = hw.attachmentDisk === 'supabase';
+              const isCloud = ['r2', 'supabase', 's3'].includes(hw.attachmentDisk);
               return (
                 <div
                   key={hw.id}

@@ -450,7 +450,7 @@ export const HomeworkDetailView = ({
                   >
                     {hwIsImage ? (isAr ? 'صورة' : 'Image') : isAr ? 'مستند PDF' : 'PDF Document'}
                   </span>
-                  {homework.attachmentDisk === 'supabase' && (
+                  {['r2', 'supabase', 's3'].includes(homework.attachmentDisk) && (
                     <span
                       style={{
                         display: 'inline-flex',

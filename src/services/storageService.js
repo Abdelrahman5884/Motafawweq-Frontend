@@ -1,16 +1,17 @@
 /**
- * Motafawweq — Supabase Storage & Direct Upload Service
- * Enterprise-grade client for secure direct uploads to Supabase Storage via S3 presigned URLs.
- * Strictly adheres to the Supabase Free Plan constraints (50 MB max per upload).
+ * Motafawweq — Cloudflare R2 Object Storage & Direct Upload Service
+ * Enterprise-grade client for secure direct uploads to Cloudflare R2 via S3 presigned URLs.
  */
 
 import { apiPost, apiGet, ApiError } from './api';
 
-export const MAX_STORAGE_FILE_SIZE_BYTES = 52428800; // 50 MB hard limit on Supabase Free Plan
+export const MAX_STORAGE_FILE_SIZE_BYTES = 52428800; // 50 MB max single direct upload cap
+
+export const isCloudStorageDisk = (disk) => ['r2', 'supabase', 's3'].includes(disk);
 
 /**
  * Returns optimized MediaRecorder audio settings to ensure 1-hour recordings
- * remain high quality while comfortably staying below the 50 MB Supabase Free limit (~21 MB).
+ * remain high quality while staying fast and lightweight (~21-29 MB).
  */
 export const getOptimalAudioConfig = () => {
   const mimeTypes = [
@@ -52,7 +53,7 @@ export const requestPresignedUpload = async ({
     throw new Error('يرجى تحديد ملف للرفع.');
   }
 
-  // Client-side guard for Supabase Free Plan limit
+  // Client-side guard for max single upload size limit
   if (file.size > MAX_STORAGE_FILE_SIZE_BYTES) {
     const sizeMb = (file.size / (1024 * 1024)).toFixed(1);
     throw new Error(
@@ -80,7 +81,7 @@ export const requestPresignedUpload = async ({
 };
 
 /**
- * Direct HTTP PUT upload from the browser to Supabase Storage via S3 Presigned URL.
+ * Direct HTTP PUT upload from the browser to Cloudflare R2 via S3 Presigned URL.
  * Reports granular real-time progress and supports cancellation.
  */
 export const uploadDirectToPresignedUrl = (
