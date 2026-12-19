@@ -463,11 +463,11 @@ export const Sidebar = ({ mobileSidebarOpen, onClose, isCollapsed, onToggleColla
               }}
             >
               <div style={{
-                width: '36px',
-                height: '36px',
-                borderRadius: '10px',
-                backgroundColor: `${accent}16`,
-                border: `1px solid ${accent}30`,
+                width: '46px',
+                height: '46px',
+                borderRadius: '11px',
+                backgroundColor: `${accent}14`,
+                border: `1px solid ${accent}28`,
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -476,7 +476,7 @@ export const Sidebar = ({ mobileSidebarOpen, onClose, isCollapsed, onToggleColla
                 <img
                   src={isDark ? '/logo-dark.png' : '/logo-light.png'}
                   alt="متفوّق"
-                  style={{ width: '22px', height: '22px', objectFit: 'contain' }}
+                  style={{ width: '40px', height: '40px', objectFit: 'contain' }}
                 />
               </div>
               <div style={{ minWidth: 0 }}>
@@ -554,11 +554,11 @@ export const Sidebar = ({ mobileSidebarOpen, onClose, isCollapsed, onToggleColla
           <div className="sidebar-item-wrapper" style={{ display: 'flex', justifyContent: 'center', width: '100%' }}>
             <Link to="/" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
               <div style={{
-                width: '36px',
-                height: '36px',
-                borderRadius: '10px',
-                backgroundColor: `${accent}16`,
-                border: `1px solid ${accent}30`,
+                width: '44px',
+                height: '44px',
+                borderRadius: '11px',
+                backgroundColor: `${accent}14`,
+                border: `1px solid ${accent}28`,
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center'
@@ -566,7 +566,7 @@ export const Sidebar = ({ mobileSidebarOpen, onClose, isCollapsed, onToggleColla
                 <img
                   src={isDark ? '/logo-dark.png' : '/logo-light.png'}
                   alt="متفوّق"
-                  style={{ width: '22px', height: '22px', objectFit: 'contain' }}
+                  style={{ width: '38px', height: '38px', objectFit: 'contain' }}
                 />
               </div>
             </Link>

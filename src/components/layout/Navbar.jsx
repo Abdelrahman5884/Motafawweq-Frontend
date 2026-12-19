@@ -144,13 +144,14 @@ export const Navbar = ({ mobileSidebarOpen, setMobileSidebarOpen, isFullPage, ha
             </button>
 
             {/* Mobile Compact Logo */}
-            <div className="mobile-only" style={{ display: 'flex', alignItems: 'center', gap: '6px', minWidth: 0 }}>
+            <div className="mobile-only" style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0 }}>
               <img
                 src={isDark ? '/logo-dark.png' : '/logo-light.png'}
                 alt="متفوّق"
-                style={{ width: '26px', height: '26px', objectFit: 'contain', flexShrink: 0 }}
+                className="navbar-logo-mobile"
+                style={{ width: '42px', height: '42px', objectFit: 'contain', flexShrink: 0 }}
               />
-              <span className="navbar-brand-text" style={{ fontSize: '14.5px', fontWeight: '800', color: 'var(--text-primary)', whiteSpace: 'nowrap' }}>
+              <span className="navbar-brand-text" style={{ fontSize: '15.5px', fontWeight: '800', color: 'var(--text-primary)', whiteSpace: 'nowrap' }}>
                 {lang === 'ar' ? 'متفوّق' : 'Motafawweq'}
               </span>
             </div>
@@ -176,16 +177,16 @@ export const Navbar = ({ mobileSidebarOpen, setMobileSidebarOpen, isFullPage, ha
               <img
                 src={isDark ? '/logo-dark.png' : '/logo-light.png'}
                 alt="متفوّق"
+                className="navbar-logo-img"
                 style={{
-                  width: '38px',
-                  height: '38px',
                   objectFit: 'contain',
-                  filter: 'drop-shadow(0 4px 10px rgba(21, 136, 199, 0.35))'
+                  flexShrink: 0,
+                  filter: 'drop-shadow(0 3px 8px rgba(21, 136, 199, 0.28))'
                 }}
               />
               <div>
                 <div style={{
-                  fontSize: '18px',
+                  fontSize: '20px',
                   fontWeight: '900',
                   letterSpacing: '-0.3px',
                   color: 'var(--text-primary)',
