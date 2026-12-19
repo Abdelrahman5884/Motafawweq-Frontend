@@ -94,14 +94,14 @@ export const ExamCatalog = ({
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap', marginBottom: '6px' }}>
           <h1
             style={{
-              fontSize: '24px',
+              fontSize: '19.5px',
               fontWeight: '900',
               color: 'var(--text-primary)',
               margin: 0,
               letterSpacing: '-0.01em',
             }}
           >
-            {isAr ? 'الامتحانات والاختبارات' : 'Exams & Assessments'}
+            {isAr ? 'الاختبارات والامتحانات' : 'Exams & Assessments'}
           </h1>
           {studentGradeAr && (
             <span
@@ -119,10 +119,10 @@ export const ExamCatalog = ({
             </span>
           )}
         </div>
-        <p style={{ fontSize: '13.5px', color: 'var(--text-secondary)', margin: 0, lineHeight: 1.5 }}>
+        <p style={{ fontSize: '12.5px', color: 'var(--text-secondary)', margin: 0, lineHeight: 1.5 }}>
           {isAr
-            ? 'تظهر امتحانات معلميك واختبارات الوزارة الخاصة بصفّك الدراسي تلقائياً، ويمكنك البحث لاستكشاف اختبارات جميع الصفوف'
-            : 'Showing exams for your grade by default — use search to explore exams across all grades'}
+            ? 'امتحانات معلميك واختبارات الوزارة لصفّك الدراسي — استخدم البحث للوصول لباقي الصفوف'
+            : 'Teacher and Ministry exams for your grade — use search to browse other grades'}
         </p>
       </div>
 
@@ -535,8 +535,8 @@ export const ExamCatalog = ({
         <div
           style={{
             display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 310px), 1fr))',
-            gap: '20px',
+            gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 305px), 1fr))',
+            gap: '16px',
           }}
         >
           {paginatedExams.map((exam) => {
@@ -559,8 +559,8 @@ export const ExamCatalog = ({
                       ? '1px solid rgba(5, 150, 105, 0.35)'
                       : '1px solid var(--border-subtle)',
                   borderTop: exam.isMinistry ? '3px solid #059669' : undefined,
-                  borderRadius: '20px',
-                  padding: '22px',
+                  borderRadius: '18px',
+                  padding: '17px 18px',
                   display: 'flex',
                   flexDirection: 'column',
                   justifyContent: 'space-between',
@@ -607,12 +607,16 @@ export const ExamCatalog = ({
                             fontWeight: '800',
                             padding: '3px 8px',
                             borderRadius: '999px',
-                            backgroundColor: 'rgba(4, 120, 87, 0.1)',
-                            color: '#047857',
+                            backgroundColor: exam.isLessonExam ? 'rgba(21, 136, 199, 0.1)' : 'rgba(4, 120, 87, 0.1)',
+                            color: exam.isLessonExam ? 'var(--primary)' : '#047857',
                           }}
                         >
-                          <Landmark size={11} />
-                          <span>{isAr ? 'الوزارة' : 'MOE'}</span>
+                          <Landmark size={10} />
+                          <span>
+                            {exam.isLessonExam
+                              ? isAr ? 'اختبار حصة' : 'Lesson Quiz'
+                              : isAr ? 'شامل' : 'MOE'}
+                          </span>
                         </span>
                       )}
                     </div>
@@ -729,11 +733,11 @@ export const ExamCatalog = ({
                   <h2
                     title={exam.titleAr}
                     style={{
-                      fontSize: '16px',
+                      fontSize: '14.5px',
                       fontWeight: '800',
                       color: 'var(--text-primary)',
-                      margin: '0 0 6px 0',
-                      lineHeight: 1.45,
+                      margin: '0 0 5px 0',
+                      lineHeight: 1.4,
                       overflowWrap: 'anywhere',
                       wordBreak: 'break-word',
                       display: '-webkit-box',
@@ -746,17 +750,26 @@ export const ExamCatalog = ({
                   </h2>
 
                   {/* Teacher / Ministry Source & Exam Type */}
-                  <div style={{ fontSize: '12px', color: 'var(--text-secondary)', marginBottom: '14px' }}>
+                  <div
+                    style={{
+                      fontSize: '11.5px',
+                      color: 'var(--text-secondary)',
+                      marginBottom: '12px',
+                      overflow: 'hidden',
+                      textOverflow: 'ellipsis',
+                      whiteSpace: 'nowrap',
+                    }}
+                  >
                     {exam.isMinistry
-                      ? `${isAr ? exam.sourceAr : exam.sourceEn}${exam.gradeAr ? ` • ${exam.gradeAr}` : ''}`
+                      ? `${isAr ? 'وزارة التربية والتعليم' : 'MOE'}${exam.gradeAr ? ` • ${exam.gradeAr}` : ''}${exam.term === 'second' ? (isAr ? ' • ترم ٢' : ' • T2') : ''}`
                       : `${exam.teacherNameAr || (isAr ? 'معلم المادة' : 'Instructor')}${exam.gradeAr ? ` • ${exam.gradeAr}` : ''} • ${
                           exam.isBubbleSheet
                             ? isAr
-                              ? 'بابل شيت رسمي'
+                              ? 'بابل شيت'
                               : 'Bubble Sheet'
                             : isAr
-                              ? 'امتحان إلكتروني'
-                              : 'Online Exam'
+                              ? 'إلكتروني'
+                              : 'Online'
                         }`}
                   </div>
 

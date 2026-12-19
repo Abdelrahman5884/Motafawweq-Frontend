@@ -456,23 +456,35 @@ export const useLesson = (lang) => {
       setSelectedGraphNode('');
       setRoadmapViewMode(les.mindmap ? 'graph' : 'cards');
 
-      // Hydrate lesson attachments + official MOE textbook portal link
+      // Hydrate lesson attachments + official MOE library + external companion books
       const lessonAtts = Array.isArray(les.attachments) ? les.attachments : [];
       const textbookLink = curriculum?.textbookUrl
         ? [
             {
               id: `moe-textbook-${curriculum.code}`,
-              titleAr: 'بوابة الكتب الدراسية الرسمية — وزارة التربية والتعليم',
-              titleEn: 'Official Ministry of Education Textbooks Portal',
+              titleAr: 'مكتبة الكتب الدراسية الرسمية — وزارة التربية والتعليم',
+              titleEn: 'Official Ministry of Education Textbooks Library',
               type: 'pdf',
               url: curriculum.textbookUrl,
               downloadUrl: curriculum.textbookUrl,
-              size: 'PDF / رسمي',
+              size: 'وزارة التربية والتعليم',
               canDelete: false,
             },
           ]
         : [];
-      setLiveAttachments([...lessonAtts, ...textbookLink]);
+      const externalBookLinks = Array.isArray(curriculum?.externalBooks)
+        ? curriculum.externalBooks.map((book) => ({
+            id: book.id,
+            titleAr: book.titleAr,
+            titleEn: book.titleEn || book.titleAr,
+            type: 'pdf',
+            url: book.url,
+            downloadUrl: book.url,
+            size: book.publisherAr || 'كتاب خارجي',
+            canDelete: false,
+          }))
+        : [];
+      setLiveAttachments([...lessonAtts, ...textbookLink, ...externalBookLinks]);
       setLiveWhiteboardImages([]);
 
       setLiveRelatedExams(

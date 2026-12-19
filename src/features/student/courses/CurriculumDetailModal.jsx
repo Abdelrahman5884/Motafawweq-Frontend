@@ -16,6 +16,7 @@ import {
   ChevronLeft,
   ChevronRight,
   GraduationCap,
+  BookMarked,
 } from 'lucide-react';
 import { NotebookMindMapCanvas } from '../../../components/knowledge-map/NotebookMindMapCanvas';
 
@@ -270,7 +271,7 @@ export const CurriculumDetailModal = ({
           )}
         </div>
 
-        <h3 style={{ fontSize: '19px', fontWeight: '900', color: 'var(--text-primary)', margin: '0 0 4px 0' }}>
+        <h3 style={{ fontSize: '16.5px', fontWeight: '900', color: 'var(--text-primary)', margin: '0 0 4px 0' }}>
           {isAr ? item.titleAr : item.titleEn || item.titleAr}
         </h3>
         <p style={{ fontSize: '12.5px', color: 'var(--text-secondary)', margin: '0 0 12px 0' }}>
@@ -956,7 +957,54 @@ export const CurriculumDetailModal = ({
           </div>
         )}
 
-        {/* Footer Actions */}
+        {/* Footer Actions + Official MOE & External Companion Books */}
+        {Array.isArray(item.externalBooks) && item.externalBooks.length > 0 && (
+          <div
+            style={{
+              padding: '12px 14px',
+              borderRadius: '14px',
+              backgroundColor: 'rgba(217, 119, 6, 0.06)',
+              border: '1px solid rgba(217, 119, 6, 0.2)',
+              marginBottom: '14px',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '8px',
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', fontWeight: '900', color: '#B45309' }}>
+              <BookMarked size={14} />
+              <span>{isAr ? 'الكتب الخارجية والمذكرات المرفقة للمادة' : 'External Companion Books & Booklets'}</span>
+            </div>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '7px' }}>
+              {item.externalBooks.map((book) => (
+                <a
+                  key={book.id}
+                  href={book.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '5px',
+                    padding: '6px 11px',
+                    borderRadius: '9px',
+                    backgroundColor: 'var(--bg-surface)',
+                    border: '1px solid rgba(217, 119, 6, 0.28)',
+                    color: 'var(--text-primary)',
+                    fontSize: '12px',
+                    fontWeight: '800',
+                    textDecoration: 'none',
+                  }}
+                >
+                  <BookMarked size={12} color="#B45309" />
+                  <span>{isAr ? book.titleAr : book.titleEn || book.titleAr}</span>
+                  <ExternalLink size={11} color="#B45309" />
+                </a>
+              ))}
+            </div>
+          </div>
+        )}
+
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
           {item.textbookUrl && (
             <a
@@ -969,16 +1017,16 @@ export const CurriculumDetailModal = ({
                 gap: '6px',
                 padding: '9px 14px',
                 borderRadius: '10px',
-                backgroundColor: 'var(--bg-subtle)',
-                border: '1px solid var(--border-subtle)',
-                color: 'var(--text-primary)',
-                fontWeight: '700',
+                backgroundColor: 'rgba(5, 150, 105, 0.08)',
+                border: '1px solid rgba(5, 150, 105, 0.25)',
+                color: '#047857',
+                fontWeight: '800',
                 fontSize: '12.5px',
                 textDecoration: 'none',
               }}
             >
               <BookOpen size={14} />
-              <span>{isAr ? 'بوابة كتب الوزارة الرسمية' : 'MOE Official Textbooks'}</span>
+              <span>{isAr ? 'مكتبة كتب الوزارة الرسمية' : 'MOE Official Textbooks'}</span>
               <ExternalLink size={12} />
             </a>
           )}

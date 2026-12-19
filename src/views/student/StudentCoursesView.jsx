@@ -215,14 +215,14 @@ export const StudentCoursesView = () => {
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap', marginBottom: '6px' }}>
               <h1
                 style={{
-                  fontSize: '24px',
+                  fontSize: '19.5px',
                   fontWeight: '900',
                   color: 'var(--text-primary)',
                   margin: 0,
                   letterSpacing: '-0.01em',
                 }}
               >
-                {isAr ? 'المقررات الدراسية والكورسات' : 'Courses & Ministry Curricula'}
+                {isAr ? 'المقررات الدراسية' : 'Courses & Curricula'}
               </h1>
               {studentGradeAr && (
                 <span
@@ -240,10 +240,10 @@ export const StudentCoursesView = () => {
                 </span>
               )}
             </div>
-            <p style={{ fontSize: '13.5px', color: 'var(--text-secondary)', margin: 0, lineHeight: 1.5 }}>
+            <p style={{ fontSize: '12.5px', color: 'var(--text-secondary)', margin: 0, lineHeight: 1.5 }}>
               {isAr
-                ? 'تظهر مقررات صفّك الدراسي تلقائياً، ويمكنك البحث لاستكشاف مقررات وكورسات جميع الصفوف الدراسية'
-                : 'Showing curricula and courses for your grade by default — use search to explore all grades'}
+                ? 'مقررات صفّك الدراسي وكورساتك في مكان واحد — استخدم البحث لاستكشاف جميع الصفوف'
+                : 'Your grade curricula and courses in one place — search to explore all grades'}
             </p>
           </div>
 
@@ -654,8 +654,8 @@ export const StudentCoursesView = () => {
                   <div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
                       <Landmark size={18} color="#059669" />
-                      <h2 style={{ margin: 0, fontSize: '17.5px', fontWeight: '900', color: 'var(--text-primary)' }}>
-                        {isAr ? 'مقررات وزارة التربية والتعليم المعتمدة' : 'Ministry of Education Official Curricula'}
+                      <h2 style={{ margin: 0, fontSize: '15.5px', fontWeight: '900', color: 'var(--text-primary)' }}>
+                        {isAr ? 'مقررات وزارة التربية والتعليم' : 'Ministry Official Curricula'}
                       </h2>
                       {isSearchingAllGrades ? (
                         <span
@@ -754,8 +754,8 @@ export const StudentCoursesView = () => {
                     <div
                       style={{
                         display: 'grid',
-                        gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 310px), 1fr))',
-                        gap: '20px',
+                        gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 315px), 1fr))',
+                        gap: '16px',
                       }}
                     >
                       {paginatedMinistryCurricula.map((item) => (
