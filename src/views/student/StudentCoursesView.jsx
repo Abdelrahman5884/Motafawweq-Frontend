@@ -100,6 +100,15 @@ export const StudentCoursesView = () => {
     [navigate]
   );
 
+  const handleOpenMinistryInLessons = useCallback(
+    (curriculum, lessonId = '') => {
+      if (!curriculum?.code) return;
+      const base = `/student/lesson?ministry=${encodeURIComponent(curriculum.code)}`;
+      navigate(lessonId ? `${base}&id=${encodeURIComponent(lessonId)}` : base);
+    },
+    [navigate]
+  );
+
   const tabs = useMemo(
     () => [
       { id: 'all', ar: 'الكل', en: 'All', count: coursesCatalog.length },
@@ -755,6 +764,7 @@ export const StudentCoursesView = () => {
                           item={item}
                           lang={lang}
                           onOpenModal={(curr) => setSelectedCurriculumCode(curr.code)}
+                          onStartStudying={(curr) => handleOpenMinistryInLessons(curr)}
                           onTakeMinistryExam={handleTakeMinistryExam}
                         />
                       ))}
@@ -790,6 +800,7 @@ export const StudentCoursesView = () => {
             onToggleUnit={toggleMinistryUnit}
             togglingUnitKey={togglingUnitKey}
             onTakeMinistryExam={handleTakeMinistryExam}
+            onOpenLessonInStudyView={handleOpenMinistryInLessons}
           />
         )}
 

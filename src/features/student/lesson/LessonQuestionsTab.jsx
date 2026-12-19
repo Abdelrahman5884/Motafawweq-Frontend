@@ -8,6 +8,8 @@ import {
   Award,
   BookOpen,
   Eye,
+  ClipboardCheck,
+  Landmark,
 } from 'lucide-react';
 import { useAuth } from '../../../context/AuthContext';
 import { QuizAttemptReviewModal } from '../../../components/student/QuizAttemptReviewModal';
@@ -16,6 +18,8 @@ export const LessonQuestionsTab = ({
   lessonId = '',
   lessonTitleAr = '',
   hasTranscript = false,
+  ministryExam = null,
+  courseExamCode = null,
   questions = [],
   savedQ = {},
   handleSaveQuestionClick,
@@ -44,6 +48,138 @@ export const LessonQuestionsTab = ({
 
   return (
     <div className="lv-questions" style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+      {/* 0. Official Ministry Per-Lesson 30-Question Exam Card */}
+      {ministryExam?.examCode && (
+        <div
+          style={{
+            background: 'linear-gradient(135deg, rgba(5, 150, 105, 0.1) 0%, rgba(21, 136, 199, 0.08) 100%)',
+            border: '1.5px solid rgba(5, 150, 105, 0.35)',
+            borderRadius: '16px',
+            padding: '18px 20px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            flexWrap: 'wrap',
+            gap: '14px',
+            boxShadow: 'var(--shadow-xs)',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0, flex: '1 1 280px' }}>
+            <div
+              style={{
+                width: '44px',
+                height: '44px',
+                borderRadius: '13px',
+                background: 'linear-gradient(135deg, #059669 0%, #047857 100%)',
+                color: '#FFFFFF',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                flexShrink: 0,
+                boxShadow: '0 4px 12px rgba(5, 150, 105, 0.28)',
+              }}
+            >
+              <ClipboardCheck size={22} />
+            </div>
+            <div style={{ minWidth: 0 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                <span style={{ fontSize: '15px', fontWeight: '900', color: 'var(--text-primary)' }}>
+                  {isAr
+                    ? `امتحان الحصة الرسمي (${ministryExam.questionsCount || 30} سؤالاً)`
+                    : `Official Lesson Exam (${ministryExam.questionsCount || 30} Questions)`}
+                </span>
+                {ministryExam.bestPercentage !== null && ministryExam.bestPercentage !== undefined && (
+                  <span
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '4px',
+                      padding: '2px 9px',
+                      borderRadius: '999px',
+                      backgroundColor: '#059669',
+                      color: '#FFFFFF',
+                      fontSize: '11.5px',
+                      fontWeight: '800',
+                    }}
+                  >
+                    <Award size={12} />
+                    {isAr
+                      ? `أعلى درجة: ${Math.round(ministryExam.bestPercentage)}%`
+                      : `Best: ${Math.round(ministryExam.bestPercentage)}%`}
+                  </span>
+                )}
+              </div>
+              <div style={{ fontSize: '12.5px', color: 'var(--text-secondary)', marginTop: '4px', lineHeight: 1.55 }}>
+                {isAr
+                  ? `امتحان شامل على «${lessonTitleAr}» بنظام البابل شيت (${ministryExam.questionsCount || 30} سؤال اختيار من متعدد وصح وخطأ • المدة ${ministryExam.durationMinutes || 30} دقيقة) مع تصحيح تلقائي فوري وشرح تفصيلي لكل إجابة.`
+                  : `Complete ${ministryExam.questionsCount || 30}-question timed exam on "${lessonTitleAr}" with instant auto-grading and explanations.`}
+              </div>
+            </div>
+          </div>
+
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+            <button
+              type="button"
+              onClick={() =>
+                navigate(`/student/exam?source=ministry&examCode=${encodeURIComponent(ministryExam.examCode)}`)
+              }
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '6px',
+                padding: '11px 18px',
+                borderRadius: '11px',
+                background: 'linear-gradient(135deg, #059669 0%, #047857 100%)',
+                color: '#FFFFFF',
+                border: 'none',
+                fontSize: '13px',
+                fontWeight: '900',
+                cursor: 'pointer',
+                whiteSpace: 'nowrap',
+                boxShadow: '0 4px 12px rgba(5, 150, 105, 0.28)',
+              }}
+            >
+              <Play size={14} fill="currentColor" />
+              <span>
+                {ministryExam.bestPercentage !== null && ministryExam.bestPercentage !== undefined
+                  ? isAr
+                    ? 'إعادة امتحان الحصة أو مراجعة النتيجة'
+                    : 'Retake or Review Exam'
+                  : isAr
+                    ? `ابدأ امتحان الحصة (${ministryExam.questionsCount || 30} سؤال)`
+                    : `Start Lesson Exam (${ministryExam.questionsCount || 30} Qs)`}
+              </span>
+            </button>
+
+            {courseExamCode && courseExamCode !== ministryExam.examCode && (
+              <button
+                type="button"
+                onClick={() =>
+                  navigate(`/student/exam?source=ministry&examCode=${encodeURIComponent(courseExamCode)}`)
+                }
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '5px',
+                  padding: '10px 14px',
+                  borderRadius: '11px',
+                  backgroundColor: 'var(--bg-surface)',
+                  color: 'var(--text-primary)',
+                  border: '1px solid var(--border-subtle)',
+                  fontSize: '12px',
+                  fontWeight: '800',
+                  cursor: 'pointer',
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                <Landmark size={13} color="#059669" />
+                <span>{isAr ? 'الاختبار الشامل للمادة' : 'Comprehensive Exam'}</span>
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+
       {/* 1. Instant Practice Quiz from this lesson */}
       {lessonId && hasTranscript && (
         <div
@@ -350,7 +486,7 @@ export const LessonQuestionsTab = ({
           ))}
         </div>
       ) : (
-        lessonQuizHistory.length === 0 && (
+        lessonQuizHistory.length === 0 && !ministryExam?.examCode && (
           <div
             style={{
               padding: '30px 18px',

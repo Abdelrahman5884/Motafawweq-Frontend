@@ -7,6 +7,7 @@ import {
   BookmarkCheck,
   ChevronRight,
   ChevronLeft,
+  ClipboardCheck,
 } from 'lucide-react';
 import { formatDurationDisplay } from './lessonUtils';
 
@@ -24,6 +25,7 @@ export const LessonHeaderActions = ({
   handleCompleteButtonClick,
   handleSummaryClick,
   handleBookmarkClick,
+  onTakeMinistryExam = null,
   lang,
 }) => {
   const isAr = lang === 'ar';
@@ -99,6 +101,39 @@ export const LessonHeaderActions = ({
 
         {/* Action Buttons */}
         <div className="lv-info__actions">
+          {lesson?.examCode && onTakeMinistryExam && (
+            <button
+              type="button"
+              onClick={() => onTakeMinistryExam(lesson.examCode)}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '6px',
+                padding: '9px 14px',
+                borderRadius: '11px',
+                border: 'none',
+                background: 'linear-gradient(135deg, #059669 0%, #047857 100%)',
+                color: '#FFFFFF',
+                fontSize: '12.5px',
+                fontWeight: '800',
+                cursor: 'pointer',
+                boxShadow: '0 3px 12px rgba(5, 150, 105, 0.28)',
+                whiteSpace: 'nowrap',
+              }}
+            >
+              <ClipboardCheck size={15} />
+              <span>
+                {lesson.examBestPercentage !== null && lesson.examBestPercentage !== undefined
+                  ? isAr
+                    ? `امتحان الحصة (${Math.round(lesson.examBestPercentage)}%)`
+                    : `Lesson Exam (${Math.round(lesson.examBestPercentage)}%)`
+                  : isAr
+                    ? `امتحان الحصة (${lesson.examQuestionsCount || 30} سؤال)`
+                    : `Lesson Exam (${lesson.examQuestionsCount || 30} Qs)`}
+              </span>
+            </button>
+          )}
+
           <button
             type="button"
             disabled={isTogglingComplete}

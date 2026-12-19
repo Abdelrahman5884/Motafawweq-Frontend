@@ -9,6 +9,10 @@ import {
   readScopedJson,
   writeScopedJson,
 } from './lessonUtils';
+import {
+  flattenMinistryCurriculum,
+  parseMinistryMarkdownToExplanation,
+} from './ministryLessonAdapter';
 
 const DEFAULT_CHECKLIST = {
   watchVideo: false,
@@ -34,10 +38,15 @@ export const useLesson = (lang) => {
   const pendingResumeSecRef = useRef(null);
   const activeCourseIdRef = useRef('');
   const loadedCourseIdRef = useRef('');
+  const loadedMinistryCodeRef = useRef('');
+  const ministryUnitLessonIdsRef = useRef({});
+  const ministryCurriculumRef = useRef(null);
 
   const [loadingLesson, setLoadingLesson] = useState(true);
   const [switchingLesson, setSwitchingLesson] = useState(false);
   const [lessonError, setLessonError] = useState(null);
+  const [isMinistryMode, setIsMinistryMode] = useState(false);
+  const [availableSources, setAvailableSources] = useState([]);
 
   const [liveCourseInfo, setLiveCourseInfo] = useState(COURSE_INFO);
   const [liveLessonsMap, setLiveLessonsMap] = useState({});
@@ -415,21 +424,198 @@ export const useLesson = (lang) => {
     return { rawLessons, map };
   }, []);
 
-  // Load lesson workspace when URL params (?id=... & ?courseId=...) change
+  // Apply a single Ministry lesson from already-flattened curriculum state into the active workspace
+  const activateMinistryLesson = useCallback(
+    (targetId, lessonsMap, curriculum, { switchDefaultTab = false } = {}) => {
+      const les = lessonsMap[targetId];
+      if (!les) return;
+
+      durationRef.current = les.durationSec || 900;
+      setActiveLessonId(targetId);
+      setIsMinistryMode(true);
+      setExpandedConcept(les.chapters?.[0]?.id ?? null);
+      setMediaMode('video');
+      setIsPlaying(false);
+
+      // Update course header teacher name dynamically to reflect the lesson's specialized teacher
+      setLiveCourseInfo((prev) => ({
+        ...prev,
+        teacherAr: les.teacherNameAr || curriculum?.sourceAr || prev.teacherAr,
+      }));
+
+      // Hydrate structured Arabic explanation directly into LectureExplanationPanel
+      setLiveAiExplanation(
+        parseMinistryMarkdownToExplanation(les.contentAr, les.titleAr, les.unitTitleAr)
+      );
+      setLiveTranscript([]);
+
+      // Hydrate interactive NotebookMindMapCanvas tree
+      setLiveNotebookMindMap(les.mindmap || null);
+      setLiveGraphNodes([]);
+      setLiveGraphEdges([]);
+      setSelectedGraphNode('');
+      setRoadmapViewMode(les.mindmap ? 'graph' : 'cards');
+
+      // Hydrate lesson attachments + official MOE textbook portal link
+      const lessonAtts = Array.isArray(les.attachments) ? les.attachments : [];
+      const textbookLink = curriculum?.textbookUrl
+        ? [
+            {
+              id: `moe-textbook-${curriculum.code}`,
+              titleAr: 'بوابة الكتب الدراسية الرسمية — وزارة التربية والتعليم',
+              titleEn: 'Official Ministry of Education Textbooks Portal',
+              type: 'pdf',
+              url: curriculum.textbookUrl,
+              downloadUrl: curriculum.textbookUrl,
+              size: 'PDF / رسمي',
+              canDelete: false,
+            },
+          ]
+        : [];
+      setLiveAttachments([...lessonAtts, ...textbookLink]);
+      setLiveWhiteboardImages([]);
+
+      setLiveRelatedExams(
+        les.examCode
+          ? [
+              {
+                id: les.examCode,
+                code: les.examCode,
+                isMinistry: true,
+                titleAr: `امتحان الحصة: ${les.titleAr}`,
+                questionsCount: les.examQuestionsCount || 30,
+                durationMinutes: les.examDurationMinutes || 30,
+                bestPercentage: les.examBestPercentage ?? null,
+                passed: Boolean(les.examPassed),
+              },
+            ]
+          : []
+      );
+      setLiveQuestions([]);
+
+      // Hydrate locally persisted personal notes & bookmark for this Ministry lesson
+      const savedNotes = readScopedJson(`mtfq_ministry_notes_${userScope}_${targetId}`, []);
+      setNotes(Array.isArray(savedNotes) ? savedNotes : []);
+
+      const bmMap = readScopedJson(`mtfq_ministry_bm_${userScope}`, {});
+      setIsBookmarked(Boolean(bmMap?.[targetId]));
+
+      currentTimeRef.current = 0;
+      pendingResumeSecRef.current = 0;
+      setCurrentTime(0);
+      setEmbedSeekSec(0);
+
+      writeScopedJson(`mtfq_last_lesson_${userScope}`, {
+        isMinistry: true,
+        ministryCode: curriculum?.code || les.ministryCode || '',
+        lessonId: targetId,
+        titleAr: les.titleAr || '',
+        timestamp: Date.now(),
+      });
+
+      hydrateScopedPreferences(targetId);
+
+      if (switchDefaultTab) {
+        setActiveTab('transcript');
+      }
+    },
+    [userScope, hydrateScopedPreferences]
+  );
+
+  // Hydrate an entire official Ministry curriculum into /student/lesson ("حصصي")
+  const hydrateMinistryCurriculum = useCallback(
+    (curriculum, requestedLessonId = '', { switchDefaultTab = true } = {}) => {
+      const doneMap = readScopedJson(`mtfq_ministry_done_${userScope}_${curriculum.code}`, {});
+      const { courseInfo, lessonsMap, lessonOrder: ids, statusMap, unitLessonIds } =
+        flattenMinistryCurriculum(curriculum, doneMap);
+
+      loadedMinistryCodeRef.current = curriculum.code;
+      loadedCourseIdRef.current = '';
+      activeCourseIdRef.current = '';
+      ministryUnitLessonIdsRef.current = unitLessonIds;
+      ministryCurriculumRef.current = curriculum;
+
+      setIsMinistryMode(true);
+      setLiveCourseInfo(courseInfo);
+      setLiveLessonsMap(lessonsMap);
+      setLessonOrder(ids);
+      setLessonStatuses(statusMap);
+
+      if (ids.length === 0) return false;
+      const targetId = requestedLessonId && lessonsMap[requestedLessonId] ? requestedLessonId : ids[0];
+      activateMinistryLesson(targetId, lessonsMap, curriculum, { switchDefaultTab });
+      return true;
+    },
+    [userScope, activateMinistryLesson]
+  );
+
+  // Load lesson workspace when URL params (?ministry=... / ?id=... / ?courseId=...) change
+  const paramMinistryCode = searchParams.get('ministry') || '';
   const paramLessonId = searchParams.get('id') || searchParams.get('lessonId') || '';
   const paramCourseId = searchParams.get('courseId') || '';
 
   useEffect(() => {
     let mounted = true;
 
+    const collectAvailableSources = (coursesList = [], ministryList = []) => {
+      const sources = [];
+      (Array.isArray(ministryList) ? ministryList : []).forEach((m) => {
+        const count = Number(m.lessonsCount || m.videosCount || 0);
+        if (count > 0) {
+          sources.push({
+            key: `ministry:${m.code}`,
+            type: 'ministry',
+            code: m.code,
+            titleAr: m.titleAr,
+            subjectAr: m.subjectAr,
+            lessonsCount: count,
+            term: m.term,
+          });
+        }
+      });
+      (Array.isArray(coursesList) ? coursesList : []).forEach((c) => {
+        const count = Number(c.lessonsCount || c.totalLessons || 0);
+        if (c.isEnrolled && count > 0) {
+          sources.push({
+            key: `course:${c.id}`,
+            type: 'course',
+            id: c.id,
+            titleAr: c.titleAr,
+            subjectAr: c.subjectAr || c.titleAr,
+            lessonsCount: count,
+          });
+        }
+      });
+      if (mounted) {
+        setAvailableSources(sources);
+      }
+    };
+
     const loadWorkspace = async () => {
       setLessonError(null);
+
+      // FAST PATH A: Switching between lessons inside an already-loaded Ministry curriculum
+      if (
+        paramMinistryCode &&
+        loadedMinistryCodeRef.current === paramMinistryCode &&
+        ministryCurriculumRef.current &&
+        paramLessonId &&
+        liveLessonsMap[paramLessonId]
+      ) {
+        activateMinistryLesson(paramLessonId, liveLessonsMap, ministryCurriculumRef.current, {
+          switchDefaultTab: false,
+        });
+        return;
+      }
+
+      // FAST PATH B: Switching between lessons inside an already-loaded teacher course
       const isSameLoadedCourse =
+        !paramMinistryCode &&
+        !isMinistryMode &&
         Boolean(loadedCourseIdRef.current) &&
         (!paramCourseId || paramCourseId === loadedCourseIdRef.current);
 
       if (isSameLoadedCourse && paramLessonId && liveLessonsMap[paramLessonId]) {
-        // Fast lesson switch within already-loaded course
         setSwitchingLesson(true);
         setActiveLessonId(paramLessonId);
         setIsPlaying(false);
@@ -453,36 +639,103 @@ export const useLesson = (lang) => {
 
       setLoadingLesson(true);
       try {
+        // Fetch grade Ministry curricula & student courses in parallel for instant switching & fallback
+        const [coursesSettled, ministrySettled] = await Promise.allSettled([
+          studentApi.courses.list(),
+          studentApi.ministry.listCurricula(),
+        ]);
+        if (!mounted) return;
+
+        const courses =
+          coursesSettled.status === 'fulfilled' && Array.isArray(coursesSettled.value?.data)
+            ? coursesSettled.value.data
+            : [];
+        const ministryItems =
+          ministrySettled.status === 'fulfilled' &&
+          Array.isArray(ministrySettled.value?.data?.items)
+            ? ministrySettled.value.data.items
+            : [];
+
+        collectAvailableSources(courses, ministryItems);
+
         const savedLast = readScopedJson(`mtfq_last_lesson_${userScope}`, null);
-        let directTargetId = paramLessonId || activeLessonId;
+
+        // 0. EXPLICIT MINISTRY CURRICULUM (?ministry=<code>) OR restored Ministry session
+        const requestedMinistryCode =
+          paramMinistryCode ||
+          (!paramLessonId && !paramCourseId && savedLast?.isMinistry && savedLast?.ministryCode
+            ? savedLast.ministryCode
+            : '');
+
+        if (requestedMinistryCode) {
+          let targetCurr = ministryItems.find((m) => m.code === requestedMinistryCode) || null;
+          // Support opening a cross-grade Ministry curriculum discovered via search
+          if (!targetCurr) {
+            try {
+              const lookupRes = await studentApi.ministry.listCurricula({
+                search: requestedMinistryCode,
+              });
+              const lookupItems = Array.isArray(lookupRes?.data?.items)
+                ? lookupRes.data.items
+                : [];
+              targetCurr =
+                lookupItems.find((m) => m.code === requestedMinistryCode) || null;
+            } catch {
+              // ignore lookup error
+            }
+          }
+
+          if (!mounted) return;
+          if (targetCurr) {
+            const targetLessonId =
+              paramLessonId ||
+              (savedLast?.ministryCode === targetCurr.code ? savedLast?.lessonId : '');
+            const hydrated = hydrateMinistryCurriculum(targetCurr, targetLessonId, {
+              switchDefaultTab: true,
+            });
+            if (hydrated) return;
+          }
+
+          if (paramMinistryCode) {
+            setLessonError(
+              lang === 'ar'
+                ? 'هذا المقرر الوزاري لا يحتوي على حصص فيديو متاحة حالياً.'
+                : 'This Ministry curriculum does not have playable lessons yet.'
+            );
+            return;
+          }
+        }
+
+        // Standard Teacher Course / Lesson discovery
+        loadedMinistryCodeRef.current = '';
+        ministryCurriculumRef.current = null;
+        setIsMinistryMode(false);
+
+        let directTargetId = paramLessonId || (!savedLast?.isMinistry ? activeLessonId : '');
         let directCourseId = paramCourseId;
 
-        // If visiting /student/lesson without parameters, automatically restore the last opened lesson
-        if (!directTargetId && savedLast?.lessonId) {
+        if (!directTargetId && savedLast && !savedLast.isMinistry && savedLast.lessonId) {
           directTargetId = savedLast.lessonId;
           if (!directCourseId && savedLast.courseId) {
             directCourseId = savedLast.courseId;
           }
         }
 
-        // Secondary fallback: recover continueLesson from student dashboard
-        if (!directTargetId) {
+        if (!directTargetId && !directCourseId) {
           try {
             const dashRes = await studentApi.dashboard.get();
             const cont = dashRes?.data?.continueLesson;
             if (cont?.lessonId) {
               directTargetId = cont.lessonId;
-              if (!directCourseId && cont.courseId) {
-                directCourseId = cont.courseId;
-              }
+              if (cont.courseId) directCourseId = cont.courseId;
             }
           } catch {
-            // continue to courses list fallback
+            // continue to fallback
           }
         }
 
-        // 1. If opened directly with a lesson UUID (even without courseId), fetch that lesson FIRST
-        if (directTargetId && directTargetId.length > 8) {
+        // 1. Direct teacher lesson UUID
+        if (directTargetId && directTargetId.length > 8 && !directTargetId.startsWith('p3-')) {
           try {
             const lessonRes = await studentApi.lessons.get(directTargetId);
             const ld = lessonRes?.data;
@@ -496,7 +749,6 @@ export const useLesson = (lang) => {
                     applyCourseData(courseRes.data);
                   }
                 } catch {
-                  // Still render the single lesson cleanly if playlist fetch fails
                   setLessonOrder([directTargetId]);
                 }
               } else {
@@ -507,7 +759,6 @@ export const useLesson = (lang) => {
               return;
             }
           } catch (err) {
-            // If an explicit lesson ID in the URL was deleted or unavailable, show a clear message instead of misleading "No Lessons"
             if (paramLessonId && (err?.status === 404 || err?.status === 403)) {
               if (mounted) {
                 setLessonError(
@@ -522,42 +773,42 @@ export const useLesson = (lang) => {
               }
               return;
             }
-            // Fall back to course catalog discovery if cached target lesson id is stale
           }
         }
 
-        // 2. Otherwise discover the student's accessible course & first playable lesson
-        const coursesRes = await studentApi.courses.list();
-        const courses = Array.isArray(coursesRes?.data) ? coursesRes.data : [];
-        if (!mounted || courses.length === 0) {
-          return;
-        }
-
+        // 2. Enrolled teacher course discovery
         const chosenCourse =
           (directCourseId && courses.find((c) => c.id === directCourseId)) ||
           courses.find((c) => c.isEnrolled && Number(c.lessonsCount || c.totalLessons || 0) > 0) ||
           courses.find((c) => c.isEnrolled) ||
           null;
 
-        if (!chosenCourse) {
-          return;
+        if (chosenCourse) {
+          const courseDetailRes = await studentApi.courses.get(chosenCourse.id);
+          const courseData = courseDetailRes?.data || {};
+          if (!mounted) return;
+
+          const { rawLessons, map } = applyCourseData(courseData);
+          if (rawLessons.length > 0) {
+            const firstPlayable = rawLessons.find((l) => l.hasMedia) || rawLessons[0];
+            const targetId =
+              directTargetId && map[directTargetId] ? directTargetId : firstPlayable.id;
+
+            setActiveLessonId(targetId);
+            const lessonRes = await studentApi.lessons.get(targetId);
+            if (mounted && lessonRes?.data) {
+              applyLessonPayload(targetId, lessonRes.data, courseData.teacherName || '');
+              return;
+            }
+          }
         }
 
-        const courseDetailRes = await studentApi.courses.get(chosenCourse.id);
-        const courseData = courseDetailRes?.data || {};
-        if (!mounted) return;
-
-        const { rawLessons, map } = applyCourseData(courseData);
-        if (rawLessons.length === 0) return;
-
-        const firstPlayable = rawLessons.find((l) => l.hasMedia) || rawLessons[0];
-        const targetId =
-          directTargetId && map[directTargetId] ? directTargetId : firstPlayable.id;
-
-        setActiveLessonId(targetId);
-        const lessonRes = await studentApi.lessons.get(targetId);
-        if (mounted && lessonRes?.data) {
-          applyLessonPayload(targetId, lessonRes.data, courseData.teacherName || '');
+        // 3. Automatic Fallback: Open student's grade official Ministry curriculum with lessons right inside "حصصي"!
+        const playableMinistry = ministryItems.find(
+          (m) => Number(m.lessonsCount || m.videosCount || 0) > 0
+        );
+        if (playableMinistry) {
+          hydrateMinistryCurriculum(playableMinistry, '', { switchDefaultTab: true });
         }
       } catch (err) {
         if (mounted) {
@@ -581,7 +832,7 @@ export const useLesson = (lang) => {
       mounted = false;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [paramLessonId, paramCourseId, reloadNonce]);
+  }, [paramMinistryCode, paramLessonId, paramCourseId, reloadNonce]);
 
   // Sync playbackRate, volume, mute, and audio play/pause state on owned mediaElRef
   useEffect(() => {
@@ -612,7 +863,7 @@ export const useLesson = (lang) => {
   // Flush playback progress heartbeat reliably (every 15s while playing + on pause)
   const sendProgressHeartbeat = useCallback(
     (deltaSeconds = 15) => {
-      if (!activeLessonId || activeLessonId.length <= 8) return;
+      if (isMinistryMode || !activeLessonId || activeLessonId.length <= 8) return;
       const pos = Math.max(0, Math.floor(currentTimeRef.current));
       const dur = Math.max(10, Math.round(durationRef.current || 1800));
       studentApi.lessons
@@ -638,7 +889,7 @@ export const useLesson = (lang) => {
         })
         .catch(() => {});
     },
-    [activeLessonId, userScope]
+    [isMinistryMode, activeLessonId, userScope]
   );
 
   // FIXED 15s Heartbeat — NO currentTime in dependency array, so it actually fires every 15s!
@@ -725,6 +976,11 @@ export const useLesson = (lang) => {
         titleAr: liveLessonsMap[key].titleAr,
         titleEn: liveLessonsMap[key].titleEn || liveLessonsMap[key].titleAr,
         time: liveLessonsMap[key].time,
+        unitIndex: liveLessonsMap[key].unitIndex,
+        unitTitleAr: liveLessonsMap[key].unitTitleAr || '',
+        branchAr: liveLessonsMap[key].branchAr || '',
+        examCode: liveLessonsMap[key].examCode || null,
+        examBestPercentage: liveLessonsMap[key].examBestPercentage ?? null,
         mediaMode: liveLessonsMap[key].mediaMode || 'video',
         hasMedia: Boolean(liveLessonsMap[key].hasMedia),
         completed: Boolean(lessonStatuses[key]),
@@ -768,20 +1024,62 @@ export const useLesson = (lang) => {
   const switchLesson = useCallback(
     (lid) => {
       if (!lid || lid === activeLessonId) return;
-      if (isPlaying) {
+      if (isPlaying && !isMinistryMode) {
         sendProgressHeartbeat(5);
       }
       setIsPlaying(false);
       setMobilePlaylistOpen(false);
       setMobileSubpage(null);
+
+      if (isMinistryMode && loadedMinistryCodeRef.current) {
+        const nextParams = new URLSearchParams();
+        nextParams.set('ministry', loadedMinistryCodeRef.current);
+        nextParams.set('id', lid);
+        setSearchParams(nextParams, { replace: false });
+        if (ministryCurriculumRef.current && liveLessonsMap[lid]) {
+          activateMinistryLesson(lid, liveLessonsMap, ministryCurriculumRef.current, {
+            switchDefaultTab: false,
+          });
+        }
+        return;
+      }
+
       const nextParams = new URLSearchParams(searchParams);
+      nextParams.delete('ministry');
       nextParams.set('id', lid);
       if (activeCourseIdRef.current) {
         nextParams.set('courseId', activeCourseIdRef.current);
       }
       setSearchParams(nextParams, { replace: false });
     },
-    [activeLessonId, isPlaying, sendProgressHeartbeat, searchParams, setSearchParams]
+    [
+      activeLessonId,
+      isPlaying,
+      isMinistryMode,
+      sendProgressHeartbeat,
+      searchParams,
+      setSearchParams,
+      liveLessonsMap,
+      activateMinistryLesson,
+    ]
+  );
+
+  // Switch between different enrolled teacher courses and official Ministry curricula inside /student/lesson
+  const switchToSource = useCallback(
+    (sourceKey) => {
+      if (!sourceKey) return;
+      const nextParams = new URLSearchParams();
+      if (sourceKey.startsWith('ministry:')) {
+        const code = sourceKey.slice('ministry:'.length);
+        nextParams.set('ministry', code);
+      } else if (sourceKey.startsWith('course:')) {
+        const cid = sourceKey.slice('course:'.length);
+        nextParams.set('courseId', cid);
+      }
+      setMobilePlaylistOpen(false);
+      setSearchParams(nextParams, { replace: false });
+    },
+    [setSearchParams]
   );
 
   const handlePlaylistLessonClick = useCallback(
@@ -895,9 +1193,50 @@ export const useLesson = (lang) => {
     seekTo(currentTimeRef.current + delta);
   }, [seekTo]);
 
-  // Complete / Uncomplete (Real backend persistence via /toggle-complete!)
+  // Complete / Uncomplete (Real backend persistence for teacher lessons + local + unit sync for Ministry lessons!)
   const handleCompleteButtonClick = useCallback(() => {
     if (!activeLessonId || isTogglingComplete) return;
+
+    if (isMinistryMode) {
+      const mCode = loadedMinistryCodeRef.current;
+      const nextCompleted = !isCompleted;
+      const doneKey = `mtfq_ministry_done_${userScope}_${mCode}`;
+      const currentDone = readScopedJson(doneKey, {});
+      const updatedDone = { ...currentDone, [activeLessonId]: nextCompleted };
+      writeScopedJson(doneKey, updatedDone);
+      setLessonStatuses((prev) => ({ ...prev, [activeLessonId]: nextCompleted }));
+
+      if (nextCompleted) {
+        setLessonChecklist((prev) => {
+          const next = { ...prev, watchVideo: true };
+          writeScopedJson(`mtfq_chk_${userScope}_${activeLessonId}`, next);
+          return next;
+        });
+        try {
+          confetti({ particleCount: 70, spread: 70, origin: { y: 0.6 } });
+        } catch {
+          // ignore
+        }
+        showToast(lang === 'ar' ? 'أحسنت! تم تسجيل إتمام الحصة.' : 'Great job! Lesson marked complete.');
+      } else {
+        showToast(lang === 'ar' ? 'تم إرجاع الحصة إلى قيد المذاكرة.' : 'Lesson reverted to in-progress.');
+      }
+
+      // Auto-sync parent Ministry unit completion on backend when every lesson in that unit is completed
+      const uIdx = liveLessonsMap[activeLessonId]?.unitIndex;
+      const unitIds = uIdx !== undefined ? ministryUnitLessonIdsRef.current[uIdx] || [] : [];
+      const currUnit = ministryCurriculumRef.current?.units?.[uIdx];
+      if (mCode && unitIds.length > 0 && currUnit) {
+        const allUnitDone = unitIds.every((id) => Boolean(updatedDone[id]));
+        if (allUnitDone && !currUnit.isCompleted) {
+          studentApi.ministry.toggleUnit(mCode, uIdx).then(() => {
+            currUnit.isCompleted = true;
+          }).catch(() => {});
+        }
+      }
+      return;
+    }
+
     if (!isCompleted) {
       triggerConfirm({
         title: lang === 'ar' ? 'تأكيد إكمال الحصة' : 'Confirm Lesson Completion',
@@ -966,11 +1305,28 @@ export const useLesson = (lang) => {
         },
       });
     }
-  }, [activeLessonId, isCompleted, isTogglingComplete, lang, triggerConfirm, userScope, showToast]);
+  }, [activeLessonId, isCompleted, isTogglingComplete, isMinistryMode, liveLessonsMap, lang, triggerConfirm, userScope, showToast]);
 
-  // Bookmark (Real backend sync with optimistic rollback!)
+  // Bookmark (Real backend sync for teacher lessons + local persistence for Ministry lessons)
   const handleBookmarkClick = useCallback(() => {
     if (!activeLessonId || isTogglingBookmark) return;
+
+    if (isMinistryMode) {
+      const nextState = !isBookmarked;
+      const bmMap = readScopedJson(`mtfq_ministry_bm_${userScope}`, {});
+      writeScopedJson(`mtfq_ministry_bm_${userScope}`, { ...bmMap, [activeLessonId]: nextState });
+      setIsBookmarked(nextState);
+      showToast(
+        nextState
+          ? lang === 'ar'
+            ? 'تمت إضافة الحصة إلى المحفوظات بنجاح.'
+            : 'Lesson bookmarked.'
+          : lang === 'ar'
+            ? 'تمت إزالة الحصة من المحفوظات.'
+            : 'Bookmark removed.'
+      );
+      return;
+    }
     triggerConfirm({
       title: isBookmarked
         ? lang === 'ar'
@@ -1022,7 +1378,7 @@ export const useLesson = (lang) => {
         }
       },
     });
-  }, [activeLessonId, isBookmarked, isTogglingBookmark, lang, triggerConfirm, showToast]);
+  }, [activeLessonId, isBookmarked, isTogglingBookmark, isMinistryMode, userScope, lang, triggerConfirm, showToast]);
 
   // Real file download using dedicated signed downloadUrl (Content-Disposition: attachment)
   const handleDL = useCallback(
@@ -1064,10 +1420,36 @@ export const useLesson = (lang) => {
     [activeLessonId, userScope, lang, showToast]
   );
 
-  // Notes full CRUD (Create, Update, Delete — strictly backend-backed!)
+  // Notes full CRUD (backend-backed for teacher lessons; per-student localStorage for Ministry lessons)
   const handleAddNote = useCallback(async () => {
     const text = noteInput.trim();
     if (!text || !activeLessonId || isSavingNote) return;
+
+    if (isMinistryMode) {
+      const tsSec = Math.floor(currentTimeRef.current);
+      const newNote = {
+        id: `mn-${Date.now().toString(36)}`,
+        ts: formatSeconds(tsSec),
+        sec: tsSec,
+        text,
+        date: new Date().toISOString().slice(0, 10),
+      };
+      setNotes((prev) => {
+        const next = [newNote, ...prev];
+        writeScopedJson(`mtfq_ministry_notes_${userScope}_${activeLessonId}`, next);
+        return next;
+      });
+      setNoteInput('');
+      setLessonChecklist((prev) => {
+        if (prev.reviewNotes) return prev;
+        const next = { ...prev, reviewNotes: true };
+        writeScopedJson(`mtfq_chk_${userScope}_${activeLessonId}`, next);
+        return next;
+      });
+      showToast(lang === 'ar' ? 'تم حفظ الملاحظة بنجاح.' : 'Note saved.');
+      return;
+    }
+
     setIsSavingNote(true);
     try {
       const tsSec = Math.floor(currentTimeRef.current);
@@ -1104,12 +1486,23 @@ export const useLesson = (lang) => {
     } finally {
       setIsSavingNote(false);
     }
-  }, [noteInput, activeLessonId, isSavingNote, lang, userScope, showToast]);
+  }, [noteInput, activeLessonId, isSavingNote, isMinistryMode, lang, userScope, showToast]);
 
   const handleUpdateNote = useCallback(
     async (noteId, newContent) => {
       const text = String(newContent || '').trim();
       if (!text || !noteId) return false;
+
+      if (isMinistryMode) {
+        setNotes((prev) => {
+          const next = prev.map((n) => (n.id === noteId ? { ...n, text } : n));
+          writeScopedJson(`mtfq_ministry_notes_${userScope}_${activeLessonId}`, next);
+          return next;
+        });
+        showToast(lang === 'ar' ? 'تم تحديث الملاحظة بنجاح.' : 'Note updated.');
+        return true;
+      }
+
       try {
         const res = await studentApi.lessons.updateNote(noteId, { content: text });
         const updated = res?.data;
@@ -1135,7 +1528,7 @@ export const useLesson = (lang) => {
         return false;
       }
     },
-    [lang, showToast]
+    [isMinistryMode, userScope, activeLessonId, lang, showToast]
   );
 
   const handleDeleteNote = useCallback(
@@ -1149,6 +1542,15 @@ export const useLesson = (lang) => {
         confirmText: lang === 'ar' ? 'نعم، احذفها' : 'Delete',
         confirmColor: 'red',
         onConfirm: async () => {
+          if (isMinistryMode) {
+            setNotes((prev) => {
+              const next = prev.filter((n) => n.id !== note.id);
+              writeScopedJson(`mtfq_ministry_notes_${userScope}_${activeLessonId}`, next);
+              return next;
+            });
+            showToast(lang === 'ar' ? 'تم حذف الملاحظة.' : 'Note deleted.');
+            return;
+          }
           try {
             await studentApi.lessons.deleteNote(note.id);
             setNotes((prev) => prev.filter((n) => n.id !== note.id));
@@ -1162,7 +1564,7 @@ export const useLesson = (lang) => {
         },
       });
     },
-    [lang, triggerConfirm, showToast]
+    [isMinistryMode, userScope, activeLessonId, lang, triggerConfirm, showToast]
   );
 
   const handleUploadAttachment = useCallback(
@@ -1239,6 +1641,7 @@ export const useLesson = (lang) => {
 
   const retryLoad = useCallback(() => {
     loadedCourseIdRef.current = '';
+    loadedMinistryCodeRef.current = '';
     setReloadNonce((n) => n + 1);
   }, []);
 
@@ -1247,6 +1650,9 @@ export const useLesson = (lang) => {
     switchingLesson,
     lessonError,
     retryLoad,
+    isMinistryMode,
+    availableSources,
+    switchToSource,
     courseInfo: liveCourseInfo,
     lesson,
     playlist,

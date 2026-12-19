@@ -1,14 +1,21 @@
 import React from 'react';
-import { BookOpen, Layers, FileText, ClipboardCheck, Landmark, Award, Video, Network } from 'lucide-react';
+import { BookOpen, Layers, FileText, ClipboardCheck, Landmark, Award, Video, Network, Play } from 'lucide-react';
 
 const TERM_LABELS = {
   first: { ar: 'الترم الأول', en: 'Term 1' },
   second: { ar: 'الترم الثاني', en: 'Term 2' },
 };
 
-export const MinistryCurriculumCard = ({ item, lang = 'ar', onOpenModal, onTakeMinistryExam }) => {
+export const MinistryCurriculumCard = ({
+  item,
+  lang = 'ar',
+  onOpenModal,
+  onStartStudying = null,
+  onTakeMinistryExam,
+}) => {
   const isAr = lang === 'ar';
   const progress = Math.min(100, Math.max(0, Number(item.progressPercent || 0)));
+  const hasPlayableLessons = Number(item.lessonsCount || item.videosCount || 0) > 0;
 
   return (
     <div
@@ -250,30 +257,82 @@ export const MinistryCurriculumCard = ({ item, lang = 'ar', onOpenModal, onTakeM
 
       {/* Action Buttons */}
       <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-        <button
-          type="button"
-          onClick={() => onOpenModal?.(item)}
-          className="clean-btn"
-          style={{
-            flex: '1 1 130px',
-            padding: '10px 14px',
-            borderRadius: '12px',
-            backgroundColor: 'var(--primary)',
-            color: '#FFFFFF',
-            border: 'none',
-            fontSize: '12.5px',
-            fontWeight: '800',
-            cursor: 'pointer',
-            display: 'inline-flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: '6px',
-            boxShadow: '0 2px 8px rgba(21, 136, 199, 0.25)',
-          }}
-        >
-          <BookOpen size={14} />
-          <span>{isAr ? 'الوحدات وكتاب الوزارة' : 'Units & Textbook'}</span>
-        </button>
+        {hasPlayableLessons && onStartStudying ? (
+          <>
+            <button
+              type="button"
+              onClick={() => onStartStudying(item)}
+              className="clean-btn"
+              style={{
+                flex: '1 1 150px',
+                padding: '10px 14px',
+                borderRadius: '12px',
+                backgroundColor: 'var(--primary)',
+                color: '#FFFFFF',
+                border: 'none',
+                fontSize: '12.5px',
+                fontWeight: '800',
+                cursor: 'pointer',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '6px',
+                boxShadow: '0 2px 8px rgba(21, 136, 199, 0.25)',
+              }}
+            >
+              <Play size={14} fill="currentColor" />
+              <span>{isAr ? 'ابدأ المذاكرة (حصصي)' : 'Open in My Lessons'}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => onOpenModal?.(item)}
+              style={{
+                padding: '10px 12px',
+                borderRadius: '12px',
+                backgroundColor: 'var(--bg-subtle)',
+                border: '1px solid var(--border-subtle)',
+                color: 'var(--text-primary)',
+                fontSize: '12px',
+                fontWeight: '800',
+                cursor: 'pointer',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '5px',
+                whiteSpace: 'nowrap',
+              }}
+            >
+              <BookOpen size={13} />
+              <span>{isAr ? 'الفهرس' : 'Units'}</span>
+            </button>
+          </>
+        ) : (
+          <button
+            type="button"
+            onClick={() => onOpenModal?.(item)}
+            className="clean-btn"
+            style={{
+              flex: '1 1 130px',
+              padding: '10px 14px',
+              borderRadius: '12px',
+              backgroundColor: 'var(--primary)',
+              color: '#FFFFFF',
+              border: 'none',
+              fontSize: '12.5px',
+              fontWeight: '800',
+              cursor: 'pointer',
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: '6px',
+              boxShadow: '0 2px 8px rgba(21, 136, 199, 0.25)',
+            }}
+          >
+            <BookOpen size={14} />
+            <span>{isAr ? 'الوحدات وكتاب الوزارة' : 'Units & Textbook'}</span>
+          </button>
+        )}
 
         {item.examCode && (
           <button

@@ -42,6 +42,9 @@ export const StudentLessonView = () => {
     switchingLesson,
     lessonError,
     retryLoad,
+    isMinistryMode,
+    availableSources,
+    switchToSource,
     courseInfo,
     lesson,
     playlist,
@@ -106,7 +109,6 @@ export const StudentLessonView = () => {
     handleAddNote,
     handleUpdateNote,
     handleDeleteNote,
-    relatedExams,
     questions,
     savedQ,
     toggleSavedQuestion,
@@ -174,7 +176,21 @@ export const StudentLessonView = () => {
   useSetBreadcrumbs(breadcrumbItems);
 
   const materialsCount = attachments.length + whiteboardImages.length;
-  const questionsBadgeCount = questions.length;
+  const questionsBadgeCount = lesson?.examQuestionsCount || questions.length;
+  const ministryExamMeta = lesson?.examCode
+    ? {
+        examCode: lesson.examCode,
+        questionsCount: lesson.examQuestionsCount || 30,
+        durationMinutes: lesson.examDurationMinutes || 30,
+        bestPercentage: lesson.examBestPercentage ?? null,
+        passed: Boolean(lesson.examPassed),
+      }
+    : null;
+
+  const handleTakeMinistryExam = (examCode) => {
+    if (!examCode) return;
+    navigate(`/student/exam?source=ministry&examCode=${encodeURIComponent(examCode)}`);
+  };
 
   const tabs = useMemo(
     () => [
@@ -192,7 +208,9 @@ export const StudentLessonView = () => {
       },
       {
         id: 'transcript',
-        label: isAr ? 'الشرح الذكي للحصة' : 'AI Lesson Explanation',
+        label: isMinistryMode
+          ? (isAr ? 'شرح الحصة الكامل' : 'Full Explanation')
+          : (isAr ? 'الشرح الذكي للحصة' : 'AI Lesson Explanation'),
         icon: BookOpen,
         count: (aiExplanation?.sections || []).length,
         tourTitleAr: 'الشرح الذكي للحصة',
@@ -228,7 +246,9 @@ export const StudentLessonView = () => {
       },
       {
         id: 'questions',
-        label: isAr ? 'الأسئلة' : 'Questions',
+        label: lesson?.examCode
+          ? (isAr ? 'امتحان الحصة' : 'Lesson Exam')
+          : (isAr ? 'الأسئلة' : 'Questions'),
         icon: HelpCircle,
         count: questionsBadgeCount,
         tourTitleAr: 'الأسئلة والكويز التفاعلي',
@@ -239,7 +259,7 @@ export const StudentLessonView = () => {
           'Test your understanding immediately with an interactive practice quiz featuring instant grading and explanations.',
       },
     ],
-    [isAr, notes.length, aiExplanation, lesson.chapters, graphNodes.length, materialsCount, questionsBadgeCount]
+    [isAr, isMinistryMode, lesson?.examCode, notes.length, aiExplanation, lesson.chapters, graphNodes.length, materialsCount, questionsBadgeCount]
   );
 
   const toggleLandscape = async () => {
@@ -418,8 +438,8 @@ export const StudentLessonView = () => {
             dlId={dlId}
             isUploading={isUploadingAttachment}
             deletingId={deletingAttachmentId}
-            onUploadAttachment={handleUploadAttachment}
-            onDeleteAttachment={handleDeleteAttachment}
+            onUploadAttachment={isMinistryMode ? null : handleUploadAttachment}
+            onDeleteAttachment={isMinistryMode ? null : handleDeleteAttachment}
             lang={lang}
           />
         );
@@ -429,6 +449,8 @@ export const StudentLessonView = () => {
             lessonId={activeLessonId}
             lessonTitleAr={lesson.titleAr}
             hasTranscript={transcriptSegments.length > 0}
+            ministryExam={ministryExamMeta}
+            courseExamCode={courseInfo?.examCode || null}
             questions={questions}
             savedQ={savedQ}
             handleSaveQuestionClick={handleSaveQuestionClick}
@@ -707,6 +729,7 @@ export const StudentLessonView = () => {
               handleCompleteButtonClick={handleCompleteButtonClick}
               handleSummaryClick={handleSummaryClick}
               handleBookmarkClick={handleBookmarkClick}
+              onTakeMinistryExam={handleTakeMinistryExam}
               lang={lang}
             />
           </div>
@@ -815,6 +838,8 @@ export const StudentLessonView = () => {
         >
           <LessonPlaylistSidebar
             courseInfo={courseInfo}
+            availableSources={availableSources}
+            switchToSource={switchToSource}
             playlist={playlist}
             completedCount={completedCount}
             courseCompletionPct={courseCompletionPct}

@@ -114,6 +114,7 @@ export const CurriculumDetailModal = ({
   onToggleUnit,
   togglingUnitKey = '',
   onTakeMinistryExam,
+  onOpenLessonInStudyView = null,
 }) => {
   const isAr = lang === 'ar';
   const [activeLessonId, setActiveLessonId] = useState(null);
@@ -762,7 +763,14 @@ export const CurriculumDetailModal = ({
                           >
                             <button
                               type="button"
-                              onClick={() => openLesson(lesKey, 'video')}
+                              onClick={() => {
+                                if (onOpenLessonInStudyView) {
+                                  onClose?.();
+                                  onOpenLessonInStudyView(item, les.id);
+                                } else {
+                                  openLesson(lesKey, 'video');
+                                }
+                              }}
                               style={{
                                 display: 'flex',
                                 alignItems: 'center',
@@ -992,6 +1000,33 @@ export const CurriculumDetailModal = ({
             >
               {isAr ? 'إغلاق' : 'Close'}
             </button>
+
+            {onOpenLessonInStudyView && allLessons.length > 0 && (
+              <button
+                type="button"
+                onClick={() => {
+                  onClose?.();
+                  onOpenLessonInStudyView(item, allLessons[0]?.id);
+                }}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  padding: '9px 16px',
+                  borderRadius: '10px',
+                  backgroundColor: 'var(--primary)',
+                  color: '#FFFFFF',
+                  border: 'none',
+                  fontWeight: '800',
+                  fontSize: '13px',
+                  cursor: 'pointer',
+                  boxShadow: '0 2px 10px rgba(21, 136, 199, 0.25)',
+                }}
+              >
+                <Play size={14} fill="currentColor" />
+                <span>{isAr ? 'فتح المنهج في حصصي' : 'Open in My Lessons'}</span>
+              </button>
+            )}
 
             {item.examCode && (
               <button
