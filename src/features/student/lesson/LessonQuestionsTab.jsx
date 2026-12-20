@@ -117,7 +117,7 @@ export const LessonQuestionsTab = ({
             </div>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', flex: '1 1 220px' }}>
             <button
               type="button"
               onClick={() =>
@@ -126,7 +126,10 @@ export const LessonQuestionsTab = ({
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
+                justifyContent: 'center',
                 gap: '6px',
+                minHeight: '44px',
+                flex: '1 1 180px',
                 padding: '11px 18px',
                 borderRadius: '11px',
                 background: 'linear-gradient(135deg, #059669 0%, #047857 100%)',
@@ -160,13 +163,16 @@ export const LessonQuestionsTab = ({
                 style={{
                   display: 'inline-flex',
                   alignItems: 'center',
+                  justifyContent: 'center',
                   gap: '5px',
+                  minHeight: '44px',
+                  flex: '1 1 160px',
                   padding: '10px 14px',
                   borderRadius: '11px',
                   backgroundColor: 'var(--bg-surface)',
                   color: 'var(--text-primary)',
                   border: '1px solid var(--border-subtle)',
-                  fontSize: '12px',
+                  fontSize: '12.5px',
                   fontWeight: '800',
                   cursor: 'pointer',
                   whiteSpace: 'nowrap',

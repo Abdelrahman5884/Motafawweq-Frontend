@@ -728,6 +728,37 @@ export const StudentLessonView = () => {
         </nav>
       </div>
 
+      {/* MOBILE QUICK SUBJECT / COURSE SWITCHER PILLS */}
+      {availableSources.length > 1 && switchToSource && (
+        <div
+          className="lv-mobile-sources mobile-only"
+          role="navigation"
+          aria-label={isAr ? 'التبديل السريع بين المواد' : 'Quick subject switcher'}
+        >
+          {availableSources.map((src) => {
+            const activeSourceKey = courseInfo?.isMinistry
+              ? `ministry:${courseInfo.ministryCode}`
+              : courseInfo?.id
+                ? `course:${courseInfo.id}`
+                : '';
+            const isCurrent = src.key === activeSourceKey;
+            return (
+              <button
+                key={src.key}
+                type="button"
+                className={`lv-mobile-source-pill ${isCurrent ? 'is-active' : ''}`}
+                onClick={() => switchToSource(src.key)}
+              >
+                <span>{src.titleAr}</span>
+                {src.lessonsCount > 0 && (
+                  <span className="lv-mobile-source-pill__count">{src.lessonsCount}</span>
+                )}
+              </button>
+            );
+          })}
+        </div>
+      )}
+
       {/* WORKSPACE GRID */}
       <div className="lv-layout" style={{ opacity: switchingLesson ? 0.72 : 1, transition: 'opacity 0.2s ease' }}>
         {/* MAIN COLUMN */}
@@ -780,7 +811,7 @@ export const StudentLessonView = () => {
             <LessonHeaderActions
               lesson={lesson}
               courseInfo={courseInfo}
-              hasSummaryPdf={attachments.length > 0}
+              hasSummaryPdf={hasExplanationSummary || attachments.length > 0}
               isCompleted={isCompleted}
               isTogglingComplete={isTogglingComplete}
               isBookmarked={isBookmarked}
@@ -789,7 +820,7 @@ export const StudentLessonView = () => {
               nextLesson={nextLesson}
               onSelectLesson={handlePlaylistLessonClick}
               handleCompleteButtonClick={handleCompleteButtonClick}
-              handleSummaryClick={handleSummaryClick}
+              handleSummaryClick={hasExplanationSummary ? handleExportLessonSummaryPdf : handleSummaryClick}
               handleBookmarkClick={handleBookmarkClick}
               onTakeMinistryExam={handleTakeMinistryExam}
               lang={lang}
@@ -858,9 +889,6 @@ export const StudentLessonView = () => {
                     data-tour-desc-en={t.tourDescEn}
                     onClick={() => {
                       setActiveTab(t.id);
-                      if (typeof window !== 'undefined' && window.innerWidth <= 768) {
-                        setMobileSubpage(t.id);
-                      }
                     }}
                   >
                     <Icon size={16} />
@@ -886,7 +914,9 @@ export const StudentLessonView = () => {
               })}
             </div>
 
-            <div className="lv-tabs__body">{renderTabContent(activeTab)}</div>
+            <div className="lv-tabs__body">
+              {!mobileSubpage && renderTabContent(activeTab)}
+            </div>
           </div>
         </main>
 
@@ -921,19 +951,6 @@ export const StudentLessonView = () => {
         </aside>
       </div>
 
-      {/* MOBILE FLOATING PLAYLIST TRIGGER */}
-      <div className="lv-mobile-bar mobile-only">
-        <button
-          type="button"
-          className="lv-mobile-bar__btn"
-          onClick={() => setMobilePlaylistOpen(true)}
-        >
-          <BookOpen size={16} />
-          <span>{isAr ? 'محتوى الدورة' : 'Course Content'}</span>
-          <span className="lv-mobile-bar__count">{courseCompletionPct}%</span>
-        </button>
-      </div>
-
       {/* Modals */}
       <LessonModals
         confirmDialog={confirmDialog}
@@ -945,6 +962,9 @@ export const StudentLessonView = () => {
         nextLesson={nextLesson}
         onGoToNextLesson={switchLesson}
         courseInfo={courseInfo}
+        availableSources={availableSources}
+        switchToSource={switchToSource}
+        activeLessonId={activeLessonId}
         mobilePlaylistOpen={mobilePlaylistOpen}
         setMobilePlaylistOpen={setMobilePlaylistOpen}
         courseCompletionPct={courseCompletionPct}

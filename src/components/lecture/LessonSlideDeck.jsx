@@ -299,10 +299,39 @@ export const LessonSlideDeck = ({
     if (!el) return;
     if (document.fullscreenElement === el) {
       document.exitFullscreen?.();
-    } else if (el.requestFullscreen) {
-      el.requestFullscreen().catch(() => {});
+      setIsFullscreen(false);
+      return;
     }
-  }, []);
+    if (isFullscreen) {
+      setIsFullscreen(false);
+      return;
+    }
+    if (el.requestFullscreen) {
+      el.requestFullscreen()
+        .then(() => setIsFullscreen(true))
+        .catch(() => setIsFullscreen(true));
+    } else {
+      // iOS Safari fallback: fixed full-viewport presentation overlay
+      setIsFullscreen(true);
+    }
+  }, [isFullscreen]);
+
+  // Lock body scroll & support Escape when CSS fullscreen overlay is active (iOS Safari fallback)
+  useEffect(() => {
+    if (!isFullscreen) return undefined;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onEsc = (e) => {
+      if (e.key === 'Escape' && !document.fullscreenElement) {
+        setIsFullscreen(false);
+      }
+    };
+    document.addEventListener('keydown', onEsc);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      document.removeEventListener('keydown', onEsc);
+    };
+  }, [isFullscreen]);
 
   const handleDownloadPdf = useCallback(async () => {
     if (isExportingPdf || slides.length === 0) return;
@@ -556,36 +585,6 @@ export const LessonSlideDeck = ({
         <div className="lsd-toolbar-right">
           {toolbarExtras}
 
-          {viewMode === 'slides' && (
-            <>
-              <button
-                type="button"
-                className={`lsd-action-btn${showOutline ? ' is-active' : ''}`}
-                onClick={() => setShowOutline((v) => !v)}
-              >
-                <List size={14} />
-                <span>{isAr ? 'الفهرس' : 'Index'}</span>
-              </button>
-
-              <button
-                type="button"
-                className="lsd-action-btn"
-                onClick={toggleFullscreen}
-                title={isAr ? 'ملء الشاشة' : 'Fullscreen'}
-              >
-                {isFullscreen ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
-                <span>{isFullscreen ? (isAr ? 'تصغير' : 'Exit') : isAr ? 'ملء الشاشة' : 'Present'}</span>
-              </button>
-            </>
-          )}
-
-          {onCopyAll && (
-            <button type="button" className="lsd-action-btn" onClick={onCopyAll}>
-              {copied ? <Check size={14} color="var(--success)" /> : <Copy size={14} />}
-              <span>{copied ? (isAr ? 'تم النسخ' : 'Copied') : isAr ? 'نسخ' : 'Copy'}</span>
-            </button>
-          )}
-
           <button
             type="button"
             className="lsd-pdf-btn"
@@ -601,9 +600,39 @@ export const LessonSlideDeck = ({
                   : 'Preparing...'
                 : isAr
                   ? 'تحميل PDF'
-                  : 'Download PDF'}
+                  : 'PDF'}
             </span>
           </button>
+
+          {viewMode === 'slides' && (
+            <>
+              <button
+                type="button"
+                className="lsd-action-btn"
+                onClick={toggleFullscreen}
+                title={isAr ? 'ملء الشاشة' : 'Fullscreen'}
+              >
+                {isFullscreen ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
+                <span>{isFullscreen ? (isAr ? 'تصغير' : 'Exit') : isAr ? 'ملء الشاشة' : 'Present'}</span>
+              </button>
+
+              <button
+                type="button"
+                className={`lsd-action-btn${showOutline ? ' is-active' : ''}`}
+                onClick={() => setShowOutline((v) => !v)}
+              >
+                <List size={14} />
+                <span>{isAr ? 'الفهرس' : 'Index'}</span>
+              </button>
+            </>
+          )}
+
+          {onCopyAll && (
+            <button type="button" className="lsd-action-btn" onClick={onCopyAll}>
+              {copied ? <Check size={14} color="var(--success)" /> : <Copy size={14} />}
+              <span>{copied ? (isAr ? 'تم النسخ' : 'Copied') : isAr ? 'نسخ' : 'Copy'}</span>
+            </button>
+          )}
         </div>
       </div>
 
@@ -675,6 +704,10 @@ export const LessonSlideDeck = ({
                 />
               ))}
             </div>
+
+            <span className="lsd-mobile-page-counter" aria-live="polite">
+              {safeIndex + 1} / {total}
+            </span>
 
             <button
               type="button"

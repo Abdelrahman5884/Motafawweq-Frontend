@@ -461,8 +461,8 @@ export const LessonVideoPlayer = ({
             </div>
           )}
 
-          {/* Chapter Pill (uses readable sequential chapter order, never raw UUID) */}
-          {currentCh && (
+          {/* Chapter Pill (only on direct videos so YouTube embed title/controls stay unobstructed on mobile) */}
+          {currentCh && !isYoutubeOrEmbed && (
             <div className="lv-player__chapter-pill">
               <span className="lv-player__chapter-num">
                 {lang === 'ar' ? `المحطة ${currentCh.order || 1}` : `Part ${currentCh.order || 1}`}

@@ -4993,22 +4993,226 @@ button, input, select, textarea {
 
 .lv-mobile-drawer {
   width: 100%;
+  max-height: 85dvh;
+  display: flex;
+  flex-direction: column;
   background: var(--bg-surface);
   border-top-left-radius: 22px;
   border-top-right-radius: 22px;
-  padding: 20px 16px 32px;
+  padding: 10px 16px max(24px, env(safe-area-inset-bottom));
   border-top: 1px solid var(--border-subtle);
-  box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.4);
+  box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.35);
   animation: slideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.lv-mobile-drawer__handle {
+  width: 42px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--border-medium);
+  margin: 0 auto 12px;
+  flex-shrink: 0;
 }
 
 .lv-mobile-drawer__head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 14px;
+  margin-bottom: 12px;
   padding-bottom: 10px;
   border-bottom: 1px solid var(--border-subtle);
+  flex-shrink: 0;
+}
+
+.lv-mobile-drawer__switcher {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+  flex-shrink: 0;
+}
+
+.lv-mobile-drawer__switcher-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: var(--text-secondary);
+}
+
+.lv-mobile-drawer__select {
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--border-medium);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 800;
+  font-family: inherit;
+}
+
+.lv-mobile-drawer__list {
+  flex: 1;
+  min-height: 0;
+  max-height: 60dvh;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.lv-mobile-drawer__list .lv-playlist__item {
+  width: 100%;
+  min-height: 48px;
+  border: 1px solid transparent;
+  background: transparent;
+  font-family: inherit;
+  text-align: start;
+}
+
+.lv-mobile-drawer__list .lv-playlist__item.active {
+  background: var(--primary-surface);
+  border-color: var(--primary);
+}
+
+.lv-mobile-drawer__unit {
+  padding: 7px 11px;
+  margin-top: 6px;
+  border-radius: 9px;
+  font-size: 11.5px;
+  font-weight: 900;
+  color: var(--success);
+  background: var(--success-light);
+  line-height: 1.45;
+}
+
+/* Mobile Quick Subject Switcher Pills */
+.lv-mobile-sources {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  padding: 2px 0 4px;
+}
+
+.lv-mobile-sources::-webkit-scrollbar {
+  display: none;
+}
+
+.lv-mobile-source-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  border: 1px solid var(--border-medium);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-size: 12.5px;
+  font-weight: 800;
+  font-family: inherit;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.lv-mobile-source-pill.is-active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--text-inverse);
+}
+
+.lv-mobile-source-pill__count {
+  font-size: 11px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+}
+
+.lv-mobile-source-pill.is-active .lv-mobile-source-pill__count {
+  background: rgba(255, 255, 255, 0.24);
+  color: var(--text-inverse);
+}
+
+/* Lesson Header Primary Exam CTA & Prev/Next Stepper */
+.lv-info__exam-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 9px 14px;
+  border-radius: 11px;
+  border: none;
+  background: linear-gradient(135deg, #059669 0%, #047857 100%);
+  color: #FFFFFF;
+  font-size: 12.5px;
+  font-weight: 800;
+  font-family: inherit;
+  cursor: pointer;
+  box-shadow: 0 3px 12px rgba(5, 150, 105, 0.25);
+  white-space: nowrap;
+}
+
+.lv-info__stepper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.lv-info__step-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 7px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-subtle);
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  max-width: 48%;
+  min-width: 0;
+}
+
+.lv-info__step-btn.is-next {
+  border-color: rgba(14, 107, 168, 0.3);
+  background: var(--primary-surface);
+  color: var(--primary);
+  font-weight: 800;
+  justify-content: flex-end;
+}
+
+.lv-info__step-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lv-info__step-spacer {
+  display: block;
 }
 
 @keyframes slideUp {
@@ -5032,6 +5236,9 @@ button, input, select, textarea {
     display: none !important;
   }
   .lv-mobile-playlist-card {
+    display: flex !important;
+  }
+  .lv-mobile-sources {
     display: flex !important;
   }
 }
@@ -5114,7 +5321,7 @@ button, input, select, textarea {
 
 @media (max-width: 768px) {
   .lv {
-    padding: 10px 12px 85px !important;
+    padding: 10px 12px calc(92px + env(safe-area-inset-bottom, 0px)) !important;
     gap: 12px !important;
     overflow-x: hidden !important;
     width: 100% !important;
@@ -5185,8 +5392,8 @@ button, input, select, textarea {
     padding: 5px !important;
   }
   .lv-info {
-    padding: 2px 0 6px !important;
-    gap: 8px !important;
+    padding: 14px 14px !important;
+    gap: 10px !important;
   }
   .lv-info__header {
     flex-direction: column !important;
@@ -5212,30 +5419,52 @@ button, input, select, textarea {
     overflow-wrap: break-word !important;
   }
   .lv-info__actions {
-    display: grid !important;
-    grid-template-columns: 1fr 1fr auto !important;
+    display: flex !important;
+    flex-wrap: wrap !important;
     gap: 8px !important;
     width: 100% !important;
   }
+  .lv-info__exam-btn {
+    flex: 1 1 100% !important;
+    min-height: 44px !important;
+    font-size: 13px !important;
+  }
   .lv-info__complete-btn {
-    min-height: 42px !important;
-    padding: 8px 10px !important;
-    font-size: 12px !important;
+    flex: 1 1 130px !important;
+    min-height: 44px !important;
+    padding: 8px 12px !important;
+    font-size: 12.5px !important;
     justify-content: center !important;
     text-align: center !important;
     white-space: nowrap !important;
   }
   .lv-info__summary-btn {
-    min-height: 42px !important;
-    padding: 8px 10px !important;
-    font-size: 12px !important;
+    flex: 1 1 130px !important;
+    min-height: 44px !important;
+    padding: 8px 12px !important;
+    font-size: 12.5px !important;
     justify-content: center !important;
     text-align: center !important;
     white-space: nowrap !important;
   }
   .lv-info__bm-btn {
+    min-height: 44px !important;
+    min-width: 44px !important;
+    flex-shrink: 0 !important;
+  }
+  .lv-info__stepper {
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+  }
+  .lv-info__step-spacer {
+    display: none !important;
+  }
+  .lv-info__step-btn {
+    flex: 1 1 0 !important;
+    max-width: 100% !important;
     min-height: 42px !important;
-    min-width: 42px !important;
+    justify-content: center !important;
   }
   .lv-today-card {
     padding: 16px 14px !important;
@@ -5249,19 +5478,21 @@ button, input, select, textarea {
     white-space: nowrap !important;
     scrollbar-width: none !important;
     -webkit-overflow-scrolling: touch !important;
-    padding: 0 4px !important;
+    padding: 4px 6px !important;
+    gap: 4px !important;
   }
   .lv-tabs__header::-webkit-scrollbar {
     display: none !important;
   }
   .lv-tabs__btn {
-    padding: 11px 12px !important;
+    min-height: 42px !important;
+    padding: 10px 13px !important;
     font-size: 12.5px !important;
     gap: 6px !important;
     flex-shrink: 0 !important;
   }
   .lv-tabs__body {
-    padding: 14px 10px !important;
+    padding: 12px 10px !important;
   }
 
   /* ══ Mobile Roadmap & Knowledge Map Responsiveness ══ */

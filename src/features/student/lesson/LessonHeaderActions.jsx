@@ -104,22 +104,8 @@ export const LessonHeaderActions = ({
           {lesson?.examCode && onTakeMinistryExam && (
             <button
               type="button"
+              className="lv-info__exam-btn"
               onClick={() => onTakeMinistryExam(lesson.examCode)}
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '6px',
-                padding: '9px 14px',
-                borderRadius: '11px',
-                border: 'none',
-                background: 'linear-gradient(135deg, #059669 0%, #047857 100%)',
-                color: '#FFFFFF',
-                fontSize: '12.5px',
-                fontWeight: '800',
-                cursor: 'pointer',
-                boxShadow: '0 3px 12px rgba(5, 150, 105, 0.28)',
-                whiteSpace: 'nowrap',
-              }}
             >
               <ClipboardCheck size={15} />
               <span>
@@ -192,69 +178,32 @@ export const LessonHeaderActions = ({
 
       {/* Previous / Next Lesson Quick Stepper */}
       {(prevLesson || nextLesson) && onSelectLesson && (
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            flexWrap: 'wrap',
-            gap: '8px',
-            marginTop: '14px',
-            paddingTop: '12px',
-            borderTop: '1px solid var(--border-subtle)',
-          }}
-        >
+        <div className="lv-info__stepper">
           {prevLesson ? (
             <button
               type="button"
+              className="lv-info__step-btn"
               onClick={() => onSelectLesson(prevLesson)}
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '6px',
-                padding: '6px 12px',
-                borderRadius: '9px',
-                border: '1px solid var(--border-subtle)',
-                backgroundColor: 'var(--bg-subtle)',
-                color: 'var(--text-primary)',
-                fontSize: '12px',
-                fontWeight: '700',
-                cursor: 'pointer',
-                maxWidth: '48%',
-              }}
             >
-              {isAr ? <ChevronRight size={14} /> : <ChevronLeft size={14} />}
-              <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+              {isAr ? <ChevronRight size={15} /> : <ChevronLeft size={15} />}
+              <span className="lv-info__step-label">
                 {isAr ? `السابق: ${prevLesson.titleAr}` : `Prev: ${prevLesson.titleEn || prevLesson.titleAr}`}
               </span>
             </button>
           ) : (
-            <span />
+            <span className="lv-info__step-spacer" />
           )}
 
           {nextLesson && (
             <button
               type="button"
+              className="lv-info__step-btn is-next"
               onClick={() => onSelectLesson(nextLesson)}
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '6px',
-                padding: '6px 12px',
-                borderRadius: '9px',
-                border: '1px solid rgba(21, 136, 199, 0.3)',
-                backgroundColor: 'var(--primary-surface)',
-                color: 'var(--primary)',
-                fontSize: '12px',
-                fontWeight: '800',
-                cursor: 'pointer',
-                maxWidth: '48%',
-              }}
             >
-              <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+              <span className="lv-info__step-label">
                 {isAr ? `التالي: ${nextLesson.titleAr}` : `Next: ${nextLesson.titleEn || nextLesson.titleAr}`}
               </span>
-              {isAr ? <ChevronLeft size={14} /> : <ChevronRight size={14} />}
+              {isAr ? <ChevronLeft size={15} /> : <ChevronRight size={15} />}
             </button>
           )}
         </div>

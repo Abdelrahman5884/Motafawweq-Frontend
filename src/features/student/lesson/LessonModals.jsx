@@ -9,6 +9,8 @@ import {
   X,
   Play,
   Circle,
+  Landmark,
+  BookOpen,
 } from 'lucide-react';
 
 export const LessonModals = ({
@@ -21,6 +23,9 @@ export const LessonModals = ({
   nextLesson = null,
   onGoToNextLesson,
   courseInfo,
+  availableSources = [],
+  switchToSource = null,
+  activeLessonId = '',
   mobilePlaylistOpen,
   setMobilePlaylistOpen,
   courseCompletionPct,
@@ -31,6 +36,11 @@ export const LessonModals = ({
 }) => {
   const navigate = useNavigate();
   const isAr = lang === 'ar';
+  const activeSourceKey = courseInfo?.isMinistry
+    ? `ministry:${courseInfo.ministryCode}`
+    : courseInfo?.id
+      ? `course:${courseInfo.id}`
+      : '';
 
   useEffect(() => {
     if (!confirmDialog.open && !showCelebrationModal && !mobilePlaylistOpen) {
@@ -61,19 +71,25 @@ export const LessonModals = ({
         <div
           className="lv-mobile-drawer-overlay mobile-only"
           onClick={() => setMobilePlaylistOpen(false)}
+          role="dialog"
+          aria-modal="true"
+          aria-label={isAr ? 'فهرس حصص المقرر' : 'Course lessons'}
         >
           <div className="lv-mobile-drawer" onClick={(e) => e.stopPropagation()}>
+            <div className="lv-mobile-drawer__handle" aria-hidden="true" />
             <div className="lv-mobile-drawer__head">
               <div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <h3 style={{ margin: 0, fontSize: '15px', fontWeight: 800 }}>
-                    {isAr ? 'محتوى الدورة' : 'Course Content'}
+                  <h3 style={{ margin: 0, fontSize: '15.5px', fontWeight: 900, color: 'var(--text-primary)' }}>
+                    {courseInfo?.isMinistry
+                      ? (isAr ? 'حصص المنهج الوزاري' : 'Ministry Lessons')
+                      : (isAr ? 'محتوى الدورة' : 'Course Content')}
                   </h3>
                   <span className="lv-sidebar__pct-badge">{courseCompletionPct}%</span>
                 </div>
-                <span style={{ fontSize: '11.5px', color: 'var(--text-muted)' }}>
+                <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
                   {completedCount}{' '}
-                  {isAr ? `من أصل ${playlist.length} درس مكتمل` : `of ${playlist.length} done`}
+                  {isAr ? `من أصل ${playlist.length} حصة مكتملة` : `of ${playlist.length} completed`}
                 </span>
               </div>
               <button
@@ -81,36 +97,81 @@ export const LessonModals = ({
                 className="lv-km__action"
                 onClick={() => setMobilePlaylistOpen(false)}
                 aria-label={isAr ? 'إغلاق' : 'Close'}
+                style={{ minWidth: '38px', minHeight: '38px' }}
               >
-                <X size={16} />
+                <X size={17} />
               </button>
             </div>
 
-            <div className="lv-playlist" style={{ maxHeight: '60vh' }}>
-              {playlist.map((item, i) => (
-                <div
-                  key={item.id}
-                  className={`lv-playlist__item ${item.active ? 'active' : ''} ${item.completed ? 'done' : ''}`}
-                  onClick={() => handlePlaylistLessonClick(item)}
+            {availableSources.length > 1 && switchToSource && (
+              <div className="lv-mobile-drawer__switcher">
+                <label className="lv-mobile-drawer__switcher-label">
+                  {courseInfo?.isMinistry ? (
+                    <Landmark size={13} color="var(--success)" />
+                  ) : (
+                    <BookOpen size={13} color="var(--primary)" />
+                  )}
+                  <span>{isAr ? 'تبديل المادة / المقرر:' : 'Switch Subject / Course:'}</span>
+                </label>
+                <select
+                  value={activeSourceKey}
+                  onChange={(e) => switchToSource(e.target.value)}
+                  className="lv-mobile-drawer__select"
                 >
-                  <div className="lv-playlist__icon">
-                    {item.completed ? (
-                      <CheckCircle2 size={16} />
-                    ) : item.active ? (
-                      <Play size={13} fill="currentColor" />
-                    ) : (
-                      <Circle size={14} />
+                  {availableSources.map((src) => (
+                    <option key={src.key} value={src.key}>
+                      {src.type === 'ministry'
+                        ? `${isAr ? 'الوزارة — ' : 'MOE — '}${src.titleAr} (${src.lessonsCount})`
+                        : `${src.titleAr} (${src.lessonsCount})`}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
+
+            <div className="lv-playlist lv-mobile-drawer__list">
+              {playlist.map((item, i) => {
+                const isActive = item.id === activeLessonId || Boolean(item.active);
+                const prevUnit = i > 0 ? playlist[i - 1]?.unitTitleAr : null;
+                const showUnitHeader = Boolean(item.unitTitleAr && item.unitTitleAr !== prevUnit);
+                return (
+                  <React.Fragment key={item.id}>
+                    {showUnitHeader && (
+                      <div className="lv-mobile-drawer__unit">{item.unitTitleAr}</div>
                     )}
-                  </div>
-                  <div className="lv-playlist__body">
-                    <div className="lv-playlist__top-line">
-                      <span className="lv-playlist__num">.{i + 1}</span>
-                      <span className="lv-playlist__title">{item.titleAr}</span>
-                    </div>
-                    <span className="lv-playlist__time">{item.time}</span>
-                  </div>
-                </div>
-              ))}
+                    <button
+                      type="button"
+                      className={`lv-playlist__item ${isActive ? 'active' : ''} ${item.completed ? 'done' : ''}`}
+                      onClick={() => handlePlaylistLessonClick(item)}
+                    >
+                      <div className="lv-playlist__icon">
+                        {item.completed ? (
+                          <CheckCircle2 size={16} />
+                        ) : isActive ? (
+                          <Play size={13} fill="currentColor" />
+                        ) : (
+                          <Circle size={14} />
+                        )}
+                      </div>
+                      <div className="lv-playlist__body">
+                        <div className="lv-playlist__top-line">
+                          <span className="lv-playlist__num">{i + 1}.</span>
+                          <span className="lv-playlist__title">{item.titleAr}</span>
+                        </div>
+                        <span className="lv-playlist__time">
+                          {item.time}
+                          {item.branchAr ? ` • ${item.branchAr}` : ''}
+                        </span>
+                      </div>
+                      {isActive && (
+                        <span className="lv-pl-item__status-tag active">
+                          {isAr ? 'الآن' : 'Now'}
+                        </span>
+                      )}
+                    </button>
+                  </React.Fragment>
+                );
+              })}
             </div>
           </div>
         </div>
