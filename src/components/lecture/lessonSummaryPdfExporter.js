@@ -1,16 +1,16 @@
 /**
  * Branded A4 Vector PDF Exporter for Motafawweq Lesson Summaries & Slide Decks.
  *
- * Generates a print-ready editorial A4 study handout with:
- * - Official Motafawweq logo (preloaded as Base64 data URL so it never blanks)
- * - Deep navy branded cover header with unit, branch, teacher, slide count & date
- * - Repeating running header & footer across every A4 page
- * - Full Markdown fidelity (styled tables, lists, inline bold/italic/code, exam callouts, glossary)
- * - Crisp vector Cairo & JetBrains Mono typography (searchable, copyable Arabic & English text)
- * - Smart pagination (`break-inside: avoid` on rows/callouts, `break-after: avoid` on headings)
+ * Guarantees:
+ * - Zero browser-injected URLs, `about:blank`, or unwanted header/footer chrome (`@page { margin: 0 }`)
+ * - Crisp 12mm physical margins on all 4 sides of every A4 page
+ * - Official Motafawweq logo preloaded as Base64 Data URL so it always renders sharply
+ * - Full Unicode BiDi isolation (`<bdi dir="ltr">` + per-cell/per-line direction detection)
+ *   so Arabic and English never tangle and `?`, `.`, `!`, `(...)` always sit on the right side
+ * - Clean editorial handout design with zero unnecessary visual clutter
  */
 
-import { parseInlineTokens } from './markdownSlideParser.js';
+import { parseInlineTokens, detectTextDirection } from './markdownSlideParser.js';
 
 const escapeHtml = (value = '') =>
   String(value ?? '')
@@ -32,10 +32,6 @@ const FALLBACK_LOGO_SVG = `data:image/svg+xml;charset=utf-8,${encodeURIComponent
 
 let cachedLogoDataUrl = null;
 
-/**
- * Preload `/logo.png` once and cache it as a Base64 Data URL so the hidden print iframe
- * always renders the exact official Motafawweq logo immediately without network delay.
- */
 async function resolveBrandLogoDataUrl() {
   if (cachedLogoDataUrl) return cachedLogoDataUrl;
 
@@ -55,7 +51,7 @@ async function resolveBrandLogoDataUrl() {
       return dataUrl;
     }
   } catch {
-    // Fall back gracefully to embedded crisp SVG brand mark
+    // Fall back gracefully to crisp embedded brand mark
   }
 
   return FALLBACK_LOGO_SVG;
@@ -65,24 +61,39 @@ const renderTokensHtml = (tokens) =>
   tokens
     .map((tok) => {
       if (tok.type === 'br') return '<br />';
+      if (tok.type === 'ltr') {
+        return `<bdi dir="ltr" class="pdf-bidi-ltr">${escapeHtml(tok.value)}</bdi>`;
+      }
+      if (tok.type === 'rtl') {
+        return `<bdi dir="rtl" class="pdf-bidi-rtl">${escapeHtml(tok.value)}</bdi>`;
+      }
       if (tok.type === 'bold') {
         const inner = tok.children ? renderTokensHtml(tok.children) : escapeHtml(tok.value);
-        return `<strong class="pdf-bold">${inner}</strong>`;
+        return tok.dir === 'ltr'
+          ? `<strong dir="ltr" class="pdf-bold pdf-bidi-ltr">${inner}</strong>`
+          : `<strong class="pdf-bold">${inner}</strong>`;
       }
       if (tok.type === 'strike') {
         const inner = tok.children ? renderTokensHtml(tok.children) : escapeHtml(tok.value);
-        return `<del class="pdf-strike">${inner}</del>`;
+        return tok.dir === 'ltr'
+          ? `<del dir="ltr" class="pdf-strike pdf-bidi-ltr">${inner}</del>`
+          : `<del class="pdf-strike">${inner}</del>`;
       }
       if (tok.type === 'italic') {
         const inner = tok.children ? renderTokensHtml(tok.children) : escapeHtml(tok.value);
-        return `<em class="pdf-italic">${inner}</em>`;
+        return tok.dir === 'ltr'
+          ? `<em dir="ltr" class="pdf-italic pdf-bidi-ltr">${inner}</em>`
+          : `<em class="pdf-italic">${inner}</em>`;
       }
-      if (tok.type === 'code') return `<code class="pdf-code">${escapeHtml(tok.value)}</code>`;
+      if (tok.type === 'code') {
+        return `<code dir="ltr" class="pdf-code">${escapeHtml(tok.value)}</code>`;
+      }
       return escapeHtml(tok.value);
     })
     .join('');
 
-const renderInlineHtml = (text) => renderTokensHtml(parseInlineTokens(text));
+const renderInlineHtml = (text, baseDir = 'rtl') =>
+  renderTokensHtml(parseInlineTokens(text, 0, baseDir));
 
 const CHECK_ICON_SVG = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#0E6BA8" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>`;
 const ALERT_ICON_SVG = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#B45309" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`;
@@ -91,24 +102,35 @@ const INFO_ICON_SVG = `<svg width="14" height="14" viewBox="0 0 24 24" fill="non
 const AWARD_ICON_SVG = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>`;
 const BOOKMARK_ICON_SVG = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>`;
 
-function renderBlocksHtml(blocks = []) {
+function renderBlocksHtml(blocks = [], baseDir = 'rtl') {
   if (!Array.isArray(blocks) || blocks.length === 0) return '';
 
   return blocks
     .map((blk) => {
       if (blk.type === 'subheading') {
-        return `<h4 class="pdf-subheading">${escapeHtml(blk.text)}</h4>`;
+        const d = detectTextDirection(blk.text, baseDir);
+        return `<h4 class="pdf-subheading${d === 'ltr' ? ' is-ltr' : ''}" dir="${d}">${renderInlineHtml(blk.text, d)}</h4>`;
       }
 
       if (blk.type === 'table') {
         const thead =
           Array.isArray(blk.headers) && blk.headers.length > 0
-            ? `<thead><tr>${blk.headers.map((h) => `<th>${renderInlineHtml(h)}</th>`).join('')}</tr></thead>`
+            ? `<thead><tr>${blk.headers
+                .map((h) => {
+                  const d = detectTextDirection(h, baseDir);
+                  return `<th dir="${d}" class="${d === 'ltr' ? 'is-ltr-cell' : ''}">${renderInlineHtml(h, d)}</th>`;
+                })
+                .join('')}</tr></thead>`
             : '';
         const tbody = `<tbody>${(blk.rows || [])
           .map(
             (row) =>
-              `<tr>${row.map((cell) => `<td>${renderInlineHtml(cell)}</td>`).join('')}</tr>`
+              `<tr>${row
+                .map((cell) => {
+                  const d = detectTextDirection(cell, baseDir);
+                  return `<td dir="${d}" class="${d === 'ltr' ? 'is-ltr-cell' : ''}">${renderInlineHtml(cell, d)}</td>`;
+                })
+                .join('')}</tr>`
           )
           .join('')}</tbody>`;
         return `<div class="pdf-table-wrap"><table class="pdf-data-table">${thead}${tbody}</table></div>`;
@@ -116,34 +138,38 @@ function renderBlocksHtml(blocks = []) {
 
       if (blk.type === 'bullets') {
         return `<ul class="pdf-list">${(blk.items || [])
-          .map(
-            (item) =>
-              `<li class="pdf-list-item"><span class="pdf-bullet-ic">${CHECK_ICON_SVG}</span><span class="pdf-list-txt">${renderInlineHtml(item)}</span></li>`
-          )
+          .map((item) => {
+            const d = detectTextDirection(item, baseDir);
+            return `<li class="pdf-list-item"><span class="pdf-bullet-ic">${CHECK_ICON_SVG}</span><span dir="${d}" class="pdf-list-txt${d === 'ltr' ? ' is-ltr' : ''}">${renderInlineHtml(item, d)}</span></li>`;
+          })
           .join('')}</ul>`;
       }
 
       if (blk.type === 'ordered') {
         return `<ol class="pdf-list">${(blk.items || [])
-          .map(
-            (item, idx) =>
-              `<li class="pdf-list-item"><span class="pdf-order-num">${idx + 1}</span><span class="pdf-list-txt">${renderInlineHtml(item)}</span></li>`
-          )
+          .map((entry, idx) => {
+            const itemText = typeof entry === 'string' ? entry : entry.text;
+            const itemNum = typeof entry === 'string' ? idx + 1 : entry.num;
+            const d = detectTextDirection(itemText, baseDir);
+            return `<li class="pdf-list-item"><span class="pdf-order-num">${itemNum}</span><span dir="${d}" class="pdf-list-txt${d === 'ltr' ? ' is-ltr' : ''}">${renderInlineHtml(itemText, d)}</span></li>`;
+          })
           .join('')}</ol>`;
       }
 
       if (blk.type === 'callout') {
         const tone = blk.tone || 'info';
+        const d = detectTextDirection(blk.text, baseDir);
         const icon =
           tone === 'warning'
             ? ALERT_ICON_SVG
             : tone === 'example'
               ? BULB_ICON_SVG
               : INFO_ICON_SVG;
-        return `<div class="pdf-callout is-${escapeHtml(tone)}"><span class="pdf-callout-ic">${icon}</span><div class="pdf-callout-txt">${renderInlineHtml(blk.text)}</div></div>`;
+        return `<div class="pdf-callout is-${escapeHtml(tone)}"><span class="pdf-callout-ic">${icon}</span><div dir="${d}" class="pdf-callout-txt${d === 'ltr' ? ' is-ltr' : ''}">${renderInlineHtml(blk.text, d)}</div></div>`;
       }
 
-      return `<p class="pdf-para">${renderInlineHtml(blk.text)}</p>`;
+      const d = detectTextDirection(blk.text, baseDir);
+      return `<p dir="${d}" class="pdf-para${d === 'ltr' ? ' is-ltr' : ''}">${renderInlineHtml(blk.text, d)}</p>`;
     })
     .join('');
 }
@@ -157,7 +183,7 @@ function buildSafePdfFilename(title, isAr) {
 }
 
 /**
- * Build the complete standalone A4 HTML string for a Lesson Summary PDF (exported for testing & printing).
+ * Build the complete standalone A4 HTML string for a Lesson Summary PDF.
  */
 export function buildLessonSummaryPdfHtml({
   slides = [],
@@ -177,24 +203,18 @@ export function buildLessonSummaryPdfHtml({
   const overview = cover.overview || '';
   const outline = Array.isArray(cover.outline) ? cover.outline : [];
 
-  const printDate = new Date().toLocaleDateString(isAr ? 'ar-EG' : 'en-GB', {
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-  });
-
   const outlineHtml =
     outline.length > 0
       ? `
         <div class="pdf-toc">
-          <div class="pdf-toc-title">${isAr ? `محاور الحصة (${contentSlides.length} شريحة)` : `Lesson Topics (${contentSlides.length} Slides)`}</div>
+          <div class="pdf-toc-title">${isAr ? 'محاور الدرس' : 'Lesson Contents'}</div>
           <div class="pdf-toc-grid">
             ${outline
               .map(
                 (entry, idx) => `
                   <div class="pdf-toc-item">
                     <span class="pdf-toc-num">${idx + 1}</span>
-                    <span class="pdf-toc-txt">${escapeHtml(entry.title)}</span>
+                    <span class="pdf-toc-txt">${renderInlineHtml(entry.title)}</span>
                   </div>
                 `
               )
@@ -227,10 +247,10 @@ export function buildLessonSummaryPdfHtml({
                 (item) => `
                   <div class="pdf-glossary-card">
                     <div class="pdf-glossary-term">
-                      ${escapeHtml(item.term)}
-                      ${item.altTerm ? `<span class="pdf-glossary-alt">(${escapeHtml(item.altTerm)})</span>` : ''}
+                      ${renderInlineHtml(item.term)}
+                      ${item.altTerm ? `<bdi dir="ltr" class="pdf-glossary-alt">(${escapeHtml(item.altTerm)})</bdi>` : ''}
                     </div>
-                    <div class="pdf-glossary-meaning">${escapeHtml(item.meaning)}</div>
+                    <div class="pdf-glossary-meaning">${renderInlineHtml(item.meaning)}</div>
                   </div>
                 `
               )
@@ -239,24 +259,24 @@ export function buildLessonSummaryPdfHtml({
 
       const examTipsHtml =
         Array.isArray(slide.examTips) && slide.examTips.length > 0
-          ? renderBlocksHtml([{ type: 'bullets', items: slide.examTips }])
+          ? renderBlocksHtml([{ type: 'bullets', items: slide.examTips }], dir)
           : '';
 
       const takeawayHtml = slide.takeaway
-        ? renderBlocksHtml([{ type: 'callout', tone: 'example', text: slide.takeaway }])
+        ? renderBlocksHtml([{ type: 'callout', tone: 'example', text: slide.takeaway }], dir)
         : '';
 
-      const bodyBlocksHtml = renderBlocksHtml(slide.blocks);
+      const bodyBlocksHtml = renderBlocksHtml(slide.blocks, dir);
+      const titleDir = detectTextDirection(slide.title, dir);
 
       return `
         <section class="pdf-slide-section">
           <div class="pdf-slide-head">
             <div class="pdf-slide-badge ${badgeClass}">${badgeInner}</div>
             <div class="pdf-slide-head-text">
-              <h3 class="pdf-slide-title">${escapeHtml(slide.title)}</h3>
-              ${slide.subtitle ? `<div class="pdf-slide-subtitle">${escapeHtml(slide.subtitle)}</div>` : ''}
+              <h3 class="pdf-slide-title" dir="${titleDir}">${renderInlineHtml(slide.title)}</h3>
+              ${slide.subtitle ? `<div class="pdf-slide-subtitle">${renderInlineHtml(slide.subtitle)}</div>` : ''}
             </div>
-            <div class="pdf-slide-tag">${isAr ? `شريحة ${slideNo}` : `Slide ${slideNo}`}</div>
           </div>
           <div class="pdf-slide-body">
             ${glossaryHtml}
@@ -280,9 +300,10 @@ export function buildLessonSummaryPdfHtml({
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Outfit:wght@500;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet" />
   <style>
+    /* margin: 0 completely suppresses browser-injected URL, about:blank, timestamp & page-count junk */
     @page {
       size: A4 portrait;
-      margin: 11mm 10mm 12mm;
+      margin: 0;
     }
 
     * {
@@ -303,7 +324,7 @@ export function buildLessonSummaryPdfHtml({
       direction: ${dir};
     }
 
-    /* Repeating A4 Header & Footer Layout Table */
+    /* Repeating A4 Layout Frame providing crisp 12mm physical margins on every single page */
     .pdf-frame-table {
       width: 100%;
       border-collapse: collapse;
@@ -314,58 +335,63 @@ export function buildLessonSummaryPdfHtml({
     .pdf-frame-table > tfoot {
       display: table-footer-group;
     }
-    .pdf-frame-table > thead td,
-    .pdf-frame-table > tfoot td,
+    .pdf-frame-table > thead > tr > td {
+      padding: 10mm 12mm 3.5mm 12mm;
+      border: 0;
+    }
     .pdf-frame-table > tbody > tr > td {
-      padding: 0;
+      padding: 0 12mm;
+      border: 0;
+    }
+    .pdf-frame-table > tfoot > tr > td {
+      padding: 3.5mm 12mm 10mm 12mm;
       border: 0;
     }
 
-    /* Running Top Header (appears cleanly on every page) */
+    /* Clean Running Header */
     .pdf-running-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      padding-bottom: 7px;
-      margin-bottom: 10px;
+      gap: 12px;
+      padding-bottom: 6px;
       border-bottom: 1px solid #E2E8F0;
     }
     .pdf-rh-brand {
       display: flex;
       align-items: center;
       gap: 7px;
+      flex-shrink: 0;
     }
     .pdf-rh-logo {
-      width: 24px;
-      height: 24px;
+      width: 22px;
+      height: 22px;
       object-fit: contain;
-      border-radius: 6px;
+      border-radius: 5px;
     }
     .pdf-rh-name {
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 900;
       color: #06254E;
     }
     .pdf-rh-title {
-      font-size: 10.5px;
+      font-size: 10px;
       font-weight: 700;
       color: #475569;
       text-align: end;
-      max-width: 64%;
+      max-width: 68%;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
     }
 
-    /* Running Bottom Footer */
+    /* Clean Branded Running Footer (no URLs, no extra noise) */
     .pdf-running-footer {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding-top: 7px;
-      margin-top: 12px;
+      justify-content: center;
+      gap: 8px;
+      padding-top: 6px;
       border-top: 1px solid #E2E8F0;
       font-size: 9.8px;
       font-weight: 700;
@@ -377,30 +403,24 @@ export function buildLessonSummaryPdfHtml({
       border-radius: 14px;
       overflow: hidden;
       border: 1px solid #CBD5E1;
-      margin-bottom: 14px;
+      margin-bottom: 13px;
       break-inside: avoid;
       page-break-inside: avoid;
     }
     .pdf-cover-hero {
       background: linear-gradient(135deg, #06254E 0%, #0B3A70 60%, #0E6BA8 100%);
       color: #FFFFFF;
-      padding: 18px 20px;
-    }
-    .pdf-cover-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-      margin-bottom: 12px;
+      padding: 16px 20px;
     }
     .pdf-brand-lockup {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 11px;
+      margin-bottom: 11px;
     }
     .pdf-logo-box {
-      width: 52px;
-      height: 52px;
+      width: 50px;
+      height: 50px;
       border-radius: 12px;
       background: #FFFFFF;
       padding: 4px;
@@ -426,20 +446,11 @@ export function buildLessonSummaryPdfHtml({
       color: #BAE6FD;
       margin-top: 2px;
     }
-    .pdf-date-pill {
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.14);
-      color: #E0F2FE;
-      font-size: 10px;
-      font-weight: 700;
-      white-space: nowrap;
-    }
     .pdf-cover-title {
       margin: 0 0 6px;
-      font-size: 19px;
+      font-size: 18px;
       font-weight: 900;
-      line-height: 1.35;
+      line-height: 1.4;
       color: #FFFFFF;
     }
     .pdf-cover-meta {
@@ -453,58 +464,60 @@ export function buildLessonSummaryPdfHtml({
       border-radius: 999px;
       background: rgba(255, 255, 255, 0.16);
       color: #F0F9FF;
-      font-size: 10.5px;
+      font-size: 10.2px;
       font-weight: 700;
     }
     .pdf-cover-overview {
-      margin: 10px 0 0;
-      font-size: 11.5px;
-      line-height: 1.7;
+      margin: 9px 0 0;
+      font-size: 11.2px;
+      line-height: 1.72;
       color: rgba(240, 249, 255, 0.92);
     }
 
     /* Table of Contents Strip inside Cover */
     .pdf-toc {
-      padding: 12px 16px 14px;
+      padding: 11px 16px 13px;
       background: #F8FAFC;
     }
     .pdf-toc-title {
       font-size: 11px;
       font-weight: 900;
       color: #0E6BA8;
-      margin-bottom: 8px;
+      margin-bottom: 7px;
     }
     .pdf-toc-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 6px 12px;
+      gap: 6px 14px;
     }
     .pdf-toc-item {
       display: flex;
-      align-items: center;
+      align-items: flex-start;
       gap: 7px;
-      font-size: 10.8px;
+      font-size: 10.6px;
       font-weight: 700;
       color: #06254E;
+      line-height: 1.45;
     }
     .pdf-toc-num {
-      width: 19px;
-      height: 19px;
+      width: 18px;
+      height: 18px;
       border-radius: 5px;
       background: #E0F2FE;
       color: #0E6BA8;
-      font-size: 10px;
+      font-size: 9.8px;
       font-weight: 800;
       font-variant-numeric: tabular-nums;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
+      margin-top: 1px;
     }
 
     /* Slide Sections */
     .pdf-slide-section {
-      margin-bottom: 13px;
+      margin-bottom: 12px;
       border-radius: 12px;
       border: 1px solid #CBD5E1;
       background: #FFFFFF;
@@ -514,19 +527,19 @@ export function buildLessonSummaryPdfHtml({
       display: flex;
       align-items: center;
       gap: 10px;
-      padding: 9px 14px;
+      padding: 8.5px 14px;
       background: #F0F7FB;
       border-bottom: 1px solid #D9EAF5;
       break-after: avoid;
       page-break-after: avoid;
     }
     .pdf-slide-badge {
-      width: 26px;
-      height: 26px;
-      border-radius: 8px;
+      width: 25px;
+      height: 25px;
+      border-radius: 7px;
       background: #0E6BA8;
       color: #FFFFFF;
-      font-size: 11.5px;
+      font-size: 11.2px;
       font-weight: 900;
       font-variant-numeric: tabular-nums;
       display: inline-flex;
@@ -546,50 +559,59 @@ export function buildLessonSummaryPdfHtml({
     }
     .pdf-slide-title {
       margin: 0;
-      font-size: 13.5px;
+      font-size: 13px;
       font-weight: 900;
       color: #06254E;
-      line-height: 1.35;
+      line-height: 1.4;
     }
     .pdf-slide-subtitle {
-      font-size: 10.5px;
+      font-size: 10.3px;
       font-weight: 700;
       color: #475569;
       margin-top: 1px;
     }
-    .pdf-slide-tag {
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: #FFFFFF;
-      border: 1px solid #CBD5E1;
-      color: #475569;
-      font-size: 9.8px;
-      font-weight: 800;
-      font-variant-numeric: tabular-nums;
-      white-space: nowrap;
-    }
 
     .pdf-slide-body {
-      padding: 12px 15px 14px;
+      padding: 11px 14px 13px;
       display: flex;
       flex-direction: column;
-      gap: 9px;
+      gap: 8px;
     }
 
-    /* Typography & Inline Elements */
+    /* Typography, Inline Formatting & BiDi Isolation */
+    .pdf-bidi-ltr {
+      direction: ltr;
+      unicode-bidi: isolate;
+      font-family: 'Outfit', 'Cairo', system-ui, sans-serif;
+    }
+    .pdf-bidi-rtl {
+      direction: rtl;
+      unicode-bidi: isolate;
+      font-family: 'Cairo', system-ui, sans-serif;
+    }
     .pdf-subheading {
-      margin: 4px 0 0;
-      font-size: 12px;
+      margin: 3px 0 0;
+      font-size: 11.8px;
       font-weight: 900;
       color: #0E6BA8;
       break-after: avoid;
       page-break-after: avoid;
     }
+    .pdf-subheading.is-ltr,
+    .pdf-para.is-ltr,
+    .pdf-list-txt.is-ltr,
+    .pdf-callout-txt.is-ltr {
+      direction: ltr;
+      text-align: left;
+      unicode-bidi: isolate;
+    }
     .pdf-para {
       margin: 0;
-      font-size: 11.5px;
+      font-size: 11.3px;
       line-height: 1.75;
       color: #0F172A;
+      orphans: 3;
+      widows: 3;
     }
     .pdf-bold {
       font-weight: 800;
@@ -611,10 +633,10 @@ export function buildLessonSummaryPdfHtml({
       border: 1px solid #BFDBFE;
       color: #0B5588;
       font-family: 'JetBrains Mono', monospace;
-      font-size: 0.9em;
+      font-size: 0.88em;
       font-weight: 700;
       direction: ltr;
-      unicode-bidi: embed;
+      unicode-bidi: isolate;
     }
 
     /* Lists */
@@ -633,7 +655,7 @@ export function buildLessonSummaryPdfHtml({
       padding: 5px 9px;
       border-radius: 7px;
       background: #F8FAFC;
-      font-size: 11.2px;
+      font-size: 11px;
       line-height: 1.65;
       color: #0F172A;
       break-inside: avoid;
@@ -650,7 +672,7 @@ export function buildLessonSummaryPdfHtml({
       border-radius: 5px;
       background: #0E6BA8;
       color: #FFFFFF;
-      font-size: 10px;
+      font-size: 9.8px;
       font-weight: 800;
       font-variant-numeric: tabular-nums;
       display: inline-flex;
@@ -661,6 +683,7 @@ export function buildLessonSummaryPdfHtml({
     }
     .pdf-list-txt {
       flex: 1;
+      min-width: 0;
     }
 
     /* Tables */
@@ -673,7 +696,7 @@ export function buildLessonSummaryPdfHtml({
     .pdf-data-table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 10.6px;
+      font-size: 10.5px;
       line-height: 1.55;
       font-variant-numeric: tabular-nums;
     }
@@ -698,6 +721,11 @@ export function buildLessonSummaryPdfHtml({
       color: #0F172A;
       vertical-align: top;
     }
+    .pdf-data-table th.is-ltr-cell,
+    .pdf-data-table td.is-ltr-cell {
+      direction: ltr;
+      text-align: left;
+    }
     .pdf-data-table tbody tr:last-child td {
       border-bottom: none;
     }
@@ -712,7 +740,7 @@ export function buildLessonSummaryPdfHtml({
       gap: 8px;
       padding: 8px 11px;
       border-radius: 8px;
-      font-size: 11px;
+      font-size: 10.8px;
       line-height: 1.65;
       break-inside: avoid;
       page-break-inside: avoid;
@@ -736,6 +764,7 @@ export function buildLessonSummaryPdfHtml({
     }
     .pdf-callout-txt {
       flex: 1;
+      min-width: 0;
     }
 
     /* Glossary Grid */
@@ -753,20 +782,21 @@ export function buildLessonSummaryPdfHtml({
       page-break-inside: avoid;
     }
     .pdf-glossary-term {
-      font-size: 11.2px;
+      font-size: 11px;
       font-weight: 800;
       color: #0E6BA8;
       margin-bottom: 2px;
     }
     .pdf-glossary-alt {
       direction: ltr;
+      unicode-bidi: isolate;
       display: inline-block;
       margin-inline-start: 4px;
-      font-size: 10px;
+      font-size: 9.8px;
       color: #64748B;
     }
     .pdf-glossary-meaning {
-      font-size: 10.6px;
+      font-size: 10.5px;
       color: #0F172A;
     }
   </style>
@@ -781,7 +811,7 @@ export function buildLessonSummaryPdfHtml({
               <img class="pdf-rh-logo" src="${logoDataUrl}" alt="متفوق" />
               <span class="pdf-rh-name">${isAr ? 'منصة متفوّق التعليمية' : 'Motafawweq Platform'}</span>
             </div>
-            <div class="pdf-rh-title">${escapeHtml(lessonTitle)}</div>
+            <div class="pdf-rh-title">${renderInlineHtml(lessonTitle)}</div>
           </div>
         </td>
       </tr>
@@ -791,7 +821,6 @@ export function buildLessonSummaryPdfHtml({
         <td>
           <div class="pdf-running-footer">
             <span>${isAr ? 'منصة متفوّق للتعليم الذكي — رحلتك نحو التفوق' : 'Motafawweq Smart Learning Platform'}</span>
-            <span>${escapeHtml(printDate)}</span>
           </div>
         </td>
       </tr>
@@ -801,23 +830,19 @@ export function buildLessonSummaryPdfHtml({
         <td>
           <header class="pdf-cover">
             <div class="pdf-cover-hero">
-              <div class="pdf-cover-top">
-                <div class="pdf-brand-lockup">
-                  <div class="pdf-logo-box">
-                    <img class="pdf-logo-img" src="${logoDataUrl}" alt="Motafawweq Logo" />
-                  </div>
-                  <div>
-                    <div class="pdf-brand-title">${isAr ? 'منصة متفوّق التعليمية' : 'Motafawweq Smart Learning'}</div>
-                    <div class="pdf-brand-sub">${isAr ? 'ملخص شرح الحصة المنظّم — رحلتك نحو التفوق' : 'Structured Lesson Study Sheet'}</div>
-                  </div>
+              <div class="pdf-brand-lockup">
+                <div class="pdf-logo-box">
+                  <img class="pdf-logo-img" src="${logoDataUrl}" alt="Motafawweq Logo" />
                 </div>
-                <span class="pdf-date-pill">${escapeHtml(printDate)}</span>
+                <div>
+                  <div class="pdf-brand-title">${isAr ? 'منصة متفوّق التعليمية' : 'Motafawweq Smart Learning'}</div>
+                  <div class="pdf-brand-sub">${isAr ? 'ملخص شرح الحصة المنظّم — رحلتك نحو التفوق' : 'Structured Lesson Study Sheet'}</div>
+                </div>
               </div>
-              <h1 class="pdf-cover-title">${escapeHtml(lessonTitle)}</h1>
+              <h1 class="pdf-cover-title">${renderInlineHtml(lessonTitle)}</h1>
               <div class="pdf-cover-meta">
-                ${subtitle ? `<span class="pdf-meta-chip">${escapeHtml(subtitle)}</span>` : ''}
+                ${subtitle ? `<span class="pdf-meta-chip">${renderInlineHtml(subtitle)}</span>` : ''}
                 ${teacherName ? `<span class="pdf-meta-chip">${isAr ? `إعداد وشرح: ${escapeHtml(teacherName)}` : `By: ${escapeHtml(teacherName)}`}</span>` : ''}
-                <span class="pdf-meta-chip">${isAr ? `${contentSlides.length} شريحة شرح منظّمة` : `${contentSlides.length} Structured Slides`}</span>
               </div>
               ${overview ? `<p class="pdf-cover-overview">${renderInlineHtml(overview)}</p>` : ''}
             </div>
@@ -835,7 +860,7 @@ export function buildLessonSummaryPdfHtml({
 
 /**
  * Trigger a crisp branded A4 PDF export (Print / Save as PDF via hidden iframe)
- * with preloaded Motafawweq logo, Arabic Cairo vector fonts, and automatic lesson filename.
+ * with `@page { margin: 0 }` so NO browser URL, `about:blank`, or extra chrome ever prints.
  */
 export async function exportLessonSummaryPdf({
   slides = [],
@@ -922,7 +947,6 @@ export async function exportLessonSummaryPdf({
       window.setTimeout(triggerPrint, 120);
     });
 
-    // Safety fallback so print never hangs even on offline font fetch
     window.setTimeout(triggerPrint, 1400);
   });
 

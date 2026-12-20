@@ -21,7 +21,7 @@ import {
   Bookmark,
   Layers,
 } from 'lucide-react';
-import { parseInlineTokens } from './markdownSlideParser';
+import { parseInlineTokens, detectTextDirection } from './markdownSlideParser';
 import { exportLessonSummaryPdf } from './lessonSummaryPdfExporter';
 import './LessonSlideDeck.css';
 
@@ -30,30 +30,59 @@ const renderTokenNodes = (tokens) =>
     if (tok.type === 'br') {
       return <br key={idx} />;
     }
-    if (tok.type === 'bold') {
+    if (tok.type === 'ltr') {
       return (
-        <strong key={idx} className="lsd-inline-bold">
-          {tok.children ? renderTokenNodes(tok.children) : tok.value}
+        <bdi key={idx} dir="ltr" className="lsd-bidi-ltr">
+          {tok.value}
+        </bdi>
+      );
+    }
+    if (tok.type === 'rtl') {
+      return (
+        <bdi key={idx} dir="rtl" className="lsd-bidi-rtl">
+          {tok.value}
+        </bdi>
+      );
+    }
+    if (tok.type === 'bold') {
+      const inner = tok.children ? renderTokenNodes(tok.children) : tok.value;
+      return (
+        <strong
+          key={idx}
+          dir={tok.dir === 'ltr' ? 'ltr' : undefined}
+          className={`lsd-inline-bold${tok.dir === 'ltr' ? ' lsd-bidi-ltr' : ''}`}
+        >
+          {inner}
         </strong>
       );
     }
     if (tok.type === 'strike') {
+      const inner = tok.children ? renderTokenNodes(tok.children) : tok.value;
       return (
-        <del key={idx} className="lsd-inline-strike">
-          {tok.children ? renderTokenNodes(tok.children) : tok.value}
+        <del
+          key={idx}
+          dir={tok.dir === 'ltr' ? 'ltr' : undefined}
+          className={`lsd-inline-strike${tok.dir === 'ltr' ? ' lsd-bidi-ltr' : ''}`}
+        >
+          {inner}
         </del>
       );
     }
     if (tok.type === 'italic') {
+      const inner = tok.children ? renderTokenNodes(tok.children) : tok.value;
       return (
-        <em key={idx} className="lsd-inline-italic">
-          {tok.children ? renderTokenNodes(tok.children) : tok.value}
+        <em
+          key={idx}
+          dir={tok.dir === 'ltr' ? 'ltr' : undefined}
+          className={`lsd-inline-italic${tok.dir === 'ltr' ? ' lsd-bidi-ltr' : ''}`}
+        >
+          {inner}
         </em>
       );
     }
     if (tok.type === 'code') {
       return (
-        <code key={idx} className="lsd-inline-code">
+        <code key={idx} dir="ltr" className="lsd-inline-code">
           {tok.value}
         </code>
       );
@@ -62,24 +91,29 @@ const renderTokenNodes = (tokens) =>
   });
 
 /**
- * Render inline tokens (`**bold**`, `*italic*`, `~~strike~~`, `` `code` ``, `<br>`) cleanly.
+ * Render inline tokens (`**bold**`, `*italic*`, `~~strike~~`, `` `code` ``, `<br>`, BiDi LTR/RTL) cleanly.
  */
-const RichInline = ({ text }) => renderTokenNodes(parseInlineTokens(text));
+const RichInline = ({ text, baseDir = 'rtl' }) =>
+  renderTokenNodes(parseInlineTokens(text, 0, baseDir));
 
 /**
  * Render structured slide blocks (subheadings, tables, lists, callouts, paragraphs).
  */
-const SlideBlocks = ({ blocks = [], contentDir = 'auto' }) => {
+const SlideBlocks = ({ blocks = [], contentDir = 'rtl' }) => {
   if (!Array.isArray(blocks) || blocks.length === 0) return null;
+  const baseDir = contentDir === 'ltr' ? 'ltr' : 'rtl';
 
   return (
-    <div className="lsd-blocks" dir={contentDir}>
+    <div className="lsd-blocks" dir={baseDir}>
       {blocks.map((blk, idx) => {
         if (blk.type === 'subheading') {
+          const d = detectTextDirection(blk.text, baseDir);
           return (
-            <h5 key={idx} className="lsd-subheading">
+            <h5 key={idx} className="lsd-subheading" dir={d}>
               <Layers size={15} />
-              <span>{blk.text}</span>
+              <span>
+                <RichInline text={blk.text} baseDir={d} />
+              </span>
             </h5>
           );
         }
@@ -91,22 +125,28 @@ const SlideBlocks = ({ blocks = [], contentDir = 'auto' }) => {
                 {Array.isArray(blk.headers) && blk.headers.length > 0 && (
                   <thead>
                     <tr>
-                      {blk.headers.map((h, hIdx) => (
-                        <th key={hIdx}>
-                          <RichInline text={h} />
-                        </th>
-                      ))}
+                      {blk.headers.map((h, hIdx) => {
+                        const d = detectTextDirection(h, baseDir);
+                        return (
+                          <th key={hIdx} dir={d} className={d === 'ltr' ? 'is-ltr-cell' : undefined}>
+                            <RichInline text={h} baseDir={d} />
+                          </th>
+                        );
+                      })}
                     </tr>
                   </thead>
                 )}
                 <tbody>
                   {(blk.rows || []).map((row, rIdx) => (
                     <tr key={rIdx}>
-                      {row.map((cell, cIdx) => (
-                        <td key={cIdx}>
-                          <RichInline text={cell} />
-                        </td>
-                      ))}
+                      {row.map((cell, cIdx) => {
+                        const d = detectTextDirection(cell, baseDir);
+                        return (
+                          <td key={cIdx} dir={d} className={d === 'ltr' ? 'is-ltr-cell' : undefined}>
+                            <RichInline text={cell} baseDir={d} />
+                          </td>
+                        );
+                      })}
                     </tr>
                   ))}
                 </tbody>
@@ -118,14 +158,17 @@ const SlideBlocks = ({ blocks = [], contentDir = 'auto' }) => {
         if (blk.type === 'bullets') {
           return (
             <ul key={idx} className="lsd-list">
-              {(blk.items || []).map((item, iIdx) => (
-                <li key={iIdx} className="lsd-list-item">
-                  <CheckCircle2 size={15} className="lsd-bullet-icon" />
-                  <span style={{ flex: 1 }}>
-                    <RichInline text={item} />
-                  </span>
-                </li>
-              ))}
+              {(blk.items || []).map((item, iIdx) => {
+                const d = detectTextDirection(item, baseDir);
+                return (
+                  <li key={iIdx} className="lsd-list-item">
+                    <CheckCircle2 size={15} className="lsd-bullet-icon" />
+                    <span dir={d} className={`lsd-list-text${d === 'ltr' ? ' is-ltr-text' : ''}`}>
+                      <RichInline text={item} baseDir={d} />
+                    </span>
+                  </li>
+                );
+              })}
             </ul>
           );
         }
@@ -133,20 +176,26 @@ const SlideBlocks = ({ blocks = [], contentDir = 'auto' }) => {
         if (blk.type === 'ordered') {
           return (
             <ol key={idx} className="lsd-list">
-              {(blk.items || []).map((item, iIdx) => (
-                <li key={iIdx} className="lsd-list-item">
-                  <span className="lsd-order-num">{iIdx + 1}</span>
-                  <span style={{ flex: 1 }}>
-                    <RichInline text={item} />
-                  </span>
-                </li>
-              ))}
+              {(blk.items || []).map((entry, iIdx) => {
+                const itemText = typeof entry === 'string' ? entry : entry.text;
+                const itemNum = typeof entry === 'string' ? iIdx + 1 : entry.num;
+                const d = detectTextDirection(itemText, baseDir);
+                return (
+                  <li key={iIdx} className="lsd-list-item">
+                    <span className="lsd-order-num">{itemNum}</span>
+                    <span dir={d} className={`lsd-list-text${d === 'ltr' ? ' is-ltr-text' : ''}`}>
+                      <RichInline text={itemText} baseDir={d} />
+                    </span>
+                  </li>
+                );
+              })}
             </ol>
           );
         }
 
         if (blk.type === 'callout') {
           const tone = blk.tone || 'info';
+          const d = detectTextDirection(blk.text, baseDir);
           const IconComp =
             tone === 'warning'
               ? AlertTriangle
@@ -156,16 +205,17 @@ const SlideBlocks = ({ blocks = [], contentDir = 'auto' }) => {
           return (
             <div key={idx} className={`lsd-callout is-${tone}`}>
               <IconComp size={17} className="lsd-callout-icon" />
-              <div style={{ flex: 1 }}>
-                <RichInline text={blk.text} />
+              <div dir={d} className={`lsd-list-text${d === 'ltr' ? ' is-ltr-text' : ''}`}>
+                <RichInline text={blk.text} baseDir={d} />
               </div>
             </div>
           );
         }
 
+        const pDir = detectTextDirection(blk.text, baseDir);
         return (
-          <p key={idx} className="lsd-paragraph">
-            <RichInline text={blk.text} />
+          <p key={idx} dir={pDir} className={`lsd-paragraph${pDir === 'ltr' ? ' is-ltr-text' : ''}`}>
+            <RichInline text={blk.text} baseDir={pDir} />
           </p>
         );
       })}
@@ -338,7 +388,9 @@ export const LessonSlideDeck = ({
               </div>
             )}
 
-            <h3 className="lsd-cover-title">{slide.title}</h3>
+            <h3 className="lsd-cover-title">
+              <RichInline text={slide.title} />
+            </h3>
 
             {slide.overview && (
               <p className="lsd-cover-overview">
@@ -366,7 +418,9 @@ export const LessonSlideDeck = ({
                     onClick={() => setActiveIndex(Math.min(total - 1, entry.slideIndex))}
                   >
                     <span className="lsd-cover-toc-num">{idx + 1}</span>
-                    <span style={{ flex: 1 }}>{entry.title}</span>
+                    <span style={{ flex: 1 }}>
+                      <RichInline text={entry.title} />
+                    </span>
                   </button>
                 ))}
               </div>
@@ -397,8 +451,14 @@ export const LessonSlideDeck = ({
               )}
             </span>
             <div style={{ minWidth: 0, flex: 1 }}>
-              <h4 className="lsd-slide-title">{slide.title}</h4>
-              {slide.subtitle && <div className="lsd-slide-subtitle">{slide.subtitle}</div>}
+              <h4 className="lsd-slide-title">
+                <RichInline text={slide.title} />
+              </h4>
+              {slide.subtitle && (
+                <div className="lsd-slide-subtitle">
+                  <RichInline text={slide.subtitle} />
+                </div>
+              )}
             </div>
           </div>
 

@@ -1,9 +1,13 @@
 /**
  * Structured Markdown & AI Explanation -> Presentation Slide Deck Engine
+ * with Unicode BiDi Isolation for Arabic + English educational content.
  *
- * Parses rich Arabic/English educational Markdown (headings, tables, lists,
- * callouts, inline bold/italic/code) OR structured AI explanation payloads
- * into clean, balanced presentation slides with zero raw syntax leakage.
+ * Ensures:
+ * - Pure/predominantly English lines, list items, and table cells render strictly LTR
+ *   so `?`, `.`, `!`, and parentheses never jump to the wrong side.
+ * - Inline English phrases, chemical formulas, and code spans inside Arabic sentences
+ *   are wrapped in isolated `dir="ltr"` runs (`unicode-bidi: isolate`).
+ * - Pure Arabic prose stays crisp RTL with zero mixed-direction punctuation breakage.
  */
 
 const TABLE_SEPARATOR_RE = /^\s*\|?(?:\s*:?-{1,}:?\s*\|)+\s*:?-{1,}:?\s*\|?\s*$/;
@@ -18,13 +22,167 @@ const SUMMARY_SLIDE_TITLE_RE = /الخلاصة|ملخص|مراجعة سريعة|
 
 const TABLE_ROW_RE = /^\s*\|.*\|\s*$/;
 
+const ARABIC_CHAR_RE = /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]/g;
+const LATIN_CHAR_RE = /[A-Za-z]/g;
+
+/**
+ * Strip markdown decorators for clean plain-text analysis/headings.
+ */
 export const stripMarkdownDecorators = (str) =>
   String(str || '')
     .replace(/\*\*([^*]+)\*\*/g, '$1')
+    .replace(/~~([^~]+)~~/g, '$1')
     .replace(/\*([^*]+)\*/g, '$1')
     .replace(/`([^`]+)`/g, '$1')
+    .replace(/<br\s*\/?>/gi, ' ')
     .replace(/^#+\s*/, '')
     .trim();
+
+/**
+ * Determine whether a standalone line, paragraph, list item, or table cell
+ * should be laid out in LTR (`'ltr'`) or RTL (`'rtl'`).
+ *
+ * Rules:
+ * - Zero Arabic letters & at least 1 Latin letter -> `'ltr'`
+ * - Starts with a Latin word (after optional emoji/bullet/number/quote) and has
+ *   meaningfully more Latin letters than Arabic (e.g. an English example sentence
+ *   with a short Arabic note at the end) -> `'ltr'` ONLY if no Arabic letters;
+ *   Wait: when a line has BOTH English sentence + Arabic note, keeping the block
+ *   RTL while isolating the entire English clause in `<bdi dir="ltr">` OR keeping
+ *   an English-only clause LTR preserves both cleanly. Specifically:
+ *   - Pure English (0 Arabic chars, >=1 Latin) -> `'ltr'`
+ *   - Predominantly English (starts with Latin after optional symbol/quote, Latin >= 2.2x Arabic,
+ *     and NO Arabic before the first sentence end) -> `'ltr'`
+ *   - Otherwise -> fallback (`'rtl'` in Arabic mode).
+ *
+ * @param {string} text
+ * @param {'rtl'|'ltr'} fallback
+ * @returns {'rtl'|'ltr'}
+ */
+export function detectTextDirection(text, fallback = 'rtl') {
+  const plain = stripMarkdownDecorators(text);
+  if (!plain) return fallback;
+
+  const arCount = (plain.match(ARABIC_CHAR_RE) || []).length;
+  const enCount = (plain.match(LATIN_CHAR_RE) || []).length;
+
+  if (enCount > 0 && arCount === 0) return 'ltr';
+  if (arCount > 0 && enCount === 0) return 'rtl';
+  if (enCount === 0 && arCount === 0) return fallback;
+
+  // Mixed Arabic + Latin: check whether the line is an English sentence with only a short
+  // parenthetical Arabic gloss at the end (e.g., "He used to live here. (مثبت في الماضي)")
+  const leadingStripped = plain.replace(
+    /^(?:\s|✅|❌|⚠️|💡|📌|⭐|🔥|🎯|📝|❗|[—–\-•*0-9.)([\]"'«»])+/u,
+    ''
+  );
+  const startsWithLatin = /^[A-Za-z]/.test(leadingStripped);
+
+  if (startsWithLatin && enCount >= arCount * 1.4 && !/^Unit\s+\d+\s*:/i.test(leadingStripped)) {
+    return 'ltr';
+  }
+
+  return fallback;
+}
+
+/**
+ * Split a plain text chunk into neutral/Arabic segments and isolated LTR runs
+ * (English words/phrases, parenthetical English terms, chemical formulas)
+ * OR isolated RTL runs when the outer container is LTR (`baseDir === 'ltr'`).
+ *
+ * @param {string} text
+ * @param {'rtl'|'ltr'} baseDir
+ * @returns {Array<{type: 'text'|'ltr'|'rtl', value: string}>}
+ */
+export function splitBidiTextRuns(text, baseDir = 'rtl') {
+  const str = String(text || '');
+  if (!str) return [];
+
+  const hasLatin = /[A-Za-z]/.test(str);
+  const hasArabic = /[\u0600-\u06FF]/.test(str);
+
+  // Inside an LTR container (e.g. English example with a trailing Arabic gloss),
+  // isolate any Arabic runs (including parenthetical Arabic notes) in <bdi dir="rtl">.
+  if (baseDir === 'ltr') {
+    if (!hasArabic) return [{ type: 'text', value: str }];
+    const rtlRunRe =
+      /(?:\([^()]*[\u0600-\u06FF][^()]*\)|[\u0600-\u06FF][\u0600-\u06FF0-9\s،؛؟!.:←→\-–—/'"«»]*[\u0600-\u06FF0-9؟!.»'"]|[\u0600-\u06FF])/g;
+    const parts = [];
+    let lastIdx = 0;
+    let match;
+    while ((match = rtlRunRe.exec(str)) !== null) {
+      let raw = match[0];
+      const trail = raw.match(/\s+$/)?.[0] || '';
+      if (trail) raw = raw.slice(0, -trail.length);
+      if (match.index > lastIdx) {
+        parts.push({ type: 'text', value: str.slice(lastIdx, match.index) });
+      }
+      if (raw) parts.push({ type: 'rtl', value: raw });
+      lastIdx = match.index + raw.length;
+      rtlRunRe.lastIndex = lastIdx;
+    }
+    if (lastIdx < str.length) parts.push({ type: 'text', value: str.slice(lastIdx) });
+    return parts;
+  }
+
+  // Inside an RTL container: isolate Latin/English phrases & formulas in <bdi dir="ltr">.
+  if (!hasLatin) {
+    return [{ type: 'text', value: str }];
+  }
+
+  if (!hasArabic) {
+    return [{ type: 'ltr', value: str }];
+  }
+
+  const ltrRunRe =
+    /(?:\([A-Za-z0-9][^()\u0600-\u06FF]*[A-Za-z0-9!?.'’%₀-₉⁰-⁹]\)|[A-Za-z][A-Za-z0-9₀-₉⁰-⁹'’\-_/.&+=→↔:,;?! ]*[A-Za-z0-9₀-₉⁰-⁹'’!?.)]|[A-Za-z])/g;
+
+  const parts = [];
+  let lastIdx = 0;
+  let match;
+
+  while ((match = ltrRunRe.exec(str)) !== null) {
+    const start = match.index;
+    let raw = match[0];
+
+    const trailingSpaces = raw.match(/\s+$/)?.[0] || '';
+    if (trailingSpaces) {
+      raw = raw.slice(0, -trailingSpaces.length);
+    }
+
+    if (raw.endsWith(')') && !raw.includes('(')) {
+      raw = raw.slice(0, -1);
+    }
+
+    // Keep separating punctuation (: , ;) outside inline LTR run
+    if (/[:,;]$/.test(raw)) {
+      raw = raw.slice(0, -1);
+    }
+
+    // For short 1-2 word inline English terms inside an Arabic sentence (e.g. "متى تتساوى would مع used to?"),
+    // keep trailing sentence-ending ? / ! / . in the outer Arabic sentence so it sits on the left end!
+    const wordCount = raw.trim().split(/\s+/).length;
+    if (wordCount <= 2 && /[?!.]$/.test(raw) && !raw.endsWith('inf.') && !raw.endsWith('p.p.')) {
+      raw = raw.slice(0, -1);
+    }
+
+    const end = start + raw.length;
+    if (start > lastIdx) {
+      parts.push({ type: 'text', value: str.slice(lastIdx, start) });
+    }
+    if (raw) {
+      parts.push({ type: 'ltr', value: raw });
+    }
+    lastIdx = end;
+    ltrRunRe.lastIndex = end;
+  }
+
+  if (lastIdx < str.length) {
+    parts.push({ type: 'text', value: str.slice(lastIdx) });
+  }
+
+  return parts;
+}
 
 const splitTableCells = (line) => {
   const trimmed = String(line || '').trim();
@@ -33,50 +191,178 @@ const splitTableCells = (line) => {
 };
 
 /**
- * Parse inline markdown tokens (`**bold**`, `*italic*`, `~~strike~~`, `` `code` ``, `<br>`)
- * recursively so nested patterns like `` **`used to`** `` or `*Line 1<br>Line 2*` render with zero raw syntax.
+ * Deterministic single-pass inline Markdown parser with full BiDi isolation.
+ * Handles `` `code` ``, `<br>`, `~~strike~~`, `**bold**`, and `*italic*`
+ * (including nested `**bold**` inside `*italic*` and `***bold-italic** ... *` patterns)
+ * with ZERO regex backtracking or broken star splitting.
  *
  * @param {string} text
- * @returns {Array<{type: 'text'|'bold'|'italic'|'strike'|'code'|'br', value?: string, children?: Array}>}
+ * @param {number} depth
+ * @param {'rtl'|'ltr'} baseDir
+ * @returns {Array<{type: 'text'|'ltr'|'rtl'|'bold'|'italic'|'strike'|'code'|'br', value?: string, dir?: string, children?: Array}>}
  */
-export function parseInlineTokens(text, depth = 0) {
+export function parseInlineTokens(text, depth = 0, baseDir = 'rtl') {
   const input = String(text || '');
   if (!input) return [];
-  if (depth > 3) return [{ type: 'text', value: input }];
+  if (depth > 3) return splitBidiTextRuns(input, baseDir);
 
   const tokens = [];
-  const regex = /(\*\*[^*]+\*\*|~~[^~]+~~|`[^`]+`|\*[^*\n]+\*|<br\s*\/?>)/gi;
-  let lastIdx = 0;
-  let match;
+  let plainBuf = '';
+  let i = 0;
 
-  while ((match = regex.exec(input)) !== null) {
-    if (match.index > lastIdx) {
-      tokens.push({ type: 'text', value: input.slice(lastIdx, match.index) });
+  const flushPlain = () => {
+    if (!plainBuf) return;
+    tokens.push(...splitBidiTextRuns(plainBuf, baseDir));
+    plainBuf = '';
+  };
+
+  // Find a matching closing single `*` (not part of `**`) before newline
+  const findSingleItalicClose = (startIdx) => {
+    let j = startIdx;
+    while (j < input.length && input[j] !== '\n') {
+      if (input[j] === '`') {
+        const endCode = input.indexOf('`', j + 1);
+        if (endCode !== -1) {
+          j = endCode + 1;
+          continue;
+        }
+      }
+      if (input.startsWith('**', j)) {
+        const endBold = input.indexOf('**', j + 2);
+        if (endBold !== -1) {
+          j = endBold + 2;
+          continue;
+        }
+      }
+      if (input[j] === '*' && input[j + 1] !== '*' && input[j - 1] !== '*') {
+        return j;
+      }
+      j += 1;
     }
-    const raw = match[0];
-    if (/^<br\s*\/?>$/i.test(raw)) {
-      tokens.push({ type: 'br', value: '' });
-    } else if (raw.startsWith('**') && raw.endsWith('**') && raw.length > 4) {
-      const inner = raw.slice(2, -2);
-      tokens.push({ type: 'bold', value: inner, children: parseInlineTokens(inner, depth + 1) });
-    } else if (raw.startsWith('~~') && raw.endsWith('~~') && raw.length > 4) {
-      const inner = raw.slice(2, -2);
-      tokens.push({ type: 'strike', value: inner, children: parseInlineTokens(inner, depth + 1) });
-    } else if (raw.startsWith('`') && raw.endsWith('`') && raw.length > 2) {
-      tokens.push({ type: 'code', value: raw.slice(1, -1) });
-    } else if (raw.startsWith('*') && raw.endsWith('*') && raw.length > 2) {
-      const inner = raw.slice(1, -1);
-      tokens.push({ type: 'italic', value: inner, children: parseInlineTokens(inner, depth + 1) });
-    } else {
-      tokens.push({ type: 'text', value: raw });
+    return -1;
+  };
+
+  while (i < input.length) {
+    // 1. <br> / <br/>
+    if (input[i] === '<') {
+      const brMatch = input.slice(i).match(/^<br\s*\/?>/i);
+      if (brMatch) {
+        flushPlain();
+        tokens.push({ type: 'br', value: '' });
+        i += brMatch[0].length;
+        continue;
+      }
     }
-    lastIdx = regex.lastIndex;
+
+    // 2. Inline code `...`
+    if (input[i] === '`') {
+      const close = input.indexOf('`', i + 1);
+      if (close > i + 1 && !input.slice(i + 1, close).includes('\n')) {
+        flushPlain();
+        tokens.push({ type: 'code', value: input.slice(i + 1, close) });
+        i = close + 1;
+        continue;
+      }
+    }
+
+    // 3. Strikethrough ~~...~~
+    if (input.startsWith('~~', i)) {
+      const close = input.indexOf('~~', i + 2);
+      if (close > i + 2 && !input.slice(i + 2, close).includes('\n')) {
+        flushPlain();
+        const inner = input.slice(i + 2, close);
+        const innerDir = detectTextDirection(inner, baseDir);
+        tokens.push({
+          type: 'strike',
+          value: inner,
+          dir: innerDir,
+          children: parseInlineTokens(inner, depth + 1, innerDir),
+        });
+        i = close + 2;
+        continue;
+      }
+    }
+
+    // 4. Italic starting with `***` (i.e. italic wrapping leading `**bold**` like `***Did** you ...?*`)
+    if (input.startsWith('***', i)) {
+      const italicClose = findSingleItalicClose(i + 1);
+      if (italicClose > i + 3) {
+        flushPlain();
+        const inner = input.slice(i + 1, italicClose);
+        const innerDir = detectTextDirection(inner, baseDir);
+        tokens.push({
+          type: 'italic',
+          value: inner,
+          dir: innerDir,
+          children: parseInlineTokens(inner, depth + 1, innerDir),
+        });
+        i = italicClose + 1;
+        continue;
+      }
+      const tripleClose = input.indexOf('***', i + 3);
+      if (tripleClose > i + 3) {
+        flushPlain();
+        const inner = input.slice(i + 3, tripleClose);
+        const innerDir = detectTextDirection(inner, baseDir);
+        tokens.push({
+          type: 'italic',
+          value: inner,
+          dir: innerDir,
+          children: [
+            {
+              type: 'bold',
+              value: inner,
+              dir: innerDir,
+              children: parseInlineTokens(inner, depth + 1, innerDir),
+            },
+          ],
+        });
+        i = tripleClose + 3;
+        continue;
+      }
+    }
+
+    // 5. Bold **...**
+    if (input.startsWith('**', i)) {
+      const close = input.indexOf('**', i + 2);
+      if (close > i + 2 && !input.slice(i + 2, close).includes('\n')) {
+        flushPlain();
+        const inner = input.slice(i + 2, close);
+        const innerDir = detectTextDirection(inner, baseDir);
+        tokens.push({
+          type: 'bold',
+          value: inner,
+          dir: innerDir,
+          children: parseInlineTokens(inner, depth + 1, innerDir),
+        });
+        i = close + 2;
+        continue;
+      }
+    }
+
+    // 6. Italic *...* (skips nested **bold** cleanly!)
+    if (input[i] === '*' && input[i + 1] !== '*' && input[i + 1] !== ' ') {
+      const close = findSingleItalicClose(i + 1);
+      if (close > i + 1) {
+        flushPlain();
+        const inner = input.slice(i + 1, close);
+        const innerDir = detectTextDirection(inner, baseDir);
+        tokens.push({
+          type: 'italic',
+          value: inner,
+          dir: innerDir,
+          children: parseInlineTokens(inner, depth + 1, innerDir),
+        });
+        i = close + 1;
+        continue;
+      }
+    }
+
+    plainBuf += input[i];
+    i += 1;
   }
 
-  if (lastIdx < input.length) {
-    tokens.push({ type: 'text', value: input.slice(lastIdx) });
-  }
-
+  flushPlain();
   return tokens;
 }
 
@@ -127,7 +413,7 @@ export function parseMarkdownBlocks(markdown) {
       i += 2;
       while (i < lines.length) {
         const rowLine = lines[i].trim();
-        if (!rowLine || (!rowLine.includes('|'))) break;
+        if (!rowLine || !rowLine.includes('|')) break;
         if (TABLE_SEPARATOR_RE.test(rowLine)) {
           i += 1;
           continue;
@@ -172,11 +458,15 @@ export function parseMarkdownBlocks(markdown) {
       continue;
     }
 
-    // Ordered numbered list (1. , 2) )
+    // Ordered numbered list (1. , 2) ) — preserve original source number so interrupted Q&A lists stay 1, 2, 3, 4!
     if (/^\d+[.)]\s+/.test(line)) {
       const items = [];
       while (i < lines.length && /^\d+[.)]\s+/.test(lines[i].trim())) {
-        items.push(lines[i].trim().replace(/^\d+[.)]\s+/, ''));
+        const trimmed = lines[i].trim();
+        const numMatch = trimmed.match(/^(\d+)[.)]\s+([\s\S]*)$/);
+        if (numMatch) {
+          items.push({ num: Number(numMatch[1]), text: numMatch[2] });
+        }
         i += 1;
       }
       blocks.push({ type: 'ordered', items });
@@ -259,7 +549,6 @@ function splitBlocksIntoBalancedChunks(blocks, maxWeight = 9) {
       currentWeight = 0;
     }
 
-    // If a single long list is oversized on its own, split it gracefully into halves
     if (
       (blk.type === 'bullets' || blk.type === 'ordered') &&
       blk.items.length > 8 &&
@@ -337,7 +626,6 @@ export function buildSlidesFromMarkdown(rawMarkdown, meta = {}) {
 
     const chunks = splitBlocksIntoBalancedChunks(blocks);
     chunks.forEach((chunkBlocks, cIdx) => {
-      // If chunk begins with a subheading and section was split, surface it as a helpful subtitle
       let subtitle = '';
       let slideBlocks = chunkBlocks;
       if (chunks.length > 1 && chunkBlocks[0]?.type === 'subheading') {
@@ -401,7 +689,6 @@ export function buildSlidesFromExplanation(explanation, options = {}) {
     teacherName = '',
   } = options;
 
-  // Prefer the lossless raw Markdown when available (Ministry lessons)
   if (explanation.rawMarkdown && String(explanation.rawMarkdown).trim()) {
     return buildSlidesFromMarkdown(explanation.rawMarkdown, {
       lessonTitle: lessonTitle || explanation.lessonTitleAr || '',

@@ -460,6 +460,36 @@
   opacity: 0.85;
 }
 
+.lsd-bidi-ltr {
+  direction: ltr;
+  unicode-bidi: isolate;
+  font-family: var(--font-heading, var(--font-latin, system-ui, sans-serif));
+}
+
+.lsd-bidi-rtl {
+  direction: rtl;
+  unicode-bidi: isolate;
+  font-family: var(--font-arabic);
+}
+
+.lsd-list-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.lsd-list-text.is-ltr-text,
+.lsd-paragraph.is-ltr-text {
+  direction: ltr;
+  text-align: left;
+  unicode-bidi: isolate;
+}
+
+.lsd-table th.is-ltr-cell,
+.lsd-table td.is-ltr-cell {
+  direction: ltr;
+  text-align: left;
+}
+
 .lsd-inline-code {
   display: inline-block;
   padding: 1px 7px;
