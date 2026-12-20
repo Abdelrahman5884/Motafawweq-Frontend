@@ -30,7 +30,7 @@ const TERM_BADGES = {
 /**
  * Presentation Slide Deck wrapper for Ministry lesson notes inside CurriculumDetailModal.
  */
-const LessonExplanationSlides = ({ lesson, lang = 'ar', isRtl = true }) => {
+const LessonExplanationSlides = ({ lesson, subjectTitle = '', lang = 'ar', isRtl = true }) => {
   const rawText = lesson?.contentAr || lesson?.notesAr || '';
   const slides = useMemo(
     () =>
@@ -50,6 +50,7 @@ const LessonExplanationSlides = ({ lesson, lang = 'ar', isRtl = true }) => {
       slides={slides}
       lang={lang}
       contentDir={isRtl ? 'rtl' : 'ltr'}
+      subjectTitle={subjectTitle}
       deckKey={lesson?._key || lesson?.id || ''}
     />
   );
@@ -484,7 +485,12 @@ export const CurriculumDetailModal = ({
                 {(activeLesson.contentAr || activeLesson.notesAr || (activeLesson.attachments || []).length > 0) && (
                   <div style={{ padding: '16px 18px', backgroundColor: 'var(--bg-surface)', display: 'flex', flexDirection: 'column', gap: '12px' }}>
                     {(activeLesson.contentAr || activeLesson.notesAr) && (
-                      <LessonExplanationSlides lesson={activeLesson} lang={lang} isRtl={isRtl} />
+                      <LessonExplanationSlides
+                        lesson={activeLesson}
+                        subjectTitle={isAr ? item.titleAr : item.titleEn || item.titleAr}
+                        lang={lang}
+                        isRtl={isRtl}
+                      />
                     )}
                     {Array.isArray(activeLesson.attachments) && activeLesson.attachments.length > 0 && (
                       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', paddingTop: '4px' }}>
@@ -522,7 +528,12 @@ export const CurriculumDetailModal = ({
             {/* Tab 2: Dedicated Presentation Slide Deck Explanation */}
             {lessonTab === 'explanation' && (
               <div style={{ padding: '16px 18px', backgroundColor: 'var(--bg-surface)' }}>
-                <LessonExplanationSlides lesson={activeLesson} lang={lang} isRtl={isRtl} />
+                <LessonExplanationSlides
+                  lesson={activeLesson}
+                  subjectTitle={isAr ? item.titleAr : item.titleEn || item.titleAr}
+                  lang={lang}
+                  isRtl={isRtl}
+                />
               </div>
             )}
 

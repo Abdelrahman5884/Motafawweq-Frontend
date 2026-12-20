@@ -25,6 +25,9 @@ export const LessonMaterialsTab = ({
   deletingId = null,
   onUploadAttachment,
   onDeleteAttachment,
+  onExportSummaryPdf = null,
+  isExportingSummaryPdf = false,
+  summaryLessonTitle = '',
   lang = 'ar',
 }) => {
   const isAr = lang === 'ar';
@@ -113,6 +116,85 @@ export const LessonMaterialsTab = ({
 
   return (
     <div className="lv-materials" style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+      {onExportSummaryPdf && (
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            flexWrap: 'wrap',
+            gap: '12px',
+            padding: '14px 16px',
+            borderRadius: '14px',
+            backgroundColor: 'var(--primary-surface)',
+            border: '1px solid var(--border-medium)',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0, flex: '1 1 240px' }}>
+            <div
+              style={{
+                width: '40px',
+                height: '40px',
+                borderRadius: '11px',
+                backgroundColor: 'var(--primary)',
+                color: 'var(--text-inverse)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                flexShrink: 0,
+              }}
+            >
+              <FileText size={20} />
+            </div>
+            <div style={{ minWidth: 0 }}>
+              <div style={{ fontSize: '14px', fontWeight: '800', color: 'var(--text-primary)' }}>
+                {isAr
+                  ? `ملخص شرح الحصة (PDF)${summaryLessonTitle ? ` — ${summaryLessonTitle}` : ''}`
+                  : `Lesson Study Summary (PDF)${summaryLessonTitle ? ` — ${summaryLessonTitle}` : ''}`}
+              </div>
+              <div style={{ fontSize: '12px', color: 'var(--text-secondary)', marginTop: '2px' }}>
+                {isAr
+                  ? 'مذكرة A4 منسّقة بالشرائح والجداول والتنبيهات الامتحانية وشعار منصة متفوّق جاهزة للحفظ والطباعة.'
+                  : 'Branded Motafawweq A4 study sheet with slides, tables, and exam notes ready to save or print.'}
+              </div>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            disabled={isExportingSummaryPdf}
+            onClick={onExportSummaryPdf}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '7px',
+              padding: '9px 16px',
+              borderRadius: '10px',
+              border: 'none',
+              backgroundColor: 'var(--primary)',
+              color: 'var(--text-inverse)',
+              fontSize: '13px',
+              fontWeight: '800',
+              fontFamily: 'var(--font-arabic)',
+              cursor: isExportingSummaryPdf ? 'wait' : 'pointer',
+              opacity: isExportingSummaryPdf ? 0.7 : 1,
+              flexShrink: 0,
+            }}
+          >
+            {isExportingSummaryPdf ? <Loader2 size={15} className="lw-spin spin" /> : <Download size={15} />}
+            <span>
+              {isExportingSummaryPdf
+                ? isAr
+                  ? 'جاري تجهيز PDF...'
+                  : 'Preparing PDF...'
+                : isAr
+                  ? 'تحميل الملخص PDF'
+                  : 'Download Summary PDF'}
+            </span>
+          </button>
+        </div>
+      )}
+
       {/* Filter Header */}
       <div
         style={{

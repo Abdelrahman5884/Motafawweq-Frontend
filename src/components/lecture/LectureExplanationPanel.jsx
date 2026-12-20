@@ -55,6 +55,7 @@ export const LectureExplanationPanel = ({
   unitTitle = '',
   branchTitle = '',
   teacherName = '',
+  subjectTitle = '',
   deckKey = '',
 }) => {
   const uiIsAr = lang === 'ar';
@@ -389,6 +390,7 @@ export const LectureExplanationPanel = ({
       onCopyAll={handleCopyExplanation}
       copied={copied}
       toolbarExtras={toolbarExtras}
+      subjectTitle={subjectTitle}
       deckKey={deckKey || lessonTitle || explanation.lessonTitleAr || ''}
     />
   );

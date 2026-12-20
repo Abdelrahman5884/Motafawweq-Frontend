@@ -10,6 +10,8 @@ import {
   Play,
   Copy,
   Check,
+  Download,
+  Loader2,
   CheckCircle2,
   Lightbulb,
   AlertTriangle,
@@ -20,28 +22,32 @@ import {
   Layers,
 } from 'lucide-react';
 import { parseInlineTokens } from './markdownSlideParser';
+import { exportLessonSummaryPdf } from './lessonSummaryPdfExporter';
 import './LessonSlideDeck.css';
 
-/**
- * Render inline tokens (`**bold**`, `*italic*`, `` `code` ``) cleanly.
- */
-const RichInline = ({ text }) => {
-  const tokens = parseInlineTokens(text);
-  return tokens.map((tok, idx) => {
+const renderTokenNodes = (tokens) =>
+  tokens.map((tok, idx) => {
     if (tok.type === 'br') {
       return <br key={idx} />;
     }
     if (tok.type === 'bold') {
       return (
         <strong key={idx} className="lsd-inline-bold">
-          {tok.value}
+          {tok.children ? renderTokenNodes(tok.children) : tok.value}
         </strong>
+      );
+    }
+    if (tok.type === 'strike') {
+      return (
+        <del key={idx} className="lsd-inline-strike">
+          {tok.children ? renderTokenNodes(tok.children) : tok.value}
+        </del>
       );
     }
     if (tok.type === 'italic') {
       return (
         <em key={idx} className="lsd-inline-italic">
-          {tok.value}
+          {tok.children ? renderTokenNodes(tok.children) : tok.value}
         </em>
       );
     }
@@ -54,7 +60,11 @@ const RichInline = ({ text }) => {
     }
     return <React.Fragment key={idx}>{tok.value}</React.Fragment>;
   });
-};
+
+/**
+ * Render inline tokens (`**bold**`, `*italic*`, `~~strike~~`, `` `code` ``, `<br>`) cleanly.
+ */
+const RichInline = ({ text }) => renderTokenNodes(parseInlineTokens(text));
 
 /**
  * Render structured slide blocks (subheadings, tables, lists, callouts, paragraphs).
@@ -178,6 +188,7 @@ export const LessonSlideDeck = ({
   copied = false,
   toolbarExtras = null,
   deckKey = '',
+  subjectTitle = '',
 }) => {
   const isAr = lang === 'ar';
   const isRtl = contentDir === 'rtl' || (contentDir === 'auto' && isAr);
@@ -186,6 +197,7 @@ export const LessonSlideDeck = ({
   const [slideState, setSlideState] = useState(() => ({ key: deckKey, index: 0 }));
   const [showOutline, setShowOutline] = useState(true);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [isExportingPdf, setIsExportingPdf] = useState(false);
 
   const shellRef = useRef(null);
   const canvasRef = useRef(null);
@@ -241,6 +253,21 @@ export const LessonSlideDeck = ({
       el.requestFullscreen().catch(() => {});
     }
   }, []);
+
+  const handleDownloadPdf = useCallback(async () => {
+    if (isExportingPdf || slides.length === 0) return;
+    setIsExportingPdf(true);
+    try {
+      await exportLessonSummaryPdf({
+        slides,
+        lang,
+        contentDir,
+        subjectTitle,
+      });
+    } finally {
+      setIsExportingPdf(false);
+    }
+  }, [isExportingPdf, slides, lang, contentDir, subjectTitle]);
 
   const handleKeyDown = (e) => {
     if (viewMode !== 'slides') return;
@@ -498,6 +525,25 @@ export const LessonSlideDeck = ({
               <span>{copied ? (isAr ? 'تم النسخ' : 'Copied') : isAr ? 'نسخ' : 'Copy'}</span>
             </button>
           )}
+
+          <button
+            type="button"
+            className="lsd-pdf-btn"
+            disabled={isExportingPdf}
+            onClick={handleDownloadPdf}
+            title={isAr ? 'تحميل ملخص الشرح كملف PDF منسّق بشعار منصة متفوق' : 'Download branded PDF summary'}
+          >
+            {isExportingPdf ? <Loader2 size={14} className="lw-spin spin" /> : <Download size={14} />}
+            <span>
+              {isExportingPdf
+                ? isAr
+                  ? 'جاري التجهيز...'
+                  : 'Preparing...'
+                : isAr
+                  ? 'تحميل PDF'
+                  : 'Download PDF'}
+            </span>
+          </button>
         </div>
       </div>
 

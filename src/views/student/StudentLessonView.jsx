@@ -1,6 +1,8 @@
-import React, { useEffect, useMemo } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext';
+import { buildSlidesFromExplanation } from '../../components/lecture/markdownSlideParser';
+import { exportLessonSummaryPdf } from '../../components/lecture/lessonSummaryPdfExporter';
 import {
   FileText,
   Map,
@@ -191,6 +193,57 @@ export const StudentLessonView = () => {
     if (!examCode) return;
     navigate(`/student/exam?source=ministry&examCode=${encodeURIComponent(examCode)}`);
   };
+
+  const [isExportingSummaryPdf, setIsExportingSummaryPdf] = useState(false);
+
+  const hasExplanationSummary = Boolean(
+    aiExplanation &&
+      (aiExplanation.rawMarkdown ||
+        aiExplanation.overviewAr ||
+        aiExplanation.overviewEn ||
+        (Array.isArray(aiExplanation.sections) && aiExplanation.sections.length > 0))
+  );
+
+  const handleExportLessonSummaryPdf = useCallback(async () => {
+    if (isExportingSummaryPdf || !hasExplanationSummary) return;
+    const isPureEn = aiExplanation?.languageMode === 'en';
+    const slides = buildSlidesFromExplanation(aiExplanation, {
+      useArContentField: !isPureEn,
+      isContentAr: isPureEn ? false : isAr,
+      isMix: aiExplanation?.languageMode === 'mix',
+      lessonTitle: isAr ? lessonTitleAr : lessonTitleEn,
+      unitTitle: isAr ? (lesson?.unitTitleAr || courseSubjectAr) : (lesson?.unitTitleEn || courseSubjectEn),
+      branchTitle: lesson?.branchAr || '',
+      teacherName: lesson?.teacherNameAr || courseInfo?.teacherAr || '',
+    });
+    if (slides.length === 0) return;
+    setIsExportingSummaryPdf(true);
+    try {
+      await exportLessonSummaryPdf({
+        slides,
+        lang: isPureEn ? 'en' : lang,
+        contentDir: isPureEn ? 'ltr' : isAr ? 'rtl' : 'ltr',
+        subjectTitle: isAr ? courseSubjectAr : courseSubjectEn,
+      });
+    } finally {
+      setIsExportingSummaryPdf(false);
+    }
+  }, [
+    isExportingSummaryPdf,
+    hasExplanationSummary,
+    aiExplanation,
+    isAr,
+    lang,
+    lessonTitleAr,
+    lessonTitleEn,
+    lesson?.unitTitleAr,
+    lesson?.unitTitleEn,
+    lesson?.branchAr,
+    lesson?.teacherNameAr,
+    courseSubjectAr,
+    courseSubjectEn,
+    courseInfo?.teacherAr,
+  ]);
 
   const tabs = useMemo(
     () => [
@@ -406,6 +459,7 @@ export const StudentLessonView = () => {
             unitTitle={isAr ? (lesson?.unitTitleAr || courseSubjectAr) : (lesson?.unitTitleEn || courseSubjectEn)}
             branchTitle={lesson?.branchAr || ''}
             teacherName={lesson?.teacherNameAr || courseInfo?.teacherAr || ''}
+            subjectTitle={isAr ? courseSubjectAr : courseSubjectEn}
             deckKey={String(activeLessonId || lesson?.id || '')}
           />
         );
@@ -445,6 +499,9 @@ export const StudentLessonView = () => {
             deletingId={deletingAttachmentId}
             onUploadAttachment={isMinistryMode ? null : handleUploadAttachment}
             onDeleteAttachment={isMinistryMode ? null : handleDeleteAttachment}
+            onExportSummaryPdf={hasExplanationSummary ? handleExportLessonSummaryPdf : null}
+            isExportingSummaryPdf={isExportingSummaryPdf}
+            summaryLessonTitle={isAr ? lessonTitleAr : lessonTitleEn}
             lang={lang}
           />
         );

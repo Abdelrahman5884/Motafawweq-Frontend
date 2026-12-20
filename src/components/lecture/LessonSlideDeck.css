@@ -103,6 +103,33 @@
   color: var(--primary);
 }
 
+.lsd-pdf-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 9px;
+  border: 1px solid var(--primary);
+  background-color: var(--primary-surface);
+  color: var(--primary);
+  font-size: 12px;
+  font-weight: 800;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background-color 0.16s ease, color 0.16s ease, opacity 0.16s ease;
+}
+
+.lsd-pdf-btn:hover:not(:disabled) {
+  background-color: var(--primary);
+  color: var(--text-inverse);
+}
+
+.lsd-pdf-btn:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.lsd-pdf-btn:focus-visible,
 .lsd-action-btn:focus-visible,
 .lsd-mode-btn:focus-visible,
 .lsd-nav-btn:focus-visible,
@@ -425,6 +452,12 @@
 .lsd-inline-italic {
   font-style: italic;
   color: var(--text-primary);
+}
+
+.lsd-inline-strike {
+  text-decoration: line-through;
+  color: var(--danger);
+  opacity: 0.85;
 }
 
 .lsd-inline-code {

@@ -33,17 +33,19 @@ const splitTableCells = (line) => {
 };
 
 /**
- * Parse inline markdown tokens (`**bold**`, `*italic*`, `` `code` ``) into structured spans.
+ * Parse inline markdown tokens (`**bold**`, `*italic*`, `~~strike~~`, `` `code` ``, `<br>`)
+ * recursively so nested patterns like `` **`used to`** `` or `*Line 1<br>Line 2*` render with zero raw syntax.
  *
  * @param {string} text
- * @returns {Array<{type: 'text'|'bold'|'italic'|'code', value: string}>}
+ * @returns {Array<{type: 'text'|'bold'|'italic'|'strike'|'code'|'br', value?: string, children?: Array}>}
  */
-export function parseInlineTokens(text) {
+export function parseInlineTokens(text, depth = 0) {
   const input = String(text || '');
   if (!input) return [];
+  if (depth > 3) return [{ type: 'text', value: input }];
 
   const tokens = [];
-  const regex = /(\*\*[^*]+\*\*|`[^`]+`|\*[^*\n]+\*|<br\s*\/?>)/gi;
+  const regex = /(\*\*[^*]+\*\*|~~[^~]+~~|`[^`]+`|\*[^*\n]+\*|<br\s*\/?>)/gi;
   let lastIdx = 0;
   let match;
 
@@ -55,11 +57,16 @@ export function parseInlineTokens(text) {
     if (/^<br\s*\/?>$/i.test(raw)) {
       tokens.push({ type: 'br', value: '' });
     } else if (raw.startsWith('**') && raw.endsWith('**') && raw.length > 4) {
-      tokens.push({ type: 'bold', value: raw.slice(2, -2) });
+      const inner = raw.slice(2, -2);
+      tokens.push({ type: 'bold', value: inner, children: parseInlineTokens(inner, depth + 1) });
+    } else if (raw.startsWith('~~') && raw.endsWith('~~') && raw.length > 4) {
+      const inner = raw.slice(2, -2);
+      tokens.push({ type: 'strike', value: inner, children: parseInlineTokens(inner, depth + 1) });
     } else if (raw.startsWith('`') && raw.endsWith('`') && raw.length > 2) {
       tokens.push({ type: 'code', value: raw.slice(1, -1) });
     } else if (raw.startsWith('*') && raw.endsWith('*') && raw.length > 2) {
-      tokens.push({ type: 'italic', value: raw.slice(1, -1) });
+      const inner = raw.slice(1, -1);
+      tokens.push({ type: 'italic', value: inner, children: parseInlineTokens(inner, depth + 1) });
     } else {
       tokens.push({ type: 'text', value: raw });
     }
@@ -144,10 +151,11 @@ export function parseMarkdownBlocks(markdown) {
       }
       const joined = quoteLines.join('\n').trim();
       if (joined) {
+        const cleanQuote = joined.replace(/^(?:⚠️|💡|📌|✅|⭐|🔥|🎯|📝|❗)\s*/u, '');
         blocks.push({
           type: 'callout',
-          tone: /احترس|انتبه|تنبيه|خطأ|warning|trap/i.test(joined) ? 'warning' : 'info',
-          text: joined,
+          tone: /احترس|انتبه|تنبيه|خطأ|warning|trap/i.test(cleanQuote) ? 'warning' : 'info',
+          text: cleanQuote,
         });
       }
       continue;
@@ -177,12 +185,13 @@ export function parseMarkdownBlocks(markdown) {
 
     // Callout paragraph (تنبيه:, ملاحظة:, مثال:, قانون:, etc.)
     if (CALLOUT_PREFIX_RE.test(line)) {
-      const tone = /احترس|انتبه|تنبيه|تكة|تكات|خطأ|warning|trap/i.test(line)
+      const cleanCallout = line.replace(/^(?:⚠️|💡|📌|✅|⭐|🔥|🎯|📝|❗)\s*/u, '');
+      const tone = /احترس|انتبه|تنبيه|تكة|تكات|خطأ|warning|trap/i.test(cleanCallout)
         ? 'warning'
-        : /مثال|example/i.test(line)
+        : /مثال|example/i.test(cleanCallout)
           ? 'example'
           : 'info';
-      blocks.push({ type: 'callout', tone, text: line });
+      blocks.push({ type: 'callout', tone, text: cleanCallout });
       i += 1;
       continue;
     }

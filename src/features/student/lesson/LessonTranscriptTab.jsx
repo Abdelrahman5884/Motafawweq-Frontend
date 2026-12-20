@@ -9,6 +9,7 @@ export const LessonTranscriptTab = ({
   unitTitle = '',
   branchTitle = '',
   teacherName = '',
+  subjectTitle = '',
   deckKey = '',
 }) => {
   return (
@@ -21,6 +22,7 @@ export const LessonTranscriptTab = ({
         unitTitle={unitTitle}
         branchTitle={branchTitle}
         teacherName={teacherName}
+        subjectTitle={subjectTitle}
         deckKey={deckKey}
       />
     </div>
