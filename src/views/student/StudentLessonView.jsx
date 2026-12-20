@@ -402,6 +402,11 @@ export const StudentLessonView = () => {
             aiExplanation={aiExplanation}
             seekTo={seekTo}
             lang={lang}
+            lessonTitle={isAr ? lessonTitleAr : lessonTitleEn}
+            unitTitle={isAr ? (lesson?.unitTitleAr || courseSubjectAr) : (lesson?.unitTitleEn || courseSubjectEn)}
+            branchTitle={lesson?.branchAr || ''}
+            teacherName={lesson?.teacherNameAr || courseInfo?.teacherAr || ''}
+            deckKey={String(activeLessonId || lesson?.id || '')}
           />
         );
       case 'roadmap':

@@ -6,7 +6,13 @@ const stripBoldMarkers = (str) => String(str || '').replace(/\*\*([^*]+)\*\*/g, 
  * Convert a Ministry lesson's structured Markdown explanation (`## `, `### `, `- `, `**bold**`)
  * into the exact `explanation` payload rendered by `LectureExplanationPanel.jsx`.
  */
-export function parseMinistryMarkdownToExplanation(contentAr, lessonTitle = '', unitTitle = '') {
+export function parseMinistryMarkdownToExplanation(
+  contentAr,
+  lessonTitle = '',
+  unitTitle = '',
+  branchTitle = '',
+  teacherName = ''
+) {
   const raw = String(contentAr || '').trim();
   if (!raw) return null;
 
@@ -86,6 +92,11 @@ export function parseMinistryMarkdownToExplanation(contentAr, lessonTitle = '', 
 
   return {
     languageMode: 'ar',
+    rawMarkdown: raw,
+    lessonTitleAr: lessonTitle || '',
+    unitTitleAr: unitTitle || '',
+    branchAr: branchTitle || '',
+    teacherNameAr: teacherName || '',
     overviewAr:
       introLines.join(' ').trim() ||
       (unitTitle ? `${unitTitle} — ${lessonTitle}` : lessonTitle),

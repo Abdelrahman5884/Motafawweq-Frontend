@@ -445,7 +445,13 @@ export const useLesson = (lang) => {
 
       // Hydrate structured Arabic explanation directly into LectureExplanationPanel
       setLiveAiExplanation(
-        parseMinistryMarkdownToExplanation(les.contentAr, les.titleAr, les.unitTitleAr)
+        parseMinistryMarkdownToExplanation(
+          les.contentAr,
+          les.titleAr,
+          les.unitTitleAr,
+          les.branchAr,
+          les.teacherNameAr || curriculum?.sourceAr || ''
+        )
       );
       setLiveTranscript([]);
 

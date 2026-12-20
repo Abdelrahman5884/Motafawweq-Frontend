@@ -1,0 +1,769 @@
+/* ══════════════════════════════════════════════════════════════════════════════
+   LessonSlideDeck — Crafted Presentation Slide Viewer for Lesson Explanations
+   Supports Light & Dark themes, RTL/LTR, Fullscreen Mode, and Sheet Reader Mode.
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+.lsd-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  font-family: var(--font-arabic);
+  color: var(--text-primary);
+}
+
+.lsd-shell:fullscreen,
+.lsd-shell.lsd-is-fullscreen {
+  background-color: var(--bg-app);
+  padding: 20px 28px;
+  height: 100vh;
+  overflow: hidden;
+  justify-content: space-between;
+}
+
+/* ── Top Presenter Control Bar ── */
+.lsd-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+}
+
+.lsd-toolbar-left,
+.lsd-toolbar-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.lsd-mode-pills {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px;
+  border-radius: 10px;
+  background-color: var(--bg-subtle);
+  gap: 2px;
+}
+
+.lsd-mode-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border-radius: 8px;
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background-color 0.16s ease, color 0.16s ease;
+}
+
+.lsd-mode-btn:hover {
+  color: var(--text-primary);
+}
+
+.lsd-mode-btn.is-active {
+  background-color: var(--primary);
+  color: var(--text-inverse);
+  font-weight: 800;
+}
+
+.lsd-action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 11px;
+  border-radius: 9px;
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.lsd-action-btn:hover {
+  background-color: var(--bg-subtle);
+  border-color: var(--border-medium);
+}
+
+.lsd-action-btn.is-active {
+  background-color: var(--primary-surface);
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.lsd-action-btn:focus-visible,
+.lsd-mode-btn:focus-visible,
+.lsd-nav-btn:focus-visible,
+.lsd-outline-item:focus-visible,
+.lsd-dot-btn:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.lsd-counter-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background-color: var(--primary-surface);
+  color: var(--primary);
+  font-size: 12px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Main Presentation Stage ── */
+.lsd-stage-wrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border-radius: 16px;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-medium);
+  overflow: hidden;
+}
+
+.lsd-shell.lsd-is-fullscreen .lsd-stage-wrap {
+  flex: 1;
+  min-height: 0;
+}
+
+/* Top linear progress rail */
+.lsd-progress-track {
+  height: 3.5px;
+  width: 100%;
+  background-color: var(--bg-subtle);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.lsd-progress-fill {
+  height: 100%;
+  background-color: var(--primary);
+  transition: width 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Slide Viewport Canvas */
+.lsd-slide-canvas {
+  position: relative;
+  min-height: 410px;
+  max-height: 580px;
+  overflow-y: auto;
+  padding: 28px 32px 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-medium) transparent;
+}
+
+.lsd-shell.lsd-is-fullscreen .lsd-slide-canvas {
+  flex: 1;
+  max-height: none;
+  padding: 36px 56px;
+}
+
+.lsd-slide-canvas::-webkit-scrollbar {
+  width: 6px;
+}
+
+.lsd-slide-canvas::-webkit-scrollbar-thumb {
+  background-color: var(--border-medium);
+  border-radius: 999px;
+}
+
+/* Single authored slide entrance transition */
+@keyframes lsdSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.lsd-slide-frame {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  animation: lsdSlideIn 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ── Cover Slide (Slide 1) ── */
+.lsd-cover-canvas {
+  background: linear-gradient(145deg, #06254e 0%, #0b3a70 58%, #0e6ba8 100%);
+  color: #ffffff;
+}
+
+.lsd-cover-header {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 68ch;
+}
+
+.lsd-cover-meta-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.lsd-cover-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background-color: rgba(255, 255, 255, 0.14);
+  color: #e0f2fe;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.lsd-cover-title {
+  margin: 0;
+  font-size: clamp(1.35rem, 2.3vw, 1.85rem);
+  font-weight: 900;
+  line-height: 1.35;
+  color: #ffffff;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+.lsd-cover-overview {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.8;
+  color: rgba(240, 247, 251, 0.9);
+  max-width: 68ch;
+}
+
+.lsd-cover-toc {
+  margin-top: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.lsd-cover-toc-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #bae6fd;
+}
+
+.lsd-cover-toc-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 8px;
+}
+
+.lsd-cover-toc-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background-color: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+  font-size: 12.8px;
+  font-weight: 700;
+  font-family: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
+}
+
+.lsd-cover-toc-btn:hover {
+  background-color: rgba(255, 255, 255, 0.16);
+  border-color: rgba(186, 230, 253, 0.55);
+  transform: translateY(-1px);
+}
+
+.lsd-cover-toc-num {
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  background-color: rgba(92, 182, 219, 0.28);
+  color: #ffffff;
+  font-size: 11.5px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* ── Concept / Exam / Glossary Slide Header ── */
+.lsd-slide-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.lsd-slide-head-main {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+  flex: 1;
+}
+
+.lsd-slide-badge {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background-color: var(--primary-surface);
+  color: var(--primary);
+  font-size: 13.5px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.lsd-slide-badge.is-exam {
+  background-color: var(--warning-light);
+  color: var(--warning);
+}
+
+.lsd-slide-badge.is-summary {
+  background-color: var(--success-light);
+  color: var(--success);
+}
+
+.lsd-slide-title {
+  margin: 0;
+  font-size: clamp(1.1rem, 1.7vw, 1.38rem);
+  font-weight: 900;
+  line-height: 1.4;
+  color: var(--text-primary);
+  text-wrap: balance;
+}
+
+.lsd-slide-subtitle {
+  margin-top: 4px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.lsd-time-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border-subtle);
+  background-color: var(--primary-surface);
+  color: var(--primary);
+  font-size: 12px;
+  font-weight: 800;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+/* ── Structured Rich Content Blocks inside a Slide ── */
+.lsd-blocks {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.lsd-subheading {
+  margin: 4px 0 0;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.lsd-paragraph {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.88;
+  color: var(--text-primary);
+  max-width: 74ch;
+}
+
+.lsd-inline-bold {
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.lsd-inline-italic {
+  font-style: italic;
+  color: var(--text-primary);
+}
+
+.lsd-inline-code {
+  display: inline-block;
+  padding: 1px 7px;
+  margin: 0 2px;
+  border-radius: 6px;
+  background-color: var(--primary-surface);
+  color: var(--primary);
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+  font-weight: 700;
+  direction: ltr;
+  unicode-bidi: embed;
+}
+
+/* Bullet & Numbered Lists */
+.lsd-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.lsd-list-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 9px 13px;
+  border-radius: 11px;
+  background-color: var(--bg-subtle);
+  font-size: 14px;
+  line-height: 1.75;
+  color: var(--text-primary);
+}
+
+.lsd-bullet-icon {
+  color: var(--primary);
+  margin-top: 4px;
+  flex-shrink: 0;
+}
+
+.lsd-order-num {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background-color: var(--primary);
+  color: var(--text-inverse);
+  font-size: 11.5px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+/* Data / Comparison / Vocabulary Tables */
+.lsd-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border-radius: 12px;
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-surface);
+}
+
+.lsd-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+  line-height: 1.65;
+  font-variant-numeric: tabular-nums;
+}
+
+.lsd-table thead th {
+  padding: 10px 13px;
+  background-color: var(--primary-surface);
+  color: var(--text-primary);
+  font-weight: 800;
+  text-align: start;
+  border-bottom: 1px solid var(--border-medium);
+  white-space: nowrap;
+}
+
+.lsd-table tbody td {
+  padding: 9px 13px;
+  border-bottom: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+  vertical-align: top;
+}
+
+.lsd-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.lsd-table tbody tr:nth-child(even) {
+  background-color: var(--bg-subtle);
+}
+
+/* Callout Box (full border + tint + leading icon) */
+.lsd-callout {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 13px 15px;
+  border-radius: 12px;
+  font-size: 13.8px;
+  line-height: 1.78;
+  color: var(--text-primary);
+}
+
+.lsd-callout.is-info {
+  background-color: var(--info-light);
+  border: 1px solid var(--border-medium);
+}
+
+.lsd-callout.is-warning {
+  background-color: var(--warning-light);
+  border: 1px solid rgba(180, 83, 9, 0.28);
+}
+
+.lsd-callout.is-example {
+  background-color: var(--success-light);
+  border: 1px solid rgba(21, 128, 61, 0.25);
+}
+
+.lsd-callout-icon {
+  flex-shrink: 0;
+  margin-top: 3px;
+}
+
+.lsd-callout.is-info .lsd-callout-icon {
+  color: var(--primary);
+}
+
+.lsd-callout.is-warning .lsd-callout-icon {
+  color: var(--warning);
+}
+
+.lsd-callout.is-example .lsd-callout-icon {
+  color: var(--success);
+}
+
+/* Glossary Grid inside Glossary Slide */
+.lsd-glossary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
+  gap: 10px;
+}
+
+.lsd-glossary-card {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background-color: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+}
+
+.lsd-glossary-term {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--primary);
+  margin-bottom: 4px;
+}
+
+.lsd-glossary-meaning {
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--text-primary);
+}
+
+/* ── Bottom Slide Navigation Footer ── */
+.lsd-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 18px;
+  background-color: var(--bg-subtle);
+  border-top: 1px solid var(--border-subtle);
+  flex-shrink: 0;
+}
+
+.lsd-nav-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border-radius: 10px;
+  border: 1px solid var(--border-medium);
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 800;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.lsd-nav-btn:hover:not(:disabled) {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.lsd-nav-btn.is-primary {
+  background-color: var(--primary);
+  border-color: var(--primary);
+  color: var(--text-inverse);
+}
+
+.lsd-nav-btn.is-primary:hover:not(:disabled) {
+  background-color: var(--primary-hover);
+  color: var(--text-inverse);
+}
+
+.lsd-nav-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* Progress dots */
+.lsd-dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  flex: 1;
+  min-width: 0;
+}
+
+.lsd-dot-btn {
+  height: 8px;
+  width: 8px;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background-color: var(--border-medium);
+  cursor: pointer;
+  transition: width 0.2s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.2s ease;
+}
+
+.lsd-dot-btn:hover {
+  background-color: var(--text-secondary);
+}
+
+.lsd-dot-btn.is-active {
+  width: 24px;
+  background-color: var(--primary);
+}
+
+/* ── Horizontal Filmstrip / Slide Index Drawer ── */
+.lsd-outline-strip {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 10px 14px;
+  background-color: var(--bg-surface);
+  border-top: 1px solid var(--border-subtle);
+  scrollbar-width: thin;
+}
+
+.lsd-outline-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 11px;
+  border-radius: 10px;
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-subtle);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 700;
+  font-family: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: border-color 0.16s ease, background-color 0.16s ease, color 0.16s ease;
+}
+
+.lsd-outline-item:hover {
+  border-color: var(--border-medium);
+  color: var(--text-primary);
+}
+
+.lsd-outline-item.is-active {
+  background-color: var(--primary-surface);
+  border-color: var(--primary);
+  color: var(--primary);
+  font-weight: 800;
+}
+
+.lsd-outline-num {
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  opacity: 0.75;
+}
+
+/* ── Continuous Sheet Reader Mode (All Slides Stacked Cleanly) ── */
+.lsd-sheet-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.lsd-sheet-section {
+  padding: 20px 22px;
+  border-radius: 14px;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* ── Responsive Tuning ── */
+@media (max-width: 640px) {
+  .lsd-slide-canvas {
+    padding: 18px 16px 20px;
+    min-height: 340px;
+    max-height: 62vh;
+  }
+
+  .lsd-toolbar {
+    padding: 8px 10px;
+  }
+
+  .lsd-footer {
+    padding: 10px 12px;
+  }
+
+  .lsd-nav-btn {
+    padding: 7px 11px;
+    font-size: 12px;
+  }
+
+  .lsd-cover-toc-grid {
+    grid-template-columns: 1fr;
+  }
+}

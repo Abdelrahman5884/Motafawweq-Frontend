@@ -5,6 +5,11 @@ export const LessonTranscriptTab = ({
   aiExplanation = null,
   seekTo,
   lang,
+  lessonTitle = '',
+  unitTitle = '',
+  branchTitle = '',
+  teacherName = '',
+  deckKey = '',
 }) => {
   return (
     <div className="lv-transcript">
@@ -12,6 +17,11 @@ export const LessonTranscriptTab = ({
         explanation={aiExplanation}
         lang={lang}
         onJumpToTime={seekTo}
+        lessonTitle={lessonTitle}
+        unitTitle={unitTitle}
+        branchTitle={branchTitle}
+        teacherName={teacherName}
+        deckKey={deckKey}
       />
     </div>
   );

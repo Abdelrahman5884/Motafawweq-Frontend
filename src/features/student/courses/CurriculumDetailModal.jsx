@@ -19,6 +19,8 @@ import {
   BookMarked,
 } from 'lucide-react';
 import { NotebookMindMapCanvas } from '../../../components/knowledge-map/NotebookMindMapCanvas';
+import { LessonSlideDeck } from '../../../components/lecture/LessonSlideDeck';
+import { buildSlidesFromMarkdown } from '../../../components/lecture/markdownSlideParser';
 
 const TERM_BADGES = {
   first: { ar: 'الفصل الدراسي الأول', en: 'Term 1' },
@@ -26,84 +28,30 @@ const TERM_BADGES = {
 };
 
 /**
- * Render clean structured Arabic/English lesson notes (supports ## headings, ### subheadings, **bold**, and bullets).
+ * Presentation Slide Deck wrapper for Ministry lesson notes inside CurriculumDetailModal.
  */
-const StructuredExplanation = ({ text }) => {
-  if (!text) return null;
-  const lines = String(text).split(/\r?\n/);
+const LessonExplanationSlides = ({ lesson, lang = 'ar', isRtl = true }) => {
+  const rawText = lesson?.contentAr || lesson?.notesAr || '';
+  const slides = useMemo(
+    () =>
+      buildSlidesFromMarkdown(rawText, {
+        lessonTitle: lesson?.titleAr || '',
+        unitTitle: lesson?._unitTitleAr || '',
+        branchTitle: lesson?.branchAr || '',
+        teacherName: lesson?.teacherNameAr || '',
+      }),
+    [rawText, lesson?.titleAr, lesson?._unitTitleAr, lesson?.branchAr, lesson?.teacherNameAr]
+  );
 
-  const renderInlineBold = (line) => {
-    const parts = line.split(/(\*\*[^*]+\*\*)/g);
-    return parts.map((part, idx) => {
-      if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
-        return (
-          <strong key={idx} style={{ color: 'var(--text-primary)', fontWeight: '800' }}>
-            {part.slice(2, -2)}
-          </strong>
-        );
-      }
-      return <React.Fragment key={idx}>{part}</React.Fragment>;
-    });
-  };
+  if (slides.length === 0) return null;
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', fontSize: '13.5px', lineHeight: 1.8, color: 'var(--text-primary)' }}>
-      {lines.map((rawLine, idx) => {
-        const line = rawLine.trim();
-        if (!line) return <div key={idx} style={{ height: '4px' }} />;
-
-        if (line.startsWith('## ')) {
-          return (
-            <h4
-              key={idx}
-              style={{
-                margin: '10px 0 4px',
-                padding: '6px 12px',
-                borderRadius: '10px',
-                backgroundColor: 'rgba(21, 136, 199, 0.09)',
-                borderInlineStart: '3.5px solid var(--primary)',
-                fontSize: '14.5px',
-                fontWeight: '900',
-                color: 'var(--primary)',
-              }}
-            >
-              {line.slice(3)}
-            </h4>
-          );
-        }
-
-        if (line.startsWith('### ')) {
-          return (
-            <h5
-              key={idx}
-              style={{
-                margin: '8px 0 2px',
-                fontSize: '13.5px',
-                fontWeight: '800',
-                color: 'var(--text-primary)',
-              }}
-            >
-              {line.slice(4)}
-            </h5>
-          );
-        }
-
-        if (line.startsWith('- ') || line.startsWith('• ')) {
-          return (
-            <div key={idx} style={{ display: 'flex', alignItems: 'flex-start', gap: '8px', paddingInlineStart: '6px' }}>
-              <span style={{ color: 'var(--primary)', fontWeight: '900', marginTop: '1px' }}>•</span>
-              <span style={{ flex: 1 }}>{renderInlineBold(line.slice(2))}</span>
-            </div>
-          );
-        }
-
-        return (
-          <p key={idx} style={{ margin: 0 }}>
-            {renderInlineBold(line)}
-          </p>
-        );
-      })}
-    </div>
+    <LessonSlideDeck
+      slides={slides}
+      lang={lang}
+      contentDir={isRtl ? 'rtl' : 'ltr'}
+      deckKey={lesson?._key || lesson?.id || ''}
+    />
   );
 };
 
@@ -536,7 +484,7 @@ export const CurriculumDetailModal = ({
                 {(activeLesson.contentAr || activeLesson.notesAr || (activeLesson.attachments || []).length > 0) && (
                   <div style={{ padding: '16px 18px', backgroundColor: 'var(--bg-surface)', display: 'flex', flexDirection: 'column', gap: '12px' }}>
                     {(activeLesson.contentAr || activeLesson.notesAr) && (
-                      <StructuredExplanation text={activeLesson.contentAr || activeLesson.notesAr} />
+                      <LessonExplanationSlides lesson={activeLesson} lang={lang} isRtl={isRtl} />
                     )}
                     {Array.isArray(activeLesson.attachments) && activeLesson.attachments.length > 0 && (
                       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', paddingTop: '4px' }}>
@@ -571,10 +519,10 @@ export const CurriculumDetailModal = ({
               </div>
             )}
 
-            {/* Tab 2: Dedicated Study Sheet Explanation */}
+            {/* Tab 2: Dedicated Presentation Slide Deck Explanation */}
             {lessonTab === 'explanation' && (
-              <div style={{ padding: '18px 20px', maxHeight: '520px', overflowY: 'auto', backgroundColor: 'var(--bg-surface)' }}>
-                <StructuredExplanation text={activeLesson.contentAr || activeLesson.notesAr} />
+              <div style={{ padding: '16px 18px', backgroundColor: 'var(--bg-surface)' }}>
+                <LessonExplanationSlides lesson={activeLesson} lang={lang} isRtl={isRtl} />
               </div>
             )}
 
