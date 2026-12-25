@@ -593,8 +593,8 @@ export const CurriculumDetailModal = ({
           </div>
           <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '6px' }}>
             {isAr
-              ? 'اضغط على أي حصة لمشاهدة فيديو الشرح، قراءة الملخص الكامل، استعراض خريطة المفاهيم، أو بدء امتحان الحصة (30 سؤال).'
-              : 'Click any lesson to watch its video, read full notes, explore its interactive concept map, or take its 30-question exam.'}
+              ? 'اضغط على أي حصة لمشاهدة فيديو الشرح، قراءة الملخص الكامل، استعراض خريطة المفاهيم، أو بدء امتحان الحصة.'
+              : 'Click any lesson to watch its video, read full notes, explore its interactive concept map, or take its lesson exam.'}
           </div>
         </div>
 
@@ -858,7 +858,15 @@ export const CurriculumDetailModal = ({
                                     ) : (
                                       <>
                                         <ClipboardCheck size={11} />
-                                        <span>{isAr ? `امتحان (${les.examQuestionsCount || 30} س)` : `Exam (${les.examQuestionsCount || 30}Q)`}</span>
+                                        <span>
+                                          {les.examEssayCount > 0
+                                            ? isAr
+                                              ? `امتحان (${les.examMcqCount || 0} MCQ + ${les.examEssayCount} مقالي)`
+                                              : `Exam (${les.examMcqCount || 0} MCQ + ${les.examEssayCount} Essay)`
+                                            : isAr
+                                              ? `امتحان (${les.examQuestionsCount || 30} س)`
+                                              : `Exam (${les.examQuestionsCount || 30}Q)`}
+                                        </span>
                                       </>
                                     )}
                                   </button>

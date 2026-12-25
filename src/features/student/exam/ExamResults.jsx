@@ -557,6 +557,31 @@ export const ExamResults = ({
                     </div>
                   )}
 
+                  {Array.isArray(item.rubricPointsAr) && item.rubricPointsAr.length > 0 && (
+                    <div
+                      dir="auto"
+                      style={{
+                        marginBottom: '8px',
+                        backgroundColor: 'rgba(16, 185, 129, 0.06)',
+                        border: '1px solid rgba(16, 185, 129, 0.2)',
+                        padding: '9px 13px',
+                        borderRadius: '10px',
+                        fontSize: '12px',
+                        color: 'var(--text-primary)',
+                        lineHeight: 1.6,
+                      }}
+                    >
+                      <strong style={{ display: 'block', marginBottom: '4px', color: '#059669' }}>
+                        {isAr ? 'عناصر التقييم (نموذج التصحيح):' : 'Grading Rubric Points:'}
+                      </strong>
+                      <ul style={{ margin: 0, paddingInlineStart: '18px' }}>
+                        {item.rubricPointsAr.map((rp, rIdx) => (
+                          <li key={rIdx}>{rp}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+
                   {item.teacherComment && (
                     <div
                       style={{
@@ -569,7 +594,15 @@ export const ExamResults = ({
                         overflowWrap: 'anywhere',
                       }}
                     >
-                      <strong>{isAr ? 'تعليق المعلم: ' : 'Teacher Comment: '}</strong>
+                      <strong>
+                        {activeExam?.isMinistry
+                          ? isAr
+                            ? 'تقييم الإجابة المقالية: '
+                            : 'Essay Auto-Evaluation: '
+                          : isAr
+                            ? 'تعليق المعلم: '
+                            : 'Teacher Comment: '}
+                      </strong>
                       <span>{item.teacherComment}</span>
                     </div>
                   )}
