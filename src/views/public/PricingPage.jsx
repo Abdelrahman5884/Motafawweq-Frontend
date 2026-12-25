@@ -71,14 +71,14 @@ export const PricingPage = () => {
         'المنافسة الكاملة في دوري المعلمين ودوري أبطال الجمهورية ونظام النقاط',
         'لوحة إنجازاتي الكاملة: التحديات الأسبوعية وشارات التميز وخريطة الالتزام',
         'شهادات إتمام وتفوق رسمية موثّقة برقم تسلسلي وكود QR',
-        '0 كريدت ذكاء اصطناعي (اشحن كريدت إضافي أو رقّ باقتك في أي وقت)'
+        '0 كريدت ذكاء اصطناعي (اشترك في بلس أو برو لتفعيل أدوات AI)'
       ],
       featuresEn: [
         'Access recorded lessons, homework, weekly schedule & attendance',
         'Full access to Course Leagues, Republic League & official rankings',
         'Achievements hub: weekly challenges, badges & study activity heatmap',
         'Verified certificates with serial ID and QR verification',
-        '0 AI credits (upgrade or buy extra credits anytime)'
+        '0 AI credits (upgrade to Plus or Pro to unlock AI tools)'
       ],
       role: 'student',
       ctaAr: 'ابدأ كطالب مجاناً',
@@ -487,19 +487,7 @@ export const PricingPage = () => {
           </button>
 
           <span style={{ fontSize: '13px', color: billingCycle === 'yearly' ? 'var(--text-primary)' : 'var(--text-muted)', fontWeight: billingCycle === 'yearly' ? '700' : '500' }}>
-            {lang === 'ar' ? 'الدفع سنوياً' : 'Yearly'}
-          </span>
-
-          <span style={{
-            fontSize: '11px',
-            fontWeight: '800',
-            padding: '3px 9px',
-            borderRadius: '9999px',
-            backgroundColor: 'rgba(21, 136, 199, 0.15)',
-            color: 'var(--primary)',
-            border: '1px solid rgba(21, 136, 199, 0.3)'
-          }}>
-            {lang === 'ar' ? 'وفر 20% - 25%' : 'Save up to 25%'}
+            {lang === 'ar' ? 'سنة دراسية (10 شهور)' : 'Full Year (10 Mo)'}
           </span>
         </div>
       </div>
@@ -548,12 +536,12 @@ export const PricingPage = () => {
           <Sparkles size={26} color="var(--primary, #1588C7)" style={{ flexShrink: 0 }} />
           <div>
             <h2 style={{ fontSize: '15px', fontWeight: '800', color: 'var(--text-primary)', margin: '0 0 4px' }}>
-              {lang === 'ar' ? 'نظام الكريدت المرن للذكاء الاصطناعي (AI Credits)' : 'Flexible AI Credits System'}
+              {lang === 'ar' ? 'كريدت الذكاء الاصطناعي مدمج داخل باقات بلس وبرو' : 'AI Credits Included Inside Plus & Pro Plans'}
             </h2>
             <p style={{ fontSize: '13px', color: 'var(--text-secondary)', margin: 0, lineHeight: 1.55 }}>
               {lang === 'ar'
-                ? '1 كريدت = دقيقة صوت واحدة (تفريغ وملخص وكويز) • صفحة 100 كلمة = 0.13 كريدت. بلس تمنحك 150 كريدت/شهر، وبرو 300 كريدت/شهر. يمكنك شراء كريدت إضافي في أي وقت: 150 كريدت بـ 69 ج.م أو 600 كريدت بـ 249 ج.م (بإنستاباي أو فودافون كاش).'
-                : '1 credit = 1 audio minute (transcription, summary & quiz) • 100-word page = 0.13 credit. Plus includes 150 cr/mo, Pro includes 300 cr/mo. Buy extra packs anytime: 150 credits for 69 EGP or 600 credits for 249 EGP (InstaPay / Vodafone Cash).'}
+                ? '1 كريدت = دقيقة صوت واحدة (تفريغ وملخص وكويز) • صفحة 100 كلمة = 0.13 كريدت. باقة بلس تمنحك 150 كريدت/شهر وبرو 300 كريدت/شهر، ويمكن لمشتركي بلس وبرو إضافة كريدت زيادة داخل الباقة (150 كريدت بـ 69 ج.م أو 600 كريدت بـ 249 ج.م).'
+                : '1 credit = 1 audio minute (transcription, summary & quiz) • 100-word page = 0.13 credit. Plus includes 150 cr/mo and Pro includes 300 cr/mo, with extra credit add-ons for Plus & Pro subscribers (150 for 69 EGP or 600 for 249 EGP).'}
             </p>
           </div>
         </div>

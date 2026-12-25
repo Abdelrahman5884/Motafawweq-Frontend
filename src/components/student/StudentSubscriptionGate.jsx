@@ -20,7 +20,7 @@ import {
  */
 export const StudentSubscriptionGate = ({ feature, children }) => {
   const navigate = useNavigate();
-  const { authLoading, studentPlanTier, aiCredits } = useAuth();
+  const { authLoading, studentPlanTier } = useAuth();
   const { lang, isRtl } = useLanguage();
   const isAr = lang === 'ar';
 
@@ -40,7 +40,7 @@ export const StudentSubscriptionGate = ({ feature, children }) => {
   }
 
   const currentTier = normalizeStudentPlanTier(studentPlanTier);
-  if (hasStudentFeatureAccess(currentTier, feature, aiCredits?.remainingCredits || 0)) {
+  if (hasStudentFeatureAccess(currentTier, feature)) {
     return children;
   }
 

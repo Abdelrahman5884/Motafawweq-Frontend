@@ -150,7 +150,7 @@ export const AiCreditMeterCard = ({
 
           <button
             type="button"
-            onClick={() => navigate(`${billingPath}?section=credits`)}
+            onClick={() => navigate(`${billingPath}?topup=1`)}
             style={{
               display: 'inline-flex',
               alignItems: 'center',
@@ -167,7 +167,7 @@ export const AiCreditMeterCard = ({
             }}
           >
             <PlusCircle size={14} />
-            <span>{isAr ? (isExhausted ? 'شحن كريدت الآن' : 'شراء كريدت زيادة') : (isExhausted ? 'Top Up Now' : 'Buy Extra Credits')}</span>
+            <span>{isAr ? (isExhausted ? 'شحن كريدت الباقة الآن' : 'شحن كريدت للباقة') : (isExhausted ? 'Top Up Plan Now' : 'Add Plan Credits')}</span>
           </button>
         </div>
 

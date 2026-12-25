@@ -1,11 +1,10 @@
-import React, { useMemo, useEffect, useRef } from 'react';
+import React, { useMemo, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { AlertCircle, CheckCircle2, Crown } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { useSetBreadcrumbs } from '../../context/BreadcrumbContext';
 import { SPage } from '../../components/student/ui';
 import { STUDENT_PLANS } from '../../constants/studentPlanFeatures';
-import { AiCreditMeterCard } from '../../components/billing/AiCreditMeterCard';
 import {
   ActiveSubscriptionBanner,
   SubscriptionRequestStatusBanner,
@@ -28,7 +27,10 @@ export const StudentBillingView = () => {
   const vm = useStudentBilling(lang);
   const [searchParams] = useSearchParams();
   const plansGridRef = useRef(null);
+  const activeBannerRef = useRef(null);
   const requestedTier = searchParams.get('plan');
+  const openTopUpFromUrl = searchParams.get('topup') === '1' || searchParams.get('section') === 'credits';
+  const [topUpRequested, setTopUpRequested] = useState(openTopUpFromUrl);
   const requestedPlanInfo =
     requestedTier === 'plus' || requestedTier === 'pro' ? STUDENT_PLANS[requestedTier] : null;
 
@@ -37,6 +39,11 @@ export const StudentBillingView = () => {
       plansGridRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
   }, [vm.loading, requestedPlanInfo]);
+
+  const handleOpenTopUp = () => {
+    setTopUpRequested(true);
+    activeBannerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
 
   const breadcrumbs = useMemo(
     () => [
@@ -84,8 +91,8 @@ export const StudentBillingView = () => {
             </h1>
             <p style={{ fontSize: '13.5px', color: 'var(--text-secondary)', margin: 0, lineHeight: 1.5 }}>
               {isAr
-                ? 'إدارة باقتك الحالية (مجاني 0 كريدت • بلس 75 ج.م / 150 كريدت • برو 149 ج.م / 300 كريدت)، عدّاد الكريدت، وشراء كريدت إضافي في أي وقت'
-                : 'Manage your plan (Free 0 cr • Plus 75 EGP / 150 cr • Pro 149 EGP / 300 cr), AI credit meter, and extra credit top-ups'}
+                ? 'إدارة باقتك الحالية ورصيد كريدت الذكاء الاصطناعي المدمج فيها (مجاني 0 كريدت • بلس 75 ج.م / 150 كريدت • برو 149 ج.م / 300 كريدت)'
+                : 'Manage your subscription plan and its included AI credits (Free 0 cr • Plus 75 EGP / 150 cr • Pro 149 EGP / 300 cr)'}
             </p>
           </div>
         </div>
@@ -238,7 +245,7 @@ export const StudentBillingView = () => {
           </div>
         ) : (
           <>
-            {/* 1. Active Subscription Banner with Cancel Subscription Button */}
+            {/* 1. Active Subscription Banner (with integrated Plan AI Credits & Add-On Top-Up) */}
             <ActiveSubscriptionBanner
               activeSub={vm.activeSub}
               lang={lang}
@@ -248,6 +255,13 @@ export const StudentBillingView = () => {
               onCancel={vm.mustCancelToSwitch ? () => vm.openCancelModal(null) : null}
               isCancelling={vm.isCancelling}
               cancelLabel={isAr ? 'إلغاء الاشتراك الحالي' : 'Cancel Subscription'}
+              aiCredits={vm.aiCredits}
+              creditPacks={vm.creditPacks}
+              onSelectCreditPack={vm.handleSelectCreditPack}
+              onCancelPendingCreditPurchase={vm.handleCancelPendingCreditPurchase}
+              isCancellingCreditPurchase={vm.isCancellingCreditPurchase}
+              defaultTopUpOpen={topUpRequested}
+              topUpRef={activeBannerRef}
             />
 
             {/* 1.5 Pending Super Admin Review / Rejection Status Banner */}
@@ -258,18 +272,6 @@ export const StudentBillingView = () => {
               isRtl={isRtl}
               onCancelPending={() => vm.openCancelModal(null)}
               isCancelling={vm.isCancelling}
-            />
-
-            {/* 1.75 Live AI Credits Meter & Extra Credit Packs Top-Up */}
-            <AiCreditMeterCard
-              credits={vm.aiCredits}
-              packs={vm.creditPacks}
-              lang={lang}
-              isRtl={isRtl}
-              role="student"
-              onSelectPack={vm.handleSelectCreditPack}
-              onCancelPendingPurchase={vm.handleCancelPendingCreditPurchase}
-              isCancellingPurchase={vm.isCancellingCreditPurchase}
             />
 
             {/* 2. Three Official Student Tiers (Free, Plus, Pro) */}
@@ -394,6 +396,8 @@ export const StudentBillingView = () => {
                       switchBlockedLabel={switchBlockedLabel}
                       freeActionLabel={isAr ? 'باقتك المجانية الافتراضية' : 'Default Free Tier'}
                       onSelectPlan={vm.handleSelectPlan}
+                      showCreditsCallout
+                      onOpenTopUp={handleOpenTopUp}
                     />
                   );
                 })}

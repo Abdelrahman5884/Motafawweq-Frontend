@@ -102,8 +102,8 @@ export const STUDENT_FEATURE_GATES = {
     requiredTier: 'free',
     titleAr: 'الكويزات والتدريبات الذكية',
     titleEn: 'Practice Quizzes & Question Banks',
-    descAr: 'الاختبارات التدريبية متاحة لجميع الطلاب، وتوليد الكويزات بالذكاء الاصطناعي يعمل بنظام الكريدت (Plus / Pro أو رصيد إضافي).',
-    descEn: 'Practice quizzes are available to all students; AI quiz generation uses AI credits (Plus / Pro or extra credit packs).',
+    descAr: 'الاختبارات التدريبية متاحة لجميع الطلاب، وتوليد الكويزات بالذكاء الاصطناعي يعمل ضمن رصيد الكريدت في باقتي بلس وبرو.',
+    descEn: 'Practice quizzes are available to all students; AI quiz generation uses the AI credits included in Plus & Pro plans.',
   },
   'smart-lecture': {
     key: 'smart-lecture',
@@ -112,9 +112,9 @@ export const STUDENT_FEATURE_GATES = {
     titleAr: 'تحويل المحاضرة بالذكاء الاصطناعي (AI)',
     titleEn: 'AI Smart Lecture Converter',
     descAr:
-      'تحويل محاضرات الصوت والفيديو وملفات PDF إلى ملخصات وخرائط مفاهيم وكويزات يعمل بنظام الكريدت — متاح في باقة الطالب بلس (75 ج.م • 150 كريدت) وبرو (149 ج.م • 300 كريدت) أو بشراء باقة كريدت إضافية.',
+      'تحويل محاضرات الصوت والفيديو وملفات PDF إلى ملخصات وخرائط مفاهيم وكويزات يعمل بنظام الكريدت — متاح ضمن باقة الطالب بلس (75 ج.م • 150 كريدت) وبرو (149 ج.م • 300 كريدت).',
     descEn:
-      'Converting audio, video, and PDF lectures into summaries, mind maps, and quizzes uses AI credits — available on Student Plus (75 EGP • 150 credits), Student Pro (149 EGP • 300 credits), or with an extra credit pack.',
+      'Converting audio, video, and PDF lectures into summaries, mind maps, and quizzes uses AI credits — included in Student Plus (75 EGP • 150 credits) and Student Pro (149 EGP • 300 credits).',
   },
   'converted-lectures': {
     key: 'converted-lectures',
@@ -123,9 +123,9 @@ export const STUDENT_FEATURE_GATES = {
     titleAr: 'أرشيف المحاضرات المحولة بالـ AI',
     titleEn: 'AI Converted Lectures Archive',
     descAr:
-      'الوصول إلى أرشيف المحاضرات المحولة بالذكاء الاصطناعي متاح لمشتركي باقة الطالب بلس (150 كريدت) أو برو (300 كريدت) أو أصحاب رصيد الكريدت الإضافي.',
+      'الوصول إلى أرشيف المحاضرات المحولة بالذكاء الاصطناعي متاح لمشتركي باقة الطالب بلس (150 كريدت) أو برو (300 كريدت).',
     descEn:
-      'Accessing your AI-converted lectures archive is available on Student Plus (150 credits), Student Pro (300 credits), or with extra AI credits.',
+      'Accessing your AI-converted lectures archive is available on Student Plus (150 credits) or Student Pro (300 credits).',
   },
   revision: {
     key: 'revision',
@@ -162,10 +162,9 @@ export function getStudentFeatureGate(featureKey) {
   return STUDENT_FEATURE_GATES[featureKey] || null;
 }
 
-export function hasStudentFeatureAccess(planTier, featureKey, remainingCredits = 0) {
+export function hasStudentFeatureAccess(planTier, featureKey) {
   const gate = getStudentFeatureGate(featureKey);
   if (!gate) return true;
-  if (gate.isAiFeature && Number(remainingCredits) > 0) return true;
   const currentRank = STUDENT_TIER_RANK[normalizeStudentPlanTier(planTier)] ?? 0;
   const requiredRank = STUDENT_TIER_RANK[gate.requiredTier] ?? 0;
   return currentRank >= requiredRank;

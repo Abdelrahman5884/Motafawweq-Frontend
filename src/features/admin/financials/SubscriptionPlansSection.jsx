@@ -13,9 +13,11 @@ import {
   EyeOff,
   Gift,
   Percent,
+  Zap,
 } from 'lucide-react';
 import { InfoTooltip } from '../../../components/common/InfoTooltip';
 import { PlanEditorModal } from './PlanEditorModal';
+import { AI_CREDIT_PACKS } from '../../../constants/studentPlanFeatures';
 
 export const SubscriptionPlansSection = ({
   plans = [],
@@ -534,6 +536,88 @@ export const SubscriptionPlansSection = ({
           );
         })}
       </div>
+
+      {/* Plan AI Credit Add-On Packs (Integrated inside the Plans tab) */}
+      {selectedPlanId === 'all' && roleFilter !== 'center' && (
+        <div
+          style={{
+            backgroundColor: 'var(--bg-surface)',
+            border: '1px solid var(--border-subtle)',
+            borderRadius: '20px',
+            padding: '20px 22px',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '14px',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '10px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+              <div
+                style={{
+                  width: '38px',
+                  height: '38px',
+                  borderRadius: '11px',
+                  backgroundColor: 'var(--primary-surface)',
+                  color: 'var(--primary)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
+                <Zap size={18} />
+              </div>
+              <div>
+                <h4 style={{ margin: 0, fontSize: '15.5px', fontWeight: '900', color: 'var(--text-primary)' }}>
+                  {isAr ? 'إضافات الكريدت الملحقة بباقات بلس وبرو (الطلاب والمعلمين)' : 'Extra AI Credit Add-Ons for Plus & Pro Plans'}
+                </h4>
+                <div style={{ fontSize: '12px', color: 'var(--text-secondary)', marginTop: '2px' }}>
+                  {isAr
+                    ? '1 كريدت = دقيقة صوت = 0.31 ج.م • صفحة 100 كلمة = 0.13 كريدت • متاحة كإضافة لمشتركي بلس وبرو فقط وتُراجع مع طلبات الاشتراك.'
+                    : '1 credit = 1 audio min = 0.31 EGP • 100-word page = 0.13 cr • Available exclusively as add-ons for Plus & Pro plans.'}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 260px), 1fr))', gap: '14px' }}>
+            {AI_CREDIT_PACKS.map((pack) => (
+              <div
+                key={pack.key}
+                style={{
+                  padding: '15px 18px',
+                  borderRadius: '15px',
+                  backgroundColor: 'var(--bg-subtle)',
+                  border: pack.popular ? '1.5px solid var(--primary)' : '1px solid var(--border-subtle)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: '12px',
+                  flexWrap: 'wrap',
+                }}
+              >
+                <div>
+                  <div style={{ fontSize: '14px', fontWeight: '900', color: 'var(--text-primary)' }}>
+                    {isAr ? pack.nameAr : pack.nameEn}
+                  </div>
+                  <div style={{ fontSize: '11.5px', color: 'var(--text-secondary)', marginTop: '2px' }}>
+                    {isAr
+                      ? `التكلفة التقديرية: ${pack.costEgp} ج.م • صافي الربح: ${pack.priceEgp - pack.costEgp} ج.م`
+                      : `Est. cost: ${pack.costEgp} EGP • Net margin: ${pack.priceEgp - pack.costEgp} EGP`}
+                  </div>
+                </div>
+                <div style={{ textAlign: 'end' }}>
+                  <div style={{ fontSize: '20px', fontWeight: '900', color: 'var(--primary)' }}>
+                    {pack.priceEgp} {cur}
+                  </div>
+                  <div style={{ fontSize: '11px', fontWeight: '800', color: 'var(--text-muted)' }}>
+                    +{pack.credits} {isAr ? 'كريدت' : 'credits'}
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* Redesigned Sleek Plan Editor Studio Modal */}
       {isPlanModalOpen && (

@@ -15,6 +15,7 @@ import {
   FileText,
   Loader2,
   AlertTriangle,
+  Zap,
 } from 'lucide-react';
 import { adminApi } from '../../../services/adminApi';
 
@@ -43,6 +44,7 @@ export const SubscriptionRequestsSection = ({
 
   const [statusFilter, setStatusFilter] = useState('pending_review');
   const [roleFilter, setRoleFilter] = useState('all');
+  const [kindFilter, setKindFilter] = useState('all'); // 'all' | 'subscription' | 'credit_addon'
   const [search, setSearch] = useState('');
   const [items, setItems] = useState([]);
   const [summary, setSummary] = useState({ pendingCount: 0, pendingAmountEgp: 0, approvedCount: 0, rejectedCount: 0 });
@@ -58,25 +60,63 @@ export const SubscriptionRequestsSection = ({
     const seq = ++seqRef.current;
     setLoading(true);
     try {
-      const res = await adminApi.financials.subscriptionRequests.list({
+      const commonParams = {
         status: statusFilter,
         role: roleFilter === 'all' ? '' : roleFilter,
         search: search.trim(),
         per_page: 50,
-      });
+      };
+
+      const fetchSubs = kindFilter !== 'credit_addon';
+      const fetchCredits = kindFilter !== 'subscription' && roleFilter !== 'center';
+
+      const [subRes, creditRes] = await Promise.all([
+        fetchSubs
+          ? adminApi.financials.subscriptionRequests.list(commonParams)
+          : Promise.resolve({ data: [], meta: { summary: {} } }),
+        fetchCredits
+          ? adminApi.financials.creditPurchases.list(commonParams).catch(() => ({ data: [], meta: { summary: {} } }))
+          : Promise.resolve({ data: [], meta: { summary: {} } }),
+      ]);
+
       if (seq !== seqRef.current) return;
-      setItems(Array.isArray(res?.data) ? res.data : []);
-      if (res?.meta?.summary) {
-        setSummary(res.meta.summary);
-      }
+
+      const subItems = (Array.isArray(subRes?.data) ? subRes.data : []).map((r) => ({
+        ...r,
+        requestKind: 'subscription',
+      }));
+
+      const creditItems = (Array.isArray(creditRes?.data) ? creditRes.data : []).map((c) => ({
+        ...c,
+        requestKind: 'credit_addon',
+        planNameAr: `${c.packNameAr || 'كريدت إضافي للباقة'} (+${c.creditsAmount} كريدت AI)`,
+        planNameEn: `${c.packNameEn || 'Plan AI Credit Add-On'} (+${c.creditsAmount} AI cr)`,
+      }));
+
+      const merged = [...subItems, ...creditItems].sort((a, b) => {
+        const da = String(a.submittedAt || a.submittedDate || '');
+        const db = String(b.submittedAt || b.submittedDate || '');
+        return db.localeCompare(da);
+      });
+
+      setItems(merged);
+
+      const s1 = subRes?.meta?.summary || {};
+      const s2 = creditRes?.meta?.summary || {};
+      setSummary({
+        pendingCount: Number(s1.pendingCount || 0) + Number(s2.pendingCount || 0),
+        pendingAmountEgp: Number(s1.pendingAmountEgp || 0) + Number(s2.pendingAmountEgp || 0),
+        approvedCount: Number(s1.approvedCount || 0) + Number(s2.approvedCount || 0),
+        rejectedCount: Number(s1.rejectedCount || 0) + Number(s2.rejectedCount || 0),
+      });
     } catch (err) {
       if (seq === seqRef.current) {
-        showToast?.(err?.message || (isAr ? 'تعذر تحميل طلبات الاشتراك' : 'Failed to load requests'), 'error');
+        showToast?.(err?.message || (isAr ? 'تعذر تحميل طلبات الاشتراك والباقات' : 'Failed to load requests'), 'error');
       }
     } finally {
       if (seq === seqRef.current) setLoading(false);
     }
-  }, [statusFilter, roleFilter, search, isAr, showToast]);
+  }, [statusFilter, roleFilter, kindFilter, search, isAr, showToast]);
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -86,21 +126,35 @@ export const SubscriptionRequestsSection = ({
   }, [loadRequests, refreshTick, search]);
 
   const handleApprove = async (req) => {
+    const isCreditAddon = req.requestKind === 'credit_addon';
     const ok = window.confirm(
-      isAr
-        ? `تأكيد اعتماد اشتراك «${req.userName}» في ${req.planNameAr} بمبلغ ${req.amountEgp} ج.م وتفعيل الباقة فوراً؟`
-        : `Approve "${req.userName}" for ${req.planNameEn} (${req.amountEgp} EGP)?`
+      isCreditAddon
+        ? isAr
+          ? `تأكيد اعتماد إضافة ${req.creditsAmount} كريدت AI لباقة «${req.userName}» بمبلغ ${req.amountEgp} ج.م؟`
+          : `Approve +${req.creditsAmount} AI credits add-on for "${req.userName}" (${req.amountEgp} EGP)?`
+        : isAr
+          ? `تأكيد اعتماد اشتراك «${req.userName}» في ${req.planNameAr} بمبلغ ${req.amountEgp} ج.م وتفعيل الباقة فوراً؟`
+          : `Approve "${req.userName}" for ${req.planNameEn} (${req.amountEgp} EGP)?`
     );
     if (!ok) return;
 
     setBusyUuid(req.id);
     try {
-      await adminApi.financials.subscriptionRequests.approve(req.role, req.id);
-      showToast?.(isAr ? `تم اعتماد وتفعيل باقة «${req.userName}» بنجاح` : 'Subscription approved and activated');
+      if (isCreditAddon) {
+        await adminApi.financials.creditPurchases.approve(req.id);
+        showToast?.(
+          isAr
+            ? `تم اعتماد وإضافة +${req.creditsAmount} كريدت AI لباقة «${req.userName}» بنجاح`
+            : 'Plan credit add-on approved'
+        );
+      } else {
+        await adminApi.financials.subscriptionRequests.approve(req.role, req.id);
+        showToast?.(isAr ? `تم اعتماد وتفعيل باقة «${req.userName}» بنجاح` : 'Subscription approved and activated');
+      }
       await loadRequests();
       onStatusChanged?.();
     } catch (err) {
-      showToast?.(err?.message || (isAr ? 'تعذر اعتماد طلب الاشتراك' : 'Failed to approve request'), 'error');
+      showToast?.(err?.message || (isAr ? 'تعذر اعتماد الطلب' : 'Failed to approve request'), 'error');
     } finally {
       setBusyUuid(null);
     }
@@ -112,8 +166,13 @@ export const SubscriptionRequestsSection = ({
 
     setBusyUuid(rejectTarget.id);
     try {
-      await adminApi.financials.subscriptionRequests.reject(rejectTarget.role, rejectTarget.id, rejectReason.trim());
-      showToast?.(isAr ? `تم رفض طلب «${rejectTarget.userName}» وإرسال سبب الرفض` : 'Subscription request rejected');
+      if (rejectTarget.requestKind === 'credit_addon') {
+        await adminApi.financials.creditPurchases.reject(rejectTarget.id, rejectReason.trim());
+        showToast?.(isAr ? `تم رفض طلب إضافة الكريدت لـ «${rejectTarget.userName}»` : 'Credit add-on rejected');
+      } else {
+        await adminApi.financials.subscriptionRequests.reject(rejectTarget.role, rejectTarget.id, rejectReason.trim());
+        showToast?.(isAr ? `تم رفض طلب «${rejectTarget.userName}» وإرسال سبب الرفض` : 'Subscription request rejected');
+      }
       setRejectTarget(null);
       setRejectReason('');
       await loadRequests();
@@ -264,6 +323,25 @@ export const SubscriptionRequestsSection = ({
             <option value="teacher">{isAr ? 'المعلمون' : 'Teachers'}</option>
             <option value="center">{isAr ? 'السناتر التعليمية' : 'Centers'}</option>
           </select>
+
+          <select
+            value={kindFilter}
+            onChange={(e) => setKindFilter(e.target.value)}
+            style={{
+              padding: '7px 12px',
+              borderRadius: '10px',
+              border: '1px solid var(--border-subtle)',
+              backgroundColor: 'var(--bg-subtle)',
+              color: 'var(--text-primary)',
+              fontSize: '12.5px',
+              fontWeight: '700',
+              cursor: 'pointer',
+            }}
+          >
+            <option value="all">{isAr ? 'كل الطلبات (باقات + كريدت)' : 'All (Plans + Credits)'}</option>
+            <option value="subscription">{isAr ? 'اشتراكات الباقات فقط' : 'Plan Subscriptions Only'}</option>
+            <option value="credit_addon">{isAr ? 'إضافات كريدت الباقات فقط' : 'Plan Credit Add-Ons Only'}</option>
+          </select>
         </div>
 
         <div style={{ position: 'relative', minWidth: '240px', flex: '0 1 300px' }}>
@@ -336,7 +414,7 @@ export const SubscriptionRequestsSection = ({
 
             return (
               <div
-                key={`${req.role}-${req.id}`}
+                key={`${req.requestKind || 'sub'}-${req.role}-${req.id}`}
                 style={{
                   backgroundColor: 'var(--bg-surface)',
                   border: isPending
@@ -373,6 +451,25 @@ export const SubscriptionRequestsSection = ({
                       </span>
 
                       <strong style={{ fontSize: '15.5px', color: 'var(--text-primary)' }}>{req.userName || '—'}</strong>
+
+                      {req.requestKind === 'credit_addon' && (
+                        <span
+                          style={{
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: '4px',
+                            padding: '3px 9px',
+                            borderRadius: '999px',
+                            backgroundColor: 'rgba(21, 136, 199, 0.12)',
+                            color: 'var(--primary)',
+                            fontSize: '11px',
+                            fontWeight: '900',
+                          }}
+                        >
+                          <Zap size={11} />
+                          <span>{isAr ? `إضافة كريدت للباقة (+${req.creditsAmount})` : `Credit Add-On (+${req.creditsAmount})`}</span>
+                        </span>
+                      )}
 
                       <span
                         style={{
@@ -587,7 +684,15 @@ export const SubscriptionRequestsSection = ({
                       }}
                     >
                       {isBusy ? <Loader2 size={15} className="spin" /> : <CheckCircle2 size={15} />}
-                      <span>{isAr ? 'اعتماد الوصل وتفعيل الباقة' : 'Approve & Activate'}</span>
+                      <span>
+                        {req.requestKind === 'credit_addon'
+                          ? isAr
+                            ? `اعتماد وإضافة +${req.creditsAmount} كريدت`
+                            : `Approve +${req.creditsAmount} Credits`
+                          : isAr
+                            ? 'اعتماد الوصل وتفعيل الباقة'
+                            : 'Approve & Activate'}
+                      </span>
                     </button>
                   </div>
                 )}

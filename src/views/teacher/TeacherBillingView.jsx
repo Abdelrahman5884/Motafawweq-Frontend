@@ -1,4 +1,4 @@
-import React, { useMemo, useEffect, useRef } from 'react';
+import React, { useMemo, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
   AlertCircle,
@@ -17,7 +17,6 @@ import { useLiveSync } from '../../hooks/useLiveSync';
 import { useSetBreadcrumbs } from '../../context/BreadcrumbContext';
 import { SPage } from '../../components/student/ui';
 import { TEACHER_PLANS } from '../../constants/teacherPlanFeatures';
-import { AiCreditMeterCard } from '../../components/billing/AiCreditMeterCard';
 import {
   ActiveSubscriptionBanner,
   SubscriptionRequestStatusBanner,
@@ -48,8 +47,11 @@ export const TeacherBillingView = () => {
   const vm = useTeacherBilling(lang);
   const [searchParams] = useSearchParams();
   const plansGridRef = useRef(null);
+  const activeBannerRef = useRef(null);
 
   const requestedTier = searchParams.get('plan');
+  const openTopUpFromUrl = searchParams.get('topup') === '1' || searchParams.get('section') === 'credits';
+  const [topUpRequested, setTopUpRequested] = useState(openTopUpFromUrl);
   const requestedPlanInfo = requestedTier === 'plus' || requestedTier === 'pro' ? TEACHER_PLANS[requestedTier] : null;
 
   useEffect(() => {
@@ -57,6 +59,11 @@ export const TeacherBillingView = () => {
       plansGridRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
   }, [vm.loading, requestedPlanInfo]);
+
+  const handleOpenTopUp = () => {
+    setTopUpRequested(true);
+    activeBannerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
 
   const breadcrumbs = useMemo(
     () => [
@@ -143,15 +150,17 @@ export const TeacherBillingView = () => {
       },
       {
         key: 'ai',
-        icon: activeQuotas.allowsAi || Number(vm.aiCredits?.remainingCredits || 0) > 0 ? Sparkles : Lock,
-        label: isAr ? 'رصيد كريدت AI' : 'AI Credits Balance',
-        text: `${Number(vm.aiCredits?.remainingCredits ?? activeQuotas.monthlyAiCredits ?? 0)} ${isAr ? 'كريدت متبقٍ' : 'cr left'}`,
+        icon: activeQuotas.allowsAi ? Sparkles : Lock,
+        label: isAr ? 'كريدت AI ضمن الباقة' : 'Plan AI Credits',
+        text: activeQuotas.allowsAi
+          ? `${Number(vm.aiCredits?.remainingCredits ?? activeQuotas.monthlyAiCredits ?? 0)} ${isAr ? 'كريدت متبقٍ' : 'cr left'}`
+          : isAr ? 'غير مشمول (مجاني)' : 'Not included (Free)',
         ratio: 0,
-        isFull: Number(vm.aiCredits?.remainingCredits ?? 0) <= 0,
+        isFull: !activeQuotas.allowsAi || Number(vm.aiCredits?.remainingCredits ?? 0) <= 0,
         isAiCard: true,
       },
     ];
-  }, [activeQuotas, isAr, vm.usage]);
+  }, [activeQuotas, isAr, vm.usage, vm.aiCredits]);
 
   return (
     <SPage maxWidth={1180}>
@@ -185,8 +194,8 @@ export const TeacherBillingView = () => {
             </h1>
             <p style={{ fontSize: '13.5px', color: 'var(--text-secondary)', margin: 0, lineHeight: 1.55 }}>
               {isAr
-                ? 'إدارة باقتك الحالية (مجاني 0 كريدت • بلس 199 ج.م / 150 كريدت • برو 299 ج.م / 300 كريدت)، عدّاد الكريدت، وشحن كريدت إضافي'
-                : 'Manage your plan (Free 0 cr • Plus 199 EGP / 150 cr • Pro 299 EGP / 300 cr), live AI credits, and official invoices'}
+                ? 'إدارة باقتك الحالية ورصيد كريدت الذكاء الاصطناعي المدمج فيها (مجاني 0 كريدت • بلس 199 ج.م / 150 كريدت • برو 299 ج.م / 300 كريدت)'
+                : 'Manage your plan and its included AI credits (Free 0 cr • Plus 199 EGP / 150 cr • Pro 299 EGP / 300 cr)'}
             </p>
           </div>
         </div>
@@ -331,18 +340,29 @@ export const TeacherBillingView = () => {
           </div>
         ) : (
           <>
-            {/* 1. Active Subscription Banner with Cancel Subscription Button */}
+            {/* 1. Active Subscription Banner (with integrated Plan AI Credits & Add-On Top-Up) */}
             <ActiveSubscriptionBanner
               activeSub={vm.activeSub}
               lang={lang}
               isRtl={isRtl}
               subtitleOverride={teacherBannerSubtitle}
               hideUpgrade={vm.mustCancelToSwitch || vm.hasPendingRequest}
-              upgradeLabelOverride={isAr ? 'الترقية إلى باقة المعلم بلس' : 'Upgrade to Teacher Plus'}
+              upgradeLabelOverride={
+                activeTier === 'plus'
+                  ? isAr ? 'الترقية إلى باقة المعلم برو (300 كريدت)' : 'Upgrade to Teacher Pro (300 cr)'
+                  : isAr ? 'الترقية إلى باقة المعلم بلس (150 كريدت)' : 'Upgrade to Teacher Plus (150 cr)'
+              }
               onUpgrade={vm.mustCancelToSwitch || vm.hasPendingRequest ? undefined : vm.handleUpgradeFromBanner}
               onCancel={vm.mustCancelToSwitch ? () => vm.openCancelModal(null) : null}
               isCancelling={vm.isCancelling}
               cancelLabel={isAr ? 'إلغاء الاشتراك الحالي' : 'Cancel Subscription'}
+              aiCredits={vm.aiCredits}
+              creditPacks={vm.creditPacks}
+              onSelectCreditPack={vm.handleSelectCreditPack}
+              onCancelPendingCreditPurchase={vm.handleCancelPendingCreditPurchase}
+              isCancellingCreditPurchase={vm.isCancellingCreditPurchase}
+              defaultTopUpOpen={topUpRequested}
+              topUpRef={activeBannerRef}
             />
 
             {/* 1.5 Pending Super Admin Review / Rejection Banner */}
@@ -353,18 +373,6 @@ export const TeacherBillingView = () => {
               isRtl={isRtl}
               onCancelPending={() => vm.openCancelModal(null)}
               isCancelling={vm.isCancelling}
-            />
-
-            {/* 1.75 Live AI Credits Meter & Extra Credit Packs Top-Up */}
-            <AiCreditMeterCard
-              credits={vm.aiCredits}
-              packs={vm.creditPacks}
-              lang={lang}
-              isRtl={isRtl}
-              role="teacher"
-              onSelectPack={vm.handleSelectCreditPack}
-              onCancelPendingPurchase={vm.handleCancelPendingCreditPurchase}
-              isCancellingPurchase={vm.isCancellingCreditPurchase}
             />
 
             {/* 2. Live Quota Consumption Strip */}
@@ -609,6 +617,8 @@ export const TeacherBillingView = () => {
                       }
                       freeActionLabel={isAr ? 'باقتك المجانية الافتراضية' : 'Default Free Tier'}
                       onSelectPlan={vm.handleSelectPlan}
+                      showCreditsCallout
+                      onOpenTopUp={handleOpenTopUp}
                     />
                   );
                 })}

@@ -11,16 +11,14 @@ import {
   CheckCircle,
   AlertCircle,
   FileCheck2,
-  Zap,
 } from 'lucide-react';
 import { FinancialOverviewSection } from './FinancialOverviewSection';
 import { ManualExpensesSection, ManualExpenseModal } from './ManualExpensesSection';
 import { SubscriptionPlansSection } from './SubscriptionPlansSection';
 import { SubscriptionRequestsSection } from './SubscriptionRequestsSection';
-import { AdminCreditPurchasesSection } from './AdminCreditPurchasesSection';
 import { PayoutsSection, CouponsSection } from './PayoutsAndCouponsSection';
 
-const VALID_FINANCIAL_SUB_TABS = ['overview', 'approvals', 'credits', 'expenses', 'plans', 'payouts', 'coupons'];
+const VALID_FINANCIAL_SUB_TABS = ['overview', 'approvals', 'expenses', 'plans', 'payouts', 'coupons'];
 
 export const AdminFinancialsManager = () => {
   const { lang, isRtl } = useLanguage();
@@ -35,10 +33,12 @@ export const AdminFinancialsManager = () => {
   const [coupons, setCoupons] = useState([]);
 
   const urlSubTab = searchParams.get('sub');
-  const activeTab = VALID_FINANCIAL_SUB_TABS.includes(urlSubTab) ? urlSubTab : 'overview';
+  const normalizedSubTab = urlSubTab === 'credits' ? 'approvals' : urlSubTab;
+  const activeTab = VALID_FINANCIAL_SUB_TABS.includes(normalizedSubTab) ? normalizedSubTab : 'overview';
   const setActiveTab = useCallback(
     (nextTab) => {
-      const safeTab = VALID_FINANCIAL_SUB_TABS.includes(nextTab) ? nextTab : 'overview';
+      const mappedTab = nextTab === 'credits' ? 'approvals' : nextTab;
+      const safeTab = VALID_FINANCIAL_SUB_TABS.includes(mappedTab) ? mappedTab : 'overview';
       setSearchParams(
         (prev) => {
           const next = new URLSearchParams(prev);
@@ -309,22 +309,16 @@ export const AdminFinancialsManager = () => {
 
   const pendingSubRequests = Number(overview?.pendingSubscriptionRequestsCount || 0);
   const pendingCreditRequests = Number(overview?.pendingCreditPurchasesCount || 0);
+  const totalPendingApprovals = pendingSubRequests + pendingCreditRequests;
 
   const tabs = [
     { id: 'overview', labelAr: 'الأرباح', labelEn: 'Profit', icon: TrendingUp },
     {
       id: 'approvals',
-      labelAr: `طلبات الاشتراك`,
-      labelEn: 'Approvals',
+      labelAr: `طلبات الاشتراك والباقات`,
+      labelEn: 'Plan & Credit Approvals',
       icon: FileCheck2,
-      badge: pendingSubRequests,
-    },
-    {
-      id: 'credits',
-      labelAr: `طلبات الكريدت`,
-      labelEn: 'Credit Top-Ups',
-      icon: Zap,
-      badge: pendingCreditRequests,
+      badge: totalPendingApprovals,
     },
     { id: 'expenses', labelAr: `التكاليف (${expenses.length})`, labelEn: `Costs (${expenses.length})`, icon: Receipt },
     { id: 'plans', labelAr: `الباقات (${plans.length})`, labelEn: `Plans (${plans.length})`, icon: Layers },
@@ -470,15 +464,6 @@ export const AdminFinancialsManager = () => {
 
       {activeTab === 'approvals' && (
         <SubscriptionRequestsSection
-          lang={lang}
-          refreshTick={refreshTick}
-          onStatusChanged={loadAllFinancials}
-          showToast={showToast}
-        />
-      )}
-
-      {activeTab === 'credits' && (
-        <AdminCreditPurchasesSection
           lang={lang}
           refreshTick={refreshTick}
           onStatusChanged={loadAllFinancials}

@@ -35,6 +35,8 @@ export const SubscriptionPlanCard = ({
   switchBlockedLabel = null,
   freeActionLabel = null,
   isHighlighted = false,
+  showCreditsCallout = false,
+  onOpenTopUp = null,
 }) => {
   const isAr = lang === 'ar';
 
@@ -343,6 +345,57 @@ export const SubscriptionPlanCard = ({
         </div>
 
         {/* Platform Divider */}
+        {showCreditsCallout && (
+          <div
+            style={{
+              marginBottom: '18px',
+              padding: '10px 13px',
+              borderRadius: '13px',
+              backgroundColor:
+                Number(plan.monthlyAiCredits || 0) > 0
+                  ? 'rgba(21, 136, 199, 0.09)'
+                  : 'var(--bg-subtle)',
+              border:
+                Number(plan.monthlyAiCredits || 0) > 0
+                  ? '1px solid rgba(21, 136, 199, 0.25)'
+                  : '1px solid var(--border-subtle)',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '9px',
+            }}
+          >
+            <Zap
+              size={16}
+              color={Number(plan.monthlyAiCredits || 0) > 0 ? 'var(--primary)' : 'var(--text-muted)'}
+              style={{ flexShrink: 0 }}
+            />
+            <div style={{ minWidth: 0 }}>
+              <div
+                style={{
+                  fontSize: '12.5px',
+                  fontWeight: '900',
+                  color: Number(plan.monthlyAiCredits || 0) > 0 ? 'var(--primary)' : 'var(--text-secondary)',
+                }}
+              >
+                {Number(plan.monthlyAiCredits || 0) > 0
+                  ? isAr
+                    ? `تشمل ${plan.monthlyAiCredits} كريدت AI شهرياً`
+                    : `Includes ${plan.monthlyAiCredits} AI Credits / month`
+                  : isAr
+                    ? '0 كريدت AI (بدون أدوات الذكاء الاصطناعي)'
+                    : '0 AI Credits (No AI tools)'}
+              </div>
+              {Number(plan.monthlyAiCredits || 0) > 0 && (
+                <div style={{ fontSize: '11px', color: 'var(--text-secondary)', fontWeight: '600', marginTop: '1px' }}>
+                  {isAr
+                    ? `≈ ${plan.monthlyAiCredits} دقيقة صوت • قابلة لشحن كريدت زيادة`
+                    : `≈ ${plan.monthlyAiCredits} audio mins • Extra top-ups unlocked`}
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
         <div
           style={{
             height: '1px',
@@ -520,6 +573,32 @@ export const SubscriptionPlanCard = ({
         </span>
         {!isCurrentPlan && !switchBlocked && (isRtl ? <ArrowLeft size={16} /> : <ArrowRight size={16} />)}
       </button>
+
+      {isCurrentPlan && !isFreeTier && onOpenTopUp && (
+        <button
+          type="button"
+          onClick={onOpenTopUp}
+          style={{
+            width: '100%',
+            marginTop: '10px',
+            padding: '10px 14px',
+            borderRadius: '13px',
+            backgroundColor: 'var(--primary-surface)',
+            color: 'var(--primary)',
+            border: '1px solid rgba(21, 136, 199, 0.3)',
+            fontSize: '12.5px',
+            fontWeight: '800',
+            cursor: 'pointer',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: '6px',
+          }}
+        >
+          <Zap size={14} />
+          <span>{isAr ? 'شحن كريدت زيادة لهذه الباقة' : 'Add Extra Credits to This Plan'}</span>
+        </button>
+      )}
     </div>
   );
 };

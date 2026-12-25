@@ -310,9 +310,9 @@ export const TEACHER_FEATURE_GATES = {
     titleAr: 'معالجة الحصص بالذكاء الاصطناعي (AI)',
     titleEn: 'AI Lesson Processing Studio',
     descAr:
-      'معالجة الحصص بالذكاء الاصطناعي تعمل بنظام الكريدت — متاحة في باقة المعلم بلس (199 ج.م • 150 كريدت) وبرو (299 ج.م • 300 كريدت) أو بشراء باقة كريدت إضافية.',
+      'معالجة الحصص بالذكاء الاصطناعي تعمل بنظام الكريدت — متاحة ضمن باقة المعلم بلس (199 ج.م • 150 كريدت) وبرو (299 ج.م • 300 كريدت).',
     descEn:
-      'Automated AI lesson processing uses AI credits — available on Teacher Plus (199 EGP • 150 credits), Teacher Pro (299 EGP • 300 credits), or with an extra credit pack.',
+      'Automated AI lesson processing uses AI credits — included in Teacher Plus (199 EGP • 150 credits) and Teacher Pro (299 EGP • 300 credits).',
   },
   ai_studio: {
     key: 'ai_studio',
@@ -358,10 +358,9 @@ export function getTeacherFeatureGate(featureKey) {
   return TEACHER_FEATURE_GATES[featureKey] || null;
 }
 
-export function hasTeacherFeatureAccess(planTier, featureKey, remainingCredits = 0) {
+export function hasTeacherFeatureAccess(planTier, featureKey) {
   const gate = getTeacherFeatureGate(featureKey);
   if (!gate) return true;
-  if (gate.isAiFeature && Number(remainingCredits) > 0) return true;
   const currentRank = TEACHER_TIER_RANK[normalizeTeacherPlanTier(planTier)] ?? 0;
   const requiredRank = TEACHER_TIER_RANK[gate.requiredTier] ?? 0;
   return currentRank >= requiredRank;

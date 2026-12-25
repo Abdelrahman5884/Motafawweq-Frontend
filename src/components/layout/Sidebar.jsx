@@ -130,7 +130,7 @@ export const Sidebar = ({ mobileSidebarOpen, onClose, isCollapsed, onToggleColla
             items: [
               { id: 'dashboard', path: '/teacher/dashboard', label: lang === 'ar' ? 'لوحة التحكم' : 'Dashboard', icon: LayoutDashboard },
               { id: 'teacher-courses', path: '/teacher/courses', label: lang === 'ar' ? 'المقررات والمناهج' : 'Courses & Curriculum', icon: BookOpen },
-              { id: 'recording-studio', path: '/teacher/studio', label: lang === 'ar' ? 'استوديو التسجيل' : 'Recording Studio', icon: Mic, badge: teacherPlanTier === 'pro' ? 'AI' : null },
+              { id: 'recording-studio', path: '/teacher/studio', label: lang === 'ar' ? 'استوديو التسجيل' : 'Recording Studio', icon: Mic, badge: teacherPlanTier !== 'free' ? 'AI' : null },
               { id: 'lesson-workspace', path: '/teacher/workspace', label: lang === 'ar' ? 'خريطة الحصة' : 'Lesson Workspace', icon: BookMarked },
               { id: 'teacher-exams', path: '/teacher/exams', label: lang === 'ar' ? 'بنك الأسئلة والامتحانات' : 'Question Bank & Exams', icon: ClipboardList, featureKey: 'exams' },
               { id: 'teacher-homework', path: '/teacher/homework', label: lang === 'ar' ? 'تصحيح الواجبات' : 'Homework & Grading', icon: FileText, featureKey: 'homework' },
@@ -287,15 +287,14 @@ export const Sidebar = ({ mobileSidebarOpen, onClose, isCollapsed, onToggleColla
       ? (currentFullPath === item.path || (location.pathname === item.path.split('?')[0] && !location.search && item.path.endsWith('?tab=overview')))
       : (location.pathname === item.path || (item.path === '/center/groups' && location.pathname.startsWith('/center/groups/')));
 
-    const remainingAiCredits = Number(currentUser?.ai_credits?.remainingCredits || 0);
     const isStudentLocked =
       effectiveRole === 'student' &&
       Boolean(item.featureKey) &&
-      !hasStudentFeatureAccess(studentPlanTier, item.featureKey, remainingAiCredits);
+      !hasStudentFeatureAccess(studentPlanTier, item.featureKey);
     const isTeacherLocked =
       effectiveRole === 'teacher' &&
       Boolean(item.featureKey) &&
-      !hasTeacherFeatureAccess(teacherPlanTier, item.featureKey, remainingAiCredits);
+      !hasTeacherFeatureAccess(teacherPlanTier, item.featureKey);
     const isLocked = isStudentLocked || isTeacherLocked;
     const gate = isStudentLocked
       ? getStudentFeatureGate(item.featureKey)
@@ -639,23 +638,43 @@ export const Sidebar = ({ mobileSidebarOpen, onClose, isCollapsed, onToggleColla
                     style={{
                       display: 'inline-flex',
                       alignItems: 'center',
+                      gap: '4px',
                       padding: '1.5px 7px',
                       borderRadius: '8px',
-                      backgroundColor: teacherPlanTier === 'pro'
-                        ? 'rgba(21, 136, 199, 0.15)'
-                        : teacherPlanTier === 'plus'
-                        ? 'rgba(2, 132, 199, 0.12)'
-                        : 'var(--bg-subtle)',
-                      color: teacherPlanTier === 'free' ? 'var(--text-secondary)' : 'var(--primary)',
+                      backgroundColor:
+                        teacherPlanTier !== 'free' && currentUser?.ai_credits?.isExhausted
+                          ? 'rgba(220, 38, 38, 0.12)'
+                          : teacherPlanTier !== 'free' && currentUser?.ai_credits?.isWarning80
+                            ? 'rgba(245, 158, 11, 0.14)'
+                            : teacherPlanTier !== 'free'
+                              ? 'rgba(21, 136, 199, 0.14)'
+                              : 'var(--bg-subtle)',
+                      color:
+                        teacherPlanTier !== 'free' && currentUser?.ai_credits?.isExhausted
+                          ? '#DC2626'
+                          : teacherPlanTier !== 'free' && currentUser?.ai_credits?.isWarning80
+                            ? '#B45309'
+                            : teacherPlanTier === 'free'
+                              ? 'var(--text-secondary)'
+                              : 'var(--primary)',
                       fontSize: '10px',
                       fontWeight: '800',
                       border: '1px solid var(--border-subtle)',
-                      flexShrink: 0
+                      flexShrink: 0,
                     }}
                   >
-                    {lang === 'ar'
-                      ? (TEACHER_PLANS[teacherPlanTier]?.shortAr || 'مجاني')
-                      : (TEACHER_PLANS[teacherPlanTier]?.shortEn || 'Free')}
+                    <span>
+                      {lang === 'ar'
+                        ? (TEACHER_PLANS[teacherPlanTier]?.shortAr || 'مجاني')
+                        : (TEACHER_PLANS[teacherPlanTier]?.shortEn || 'Free')}
+                    </span>
+                    {teacherPlanTier !== 'free' && currentUser?.ai_credits && (
+                      <span>
+                        • ⚡{Number(currentUser.ai_credits.remainingCredits || 0).toFixed(
+                          Number.isInteger(Number(currentUser.ai_credits.remainingCredits || 0)) ? 0 : 1
+                        )}
+                      </span>
+                    )}
                   </span>
                 )}
               </div>
@@ -670,7 +689,7 @@ export const Sidebar = ({ mobileSidebarOpen, onClose, isCollapsed, onToggleColla
               }}>
                 {sidebarProfileSubtitle}
               </div>
-              {(effectiveRole === 'student' || effectiveRole === 'teacher') && currentUser?.ai_credits && (
+              {effectiveRole === 'student' && studentPlanTier !== 'free' && currentUser?.ai_credits && (
                 <div
                   style={{
                     marginTop: '5px',
@@ -693,12 +712,17 @@ export const Sidebar = ({ mobileSidebarOpen, onClose, isCollapsed, onToggleColla
                         : 'var(--primary)',
                   }}
                 >
-                  <span>⚡</span>
                   <span>
+                    {lang === 'ar'
+                      ? (STUDENT_PLANS[studentPlanTier]?.shortAr || 'Plus')
+                      : (STUDENT_PLANS[studentPlanTier]?.shortEn || 'Plus')}
+                  </span>
+                  <span>
+                    • ⚡{' '}
                     {Number(currentUser.ai_credits.remainingCredits || 0).toFixed(
                       Number.isInteger(Number(currentUser.ai_credits.remainingCredits || 0)) ? 0 : 1
                     )}{' '}
-                    {lang === 'ar' ? 'كريدت AI' : 'AI cr'}
+                    {lang === 'ar' ? 'كريدت' : 'cr'}
                   </span>
                 </div>
               )}

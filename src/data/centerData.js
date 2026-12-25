@@ -61,9 +61,9 @@ export const CENTER_SUBSCRIPTION_PLANS = [
     nameEn: 'Center Plus',
     tier: 'plus',
     pricing: {
-      monthly: { priceEgp: 200, originalPriceEgp: null, periodAr: 'شهرياً', periodEn: 'per month', badgeAr: 'الأنسب للسناتر المتوسطة', badgeEn: 'Best for Medium Centers' },
-      term: { priceEgp: 800, originalPriceEgp: 1000, periodAr: 'للترم (5 شهور)', periodEn: 'per semester (5 mo)', badgeAr: 'توفير 20% (وفر 200 ج.م)', badgeEn: 'Save 20% (200 EGP off)' },
-      annual: { priceEgp: 1500, originalPriceEgp: 2000, periodAr: 'للعام كاملاً (10 شهور)', periodEn: 'per full year (10 mo)', badgeAr: 'توفير 25% (وفر 500 ج.م)', badgeEn: 'Save 25% (500 EGP off)' }
+      monthly: { priceEgp: 200, originalPriceEgp: null, periodAr: 'شهرياً', periodEn: 'per month', badgeAr: '500 مستخدم • 12 مدرس • بدون AI', badgeEn: '500 Users • 12 Teachers • No AI' },
+      term: { priceEgp: 1000, originalPriceEgp: null, periodAr: 'للترم (5 شهور)', periodEn: 'per semester (5 mo)', badgeAr: 'اشتراك ترم (5 شهور)', badgeEn: '5-Month Term' },
+      annual: { priceEgp: 2000, originalPriceEgp: null, periodAr: 'للعام كاملاً (10 شهور)', periodEn: 'per full year (10 mo)', badgeAr: 'اشتراك عام دراسي (10 شهور)', badgeEn: '10-Month Year' }
     },
     priceEgp: 200,
     periodAr: 'شهرياً',
@@ -115,9 +115,9 @@ export const CENTER_SUBSCRIPTION_PLANS = [
     nameEn: 'Center Pro',
     tier: 'pro',
     pricing: {
-      monthly: { priceEgp: 400, originalPriceEgp: null, periodAr: 'شهرياً', periodEn: 'per month', badgeAr: 'الأكثر طلباً للسناتر الكبرى', badgeEn: 'Most Popular for Centers' },
-      term: { priceEgp: 1600, originalPriceEgp: 2000, periodAr: 'للترم بالكامل (5 شهور)', periodEn: 'per semester (5 mo)', badgeAr: 'الأكثر اختياراً (وفر 400 ج.م)', badgeEn: 'Most Popular (Save 400 EGP)' },
-      annual: { priceEgp: 3000, originalPriceEgp: 4000, periodAr: 'للعام كاملاً (10 شهور)', periodEn: 'per full year (10 mo)', badgeAr: 'القيمة القصوى (وفر 1000 ج.م)', badgeEn: 'Ultimate Value (Save 1000 EGP)' }
+      monthly: { priceEgp: 400, originalPriceEgp: null, periodAr: 'شهرياً', periodEn: 'per month', badgeAr: 'مفتوح • White-label & واتساب • بدون AI', badgeEn: 'Unlimited • White-Label & WhatsApp • No AI' },
+      term: { priceEgp: 2000, originalPriceEgp: null, periodAr: 'للترم بالكامل (5 شهور)', periodEn: 'per semester (5 mo)', badgeAr: 'اشتراك ترم (5 شهور)', badgeEn: '5-Month Term' },
+      annual: { priceEgp: 4000, originalPriceEgp: null, periodAr: 'للعام كاملاً (10 شهور)', periodEn: 'per full year (10 mo)', badgeAr: 'اشتراك عام دراسي (10 شهور)', badgeEn: '10-Month Year' }
     },
     priceEgp: 400,
     periodAr: 'شهرياً',
