@@ -54,6 +54,8 @@ export const AiCreditMeterCard = ({
   const usagePercent = Math.min(100, Math.max(0, Number(credits?.usagePercent ?? (totalBudget > 0 ? (usedThisCycle / totalBudget) * 100 : 100))));
   const isExhausted = Boolean(credits?.isExhausted ?? remaining <= 0);
   const isWarning80 = Boolean(credits?.isWarning80 ?? (!isExhausted && usagePercent >= 80));
+  const canPurchaseExtra = Boolean(credits?.canPurchaseExtra ?? (planTotal > 0));
+  const ctaPath = canPurchaseExtra ? `${billingPath}?topup=1` : `${billingPath}?plan=plus`;
   const pendingPurchase = credits?.pendingPurchase || null;
   const latestRejectedPurchase = credits?.latestRejectedPurchase || null;
   const recentTransactions = Array.isArray(credits?.recentTransactions) ? credits.recentTransactions : [];
@@ -121,22 +123,26 @@ export const AiCreditMeterCard = ({
             <div style={{ minWidth: 0 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
                 <span style={{ fontSize: '13px', fontWeight: '900', color: 'var(--text-primary)' }}>
-                  {isAr ? 'رصيد كريدت الذكاء الاصطناعي:' : 'AI Credits Balance:'}
+                  {isAr ? 'المتبقي لك من كريدت AI:' : 'Remaining AI Credits:'}
                 </span>
                 <span style={{ fontSize: '14px', fontWeight: '900', color: barColor, fontVariantNumeric: 'tabular-nums' }}>
-                  {formatCredits(remaining)} {isAr ? 'كريدت متبقٍ' : 'credits left'}
+                  {formatCredits(remaining)} {totalBudget > 0 ? `/ ${formatCredits(totalBudget)} ` : ''}{isAr ? 'كريدت متبقٍ' : 'credits left'}
                 </span>
                 {totalBudget > 0 && (
                   <span style={{ fontSize: '11.5px', fontWeight: '700', color: 'var(--text-secondary)' }}>
-                    ({formatCredits(usedThisCycle)} / {formatCredits(totalBudget)} • {Math.round(usagePercent)}%)
+                    ({isAr ? `مستهلك ${formatCredits(usedThisCycle)} • ${Math.round(usagePercent)}%` : `${formatCredits(usedThisCycle)} used • ${Math.round(usagePercent)}%`})
                   </span>
                 )}
               </div>
               <div style={{ fontSize: '11.5px', color: isExhausted ? '#DC2626' : isWarning80 ? '#B45309' : 'var(--text-secondary)', fontWeight: isExhausted || isWarning80 ? '800' : '600', marginTop: '2px' }}>
                 {isExhausted
                   ? isAr
-                    ? 'تم إيقاف أدوات AI لوصولك للحد (100%) — اشحن كريدت إضافي أو رقّ باقتك للمتابعة.'
-                    : 'AI tools are paused (100% limit reached) — buy extra credits or upgrade to continue.'
+                    ? canPurchaseExtra
+                      ? 'تم إيقاف أدوات AI لوصولك للحد (0 كريدت متبقٍ) — اشحن كريدت إضافي للمتابعة.'
+                      : 'ليس لديك كريدت ذكاء اصطناعي حالياً (0 كريدت) — اشترك في بلس أو برو لتفعيل أدوات AI.'
+                    : canPurchaseExtra
+                      ? 'AI tools are paused (0 credits left) — top up extra credits to continue.'
+                      : 'You have 0 AI credits — subscribe to Plus or Pro to unlock AI tools.'
                   : isWarning80
                     ? isAr
                       ? `تنبيه: استهلكت ${Math.round(usagePercent)}% من رصيدك — اشحن كريدت إضافي لتجنب التوقف.`
@@ -150,7 +156,7 @@ export const AiCreditMeterCard = ({
 
           <button
             type="button"
-            onClick={() => navigate(`${billingPath}?topup=1`)}
+            onClick={() => navigate(ctaPath)}
             style={{
               display: 'inline-flex',
               alignItems: 'center',
@@ -167,7 +173,19 @@ export const AiCreditMeterCard = ({
             }}
           >
             <PlusCircle size={14} />
-            <span>{isAr ? (isExhausted ? 'شحن كريدت الباقة الآن' : 'شحن كريدت للباقة') : (isExhausted ? 'Top Up Plan Now' : 'Add Plan Credits')}</span>
+            <span>
+              {isAr
+                ? !canPurchaseExtra
+                  ? 'اشترك في بلس لتفعيل AI'
+                  : isExhausted
+                    ? 'شحن كريدت الباقة الآن'
+                    : 'شحن كريدت للباقة'
+                : !canPurchaseExtra
+                  ? 'Subscribe to Plus'
+                  : isExhausted
+                    ? 'Top Up Plan Now'
+                    : 'Add Plan Credits'}
+            </span>
           </button>
         </div>
 

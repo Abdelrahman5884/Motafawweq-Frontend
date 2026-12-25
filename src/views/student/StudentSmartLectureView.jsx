@@ -94,14 +94,45 @@ export const StudentSmartLectureView = () => {
   const requestedLectureId = searchParams.get('lecture') || '';
   const requestedCourseId = searchParams.get('course') || '';
   const { lang, isRtl } = useLanguage();
-  const { aiCredits } = useAuth();
-  const isCreditsExhausted = Boolean(
-    aiCredits && (aiCredits.isExhausted || Number(aiCredits.remainingCredits ?? 0) <= 0)
-  );
-  const creditsExhaustedMsg = isAr
-    ? 'نفد رصيد كريدت الذكاء الاصطناعي (0 كريدت متبقٍ). اشحن كريدت زيادة من صفحة الباقات للمتابعة.'
-    : 'AI credits exhausted (0 credits left). Add extra credits from your Billing page to continue.';
   const isAr = lang === 'ar';
+  const { aiCredits, currentUser, syncUserProfile } = useAuth();
+  const [liveAiCredits, setLiveAiCredits] = useState(aiCredits || null);
+  const [creditsLoading, setCreditsLoading] = useState(!aiCredits);
+
+  useEffect(() => {
+    if (aiCredits) {
+      setLiveAiCredits(aiCredits);
+      setCreditsLoading(false);
+    }
+  }, [aiCredits]);
+
+  const refreshLiveCredits = useCallback(async () => {
+    try {
+      const res = await studentApi.billing.getCredits();
+      if (res?.data) {
+        setLiveAiCredits(res.data);
+        syncUserProfile?.({ ai_credits: res.data });
+      }
+    } catch {
+      // keep fail-closed state
+    } finally {
+      setCreditsLoading(false);
+    }
+  }, [syncUserProfile]);
+
+  useEffect(() => {
+    refreshLiveCredits();
+  }, [refreshLiveCredits]);
+
+  const effectiveCredits = liveAiCredits || aiCredits || null;
+  const remainingCredits = Number(effectiveCredits?.remainingCredits ?? 0);
+  // Fail closed: block AI actions while unknown/exhausted (0 credits)
+  const isCreditsExhausted =
+    !creditsLoading &&
+    (!effectiveCredits || Boolean(effectiveCredits.isExhausted) || remainingCredits <= 0);
+  const creditsExhaustedMsg = isAr
+    ? 'رصيدك من الكريدت انتهى (0 كريدت متبقٍ). لا يمكن تشغيل الذكاء الاصطناعي بدون كريدت — اشحن كريدت زيادة من صفحة الباقات.'
+    : 'You have 0 AI credits remaining. AI cannot run without credits — add extra credits on your Billing page.';
 
   const [aiCourses, setAiCourses] = useState([]);
   const [selectedAiCourseId, setSelectedAiCourseId] = useState(requestedCourseId);
@@ -159,7 +190,6 @@ export const StudentSmartLectureView = () => {
     return () => URL.revokeObjectURL(localPreviewUrl);
   }, [localPreviewUrl]);
 
-  const { currentUser } = useAuth();
   const userScope = currentUser?.id ? String(currentUser.id) : 'guest';
   const [reviewAttempt, setReviewAttempt] = useState(null);
 
@@ -512,9 +542,13 @@ export const StudentSmartLectureView = () => {
       setUploadStatus('done');
       setHasGenerated(true);
       pickBestTab(lectureData, targetOutputs);
+      refreshLiveCredits();
     } catch (err) {
       setUploadStatus('idle');
       setErrorMessage(err?.message || (isAr ? 'تعذر حفظ طلب تحويل المحاضرة.' : 'Failed to start lecture AI conversion.'));
+      if (err?.status === 402 || err?.errorCode === 'INSUFFICIENT_AI_CREDITS') {
+        refreshLiveCredits();
+      }
     }
   };
 
@@ -543,11 +577,15 @@ export const StudentSmartLectureView = () => {
             setErrorMessage(finished.error || (isAr ? 'تعذر تحديث التحليل بالذكاء الاصطناعي.' : 'Failed to refresh AI analysis.'));
           } else {
             setUploadStatus('done');
+            refreshLiveCredits();
           }
         }
       }
     } catch (err) {
       setErrorMessage(err?.message || (isAr ? 'تعذر إضافة الصور أو الملفات للمحاضرة.' : 'Failed to add attachments.'));
+      if (err?.status === 402 || err?.errorCode === 'INSUFFICIENT_AI_CREDITS') {
+        refreshLiveCredits();
+      }
     } finally {
       setIsAddingAttachments(false);
     }
@@ -664,8 +702,12 @@ export const StudentSmartLectureView = () => {
     if (uploadStatus === 'processing' || uploadStatus === 'uploading') return;
     setErrorMessage('');
 
-    if (isCreditsExhausted) {
-      setErrorMessage(creditsExhaustedMsg);
+    if (creditsLoading || isCreditsExhausted) {
+      setErrorMessage(
+        creditsLoading
+          ? (isAr ? 'جاري التحقق من رصيد الكريدت، لحظة واحدة...' : 'Verifying your AI credits balance...')
+          : creditsExhaustedMsg
+      );
       return;
     }
 
@@ -786,11 +828,31 @@ export const StudentSmartLectureView = () => {
 
   return (
     <div className="smart-lecture-container">
-      {aiCredits && (
-        <div style={{ marginBottom: '16px' }}>
-          <AiCreditMeterCard compact credits={aiCredits} lang={lang} isRtl={isRtl} role="student" />
-        </div>
-      )}
+      <div style={{ marginBottom: '16px' }}>
+        {creditsLoading && !effectiveCredits ? (
+          <div
+            style={{
+              padding: '12px 16px',
+              borderRadius: '14px',
+              backgroundColor: 'var(--bg-surface)',
+              border: '1px solid var(--border-subtle)',
+              fontSize: '12.5px',
+              fontWeight: '700',
+              color: 'var(--text-secondary)',
+            }}
+          >
+            {isAr ? 'جاري تحميل رصيد كريدت الذكاء الاصطناعي المتبقي لك...' : 'Loading your remaining AI credits...'}
+          </div>
+        ) : (
+          <AiCreditMeterCard
+            compact
+            credits={effectiveCredits || { remainingCredits: 0, totalBudget: 0, usedThisCycle: 0, usagePercent: 100, isExhausted: true }}
+            lang={lang}
+            isRtl={isRtl}
+            role="student"
+          />
+        )}
+      </div>
       {/* Header: Dedicated Lecture Viewer Header vs New Lecture Studio Header */}
       {isViewingSavedLecture ? (
         <div
@@ -1236,6 +1298,10 @@ export const StudentSmartLectureView = () => {
           onRetry={handleRetry}
           onToggleOutput={handleToggleOutput}
           onResetFile={handleResetFile}
+          aiCredits={effectiveCredits}
+          creditsLoading={creditsLoading}
+          isCreditsExhausted={isCreditsExhausted}
+          onGoToBilling={() => navigate('/student/billing?topup=1')}
         />
       )}
 
@@ -1497,7 +1563,7 @@ export const StudentSmartLectureView = () => {
                     <button
                       type="button"
                       onClick={handleRegenerateQuiz}
-                      disabled={isRegeneratingQuiz}
+                      disabled={isRegeneratingQuiz || isCreditsExhausted}
                       style={{
                         display: 'inline-flex',
                         alignItems: 'center',
@@ -1505,11 +1571,12 @@ export const StudentSmartLectureView = () => {
                         padding: '10px 18px',
                         borderRadius: '12px',
                         backgroundColor: 'var(--bg-subtle)',
-                        color: 'var(--text-primary)',
+                        color: isCreditsExhausted ? 'var(--text-muted)' : 'var(--text-primary)',
                         border: '1px solid var(--border-subtle)',
                         fontSize: '13px',
                         fontWeight: '700',
-                        cursor: isRegeneratingQuiz ? 'wait' : 'pointer',
+                        cursor: isCreditsExhausted ? 'not-allowed' : isRegeneratingQuiz ? 'wait' : 'pointer',
+                        opacity: isCreditsExhausted ? 0.6 : 1,
                         fontFamily: 'var(--font-arabic)',
                       }}
                     >

@@ -1,8 +1,9 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Sparkles, Loader2, RefreshCw, AlertCircle, BookOpen, FolderCheck, GraduationCap, Target } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { useAuth } from '../../context/AuthContext';
+import { studentApi } from '../../services/studentApi';
 import { AiCreditMeterCard } from '../../components/billing/AiCreditMeterCard';
 import {
   QuizStatusBar,
@@ -16,11 +17,36 @@ import {
 export const StudentQuizView = () => {
   const navigate = useNavigate();
   const { lang, isRtl } = useLanguage();
-  const { aiCredits } = useAuth();
+  const { aiCredits, syncUserProfile } = useAuth();
   const isAr = lang === 'ar';
-  const isCreditsExhausted = Boolean(
-    aiCredits && (aiCredits.isExhausted || Number(aiCredits.remainingCredits ?? 0) <= 0)
-  );
+  const [liveCredits, setLiveCredits] = useState(aiCredits || null);
+  const [creditsLoading, setCreditsLoading] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+    studentApi.billing
+      .getCredits()
+      .then((res) => {
+        if (active && res?.data) {
+          setLiveCredits(res.data);
+          syncUserProfile?.({ ai_credits: res.data });
+        }
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (active) setCreditsLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [syncUserProfile]);
+
+  const effectiveCredits = liveCredits || aiCredits || null;
+  const isCreditsExhausted =
+    creditsLoading ||
+    !effectiveCredits ||
+    Boolean(effectiveCredits.isExhausted) ||
+    Number(effectiveCredits.remainingCredits ?? 0) <= 0;
 
   const {
     sourceMode,
@@ -167,11 +193,27 @@ export const StudentQuizView = () => {
       </div>
 
       {/* Control Bar: Source Selector + Question Count + Generate Action */}
-      {aiCredits && (
-        <div style={{ marginBottom: '16px' }}>
-          <AiCreditMeterCard compact credits={aiCredits} lang={lang} isRtl={isRtl} role="student" />
-        </div>
-      )}
+      <div style={{ marginBottom: '16px' }}>
+        {effectiveCredits ? (
+          <AiCreditMeterCard compact credits={effectiveCredits} lang={lang} isRtl={isRtl} role="student" />
+        ) : (
+          <div style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '8px',
+            padding: '10px 14px',
+            borderRadius: '14px',
+            backgroundColor: 'var(--bg-surface)',
+            border: '1px solid var(--border-subtle)',
+            fontSize: '12.5px',
+            fontWeight: '700',
+            color: 'var(--text-secondary)',
+          }}>
+            <Loader2 size={15} className="spin" />
+            <span>{isAr ? 'جاري التحقق من رصيد كريدت الذكاء الاصطناعي...' : 'Checking live AI credits...'}</span>
+          </div>
+        )}
+      </div>
       {sourceMode !== 'custom' && (
         <div style={{
           backgroundColor: 'var(--bg-surface)',

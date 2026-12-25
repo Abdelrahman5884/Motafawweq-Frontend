@@ -15,6 +15,8 @@ import {
   RefreshCw,
   Globe,
   Plus,
+  Zap,
+  Lock,
 } from 'lucide-react';
 import { LectureOutputSelector } from './LectureOutputSelector';
 import { LectureAiStagesProgress } from './LectureAiStagesProgress';
@@ -71,6 +73,10 @@ export const LectureRecorderUploader = ({
   onRetry,
   onToggleOutput,
   onResetFile,
+  aiCredits = null,
+  creditsLoading = false,
+  isCreditsExhausted = false,
+  onGoToBilling = null,
 }) => {
   const isRtl = lang === 'ar';
   const [isDragOver, setIsDragOver] = useState(false);
@@ -846,36 +852,116 @@ export const LectureRecorderUploader = ({
           )}
         </div>
 
-        <button
-          type="button"
-          onClick={onGenerate}
-          disabled={isBusy || isRecording}
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '8px',
-            padding: '10px 22px',
-            borderRadius: '12px',
-            backgroundColor: 'var(--primary)',
-            color: '#FFFFFF',
-            border: 'none',
-            fontSize: '13.5px',
-            fontWeight: '700',
-            cursor: isBusy || isRecording ? 'not-allowed' : 'pointer',
-            opacity: isBusy || isRecording ? 0.7 : 1,
-            boxShadow: '0 4px 14px rgba(21, 136, 199, 0.28)',
-            fontFamily: 'var(--font-arabic)',
-          }}
-        >
-          <Sparkles size={16} />
-          <span>
-            {isBusy
-              ? isRtl ? 'جاري التوليد والمعالجة الذكية...' : 'Generating...'
-              : hasGenerated
-                ? isRtl ? 'تحويل محاضرة جديدة بالخيارات الحالية' : 'Generate New with Options'
-                : isRtl ? 'توليد المحتوى بالذكاء الاصطناعي' : 'Generate with AI'}
-          </span>
-        </button>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+          {/* Live Remaining Credits Pill right next to Generate Button */}
+          {(() => {
+            const rem = Number(aiCredits?.remainingCredits ?? 0);
+            const total = Number(aiCredits?.totalBudget ?? aiCredits?.planCreditsTotal ?? 0);
+            const remText = Number.isInteger(rem) ? rem : rem.toFixed(2).replace(/\.?0+$/, '');
+            const totalText = Number.isInteger(total) ? total : total.toFixed(2).replace(/\.?0+$/, '');
+            const isWarn = !isCreditsExhausted && Boolean(aiCredits?.isWarning80);
+            return (
+              <span
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '5px',
+                  padding: '6px 11px',
+                  borderRadius: '10px',
+                  fontSize: '12px',
+                  fontWeight: '800',
+                  backgroundColor: creditsLoading
+                    ? 'var(--bg-subtle)'
+                    : isCreditsExhausted
+                      ? 'rgba(220, 38, 38, 0.1)'
+                      : isWarn
+                        ? 'rgba(245, 158, 11, 0.12)'
+                        : 'rgba(21, 136, 199, 0.1)',
+                  color: creditsLoading
+                    ? 'var(--text-secondary)'
+                    : isCreditsExhausted
+                      ? '#DC2626'
+                      : isWarn
+                        ? '#B45309'
+                        : 'var(--primary)',
+                  border: `1px solid ${
+                    isCreditsExhausted
+                      ? 'rgba(220, 38, 38, 0.3)'
+                      : isWarn
+                        ? 'rgba(245, 158, 11, 0.35)'
+                        : 'rgba(21, 136, 199, 0.24)'
+                  }`,
+                }}
+              >
+                <Zap size={13} />
+                <span>
+                  {creditsLoading
+                    ? isRtl ? 'جاري فحص الكريدت...' : 'Checking credits...'
+                    : isCreditsExhausted
+                      ? isRtl ? 'متبقي لك: 0 كريدت' : 'Remaining: 0 credits'
+                      : isRtl
+                        ? `متبقي لك: ${remText}${total > 0 ? ` / ${totalText}` : ''} كريدت`
+                        : `Remaining: ${remText}${total > 0 ? ` / ${totalText}` : ''} cr`}
+                </span>
+              </span>
+            );
+          })()}
+
+          {isCreditsExhausted && onGoToBilling ? (
+            <button
+              type="button"
+              onClick={onGoToBilling}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '7px',
+                padding: '10px 20px',
+                borderRadius: '12px',
+                backgroundColor: '#DC2626',
+                color: '#FFFFFF',
+                border: 'none',
+                fontSize: '13px',
+                fontWeight: '800',
+                cursor: 'pointer',
+                fontFamily: 'var(--font-arabic)',
+              }}
+            >
+              <Lock size={15} />
+              <span>{isRtl ? 'رصيدك 0 كريدت — اشحن الآن للمتابعة' : '0 Credits Left — Top Up to Continue'}</span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={onGenerate}
+              disabled={isBusy || isRecording || creditsLoading || isCreditsExhausted}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '8px',
+                padding: '10px 22px',
+                borderRadius: '12px',
+                backgroundColor: isCreditsExhausted || creditsLoading ? 'var(--border-medium)' : 'var(--primary)',
+                color: '#FFFFFF',
+                border: 'none',
+                fontSize: '13.5px',
+                fontWeight: '700',
+                cursor: isBusy || isRecording || creditsLoading || isCreditsExhausted ? 'not-allowed' : 'pointer',
+                opacity: isBusy || isRecording || creditsLoading || isCreditsExhausted ? 0.7 : 1,
+                boxShadow: isCreditsExhausted ? 'none' : '0 4px 14px rgba(21, 136, 199, 0.28)',
+                fontFamily: 'var(--font-arabic)',
+              }}
+            >
+              <Sparkles size={16} />
+              <span>
+                {isBusy
+                  ? isRtl ? 'جاري التوليد والمعالجة الذكية...' : 'Generating...'
+                  : hasGenerated
+                    ? isRtl ? 'تحويل محاضرة جديدة بالخيارات الحالية' : 'Generate New with Options'
+                    : isRtl ? 'توليد المحتوى بالذكاء الاصطناعي' : 'Generate with AI'}
+              </span>
+            </button>
+          )}
+        </div>
       </div>
     </div>
   );

@@ -54,14 +54,40 @@ export const LessonWorkspace = () => {
   const requestedLessonId = searchParams.get('lesson') || '';
   const requestedCourseId = searchParams.get('courseId') || '';
   const requestedTab = searchParams.get('tab') || '';
-  const { navigate, teacherPlanTier, aiCredits } = useAuth();
+  const { navigate, teacherPlanTier, aiCredits, syncUserProfile } = useAuth();
   const { lang, isRtl } = useLanguage();
   const isAr = lang === 'ar';
+  const [liveCredits, setLiveCredits] = useState(aiCredits || null);
+  const [creditsLoading, setCreditsLoading] = useState(true);
+  const effectiveCredits = liveCredits || aiCredits || null;
+  const isCreditsExhausted =
+    creditsLoading ||
+    !effectiveCredits ||
+    Boolean(effectiveCredits.isExhausted) ||
+    Number(effectiveCredits.remainingCredits ?? 0) <= 0;
   const canUseLessonAi = hasTeacherFeatureAccess(
-    teacherPlanTier,
+    effectiveCredits?.planTier || teacherPlanTier,
     'ai_transcript',
-    aiCredits?.remainingCredits || 0
+    effectiveCredits?.remainingCredits ?? 0
   );
+
+  const refreshLiveCredits = useCallback(async () => {
+    try {
+      const res = await teacherApi.billing.getCredits();
+      if (res?.data) {
+        setLiveCredits(res.data);
+        syncUserProfile?.({ ai_credits: res.data });
+      }
+    } catch {
+      // keep fail-closed state if credits cannot be verified
+    } finally {
+      setCreditsLoading(false);
+    }
+  }, [syncUserProfile]);
+
+  useEffect(() => {
+    refreshLiveCredits();
+  }, [refreshLiveCredits]);
 
   const [lessonsList, setLessonsList] = useState([]);
   const [coursesList, setCoursesList] = useState([]);
@@ -350,9 +376,6 @@ export const LessonWorkspace = () => {
     showToast(isAr ? 'تم حفظ التفريغ النصي بنجاح.' : 'Transcript saved.');
   };
 
-  const isCreditsExhausted = Boolean(
-    aiCredits && (aiCredits.isExhausted || Number(aiCredits.remainingCredits ?? 0) <= 0)
-  );
   const creditsExhaustedToast = isAr
     ? 'نفد رصيد كريدت الذكاء الاصطناعي (0 كريدت متبقٍ). اشحن كريدت زيادة من صفحة الباقات للمتابعة.'
     : 'AI credits exhausted (0 credits left). Add extra credits from your Billing page to continue.';
@@ -635,6 +658,7 @@ export const LessonWorkspace = () => {
 
         const nextOverall = data.overallStatus || data.job?.status;
         if (nextOverall === 'completed') {
+          refreshLiveCredits();
           const completedTasks = data.analysisJob?.tasks || [];
           if (completedTasks.includes('concept_graph') && completedTasks.includes('chapters')) {
             showToast(
@@ -700,7 +724,7 @@ export const LessonWorkspace = () => {
         sttPollTimerRef.current = null;
       }
     };
-  }, [activeAiLessonId, hasActiveAiJob, canUseLessonAi, isAr, showToast]);
+  }, [activeAiLessonId, hasActiveAiJob, canUseLessonAi, isAr, showToast, refreshLiveCredits]);
 
   const handleSaveConceptGraph = async (lessonId, treeData) => {
     const res = await teacherApi.workspace.saveConceptGraph(lessonId, treeData);
@@ -1136,16 +1160,18 @@ export const LessonWorkspace = () => {
                       <button
                         type="button"
                         className="lw-btn lw-btn-primary"
-                        disabled={isFullAiBusy || !currentLessonHasAiSource}
+                        disabled={isFullAiBusy || !currentLessonHasAiSource || isCreditsExhausted}
                         onClick={() => handleStartFullAiPipeline(currentLesson.id)}
                         title={
-                          !currentLessonHasAiSource
-                            ? isAr
-                              ? 'ارفع فيديو أو صوت أو صور سبورة أو ملف PDF أولاً'
-                              : 'Upload video, audio, whiteboard photos, or PDF first'
-                            : isAr
-                              ? 'استخراج النص + الشرح الذكي + الفصول + خريطة المفاهيم بضغطة واحدة'
-                              : 'Run full AI analysis: extract text, explanation, chapters & concept map'
+                          isCreditsExhausted
+                            ? creditsExhaustedToast
+                            : !currentLessonHasAiSource
+                              ? isAr
+                                ? 'ارفع فيديو أو صوت أو صور سبورة أو ملف PDF أولاً'
+                                : 'Upload video, audio, whiteboard photos, or PDF first'
+                              : isAr
+                                ? 'استخراج النص + الشرح الذكي + الفصول + خريطة المفاهيم بضغطة واحدة'
+                                : 'Run full AI analysis: extract text, explanation, chapters & concept map'
                         }
                       >
                         {isFullAiBusy ? <Loader2 size={15} className="lw-spin" /> : <Sparkles size={15} />}
@@ -1154,13 +1180,17 @@ export const LessonWorkspace = () => {
                             ? isAr
                               ? 'جاري التحليل الذكي...'
                               : 'Analyzing...'
-                            : hasAnyAiOutput
+                            : isCreditsExhausted
                               ? isAr
-                                ? 'تحديث تحليل AI'
-                                : 'Refresh Full AI'
-                              : isAr
-                                ? 'تحليل الحصة بالذكاء'
-                                : 'Run Full AI'}
+                                ? 'رصيدك 0 كريدت'
+                                : '0 Credits Left'
+                              : hasAnyAiOutput
+                                ? isAr
+                                  ? 'تحديث تحليل AI'
+                                  : 'Refresh Full AI'
+                                : isAr
+                                  ? 'تحليل الحصة بالذكاء'
+                                  : 'Run Full AI'}
                         </span>
                       </button>
                     )}
@@ -1180,11 +1210,29 @@ export const LessonWorkspace = () => {
                   <p className="lw-stage-desc">{currentLesson.descriptionAr}</p>
                 )}
 
-                {aiCredits && (
-                  <div style={{ marginBottom: '12px' }}>
-                    <AiCreditMeterCard compact credits={aiCredits} lang={lang} isRtl={isRtl} role="teacher" />
-                  </div>
-                )}
+                <div style={{ marginBottom: '12px' }}>
+                  {effectiveCredits ? (
+                    <AiCreditMeterCard compact credits={effectiveCredits} lang={lang} isRtl={isRtl} role="teacher" />
+                  ) : (
+                    <div
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '8px',
+                        padding: '10px 14px',
+                        borderRadius: '14px',
+                        backgroundColor: 'var(--bg-surface)',
+                        border: '1px solid var(--border-subtle)',
+                        fontSize: '12.5px',
+                        fontWeight: '700',
+                        color: 'var(--text-secondary)',
+                      }}
+                    >
+                      <Loader2 size={15} className="lw-spin" />
+                      <span>{isAr ? 'جاري التحقق من رصيد كريدت الذكاء الاصطناعي...' : 'Checking live AI credits...'}</span>
+                    </div>
+                  )}
+                </div>
 
                 {/* Persistent Live AI Progress / Error Ribbon (visible on every tab) */}
                 {canUseLessonAi && activeJobForRibbon && (
@@ -1212,7 +1260,7 @@ export const LessonWorkspace = () => {
                         <button
                           type="button"
                           className="lw-btn lw-btn-sm"
-                          disabled={isFullAiBusy || !currentLessonHasAiSource}
+                          disabled={isFullAiBusy || !currentLessonHasAiSource || isCreditsExhausted}
                           onClick={() => handleStartFullAiPipeline(currentLesson.id)}
                         >
                           <RefreshCw size={12} />

@@ -76,7 +76,7 @@ function extractMediaDurationSeconds(file) {
 }
 
 export const RecordingStudio = () => {
-  const { navigate, teacherPlanTier, teacherPlanQuotas, aiCredits } = useAuth();
+  const { navigate, teacherPlanTier, teacherPlanQuotas, aiCredits, syncUserProfile } = useAuth();
   const { lang, isRtl } = useLanguage();
   const isAr = lang === 'ar';
 
@@ -112,17 +112,26 @@ export const RecordingStudio = () => {
   });
 
   const [fetchedPlanTier, setFetchedPlanTier] = useState(null);
+  const [liveCredits, setLiveCredits] = useState(aiCredits || null);
+  const [creditsLoading, setCreditsLoading] = useState(true);
   const [lessonsMeta, setLessonsMeta] = useState(() => ({
     maxLessons: teacherPlanQuotas?.maxLessons ?? null,
     activeLessonsCount: 0,
   }));
 
-  const effectivePlanTier = fetchedPlanTier || teacherPlanTier || 'free';
+  const effectiveCredits = liveCredits || aiCredits || null;
+  const remainingCreditsValue = Number(effectiveCredits?.remainingCredits ?? 0);
+  const totalBudgetValue = Number(
+    effectiveCredits?.totalBudget ??
+      Number(effectiveCredits?.planCreditsTotal ?? 0) + Number(effectiveCredits?.extraCreditsBalance ?? 0)
+  );
+  const isCreditsExhausted =
+    !effectiveCredits || Boolean(effectiveCredits.isExhausted) || remainingCreditsValue <= 0;
+
+  const effectivePlanTier = fetchedPlanTier || effectiveCredits?.planTier || teacherPlanTier || 'free';
   const hasAiAccess = effectivePlanTier === 'plus' || effectivePlanTier === 'pro';
-  const isProPlan =
-    hasAiAccess &&
-    !aiCredits?.isExhausted &&
-    (aiCredits ? Number(aiCredits.remainingCredits ?? 0) > 0 : true);
+  // Fail-closed: AI is strictly disabled while loading, on Free plan, or at 0 remaining credits.
+  const isProPlan = hasAiAccess && !creditsLoading && !isCreditsExhausted;
   const isProAiActive = isProPlan && Object.values(aiFeatures).some(Boolean);
 
   // Lesson Metadata & Catalogs
@@ -176,7 +185,8 @@ export const RecordingStudio = () => {
       teacherApi.courses.list(),
       teacherApi.settings.get(),
       teacherApi.studio.listLessons(),
-    ]).then(([groupsRes, coursesRes, settingsRes, lessonsRes]) => {
+      teacherApi.billing.getCredits(),
+    ]).then(([groupsRes, coursesRes, settingsRes, lessonsRes, creditsRes]) => {
       if (!mounted) return;
 
       if (groupsRes.status === 'fulfilled' && Array.isArray(groupsRes.value?.data)) {
@@ -220,13 +230,22 @@ export const RecordingStudio = () => {
           }
         }
       }
+
+      const freshCredits =
+        (creditsRes.status === 'fulfilled' ? creditsRes.value?.data : null) ||
+        (lessonsRes.status === 'fulfilled' ? lessonsRes.value?.meta?.aiCredits : null);
+      if (freshCredits) {
+        setLiveCredits(freshCredits);
+        syncUserProfile?.({ ai_credits: freshCredits });
+      }
+      setCreditsLoading(false);
       setLoadingLessons(false);
     });
 
     return () => {
       mounted = false;
     };
-  }, []);
+  }, [syncUserProfile]);
 
   // Derive active subject & grade from selected course (falling back to teacher profile)
   const selectedCourse = useMemo(
@@ -625,12 +644,30 @@ export const RecordingStudio = () => {
         </button>
       </header>
 
-      {/* Live AI Credit Meter Strip */}
-      {aiCredits && (
-        <div style={{ marginBottom: '14px' }}>
-          <AiCreditMeterCard compact credits={aiCredits} lang={lang} isRtl={isRtl} role="teacher" />
-        </div>
-      )}
+      {/* Live AI Credit Meter Strip (Always visible so remaining credits are transparent) */}
+      <div style={{ marginBottom: '14px' }}>
+        {effectiveCredits ? (
+          <AiCreditMeterCard compact credits={effectiveCredits} lang={lang} isRtl={isRtl} role="teacher" />
+        ) : (
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '8px',
+              padding: '10px 14px',
+              borderRadius: '14px',
+              backgroundColor: 'var(--bg-surface)',
+              border: '1px solid var(--border-subtle)',
+              fontSize: '12.5px',
+              fontWeight: '700',
+              color: 'var(--text-secondary)',
+            }}
+          >
+            <Loader2 size={15} className="rs-spin" />
+            <span>{isAr ? 'جاري التحقق من رصيد كريدت الذكاء الاصطناعي...' : 'Checking live AI credits balance...'}</span>
+          </div>
+        )}
+      </div>
 
       {/* Free Plan Quota Banner */}
       {isLessonQuotaReached && (
@@ -825,31 +862,61 @@ export const RecordingStudio = () => {
                 <span>{isAr ? 'مخرجات الذكاء الاصطناعي' : 'AI Automation'}</span>
               </h2>
 
-              {!isProPlan && (
+              <span
+                className="rs-tabular"
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '5px',
+                  padding: '3px 9px',
+                  borderRadius: '999px',
+                  fontSize: '11px',
+                  fontWeight: 900,
+                  backgroundColor: isCreditsExhausted
+                    ? 'rgba(220, 38, 38, 0.12)'
+                    : 'rgba(21, 136, 199, 0.12)',
+                  color: isCreditsExhausted ? '#DC2626' : 'var(--primary)',
+                  border: `1px solid ${isCreditsExhausted ? 'rgba(220, 38, 38, 0.35)' : 'rgba(21, 136, 199, 0.25)'}`,
+                }}
+              >
+                {creditsLoading
+                  ? isAr
+                    ? 'جاري التحقق...'
+                    : 'Checking...'
+                  : isAr
+                    ? `متبقي لك: ${Number.isInteger(remainingCreditsValue) ? remainingCreditsValue : remainingCreditsValue.toFixed(2).replace(/\.?0+$/, '')}${totalBudgetValue > 0 ? ` / ${totalBudgetValue}` : ''} كريدت`
+                    : `Left: ${Number.isInteger(remainingCreditsValue) ? remainingCreditsValue : remainingCreditsValue.toFixed(2).replace(/\.?0+$/, '')}${totalBudgetValue > 0 ? ` / ${totalBudgetValue}` : ''} cr`}
+              </span>
+
+              {!isProPlan && !creditsLoading && (
                 <button
                   type="button"
                   className="rs-btn rs-btn-sm rs-btn-warning"
                   style={{ height: '26px', padding: '0 9px', fontSize: '11px' }}
-                  onClick={() => navigate('/teacher/billing?plan=plus')}
+                  onClick={() => navigate(hasAiAccess ? '/teacher/billing?topup=1' : '/teacher/billing?plan=plus')}
                 >
                   <Crown size={11} />
-                  <span>{isAr ? (aiCredits?.isExhausted ? 'شحن كريدت' : 'ترقية إلى Plus') : (aiCredits?.isExhausted ? 'Top Up Credits' : 'Upgrade Plus')}</span>
+                  <span>{isAr ? (hasAiAccess ? 'شحن كريدت الآن' : 'ترقية إلى Plus') : (hasAiAccess ? 'Top Up Credits' : 'Upgrade Plus')}</span>
                 </button>
               )}
             </div>
 
             <p style={{ margin: '0 0 12px', fontSize: '12px', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
-              {!isProPlan
+              {creditsLoading
                 ? isAr
-                  ? aiCredits?.isExhausted
-                    ? 'نفد رصيد كريدت الذكاء الاصطناعي (100%) — اشحن كريدت إضافي أو رقّ باقتك لتفعيل أدوات AI.'
-                    : 'الشرح الذكي وخريطة المفاهيم وفهرسة الفصول تعمل بالكريدت — متاحة في بلس (150 كريدت) وبرو (300 كريدت).'
-                  : aiCredits?.isExhausted
-                    ? 'AI credits reached 100% — buy an extra credit pack or upgrade to resume AI tools.'
-                    : 'AI tutor notes, concept maps, and chapters use AI credits (Plus 150 cr / Pro 300 cr).'
-                : isAr
-                  ? 'يعمل تلقائياً على الصوت والفيديو وصور السبورة وملفات PDF.'
-                  : 'Runs automatically on audio, video, PDFs, and whiteboard photos.'}
+                  ? 'جاري التحقق من رصيدك قبل تفعيل أدوات الذكاء الاصطناعي...'
+                  : 'Verifying your live AI credit balance...'
+                : !isProPlan
+                  ? isAr
+                    ? hasAiAccess
+                      ? 'رصيدك الحالي 0 كريدت — لا يمكن تشغيل أي أداة AI بدون كريدت. اشحن كريدت إضافي للمتابعة أو انشر الحصة بدون AI.'
+                      : 'الشرح الذكي وخريطة المفاهيم وفهرسة الفصول تعمل بالكريدت — متاحة في بلس (150 كريدت) وبرو (300 كريدت).'
+                    : hasAiAccess
+                      ? '0 AI credits remaining — AI actions are locked until you top up credits. You can still publish without AI.'
+                      : 'AI tutor notes, concept maps, and chapters use AI credits (Plus 150 cr / Pro 300 cr).'
+                  : isAr
+                    ? 'يعمل تلقائياً على الصوت والفيديو وصور السبورة وملفات PDF ويُخصم من رصيدك.'
+                    : 'Runs automatically on audio, video, PDFs, and whiteboard photos using your credit balance.'}
             </p>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', opacity: isProPlan ? 1 : 0.55 }}>

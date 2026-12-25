@@ -4,6 +4,7 @@ import { useLanguage } from '../../context/LanguageContext';
 import { useAuth } from '../../context/AuthContext';
 import { studentApi } from '../../services/studentApi';
 import { Pagination } from '../../components/common';
+import { AiCreditMeterCard } from '../../components/billing/AiCreditMeterCard';
 import { StudentAiCourseModal } from '../../features/student/smart-lecture';
 import {
   FolderCheck,
@@ -32,9 +33,10 @@ import {
 export const StudentConvertedLecturesView = () => {
   const navigate = useNavigate();
   const { lang, isRtl } = useLanguage();
-  const { currentUser } = useAuth();
+  const { currentUser, aiCredits, syncUserProfile } = useAuth();
   const isAr = lang === 'ar';
   const userScope = currentUser?.id ? String(currentUser.id) : 'guest';
+  const [liveCredits, setLiveCredits] = useState(aiCredits || null);
 
   const [lectures, setLectures] = useState([]);
   const [aiCourses, setAiCourses] = useState([]);
@@ -54,11 +56,16 @@ export const StudentConvertedLecturesView = () => {
     Promise.all([
       studentApi.convertedLectures.list().catch(() => null),
       studentApi.aiCourses.list().catch(() => null),
+      studentApi.billing.getCredits().catch(() => null),
     ])
-      .then(([lecRes, courseRes]) => {
+      .then(([lecRes, courseRes, creditsRes]) => {
         if (!mounted) return;
         setLectures(Array.isArray(lecRes?.data) ? lecRes.data : []);
         setAiCourses(Array.isArray(courseRes?.data) ? courseRes.data : []);
+        if (creditsRes?.data) {
+          setLiveCredits(creditsRes.data);
+          syncUserProfile?.({ ai_credits: creditsRes.data });
+        }
       })
       .finally(() => {
         if (mounted) setLoading(false);
@@ -66,7 +73,7 @@ export const StudentConvertedLecturesView = () => {
     return () => {
       mounted = false;
     };
-  }, []);
+  }, [syncUserProfile]);
 
   // Load latest saved quiz attempt per converted lecture from localStorage
   const latestQuizByLecture = useMemo(() => {
@@ -256,6 +263,13 @@ export const StudentConvertedLecturesView = () => {
         direction: isRtl ? 'rtl' : 'ltr',
       }}
     >
+      {/* Live AI Credits Meter */}
+      {(liveCredits || aiCredits) && (
+        <div style={{ marginBottom: '18px' }}>
+          <AiCreditMeterCard compact credits={liveCredits || aiCredits} lang={lang} isRtl={isRtl} role="student" />
+        </div>
+      )}
+
       {/* Modern Hero Banner */}
       <div
         style={{

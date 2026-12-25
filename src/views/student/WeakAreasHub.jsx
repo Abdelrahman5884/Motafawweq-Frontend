@@ -25,11 +25,35 @@ const SEVERITY_STYLES = {
 export const WeakAreasHub = () => {
   const navigate = useNavigate();
   const { lang, isRtl } = useLanguage();
-  const { aiCredits } = useAuth();
+  const { aiCredits, syncUserProfile } = useAuth();
   const isAr = lang === 'ar';
-  const isCreditsExhausted = Boolean(
-    aiCredits && (aiCredits.isExhausted || Number(aiCredits.remainingCredits ?? 0) <= 0)
-  );
+  const [liveCredits, setLiveCredits] = useState(aiCredits || null);
+  const [creditsLoading, setCreditsLoading] = useState(true);
+
+  const refreshLiveCredits = useCallback(async () => {
+    try {
+      const res = await studentApi.billing.getCredits();
+      if (res?.data) {
+        setLiveCredits(res.data);
+        syncUserProfile?.({ ai_credits: res.data });
+      }
+    } catch {
+      // fail closed
+    } finally {
+      setCreditsLoading(false);
+    }
+  }, [syncUserProfile]);
+
+  useEffect(() => {
+    refreshLiveCredits();
+  }, [refreshLiveCredits]);
+
+  const effectiveCredits = liveCredits || aiCredits || null;
+  const isCreditsExhausted =
+    creditsLoading ||
+    !effectiveCredits ||
+    Boolean(effectiveCredits.isExhausted) ||
+    Number(effectiveCredits.remainingCredits ?? 0) <= 0;
 
   const [mistakes, setMistakes] = useState([]);
   const [coachReport, setCoachReport] = useState(null);
@@ -63,6 +87,7 @@ export const WeakAreasHub = () => {
         if (job.status === 'completed') {
           setCoachReport(payload.coachReport || null);
           setRemediationQuiz(Array.isArray(payload.quizQuestions) ? payload.quizQuestions : []);
+          refreshLiveCredits();
           return true;
         }
         if (job.status === 'failed') {
@@ -72,7 +97,7 @@ export const WeakAreasHub = () => {
       }
       return false;
     },
-    [isAr]
+    [isAr, refreshLiveCredits]
   );
 
   useEffect(() => {
@@ -159,11 +184,27 @@ export const WeakAreasHub = () => {
   return (
     <div style={{ maxWidth: '1040px', margin: '0 auto', padding: '32px 20px 80px' }}>
       {/* Header */}
-      {aiCredits && (
-        <div style={{ marginBottom: '18px' }}>
-          <AiCreditMeterCard compact credits={aiCredits} lang={lang} isRtl={isRtl} role="student" />
-        </div>
-      )}
+      <div style={{ marginBottom: '18px' }}>
+        {effectiveCredits ? (
+          <AiCreditMeterCard compact credits={effectiveCredits} lang={lang} isRtl={isRtl} role="student" />
+        ) : (
+          <div style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '8px',
+            padding: '10px 14px',
+            borderRadius: '14px',
+            backgroundColor: 'var(--bg-surface)',
+            border: '1px solid var(--border-subtle)',
+            fontSize: '12.5px',
+            fontWeight: '700',
+            color: 'var(--text-secondary)',
+          }}>
+            <Loader2 size={15} className="spin" />
+            <span>{isAr ? 'جاري التحقق من رصيد كريدت الذكاء الاصطناعي...' : 'Checking live AI credits...'}</span>
+          </div>
+        )}
+      </div>
       <div style={{
         display: 'flex',
         alignItems: 'flex-start',
