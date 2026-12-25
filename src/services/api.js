@@ -338,6 +338,19 @@ export async function apiRequest(path, { method = 'GET', body, headers: extraHea
     }
 
     if (
+      res.status === 402 &&
+      payload?.error_code === 'INSUFFICIENT_AI_CREDITS' &&
+      payload?.ai_credits &&
+      typeof window !== 'undefined'
+    ) {
+      window.dispatchEvent(
+        new CustomEvent('motafawweq:ai-credits-updated', {
+          detail: { aiCredits: payload.ai_credits },
+        })
+      );
+    }
+
+    if (
       res.status === 403 &&
       (payload?.error_code === 'SUBSCRIPTION_REQUIRED' || payload?.error_code === 'PLAN_QUOTA_EXCEEDED') &&
       typeof window !== 'undefined'
@@ -377,6 +390,15 @@ export async function apiRequest(path, { method = 'GET', body, headers: extraHea
       meta: payload?.meta || null,
       data: res.status >= 500 ? null : (payload || null),
     });
+  }
+
+  const liveAiCredits = payload?.data?.aiCredits || payload?.data?.ai_credits || null;
+  if (liveAiCredits && typeof liveAiCredits === 'object' && typeof window !== 'undefined') {
+    window.dispatchEvent(
+      new CustomEvent('motafawweq:ai-credits-updated', {
+        detail: { aiCredits: liveAiCredits },
+      })
+    );
   }
 
   return payload;

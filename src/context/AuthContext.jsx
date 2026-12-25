@@ -353,11 +353,30 @@ export const AuthProvider = ({ children }) => {
         return next;
       });
     };
+    const onAiCreditsUpdated = (event) => {
+      const nextCredits = event?.detail?.aiCredits;
+      if (!nextCredits || typeof nextCredits !== 'object') return;
+      setCurrentUser((prev) => {
+        if (!prev) return prev;
+        const next = {
+          ...prev,
+          ai_credits: nextCredits,
+        };
+        try {
+          localStorage.setItem('motafawweq_custom_user', JSON.stringify(next));
+        } catch {
+          // ignore
+        }
+        return next;
+      });
+    };
     window.addEventListener('motafawweq:auth-expired', onExpired);
     window.addEventListener('motafawweq:plan-updated', onPlanUpdated);
+    window.addEventListener('motafawweq:ai-credits-updated', onAiCreditsUpdated);
     return () => {
       window.removeEventListener('motafawweq:auth-expired', onExpired);
       window.removeEventListener('motafawweq:plan-updated', onPlanUpdated);
+      window.removeEventListener('motafawweq:ai-credits-updated', onAiCreditsUpdated);
     };
   }, [clearLocalSession]);
 

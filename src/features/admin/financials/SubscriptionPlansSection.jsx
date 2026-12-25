@@ -428,6 +428,44 @@ export const SubscriptionPlansSection = ({
 
                   <div
                     style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      gap: '8px',
+                      marginBottom: '8px',
+                      padding: '7px 10px',
+                      borderRadius: '10px',
+                      backgroundColor:
+                        plan.targetRole !== 'center' && Number(plan.monthlyAiCredits || 0) > 0
+                          ? 'rgba(21, 136, 199, 0.1)'
+                          : 'var(--bg-surface)',
+                      border:
+                        plan.targetRole !== 'center' && Number(plan.monthlyAiCredits || 0) > 0
+                          ? '1px solid rgba(21, 136, 199, 0.22)'
+                          : '1px solid var(--border-subtle)',
+                      fontSize: '12px',
+                      fontWeight: '800',
+                    }}
+                  >
+                    <span style={{ color: plan.targetRole !== 'center' && Number(plan.monthlyAiCredits || 0) > 0 ? 'var(--primary)' : 'var(--text-secondary)', display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+                      <Zap size={13} />
+                      {plan.targetRole === 'center'
+                        ? isAr ? 'بدون AI (باقة سنتر إدارية)' : 'No AI (Center Management)'
+                        : Number(plan.monthlyAiCredits || 0) > 0
+                          ? isAr ? `${Number(plan.monthlyAiCredits)} كريدت AI / شهر` : `${Number(plan.monthlyAiCredits)} AI Credits / mo`
+                          : isAr ? '0 كريدت AI' : '0 AI Credits'}
+                    </span>
+                    {plan.targetRole !== 'center' && Number(plan.monthlyAiCredits || 0) > 0 && (
+                      <span style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: '700' }}>
+                        {isAr
+                          ? `تكلفة ~${Math.round(Number(plan.monthlyAiCredits) * 0.31)} ج.م`
+                          : `Cost ~${Math.round(Number(plan.monthlyAiCredits) * 0.31)} EGP`}
+                      </span>
+                    )}
+                  </div>
+
+                  <div
+                    style={{
                       display: 'grid',
                       gridTemplateColumns: '1fr 1fr',
                       gap: '8px',

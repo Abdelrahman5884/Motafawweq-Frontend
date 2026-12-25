@@ -91,8 +91,8 @@ export const StudentBillingView = () => {
             </h1>
             <p style={{ fontSize: '13.5px', color: 'var(--text-secondary)', margin: 0, lineHeight: 1.5 }}>
               {isAr
-                ? 'إدارة باقتك الحالية ورصيد كريدت الذكاء الاصطناعي المدمج فيها (مجاني 0 كريدت • بلس 75 ج.م / 150 كريدت • برو 149 ج.م / 300 كريدت)'
-                : 'Manage your subscription plan and its included AI credits (Free 0 cr • Plus 75 EGP / 150 cr • Pro 149 EGP / 300 cr)'}
+                ? 'إدارة باقتك الحالية ورصيد كريدت الذكاء الاصطناعي'
+                : 'Manage your subscription plan and AI credits'}
             </p>
           </div>
         </div>
@@ -288,13 +288,8 @@ export const StudentBillingView = () => {
               >
                 <div>
                   <h3 style={{ fontSize: '20px', fontWeight: '900', color: 'var(--text-primary)', margin: 0 }}>
-                    {isAr ? 'باقات الاشتراك المعتمدة للطالب' : 'Official Student Subscription Plans'}
+                    {isAr ? 'الباقات المتاحة' : 'Available Plans'}
                   </h3>
-                  <div style={{ fontSize: '13px', color: 'var(--text-secondary)', marginTop: '4px' }}>
-                    {isAr
-                      ? 'مجاني (0 كريدت) • بلس (75 ج.م/شهر — 150 كريدت AI) • برو (149 ج.م/شهر — 300 كريدت AI)'
-                      : 'Free (0 cr) • Plus (75 EGP/mo — 150 AI cr) • Pro (149 EGP/mo — 300 AI cr)'}
-                  </div>
                 </div>
 
                 {/* Duration Toggle */}

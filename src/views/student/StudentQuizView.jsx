@@ -2,6 +2,8 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Sparkles, Loader2, RefreshCw, AlertCircle, BookOpen, FolderCheck, GraduationCap, Target } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
+import { useAuth } from '../../context/AuthContext';
+import { AiCreditMeterCard } from '../../components/billing/AiCreditMeterCard';
 import {
   QuizStatusBar,
   QuizNavigatorStrip,
@@ -14,7 +16,11 @@ import {
 export const StudentQuizView = () => {
   const navigate = useNavigate();
   const { lang, isRtl } = useLanguage();
+  const { aiCredits } = useAuth();
   const isAr = lang === 'ar';
+  const isCreditsExhausted = Boolean(
+    aiCredits && (aiCredits.isExhausted || Number(aiCredits.remainingCredits ?? 0) <= 0)
+  );
 
   const {
     sourceMode,
@@ -161,6 +167,11 @@ export const StudentQuizView = () => {
       </div>
 
       {/* Control Bar: Source Selector + Question Count + Generate Action */}
+      {aiCredits && (
+        <div style={{ marginBottom: '16px' }}>
+          <AiCreditMeterCard compact credits={aiCredits} lang={lang} isRtl={isRtl} role="student" />
+        </div>
+      )}
       {sourceMode !== 'custom' && (
         <div style={{
           backgroundColor: 'var(--bg-surface)',
@@ -267,7 +278,7 @@ export const StudentQuizView = () => {
           {sourceMode === 'converted' && activeLecture && hasConvertedTranscript && (
             <button
               type="button"
-              disabled={isGeneratingAI}
+              disabled={isGeneratingAI || isCreditsExhausted}
               onClick={() => handleGenerateAIQuiz(activeLecture.id)}
               style={{
                 display: 'inline-flex',
@@ -275,12 +286,12 @@ export const StudentQuizView = () => {
                 gap: '7px',
                 padding: '9px 18px',
                 borderRadius: '12px',
-                backgroundColor: 'var(--primary)',
+                backgroundColor: isCreditsExhausted ? 'var(--border-medium)' : 'var(--primary)',
                 color: '#FFFFFF',
                 border: 'none',
                 fontSize: '13px',
                 fontWeight: '800',
-                cursor: isGeneratingAI ? 'wait' : 'pointer',
+                cursor: isCreditsExhausted ? 'not-allowed' : isGeneratingAI ? 'wait' : 'pointer',
                 opacity: isGeneratingAI ? 0.85 : 1,
               }}
             >
@@ -304,7 +315,7 @@ export const StudentQuizView = () => {
           {sourceMode === 'lesson' && selectedLesson?.hasTranscript && (
             <button
               type="button"
-              disabled={isGeneratingAI}
+              disabled={isGeneratingAI || isCreditsExhausted}
               onClick={() => handleGenerateLessonAIQuiz(selectedLesson.id, quizCount)}
               style={{
                 display: 'inline-flex',
@@ -312,12 +323,12 @@ export const StudentQuizView = () => {
                 gap: '7px',
                 padding: '9px 18px',
                 borderRadius: '12px',
-                backgroundColor: 'var(--primary)',
+                backgroundColor: isCreditsExhausted ? 'var(--border-medium)' : 'var(--primary)',
                 color: '#FFFFFF',
                 border: 'none',
                 fontSize: '13px',
                 fontWeight: '800',
-                cursor: isGeneratingAI ? 'wait' : 'pointer',
+                cursor: isCreditsExhausted ? 'not-allowed' : isGeneratingAI ? 'wait' : 'pointer',
                 opacity: isGeneratingAI ? 0.85 : 1,
               }}
             >

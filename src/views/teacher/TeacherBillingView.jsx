@@ -89,17 +89,17 @@ export const TeacherBillingView = () => {
   const teacherBannerSubtitle = useMemo(() => {
     if (activeTier === 'pro') {
       return isAr
-        ? 'تمتلك كامل صلاحيات باقة المعلم برو (299 ج.م/شهر): 300 كريدت ذكاء اصطناعي شهرياً + مجموعات وكورسات وحصص غير محدودة + إمكانية شراء كريدت إضافي.'
-        : 'Teacher Pro active (299 EGP/mo): 300 monthly AI credits + unlimited study groups, courses & lessons + extra credit top-ups.';
+        ? 'باقة المعلم برو — 300 كريدت AI شهرياً ومجموعات غير محدودة.'
+        : 'Teacher Pro — 300 monthly AI credits & unlimited groups.';
     }
     if (activeTier === 'plus') {
       return isAr
-        ? 'تمتلك صلاحيات باقة المعلم بلس (199 ج.م/شهر): 150 كريدت ذكاء اصطناعي شهرياً + حتى 12 مجموعة دراسية + كورسات وحصص غير محدودة + الامتحانات والماليات.'
-        : 'Teacher Plus active (199 EGP/mo): 150 monthly AI credits + up to 12 study groups, unlimited courses & lessons, exams & financials.';
+        ? 'باقة المعلم بلس — 150 كريدت AI شهرياً وحتى 12 مجموعة دراسية.'
+        : 'Teacher Plus — 150 monthly AI credits & up to 12 study groups.';
     }
     return isAr
-      ? 'حسابك مفعّل على الباقة المجانية للمعلم (0 كريدت AI، كورس واحد، 3 حصص، ومجموعة واحدة) — اشترك في بلس (199 ج.م • 150 كريدت) أو برو (299 ج.م • 300 كريدت).'
-      : 'Your account is on Teacher Free (0 AI credits, 1 course, 3 lessons, 1 group) — upgrade to Plus (199 EGP • 150 cr) or Pro (299 EGP • 300 cr) anytime.';
+      ? 'الباقة المجانية — كورس واحد و3 حصص ومجموعة واحدة بدون AI.'
+      : 'Free Plan — 1 course, 3 lessons & 1 group without AI.';
   }, [activeTier, isAr]);
 
   const quotaCards = useMemo(() => {
@@ -194,8 +194,8 @@ export const TeacherBillingView = () => {
             </h1>
             <p style={{ fontSize: '13.5px', color: 'var(--text-secondary)', margin: 0, lineHeight: 1.55 }}>
               {isAr
-                ? 'إدارة باقتك الحالية ورصيد كريدت الذكاء الاصطناعي المدمج فيها (مجاني 0 كريدت • بلس 199 ج.م / 150 كريدت • برو 299 ج.م / 300 كريدت)'
-                : 'Manage your plan and its included AI credits (Free 0 cr • Plus 199 EGP / 150 cr • Pro 299 EGP / 300 cr)'}
+                ? 'إدارة باقتك الحالية ورصيد كريدت الذكاء الاصطناعي'
+                : 'Manage your plan and AI credits'}
             </p>
           </div>
         </div>
@@ -491,13 +491,8 @@ export const TeacherBillingView = () => {
               >
                 <div>
                   <h3 style={{ fontSize: '20px', fontWeight: '900', color: 'var(--text-primary)', margin: 0 }}>
-                    {isAr ? 'باقات الاشتراك المعتمدة للمعلم' : 'Official Teacher Subscription Tiers'}
+                    {isAr ? 'باقات المعلم' : 'Teacher Plans'}
                   </h3>
-                  <div style={{ fontSize: '13px', color: 'var(--text-secondary)', marginTop: '4px' }}>
-                    {isAr
-                      ? 'مجاني (0 كريدت) • بلس (199 ج.م/شهر — 150 كريدت AI) • برو (299 ج.م/شهر — 300 كريدت AI ومجموعات مفتوحة)'
-                      : 'Free (0 cr) • Plus (199 EGP/mo — 150 AI cr) • Pro (299 EGP/mo — 300 AI cr & unlimited groups)'}
-                  </div>
                 </div>
 
                 {/* Duration Toggle */}
@@ -555,30 +550,6 @@ export const TeacherBillingView = () => {
                     );
                   })}
                 </div>
-              </div>
-
-              {/* AI Note Strip */}
-              <div
-                style={{
-                  backgroundColor: 'rgba(21, 136, 199, 0.06)',
-                  border: '1px solid rgba(21, 136, 199, 0.18)',
-                  borderRadius: '14px',
-                  padding: '11px 16px',
-                  marginBottom: '22px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '8px',
-                  fontSize: '12.5px',
-                  color: 'var(--text-primary)',
-                  fontWeight: '700',
-                }}
-              >
-                <Sparkles size={15} color="var(--primary)" style={{ flexShrink: 0 }} />
-                <span>
-                  {isAr
-                    ? 'نظام الكريدت: 1 كريدت = دقيقة صوت واحدة (تفريغ وملخص وكويز) • صفحة 100 كلمة = 0.13 كريدت. بلس تمنحك 150 كريدت وبرو 300 كريدت مع إمكانية شراء 150 كريدت بـ 69 ج.م أو 600 كريدت بـ 249 ج.م.'
-                    : 'AI Credits: 1 credit = 1 audio minute (transcription, summary & quiz) • 100-word page = 0.13 credit. Plus includes 150 credits, Pro includes 300 credits, plus extra packs (150 for 69 EGP / 600 for 249 EGP).'}
-                </span>
               </div>
 
               {/* 3 Plans Grid */}

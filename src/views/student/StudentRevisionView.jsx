@@ -2,6 +2,8 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Sparkles, Loader2, AlertCircle } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
+import { useAuth } from '../../context/AuthContext';
+import { AiCreditMeterCard } from '../../components/billing/AiCreditMeterCard';
 import { studentApi } from '../../services/studentApi';
 import confetti from 'canvas-confetti';
 import {
@@ -14,7 +16,11 @@ import {
 export const StudentRevisionView = () => {
   const navigate = useNavigate();
   const { lang, isRtl } = useLanguage();
+  const { aiCredits } = useAuth();
   const isAr = lang === 'ar';
+  const isCreditsExhausted = Boolean(
+    aiCredits && (aiCredits.isExhausted || Number(aiCredits.remainingCredits ?? 0) <= 0)
+  );
 
   const [activeTab, setActiveTab] = useState('mistakes');
   const [mistakes, setMistakes] = useState([]);
@@ -114,6 +120,14 @@ export const StudentRevisionView = () => {
   // Generate a fresh targeted AI MCQ drill directly from the student's unsolved mistakes
   const handleStartAiMistakeDrill = async () => {
     if (isGeneratingDrill || mistakes.length === 0) return;
+    if (isCreditsExhausted) {
+      setDrillError(
+        isAr
+          ? 'نفد رصيد كريدت الذكاء الاصطناعي (0 كريدت متبقٍ). اشحن كريدت زيادة من صفحة الباقات للمتابعة.'
+          : 'AI credits exhausted (0 credits left). Add extra credits from your Billing page to continue.'
+      );
+      return;
+    }
     setIsGeneratingDrill(true);
     setDrillError('');
 
@@ -170,6 +184,11 @@ export const StudentRevisionView = () => {
   return (
     <div style={{ maxWidth: '1180px', margin: '0 auto', padding: '28px 20px 80px' }}>
       {/* Header + AI Targeted Drill Action */}
+      {aiCredits && (
+        <div style={{ marginBottom: '18px' }}>
+          <AiCreditMeterCard compact credits={aiCredits} lang={lang} isRtl={isRtl} role="student" />
+        </div>
+      )}
       <div style={{
         display: 'flex',
         alignItems: 'center',
@@ -193,7 +212,7 @@ export const StudentRevisionView = () => {
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
             <button
               type="button"
-              disabled={isGeneratingDrill}
+              disabled={isGeneratingDrill || isCreditsExhausted}
               onClick={handleStartAiMistakeDrill}
               style={{
                 display: 'inline-flex',
@@ -201,13 +220,13 @@ export const StudentRevisionView = () => {
                 gap: '8px',
                 padding: '10px 18px',
                 borderRadius: '12px',
-                backgroundColor: 'var(--primary)',
+                backgroundColor: isCreditsExhausted ? 'var(--border-medium)' : 'var(--primary)',
                 color: '#FFFFFF',
                 border: 'none',
                 fontSize: '13px',
                 fontWeight: '800',
-                cursor: isGeneratingDrill ? 'wait' : 'pointer',
-                boxShadow: '0 4px 14px rgba(21, 136, 199, 0.25)',
+                cursor: isCreditsExhausted ? 'not-allowed' : isGeneratingDrill ? 'wait' : 'pointer',
+                boxShadow: isCreditsExhausted ? 'none' : '0 4px 14px rgba(21, 136, 199, 0.25)',
               }}
             >
               {isGeneratingDrill ? <Loader2 size={15} className="spin" /> : <Sparkles size={15} />}

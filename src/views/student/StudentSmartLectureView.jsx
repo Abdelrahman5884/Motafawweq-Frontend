@@ -95,6 +95,12 @@ export const StudentSmartLectureView = () => {
   const requestedCourseId = searchParams.get('course') || '';
   const { lang, isRtl } = useLanguage();
   const { aiCredits } = useAuth();
+  const isCreditsExhausted = Boolean(
+    aiCredits && (aiCredits.isExhausted || Number(aiCredits.remainingCredits ?? 0) <= 0)
+  );
+  const creditsExhaustedMsg = isAr
+    ? 'نفد رصيد كريدت الذكاء الاصطناعي (0 كريدت متبقٍ). اشحن كريدت زيادة من صفحة الباقات للمتابعة.'
+    : 'AI credits exhausted (0 credits left). Add extra credits from your Billing page to continue.';
   const isAr = lang === 'ar';
 
   const [aiCourses, setAiCourses] = useState([]);
@@ -514,6 +520,10 @@ export const StudentSmartLectureView = () => {
 
   const handleAddLectureAttachments = async (files, reanalyze = true) => {
     if (!generatedLecture?.id || !files.length || isAddingAttachments) return;
+    if (reanalyze && isCreditsExhausted) {
+      setErrorMessage(creditsExhaustedMsg);
+      return;
+    }
     setIsAddingAttachments(true);
     setErrorMessage('');
 
@@ -557,6 +567,10 @@ export const StudentSmartLectureView = () => {
 
   const handleRetry = async () => {
     if (!generatedLecture?.id) return;
+    if (isCreditsExhausted) {
+      setErrorMessage(creditsExhaustedMsg);
+      return;
+    }
     setErrorMessage('');
     setUploadStatus('processing');
     setOverallProgress(10);
@@ -586,6 +600,10 @@ export const StudentSmartLectureView = () => {
 
   const handleRegenerateQuiz = async () => {
     if (!generatedLecture?.id || isRegeneratingQuiz) return;
+    if (isCreditsExhausted) {
+      setErrorMessage(creditsExhaustedMsg);
+      return;
+    }
     setIsRegeneratingQuiz(true);
     setErrorMessage('');
     try {
@@ -612,6 +630,10 @@ export const StudentSmartLectureView = () => {
 
   const handleGenerateExplanation = async (targetMode = null) => {
     if (!generatedLecture?.id || isGeneratingExplanation) return;
+    if (isCreditsExhausted) {
+      setErrorMessage(creditsExhaustedMsg);
+      return;
+    }
     const chosenMode = ['ar', 'mix', 'en'].includes(targetMode)
       ? targetMode
       : ['ar', 'mix', 'en'].includes(language)
@@ -641,6 +663,11 @@ export const StudentSmartLectureView = () => {
   const handleGenerate = () => {
     if (uploadStatus === 'processing' || uploadStatus === 'uploading') return;
     setErrorMessage('');
+
+    if (isCreditsExhausted) {
+      setErrorMessage(creditsExhaustedMsg);
+      return;
+    }
 
     if (!selectedAiCourseId) {
       setErrorMessage(

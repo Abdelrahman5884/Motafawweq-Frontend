@@ -344,55 +344,43 @@ export const SubscriptionPlanCard = ({
           )}
         </div>
 
-        {/* Platform Divider */}
+        {/* Compact AI Credits Pill inside Plan Card */}
         {showCreditsCallout && (
           <div
             style={{
-              marginBottom: '18px',
-              padding: '10px 13px',
-              borderRadius: '13px',
+              marginBottom: '16px',
+              padding: '8px 12px',
+              borderRadius: '11px',
               backgroundColor:
                 Number(plan.monthlyAiCredits || 0) > 0
                   ? 'rgba(21, 136, 199, 0.09)'
                   : 'var(--bg-subtle)',
               border:
                 Number(plan.monthlyAiCredits || 0) > 0
-                  ? '1px solid rgba(21, 136, 199, 0.25)'
+                  ? '1px solid rgba(21, 136, 199, 0.24)'
                   : '1px solid var(--border-subtle)',
               display: 'flex',
               alignItems: 'center',
-              gap: '9px',
+              gap: '7px',
+              fontSize: '12.5px',
+              fontWeight: '900',
+              color: Number(plan.monthlyAiCredits || 0) > 0 ? 'var(--primary)' : 'var(--text-secondary)',
             }}
           >
             <Zap
-              size={16}
+              size={14}
               color={Number(plan.monthlyAiCredits || 0) > 0 ? 'var(--primary)' : 'var(--text-muted)'}
               style={{ flexShrink: 0 }}
             />
-            <div style={{ minWidth: 0 }}>
-              <div
-                style={{
-                  fontSize: '12.5px',
-                  fontWeight: '900',
-                  color: Number(plan.monthlyAiCredits || 0) > 0 ? 'var(--primary)' : 'var(--text-secondary)',
-                }}
-              >
-                {Number(plan.monthlyAiCredits || 0) > 0
-                  ? isAr
-                    ? `تشمل ${plan.monthlyAiCredits} كريدت AI شهرياً`
-                    : `Includes ${plan.monthlyAiCredits} AI Credits / month`
-                  : isAr
-                    ? '0 كريدت AI (بدون أدوات الذكاء الاصطناعي)'
-                    : '0 AI Credits (No AI tools)'}
-              </div>
-              {Number(plan.monthlyAiCredits || 0) > 0 && (
-                <div style={{ fontSize: '11px', color: 'var(--text-secondary)', fontWeight: '600', marginTop: '1px' }}>
-                  {isAr
-                    ? `≈ ${plan.monthlyAiCredits} دقيقة صوت • قابلة لشحن كريدت زيادة`
-                    : `≈ ${plan.monthlyAiCredits} audio mins • Extra top-ups unlocked`}
-                </div>
-              )}
-            </div>
+            <span>
+              {Number(plan.monthlyAiCredits || 0) > 0
+                ? isAr
+                  ? `${plan.monthlyAiCredits} كريدت AI / شهر`
+                  : `${plan.monthlyAiCredits} AI Credits / mo`
+                : isAr
+                  ? 'بدون AI (0 كريدت)'
+                  : 'No AI (0 Credits)'}
+            </span>
           </div>
         )}
 

@@ -350,7 +350,18 @@ export const LessonWorkspace = () => {
     showToast(isAr ? 'تم حفظ التفريغ النصي بنجاح.' : 'Transcript saved.');
   };
 
+  const isCreditsExhausted = Boolean(
+    aiCredits && (aiCredits.isExhausted || Number(aiCredits.remainingCredits ?? 0) <= 0)
+  );
+  const creditsExhaustedToast = isAr
+    ? 'نفد رصيد كريدت الذكاء الاصطناعي (0 كريدت متبقٍ). اشحن كريدت زيادة من صفحة الباقات للمتابعة.'
+    : 'AI credits exhausted (0 credits left). Add extra credits from your Billing page to continue.';
+
   const handleStartFullAiPipeline = async (lessonId) => {
+    if (isCreditsExhausted) {
+      showToast(creditsExhaustedToast, 'error');
+      return;
+    }
     setStartingFullAiLessonId(lessonId);
     try {
       const res = await teacherApi.workspace.startAiPipeline(lessonId, {
@@ -404,6 +415,10 @@ export const LessonWorkspace = () => {
   };
 
   const handleStartAiTranscription = async (lessonId, { language = 'mix', force = true } = {}) => {
+    if (isCreditsExhausted) {
+      showToast(creditsExhaustedToast, 'error');
+      return;
+    }
     setStartingSttLessonId(lessonId);
     try {
       const res = await teacherApi.workspace.startTranscription(lessonId, {
@@ -448,6 +463,10 @@ export const LessonWorkspace = () => {
   };
 
   const handleGenerateAiExplanation = async (lessonId, languageMode = null) => {
+    if (isCreditsExhausted) {
+      showToast(creditsExhaustedToast, 'error');
+      return;
+    }
     setStartingExplanationLessonId(lessonId);
     try {
       const existingLesson = lessonsList.find((l) => l.id === lessonId);
@@ -495,6 +514,10 @@ export const LessonWorkspace = () => {
   };
 
   const handleGenerateAiChapters = async (lessonId) => {
+    if (isCreditsExhausted) {
+      showToast(creditsExhaustedToast, 'error');
+      return;
+    }
     setStartingChaptersLessonId(lessonId);
     try {
       const res = await teacherApi.workspace.generateChapters(lessonId, { force: true });
@@ -527,6 +550,10 @@ export const LessonWorkspace = () => {
   };
 
   const handleGenerateAiConceptGraph = async (lessonId) => {
+    if (isCreditsExhausted) {
+      showToast(creditsExhaustedToast, 'error');
+      return;
+    }
     setStartingMindMapLessonId(lessonId);
     try {
       const res = await teacherApi.workspace.generateConceptGraph(lessonId, { force: true });

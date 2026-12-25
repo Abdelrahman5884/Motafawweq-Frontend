@@ -5,7 +5,10 @@ import { studentApi } from '../../../services/studentApi';
 import { useAuth } from '../../../context/AuthContext';
 
 export const useQuiz = () => {
-  const { currentUser } = useAuth();
+  const { currentUser, aiCredits } = useAuth();
+  const isCreditsExhausted = Boolean(
+    aiCredits && (aiCredits.isExhausted || Number(aiCredits.remainingCredits ?? 0) <= 0)
+  );
   const userScope = currentUser?.id ? String(currentUser.id) : 'guest';
   const [searchParams] = useSearchParams();
   const location = useLocation();
@@ -90,6 +93,10 @@ export const useQuiz = () => {
     async (targetLessonUuid = null, countOverride = null) => {
       const lid = targetLessonUuid || selectedLessonId;
       if (!lid || isGeneratingAI) return;
+      if (isCreditsExhausted) {
+        setQuizError('نفد رصيد كريدت الذكاء الاصطناعي (0 كريدت متبقٍ). اشحن كريدت زيادة من صفحة الباقات للمتابعة.');
+        return;
+      }
 
       clearPollTimer();
       setSourceMode('lesson');
@@ -142,7 +149,7 @@ export const useQuiz = () => {
         setGenerationProgress(0);
       }
     },
-    [selectedLessonId, isGeneratingAI, clearPollTimer, quizCount, resetAttemptState]
+    [selectedLessonId, isGeneratingAI, isCreditsExhausted, clearPollTimer, quizCount, resetAttemptState]
   );
 
   // Hydrate converted lectures + accessible course lessons on mount
@@ -412,6 +419,10 @@ export const useQuiz = () => {
   const handleGenerateAIQuiz = async (targetLectureId = null) => {
     const id = targetLectureId || activeLecture?.id;
     if (!id || isGeneratingAI) return;
+    if (isCreditsExhausted) {
+      setQuizError('نفد رصيد كريدت الذكاء الاصطناعي (0 كريدت متبقٍ). اشحن كريدت زيادة من صفحة الباقات للمتابعة.');
+      return;
+    }
 
     clearPollTimer();
     setIsGeneratingAI(true);

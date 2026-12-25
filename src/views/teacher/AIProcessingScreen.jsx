@@ -221,11 +221,12 @@ export const AIProcessingScreen = () => {
           }, 1500);
         }
       } catch (err) {
+        const isCreditsErr = err?.status === 402 || err?.errorCode === 'INSUFFICIENT_AI_CREDITS';
         setPipelineState((prev) => ({
           ...prev,
           overallStatus: 'failed',
           activePhase: 'failed',
-          activeStage: 'failed',
+          activeStage: isCreditsErr ? 'credits_exhausted' : 'failed',
         }));
         setErrorMsg(
           err?.message ||
@@ -615,7 +616,27 @@ export const AIProcessingScreen = () => {
 
         {/* Action Buttons */}
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px', flexWrap: 'wrap' }}>
-          {isFailed && (
+          {isFailed && pipelineState.activeStage === 'credits_exhausted' ? (
+            <button
+              type="button"
+              onClick={() => navigate('/teacher/billing?topup=1')}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '8px',
+                padding: '12px 24px',
+                borderRadius: 'var(--radius-full)',
+                backgroundColor: '#DC2626',
+                color: '#FFFFFF',
+                border: 'none',
+                fontSize: '14px',
+                fontWeight: '800',
+                cursor: 'pointer',
+              }}
+            >
+              <span>{isAr ? 'شحن كريدت الباقة الآن' : 'Top Up Plan Credits'}</span>
+            </button>
+          ) : isFailed && (
             <button
               type="button"
               disabled={isRetrying}

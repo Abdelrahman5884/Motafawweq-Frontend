@@ -118,11 +118,11 @@ export const RecordingStudio = () => {
   }));
 
   const effectivePlanTier = fetchedPlanTier || teacherPlanTier || 'free';
-  const hasAiAccess =
-    effectivePlanTier === 'plus' ||
-    effectivePlanTier === 'pro' ||
-    Number(aiCredits?.remainingCredits || 0) > 0;
-  const isProPlan = hasAiAccess && !aiCredits?.isExhausted;
+  const hasAiAccess = effectivePlanTier === 'plus' || effectivePlanTier === 'pro';
+  const isProPlan =
+    hasAiAccess &&
+    !aiCredits?.isExhausted &&
+    (aiCredits ? Number(aiCredits.remainingCredits ?? 0) > 0 : true);
   const isProAiActive = isProPlan && Object.values(aiFeatures).some(Boolean);
 
   // Lesson Metadata & Catalogs

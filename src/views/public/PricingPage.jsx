@@ -346,10 +346,10 @@ export const PricingPage = () => {
           {lang === 'ar' ? 'باقات مرنة تناسب السناتر، المدرسين، والطلاب' : 'Flexible Plans Tailored for Centers, Teachers & Students'}
         </h1>
 
-        <p style={{ fontSize: '16px', color: 'var(--text-secondary)', lineHeight: 1.65, maxWidth: '680px', margin: '0 auto' }}>
-          {lang === 'ar' 
-            ? 'اختر باقة السنتر المناسبة لحجم طلابك، أو باقات المعلم الفردي، مع فترة تجربة مجانية وإمكانية الإلغاء أو الترقية في أي وقت.'
-            : 'Select the ideal plan for your learning center capacity or individual tutoring, with free trial access and flexible scaling.'}
+        <p style={{ fontSize: '15px', color: 'var(--text-secondary)', lineHeight: 1.6, maxWidth: '580px', margin: '0 auto' }}>
+          {lang === 'ar'
+            ? 'اختر الباقة المناسبة لك بالجنيه المصري.'
+            : 'Choose the right plan for you in EGP.'}
         </p>
 
         {/* ══════════════════ ROLE SELECTOR TABS ══════════════════ */}
@@ -491,61 +491,6 @@ export const PricingPage = () => {
           </span>
         </div>
       </div>
-
-      {/* ══════════════════ ROLE INTRO BANNER ══════════════════ */}
-      {selectedRole === 'center' && (
-        <div style={{
-          backgroundColor: 'var(--primary-surface, rgba(21, 136, 199, 0.08))',
-          border: '1px solid var(--primary-light, rgba(21, 136, 199, 0.25))',
-          borderRadius: '16px',
-          padding: '18px 24px',
-          maxWidth: '820px',
-          margin: '0 auto 36px',
-          display: 'flex',
-          alignItems: 'center',
-          gap: '14px',
-          textAlign: isRtl ? 'right' : 'left'
-        }}>
-          <Building2 size={28} color="var(--primary, #1588C7)" style={{ flexShrink: 0 }} />
-          <div>
-            <h2 style={{ fontSize: '15px', fontWeight: '800', color: 'var(--text-primary)', margin: '0 0 4px' }}>
-              {lang === 'ar' ? 'تقسيمة باقات السنتر التعليمي (مجاني 100 مستخدم — بلس 200 ج.م — برو 400 ج.م • بدون AI)' : 'Learning Center Pricing Tiers (Free 100 Users — Plus 200 EGP — Pro 400 EGP • No AI)'}
-            </h2>
-            <p style={{ fontSize: '13px', color: 'var(--text-secondary)', margin: 0, lineHeight: 1.5 }}>
-              {lang === 'ar'
-                ? 'المجاني حتى 100 مستخدم و3 مدرسين، بلس (200 ج.م/شهر) حتى 500 مستخدم و12 مدرس وبوابة ولي الأمر، وبرو (400 ج.م/شهر) مستخدمين ومدرسين بلا حد مع White-label وواتساب. جميع باقات السنتر بدون AI.'
-                : 'Free includes up to 100 users & 3 teachers, Plus (200 EGP/mo) covers 500 users, 12 teachers & Parent Portal, and Pro (400 EGP/mo) offers unlimited capacity with White-Label & WhatsApp. Center plans do not include AI.'}
-            </p>
-          </div>
-        </div>
-      )}
-
-      {(selectedRole === 'student' || selectedRole === 'teacher') && (
-        <div style={{
-          backgroundColor: 'var(--primary-surface, rgba(21, 136, 199, 0.08))',
-          border: '1px solid var(--primary-light, rgba(21, 136, 199, 0.25))',
-          borderRadius: '16px',
-          padding: '18px 24px',
-          maxWidth: '860px',
-          margin: '0 auto 36px',
-          display: 'flex',
-          alignItems: 'center',
-          gap: '14px',
-          textAlign: isRtl ? 'right' : 'left'
-        }}>
-          <Sparkles size={26} color="var(--primary, #1588C7)" style={{ flexShrink: 0 }} />
-          <div>
-            <h2 style={{ fontSize: '15px', fontWeight: '800', color: 'var(--text-primary)', margin: '0 0 4px' }}>
-              {lang === 'ar' ? 'كريدت الذكاء الاصطناعي مدمج داخل باقات بلس وبرو' : 'AI Credits Included Inside Plus & Pro Plans'}
-            </h2>
-            <p style={{ fontSize: '13px', color: 'var(--text-secondary)', margin: 0, lineHeight: 1.55 }}>
-              {lang === 'ar'
-                ? '1 كريدت = دقيقة صوت واحدة (تفريغ وملخص وكويز) • صفحة 100 كلمة = 0.13 كريدت. باقة بلس تمنحك 150 كريدت/شهر وبرو 300 كريدت/شهر، ويمكن لمشتركي بلس وبرو إضافة كريدت زيادة داخل الباقة (150 كريدت بـ 69 ج.م أو 600 كريدت بـ 249 ج.م).'
-                : '1 credit = 1 audio minute (transcription, summary & quiz) • 100-word page = 0.13 credit. Plus includes 150 cr/mo and Pro includes 300 cr/mo, with extra credit add-ons for Plus & Pro subscribers (150 for 69 EGP or 600 for 249 EGP).'}
-            </p>
-          </div>
-        </div>
-      )}
 
       {/* ══════════════════ PRICING CARDS GRID ══════════════════ */}
       <div style={{

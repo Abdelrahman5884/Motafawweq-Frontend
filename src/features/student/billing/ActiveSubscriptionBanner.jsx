@@ -123,15 +123,15 @@ export const ActiveSubscriptionBanner = ({
     ? subtitleOverride
     : isFree
       ? isAr
-        ? 'حسابك مفعّل على الباقة المجانية (شاملة الدوريات والأوسمة والشهادات — 0 كريدت AI). اشترك في باقة بلس (75 ج.م • 150 كريدت) أو برو (149 ج.م • 300 كريدت) لفتح أدوات الذكاء الاصطناعي.'
-        : 'Your account is on Student Free (Leagues, badges & certificates — 0 AI credits). Upgrade to Plus (75 EGP • 150 cr) or Pro (149 EGP • 300 cr) to unlock AI tools.'
+        ? 'الباقة المجانية — بدون كريدت AI. اشترك في بلس أو برو لتفعيل الذكاء الاصطناعي.'
+        : 'Free plan — 0 AI credits. Upgrade to Plus or Pro to unlock AI tools.'
       : tier === 'plus'
         ? isAr
-          ? 'تمتلك صلاحيات باقة الطالب بلس: 150 كريدت ذكاء اصطناعي شهرياً لتحويل المحاضرات وتوليد الكويزات وخرائط المفاهيم مع إمكانية شحن كريدت زيادة ضمن باقتك.'
-          : 'Student Plus active: 150 monthly AI credits for Smart Lectures, quizzes & mind maps, with optional extra credit add-ons.'
+          ? 'باقة الطالب بلس — 150 كريدت AI شهرياً.'
+          : 'Student Plus — 150 monthly AI credits.'
         : isAr
-          ? 'تمتلك كامل صلاحيات باقة الطالب برو: 300 كريدت ذكاء اصطناعي شهرياً مع أولوية المعالجة وكافة أدوات التفوق.'
-          : 'Student Pro active: 300 monthly AI credits, priority processing, and the complete AI study suite.';
+          ? 'باقة الطالب برو — 300 كريدت AI شهرياً مع أولوية المعالجة.'
+          : 'Student Pro — 300 monthly AI credits with priority processing.';
 
   const upgradeLabel = upgradeLabelOverride
     ? upgradeLabelOverride
@@ -415,8 +415,8 @@ export const ActiveSubscriptionBanner = ({
         </div>
       </div>
 
-      {/* ── Integrated Plan AI Credits Bar (Part of the Active Plan, not a standalone card) ── */}
-      {hasCreditsSection && (
+      {/* ── Integrated Plan AI Credits Bar (Active Paid Plans Only — zero clutter on Free) ── */}
+      {hasCreditsSection && !isFree && (
         <div
           id="ai-credits-section"
           style={{
@@ -429,48 +429,6 @@ export const ActiveSubscriptionBanner = ({
             gap: '14px',
           }}
         >
-          {isFree ? (
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                flexWrap: 'wrap',
-                gap: '10px',
-                padding: '12px 16px',
-                borderRadius: '14px',
-                backgroundColor: 'var(--bg-subtle)',
-                border: '1px solid var(--border-subtle)',
-                fontSize: '12.5px',
-              }}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', gap: '9px', color: 'var(--text-secondary)', fontWeight: '700' }}>
-                <Zap size={16} color="var(--text-muted)" style={{ flexShrink: 0 }} />
-                <span>
-                  {isAr
-                    ? 'رصيد كريدت الذكاء الاصطناعي ضمن الباقة المجانية: 0 كريدت — اشترك في بلس (150 كريدت) أو برو (300 كريدت) لتفعيل أدوات AI وشحن كريدت إضافي عند الحاجة.'
-                    : 'AI credits included in Free plan: 0 credits — subscribe to Plus (150 cr/mo) or Pro (300 cr/mo) to unlock AI tools and extra credit add-ons.'}
-                </span>
-              </div>
-              {extraBalance > 0 && (
-                <span
-                  style={{
-                    fontSize: '11.5px',
-                    fontWeight: '800',
-                    padding: '4px 10px',
-                    borderRadius: '999px',
-                    backgroundColor: 'rgba(5, 150, 105, 0.1)',
-                    color: '#059669',
-                  }}
-                >
-                  {isAr
-                    ? `رصيد إضافي محفوظ: ${formatCredits(extraBalance)} كريدت (يُفعّل مع اشتراك بلس/برو)`
-                    : `Saved extra balance: ${formatCredits(extraBalance)} cr (active with Plus/Pro)`}
-                </span>
-              )}
-            </div>
-          ) : (
-            <>
               {/* Active Paid Plan Credits Meter Row */}
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
@@ -591,14 +549,12 @@ export const ActiveSubscriptionBanner = ({
                 <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px', marginTop: '6px', fontSize: '11px', color: 'var(--text-muted)', fontWeight: '600' }}>
                   <span>
                     {isAr
-                      ? '1 كريدت = دقيقة صوت واحدة (تفريغ وملخص وكويز) • صفحة 100 كلمة = 0.13 كريدت'
-                      : '1 credit = 1 audio min (transcript, summary & quiz) • 100-word page = 0.13 cr'}
+                      ? `المستهلك: ${formatCredits(usedThisCycle)} / ${formatCredits(totalBudget)} كريدت`
+                      : `Used: ${formatCredits(usedThisCycle)} / ${formatCredits(totalBudget)} cr`}
                   </span>
-                  <span>
-                    {isAr
-                      ? `المستهلك هذه الدورة: ${formatCredits(usedThisCycle)} / ${formatCredits(totalBudget)} كريدت`
-                      : `Used this cycle: ${formatCredits(usedThisCycle)} / ${formatCredits(totalBudget)} cr`}
-                  </span>
+                  {resetsDate && (
+                    <span>{isAr ? `التجديد: ${resetsDate}` : `Resets: ${resetsDate}`}</span>
+                  )}
                 </div>
               </div>
 
@@ -880,8 +836,6 @@ export const ActiveSubscriptionBanner = ({
                   )}
                 </div>
               )}
-            </>
-          )}
         </div>
       )}
     </div>

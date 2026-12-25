@@ -15,6 +15,7 @@ import {
   Wand2,
   CheckCircle2,
   Layers,
+  Zap,
 } from 'lucide-react';
 
 function toDatetimeLocalValue(isoString) {
@@ -267,8 +268,8 @@ export const PlanEditorModal = ({
     const mSale = Number(priceEgp) || 0;
     const mOrig = discountEnabled && Number(originalPriceEgp) > mSale ? Number(originalPriceEgp) : mSale;
 
-    const nextTermSale = Math.round(mSale * 4);
-    const nextAnnualSale = Math.round(mSale * 7);
+    const nextTermSale = Math.round(mSale * 5);
+    const nextAnnualSale = Math.round(mSale * 10);
     setTermPriceEgp(String(nextTermSale));
     setAnnualPriceEgp(String(nextAnnualSale));
 
@@ -774,7 +775,15 @@ export const PlanEditorModal = ({
                     <select
                       aria-label={isAr ? 'فئة الباقة' : 'Tier Key'}
                       value={tierKey}
-                      onChange={(e) => setTierKey(e.target.value)}
+                      onChange={(e) => {
+                        const nextTier = e.target.value;
+                        setTierKey(nextTier);
+                        if (!plan && targetRole !== 'center') {
+                          if (nextTier === 'free') setMonthlyAiCredits('0');
+                          else if (nextTier === 'plus') setMonthlyAiCredits('150');
+                          else if (nextTier === 'pro') setMonthlyAiCredits('300');
+                        }
+                      }}
                       style={inputStyle}
                     >
                       <option value="free">Free (مجانية)</option>
@@ -783,22 +792,6 @@ export const PlanEditorModal = ({
                       <option value="custom">Custom (إضافية)</option>
                     </select>
                   </div>
-                  {targetRole !== 'center' && (
-                    <div>
-                      <label style={{ display: 'block', fontSize: '11.5px', fontWeight: '800', color: 'var(--text-secondary)', marginBottom: '4px' }}>
-                        {isAr ? 'كريدت AI شهرياً' : 'Monthly AI Credits'}
-                      </label>
-                      <input
-                        type="number"
-                        min="0"
-                        max="100000"
-                        step="1"
-                        value={monthlyAiCredits}
-                        onChange={(e) => setMonthlyAiCredits(e.target.value)}
-                        style={inputStyle}
-                      />
-                    </div>
-                  )}
                   {targetRole === 'teacher' && (
                     <div>
                       <label style={{ display: 'block', fontSize: '11.5px', fontWeight: '800', color: 'var(--text-secondary)', marginBottom: '4px' }}>
@@ -816,6 +809,91 @@ export const PlanEditorModal = ({
                     </div>
                   )}
                 </div>
+
+                {/* Dedicated AI Credits Allocation Section */}
+                {targetRole !== 'center' ? (() => {
+                  const creditsNum = Math.max(0, Math.round(Number(monthlyAiCredits || 0)));
+                  const estAiCost = Math.round(creditsNum * 0.31 * 10) / 10;
+                  const monthlySale = Number(priceEgp) || 0;
+                  const estMargin = Math.round((monthlySale - estAiCost) * 10) / 10;
+                  return (
+                    <div
+                      style={{
+                        padding: '13px 14px',
+                        borderRadius: '14px',
+                        backgroundColor: 'rgba(21, 136, 199, 0.07)',
+                        border: '1.5px solid rgba(21, 136, 199, 0.24)',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: '10px',
+                      }}
+                    >
+                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '7px', fontSize: '12.5px', fontWeight: '900', color: 'var(--primary)' }}>
+                          <Zap size={15} />
+                          <span>{isAr ? 'عدد كريدت الذكاء الاصطناعي شهرياً (AI Credits)' : 'Monthly AI Credits Allowance'}</span>
+                        </div>
+                        <div style={{ display: 'flex', gap: '5px', flexWrap: 'wrap' }}>
+                          {[0, 150, 300, 600].map((preset) => (
+                            <button
+                              key={preset}
+                              type="button"
+                              onClick={() => setMonthlyAiCredits(String(preset))}
+                              style={{
+                                padding: '3px 9px',
+                                borderRadius: '8px',
+                                border: creditsNum === preset ? '1.5px solid var(--primary)' : '1px solid var(--border-subtle)',
+                                backgroundColor: creditsNum === preset ? 'var(--primary)' : 'var(--bg-surface)',
+                                color: creditsNum === preset ? '#FFFFFF' : 'var(--text-secondary)',
+                                fontSize: '11px',
+                                fontWeight: '800',
+                                cursor: 'pointer',
+                              }}
+                            >
+                              {preset} {isAr ? 'كريدت' : 'cr'}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(120px, 160px) 1fr', gap: '10px', alignItems: 'center' }}>
+                        <input
+                          type="number"
+                          min="0"
+                          max="100000"
+                          step="1"
+                          value={monthlyAiCredits}
+                          onChange={(e) => setMonthlyAiCredits(e.target.value)}
+                          placeholder="150"
+                          style={{ ...inputStyle, fontWeight: '900', fontSize: '15px', color: 'var(--primary)' }}
+                        />
+                        <div style={{ fontSize: '11.5px', color: 'var(--text-secondary)', fontWeight: '700', lineHeight: 1.5 }}>
+                          {isAr
+                            ? `تكلفة AI التقديرية: ${estAiCost} ج.م (0.31 ج.م/كريدت) • صافي الربح الشهري: ${estMargin >= 0 ? `+${estMargin}` : estMargin} ج.م`
+                            : `Est. AI cost: ${estAiCost} EGP (0.31/cr) • Monthly net margin: ${estMargin >= 0 ? `+${estMargin}` : estMargin} EGP`}
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })() : (
+                  <div
+                    style={{
+                      padding: '10px 13px',
+                      borderRadius: '12px',
+                      backgroundColor: 'var(--bg-surface)',
+                      border: '1px solid var(--border-subtle)',
+                      fontSize: '12px',
+                      fontWeight: '700',
+                      color: 'var(--text-secondary)',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '7px',
+                    }}
+                  >
+                    <Building2 size={14} color="var(--text-muted)" />
+                    <span>{isAr ? 'باقات السنتر إدارية بالكامل — بدون AI (0 كريدت)' : 'Center plans are management-only — No AI (0 credits)'}</span>
+                  </div>
+                )}
 
                 <div style={{ display: 'flex', alignItems: 'center', gap: '20px', flexWrap: 'wrap', paddingTop: '4px' }}>
                   <SwitchToggle
@@ -1242,6 +1320,36 @@ export const PlanEditorModal = ({
                     </div>
                   )}
                 </div>
+
+                {/* Live AI Credits Badge in Preview */}
+                {targetRole !== 'center' && (
+                  <div
+                    style={{
+                      marginBottom: '14px',
+                      padding: '8px 12px',
+                      borderRadius: '11px',
+                      backgroundColor: Number(monthlyAiCredits || 0) > 0 ? 'rgba(21, 136, 199, 0.1)' : 'var(--bg-subtle)',
+                      border: Number(monthlyAiCredits || 0) > 0 ? '1px solid rgba(21, 136, 199, 0.25)' : '1px solid var(--border-subtle)',
+                      color: Number(monthlyAiCredits || 0) > 0 ? 'var(--primary)' : 'var(--text-secondary)',
+                      fontSize: '12.5px',
+                      fontWeight: '900',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '6px',
+                    }}
+                  >
+                    <Zap size={14} />
+                    <span>
+                      {Number(monthlyAiCredits || 0) > 0
+                        ? isAr
+                          ? `${Math.max(0, Math.round(Number(monthlyAiCredits || 0)))} كريدت AI / شهر`
+                          : `${Math.max(0, Math.round(Number(monthlyAiCredits || 0)))} AI Credits / mo`
+                        : isAr
+                          ? 'بدون كريدت AI'
+                          : 'No AI Credits'}
+                    </span>
+                  </div>
+                )}
 
                 <div style={{ height: '1px', backgroundColor: 'var(--border-subtle)', marginBottom: '14px' }} />
 

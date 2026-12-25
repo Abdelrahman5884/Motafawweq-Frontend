@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext';
+import { useAuth } from '../../context/AuthContext';
+import { AiCreditMeterCard } from '../../components/billing/AiCreditMeterCard';
 import { studentApi } from '../../services/studentApi';
 import {
   AlertTriangle,
@@ -23,7 +25,11 @@ const SEVERITY_STYLES = {
 export const WeakAreasHub = () => {
   const navigate = useNavigate();
   const { lang, isRtl } = useLanguage();
+  const { aiCredits } = useAuth();
   const isAr = lang === 'ar';
+  const isCreditsExhausted = Boolean(
+    aiCredits && (aiCredits.isExhausted || Number(aiCredits.remainingCredits ?? 0) <= 0)
+  );
 
   const [mistakes, setMistakes] = useState([]);
   const [coachReport, setCoachReport] = useState(null);
@@ -106,6 +112,14 @@ export const WeakAreasHub = () => {
 
   const handleRunAiDiagnosis = async () => {
     if (isDiagnosing || mistakes.length === 0) return;
+    if (isCreditsExhausted) {
+      setErrorMsg(
+        isAr
+          ? 'نفد رصيد كريدت الذكاء الاصطناعي (0 كريدت متبقٍ). اشحن كريدت زيادة من صفحة الباقات للمتابعة.'
+          : 'AI credits exhausted (0 credits left). Add extra credits from your Billing page to continue.'
+      );
+      return;
+    }
     clearPoll();
     setIsDiagnosing(true);
     setProgressPct(10);
@@ -145,6 +159,11 @@ export const WeakAreasHub = () => {
   return (
     <div style={{ maxWidth: '1040px', margin: '0 auto', padding: '32px 20px 80px' }}>
       {/* Header */}
+      {aiCredits && (
+        <div style={{ marginBottom: '18px' }}>
+          <AiCreditMeterCard compact credits={aiCredits} lang={lang} isRtl={isRtl} role="student" />
+        </div>
+      )}
       <div style={{
         display: 'flex',
         alignItems: 'flex-start',
@@ -180,7 +199,7 @@ export const WeakAreasHub = () => {
           {mistakes.length > 0 && (
             <button
               type="button"
-              disabled={isDiagnosing}
+              disabled={isDiagnosing || isCreditsExhausted}
               onClick={handleRunAiDiagnosis}
               style={{
                 display: 'inline-flex',
@@ -188,13 +207,13 @@ export const WeakAreasHub = () => {
                 gap: '8px',
                 padding: '11px 20px',
                 borderRadius: '12px',
-                backgroundColor: 'var(--primary)',
+                backgroundColor: isCreditsExhausted ? 'var(--border-medium)' : 'var(--primary)',
                 color: '#FFFFFF',
                 border: 'none',
                 fontSize: '13.5px',
                 fontWeight: '800',
-                cursor: isDiagnosing ? 'wait' : 'pointer',
-                boxShadow: '0 4px 14px rgba(21, 136, 199, 0.28)',
+                cursor: isCreditsExhausted ? 'not-allowed' : isDiagnosing ? 'wait' : 'pointer',
+                boxShadow: isCreditsExhausted ? 'none' : '0 4px 14px rgba(21, 136, 199, 0.28)',
               }}
             >
               {isDiagnosing ? <Loader2 size={16} className="spin" /> : coachReport ? <RefreshCw size={15} /> : <Sparkles size={16} />}

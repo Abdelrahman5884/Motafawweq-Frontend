@@ -75,17 +75,17 @@ export const CenterBillingView = () => {
   const centerBannerSubtitle = useMemo(() => {
     if (activeTier === 'pro') {
       return isAr
-        ? 'تمتلك كامل صلاحيات باقة السنتر برو: مستخدمون وفروع وقاعات ومجموعات بلا حدود + ماسح الباركود + الجدول الشامل + سجل العمليات والتقرير التنفيذي.'
-        : 'Center Pro active: unlimited users, branches, classrooms & cohorts + QR scanner, master schedule, audit logs & executive reports.';
+        ? 'باقة السنتر برو — سعة مفتوحة بالكامل وهوية مخصصة وإشعارات واتساب.'
+        : 'Center Pro — unlimited capacity, white-label branding & WhatsApp alerts.';
     }
     if (activeTier === 'plus') {
       return isAr
-        ? 'تمتلك صلاحيات باقة السنتر بلس: حتى 500 مستخدم نشط، 5 فروع، 8 قاعات، 12 معلماً، 15 موظفاً، 20 مجموعة + ماسح الباركود والجدول الأسبوعي الشامل.'
-        : 'Center Plus active: up to 500 active users, 5 branches, 8 rooms, 12 teachers, 15 staff & 20 cohorts + QR scanner and master schedule.';
+        ? 'باقة السنتر بلس — حتى 500 مستخدم و12 معلماً وبوابة ولي الأمر.'
+        : 'Center Plus — up to 500 users, 12 teachers & Parent Portal.';
     }
     return isAr
-      ? 'حساب السنتر مفعّل على الباقة المجانية (حتى 100 مستخدم نشط، 3 مدرسين، بدون AI) — قم بالترقية إلى بلس (200 ج.م/شهر — 500 مستخدم و 12 مدرس وبوابة ولي الأمر) أو برو (400 ج.م/شهر — مفتوح بالكامل وWhite-label وواتساب).'
-      : 'Your center is on the Free tier (100 active users, 3 teachers, No AI) — upgrade to Plus (200 EGP/mo — 500 users, 12 teachers & Parent Portal) or Pro (400 EGP/mo — Unlimited, White-Label & WhatsApp).';
+      ? 'الباقة المجانية للسنتر — حتى 100 مستخدم و3 مدرسين بدون AI.'
+      : 'Center Free — up to 100 users & 3 teachers (No AI).';
   }, [activeTier, isAr]);
 
   const quotaCards = useMemo(() => {
@@ -210,8 +210,8 @@ export const CenterBillingView = () => {
           title={isAr ? 'الباقات والاشتراك للسنتر' : 'Center Plans & Subscriptions'}
           info={
             isAr
-              ? 'إدارة باقة السنتر (مجاني 100 مستخدم و3 مدرسين • بلس 200 ج.م/شهر • برو 400 ج.م/شهر — جميع باقات السنتر بدون AI ومتابعة تخزين 0.3 ج.م/حصة).'
-              : 'Manage your center plan (Free 100 users / 3 teachers • Plus 200 EGP/mo • Pro 400 EGP/mo — No AI, storage tracked at 0.3 EGP/session).'
+              ? 'إدارة باقة السنتر ومتابعة حدود الاستخدام.'
+              : 'Manage your center plan and usage limits.'
           }
         />
 
