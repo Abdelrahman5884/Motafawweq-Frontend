@@ -173,6 +173,22 @@ export const PlanEditorModal = ({
   );
   const [newFeatureInput, setNewFeatureInput] = useState('');
   const [previewCycle, setPreviewCycle] = useState('monthly');
+  const [saveError, setSaveError] = useState('');
+
+  const updateCreditsValue = (nextRaw) => {
+    const prevNum = Math.max(0, Math.round(Number(monthlyAiCredits || 0)));
+    setMonthlyAiCredits(String(nextRaw));
+    const nextNum = Math.max(0, Math.round(Number(nextRaw || 0)));
+    if (prevNum > 0 && nextNum !== prevNum) {
+      setFeaturesAr((prev) =>
+        prev.map((line) =>
+          typeof line === 'string' && line.includes(`${prevNum} كريدت`)
+            ? line.replace(`${prevNum} كريدت`, `${nextNum} كريدت`)
+            : line
+        )
+      );
+    }
+  };
 
   useEffect(() => {
     const onKey = (e) => {
@@ -293,6 +309,7 @@ export const PlanEditorModal = ({
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!nameAr.trim()) return;
+    setSaveError('');
 
     const mSale = Math.max(0, Number(priceEgp) || 0);
     const tSale = Math.max(0, Number(termPriceEgp) || 0);
@@ -305,6 +322,10 @@ export const PlanEditorModal = ({
     const computedPct = mOrig ? Number(calcPercent(mOrig, mSale)) || null : null;
 
     const cleanFeatures = featuresAr.map((f) => f.trim()).filter(Boolean);
+    const creditsCount = targetRole === 'center' ? 0 : Math.max(0, Math.round(Number(monthlyAiCredits || 0)));
+    const cleanFeaturesEn = (Array.isArray(plan?.featuresEn) ? plan.featuresEn : [])
+      .map((f) => String(f || '').trim())
+      .filter(Boolean);
 
     const payload = {
       nameAr: nameAr.trim(),
@@ -320,7 +341,8 @@ export const PlanEditorModal = ({
       originalAnnualPriceEgp: aOrig,
       discountPercent: computedPct,
       commissionPercent: targetRole === 'teacher' ? Number(commissionPercent || 0) : null,
-      monthlyAiCredits: targetRole === 'center' ? 0 : Math.max(0, Math.round(Number(monthlyAiCredits || 0))),
+      monthlyAiCredits: creditsCount,
+      monthly_ai_credits: creditsCount,
       badgeAr: badgeAr.trim() || null,
       badgeEn: badgeEn.trim() || badgeAr.trim() || null,
       isPopular,
@@ -331,16 +353,19 @@ export const PlanEditorModal = ({
       freePromoLabelEn: freePromoEnabled ? 'Free for a Limited Time' : null,
       featuresAr: cleanFeatures.length > 0 ? cleanFeatures : ['اشتراك معتمد في منصة متفوّق'],
       featuresEn:
-        Array.isArray(plan?.featuresEn) && plan.featuresEn.length > 0
-          ? plan.featuresEn
+        cleanFeaturesEn.length > 0
+          ? cleanFeaturesEn
           : cleanFeatures.length > 0
             ? cleanFeatures
             : ['Verified Motafawweq tier'],
     };
 
-    const ok = await onSave?.(plan?.id || null, payload);
-    if (ok !== false) {
+    const res = await onSave?.(plan?.id || null, payload);
+    const succeeded = typeof res === 'object' ? res?.ok !== false : res !== false;
+    if (succeeded) {
       onClose?.();
+    } else if (typeof res === 'object' && res?.error) {
+      setSaveError(res.error);
     }
   };
 
@@ -505,7 +530,7 @@ export const PlanEditorModal = ({
                 type="number"
                 min="0"
                 max="99"
-                step="0.5"
+                step="any"
                 placeholder="25"
                 value={pct}
                 onChange={(e) => handlers.onPercentChange(e.target.value)}
@@ -801,7 +826,7 @@ export const PlanEditorModal = ({
                         type="number"
                         min="0"
                         max="50"
-                        step="0.5"
+                        step="any"
                         value={commissionPercent}
                         onChange={(e) => setCommissionPercent(e.target.value)}
                         style={inputStyle}
@@ -838,7 +863,7 @@ export const PlanEditorModal = ({
                             <button
                               key={preset}
                               type="button"
-                              onClick={() => setMonthlyAiCredits(String(preset))}
+                              onClick={() => updateCreditsValue(String(preset))}
                               style={{
                                 padding: '3px 9px',
                                 borderRadius: '8px',
@@ -863,7 +888,7 @@ export const PlanEditorModal = ({
                           max="100000"
                           step="1"
                           value={monthlyAiCredits}
-                          onChange={(e) => setMonthlyAiCredits(e.target.value)}
+                          onChange={(e) => updateCreditsValue(e.target.value)}
                           placeholder="150"
                           style={{ ...inputStyle, fontWeight: '900', fontSize: '15px', color: 'var(--primary)' }}
                         />
@@ -1401,6 +1426,25 @@ export const PlanEditorModal = ({
               </div>
             </div>
           </div>
+
+          {/* Inline Save Error Alert */}
+          {saveError && (
+            <div
+              role="alert"
+              style={{
+                margin: '0 24px 10px',
+                padding: '10px 14px',
+                borderRadius: '11px',
+                backgroundColor: 'rgba(220, 38, 38, 0.09)',
+                border: '1px solid rgba(220, 38, 38, 0.35)',
+                color: '#B91C1C',
+                fontSize: '12.5px',
+                fontWeight: '800',
+              }}
+            >
+              {saveError}
+            </div>
+          )}
 
           {/* Sticky Footer Actions */}
           <div

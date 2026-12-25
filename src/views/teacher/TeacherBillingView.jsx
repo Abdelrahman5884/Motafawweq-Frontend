@@ -87,20 +87,21 @@ export const TeacherBillingView = () => {
   });
 
   const teacherBannerSubtitle = useMemo(() => {
+    const liveCredits = Number(vm.aiCredits?.planCreditsTotal || activeQuotas.monthlyAiCredits || (activeTier === 'pro' ? 300 : activeTier === 'plus' ? 150 : 0));
     if (activeTier === 'pro') {
       return isAr
-        ? 'باقة المعلم برو — 300 كريدت AI شهرياً ومجموعات غير محدودة.'
-        : 'Teacher Pro — 300 monthly AI credits & unlimited groups.';
+        ? `باقة المعلم برو — ${liveCredits} كريدت AI شهرياً ومجموعات غير محدودة.`
+        : `Teacher Pro — ${liveCredits} monthly AI credits & unlimited groups.`;
     }
     if (activeTier === 'plus') {
       return isAr
-        ? 'باقة المعلم بلس — 150 كريدت AI شهرياً وحتى 12 مجموعة دراسية.'
-        : 'Teacher Plus — 150 monthly AI credits & up to 12 study groups.';
+        ? `باقة المعلم بلس — ${liveCredits} كريدت AI شهرياً وحتى 12 مجموعة دراسية.`
+        : `Teacher Plus — ${liveCredits} monthly AI credits & up to 12 study groups.`;
     }
     return isAr
       ? 'الباقة المجانية — كورس واحد و3 حصص ومجموعة واحدة بدون AI.'
       : 'Free Plan — 1 course, 3 lessons & 1 group without AI.';
-  }, [activeTier, isAr]);
+  }, [activeTier, activeQuotas.monthlyAiCredits, vm.aiCredits?.planCreditsTotal, isAr]);
 
   const quotaCards = useMemo(() => {
     const formatLimit = (used, max) => {

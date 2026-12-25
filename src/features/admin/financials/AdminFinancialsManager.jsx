@@ -83,7 +83,7 @@ export const AdminFinancialsManager = () => {
     setLoading(true);
     setError(null);
     try {
-      const [ovRes, expRes, plansRes, payoutsRes, couponsRes] = await Promise.all([
+      const results = await Promise.allSettled([
         adminApi.financials.getOverview(),
         adminApi.financials.expenses.list({ per_page: 100 }),
         adminApi.financials.plans.list(),
@@ -92,12 +92,26 @@ export const AdminFinancialsManager = () => {
       ]);
       if (seq !== seqRef.current) return;
 
-      if (ovRes?.data) setOverview(ovRes.data);
-      setExpenses(Array.isArray(expRes?.data) ? expRes.data : []);
-      if (expRes?.meta?.summary) setExpensesSummary(expRes.meta.summary);
-      setPlans(Array.isArray(plansRes?.data) ? plansRes.data : []);
-      setPayouts(Array.isArray(payoutsRes?.data) ? payoutsRes.data : []);
-      setCoupons(Array.isArray(couponsRes?.data) ? couponsRes.data : []);
+      const [ovRes, expRes, plansRes, payoutsRes, couponsRes] = results;
+      if (ovRes.status === 'fulfilled' && ovRes.value?.data) setOverview(ovRes.value.data);
+      if (expRes.status === 'fulfilled') {
+        setExpenses(Array.isArray(expRes.value?.data) ? expRes.value.data : []);
+        if (expRes.value?.meta?.summary) setExpensesSummary(expRes.value.meta.summary);
+      }
+      if (plansRes.status === 'fulfilled') {
+        setPlans(Array.isArray(plansRes.value?.data) ? plansRes.value.data : []);
+      }
+      if (payoutsRes.status === 'fulfilled') {
+        setPayouts(Array.isArray(payoutsRes.value?.data) ? payoutsRes.value.data : []);
+      }
+      if (couponsRes.status === 'fulfilled') {
+        setCoupons(Array.isArray(couponsRes.value?.data) ? couponsRes.value.data : []);
+      }
+
+      if (results.every((r) => r.status === 'rejected')) {
+        const firstErr = results[0]?.reason;
+        setError(firstErr?.message || (isAr ? 'تعذر تحميل البيانات المالية للمنصة' : 'Failed to load financial data'));
+      }
     } catch (err) {
       if (seq !== seqRef.current) return;
       setError(err?.message || (isAr ? 'تعذر تحميل البيانات المالية للمنصة' : 'Failed to load financial data'));
@@ -161,19 +175,36 @@ export const AdminFinancialsManager = () => {
   const handleSavePlan = async (planId, payload) => {
     setSubmitting(true);
     try {
+      let savedPlan = null;
       if (planId) {
-        await adminApi.financials.plans.update(planId, payload);
-        showToast(isAr ? `تم تحديث أسعار ومزايا «${payload.nameAr}» في قاعدة البيانات` : 'Plan updated');
+        const res = await adminApi.financials.plans.update(planId, payload);
+        savedPlan = res?.data || null;
+        if (savedPlan && savedPlan.monthlyAiCredits === undefined && payload.targetRole !== 'center') {
+          const msg = isAr
+            ? 'السيرفر الخلفي (Backend) لا يزال على الإصدار القديم ولم يُشغَّل عليه تحديث الكريدت والمايجريشن بعد.'
+            : 'The backend server is still on an older release without the AI credits migration.';
+          showToast(msg, 'error');
+          return { ok: false, error: msg };
+        }
+        if (savedPlan) {
+          setPlans((prev) => prev.map((p) => (p.id === planId ? { ...p, ...savedPlan } : p)));
+        }
+        showToast(isAr ? `تم تحديث الباقة «${payload.nameAr}» (${payload.monthlyAiCredits ?? 0} كريدت) بنجاح` : 'Plan updated');
       } else {
-        await adminApi.financials.plans.create(payload);
+        const res = await adminApi.financials.plans.create(payload);
+        savedPlan = res?.data || null;
+        if (savedPlan) {
+          setPlans((prev) => [...prev, savedPlan]);
+        }
         showToast(isAr ? `تمت إضافة الباقة «${payload.nameAr}» وتفعيلها` : 'Plan created');
       }
       emitPricingSync();
-      loadAllFinancials();
-      return true;
+      await loadAllFinancials();
+      return { ok: true };
     } catch (err) {
-      showToast(err?.message || (isAr ? 'تعذر حفظ بيانات الباقة' : 'Failed to save plan'), 'error');
-      return false;
+      const msg = err?.message || (isAr ? 'تعذر حفظ بيانات الباقة' : 'Failed to save plan');
+      showToast(msg, 'error');
+      return { ok: false, error: msg };
     } finally {
       setSubmitting(false);
     }

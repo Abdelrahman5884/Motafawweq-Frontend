@@ -119,6 +119,8 @@ export const ActiveSubscriptionBanner = ({
       ? activeSub.highlightsEn
       : ['Courses & Lessons', 'Leagues & Badges', 'Verified QR Certificates'];
 
+  const livePlanCredits = planTotal > 0 ? planTotal : tier === 'pro' ? 300 : tier === 'plus' ? 150 : 0;
+
   const subtitle = subtitleOverride
     ? subtitleOverride
     : isFree
@@ -127,11 +129,11 @@ export const ActiveSubscriptionBanner = ({
         : 'Free plan — 0 AI credits. Upgrade to Plus or Pro to unlock AI tools.'
       : tier === 'plus'
         ? isAr
-          ? 'باقة الطالب بلس — 150 كريدت AI شهرياً.'
-          : 'Student Plus — 150 monthly AI credits.'
+          ? `باقة الطالب بلس — ${formatCredits(livePlanCredits)} كريدت AI شهرياً.`
+          : `Student Plus — ${formatCredits(livePlanCredits)} monthly AI credits.`
         : isAr
-          ? 'باقة الطالب برو — 300 كريدت AI شهرياً مع أولوية المعالجة.'
-          : 'Student Pro — 300 monthly AI credits with priority processing.';
+          ? `باقة الطالب برو — ${formatCredits(livePlanCredits)} كريدت AI شهرياً مع أولوية المعالجة.`
+          : `Student Pro — ${formatCredits(livePlanCredits)} monthly AI credits with priority processing.`;
 
   const upgradeLabel = upgradeLabelOverride
     ? upgradeLabelOverride
