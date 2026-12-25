@@ -20,7 +20,7 @@ import {
  */
 export const StudentSubscriptionGate = ({ feature, children }) => {
   const navigate = useNavigate();
-  const { authLoading, studentPlanTier } = useAuth();
+  const { authLoading, studentPlanTier, aiCredits } = useAuth();
   const { lang, isRtl } = useLanguage();
   const isAr = lang === 'ar';
 
@@ -40,12 +40,12 @@ export const StudentSubscriptionGate = ({ feature, children }) => {
   }
 
   const currentTier = normalizeStudentPlanTier(studentPlanTier);
-  if (hasStudentFeatureAccess(currentTier, feature)) {
+  if (hasStudentFeatureAccess(currentTier, feature, aiCredits?.remainingCredits || 0)) {
     return children;
   }
 
   const currentPlan = STUDENT_PLANS[currentTier] || STUDENT_PLANS.free;
-  const requiredPlan = STUDENT_PLANS[gate.requiredTier] || STUDENT_PLANS.pro;
+  const requiredPlan = STUDENT_PLANS[gate.requiredTier] || STUDENT_PLANS.plus;
   const isPro = requiredPlan.tier === 'pro';
   const ArrowIcon = isRtl ? ArrowLeft : ArrowRight;
 
@@ -185,8 +185,8 @@ export const StudentSubscriptionGate = ({ feature, children }) => {
               }}
             >
               {isAr
-                ? `تبدأ من ${requiredPlan.monthlyPriceEgp} ج.م / شهرياً`
-                : `From ${requiredPlan.monthlyPriceEgp} EGP / mo`}
+                ? `${requiredPlan.monthlyPriceEgp} ج.م / شهر • ${requiredPlan.monthlyAiCredits || 150} كريدت`
+                : `${requiredPlan.monthlyPriceEgp} EGP / mo • ${requiredPlan.monthlyAiCredits || 150} cr`}
             </div>
           </div>
 

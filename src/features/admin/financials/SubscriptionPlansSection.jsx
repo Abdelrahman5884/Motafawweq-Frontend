@@ -344,10 +344,37 @@ export const SubscriptionPlansSection = ({
                 </div>
 
                 {/* Title & Active Subscribers Pill */}
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', marginBottom: '12px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', marginBottom: '12px', flexWrap: 'wrap' }}>
                   <h3 style={{ margin: 0, fontSize: '17px', fontWeight: '900', color: 'var(--text-primary)' }}>
                     {isAr ? plan.nameAr : plan.nameEn || plan.nameAr}
                   </h3>
+                  {plan.targetRole !== 'center' ? (
+                    <span
+                      style={{
+                        padding: '3px 9px',
+                        borderRadius: '999px',
+                        backgroundColor: Number(plan.monthlyAiCredits || 0) > 0 ? 'rgba(21, 136, 199, 0.12)' : 'var(--bg-subtle)',
+                        color: Number(plan.monthlyAiCredits || 0) > 0 ? 'var(--primary)' : 'var(--text-muted)',
+                        fontSize: '11px',
+                        fontWeight: '900',
+                      }}
+                    >
+                      ⚡ {Number(plan.monthlyAiCredits || 0)} {isAr ? 'كريدت/شهر' : 'cr/mo'}
+                    </span>
+                  ) : (
+                    <span
+                      style={{
+                        padding: '3px 9px',
+                        borderRadius: '999px',
+                        backgroundColor: 'var(--bg-subtle)',
+                        color: 'var(--text-muted)',
+                        fontSize: '11px',
+                        fontWeight: '800',
+                      }}
+                    >
+                      {isAr ? 'بدون AI' : 'No AI'}
+                    </span>
+                  )}
                   <span
                     style={{
                       fontSize: '11px',

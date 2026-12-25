@@ -3,7 +3,7 @@ import confetti from 'canvas-confetti';
 import { teacherApi } from '../../../services/teacherApi';
 import { useAuth } from '../../../context/AuthContext';
 import { TEACHER_SUBSCRIPTION_CATALOG, getTeacherPlanQuotas } from '../../../constants/teacherPlanFeatures';
-import { buildSubscriptionPayload } from '../../student/billing/billingPayload';
+import { buildSubscriptionPayload, buildCreditPurchasePayload } from '../../student/billing/billingPayload';
 
 export const useTeacherBilling = (lang = 'ar') => {
   const isAr = lang === 'ar';
@@ -32,6 +32,7 @@ export const useTeacherBilling = (lang = 'ar') => {
   const [cancelModalOpen, setCancelModalOpen] = useState(false);
   const [pendingSwitchTarget, setPendingSwitchTarget] = useState(null);
   const [isCancelling, setIsCancelling] = useState(false);
+  const [isCancellingCreditPurchase, setIsCancellingCreditPurchase] = useState(false);
   const [cancelError, setCancelError] = useState('');
 
   const [loading, setLoading] = useState(true);
@@ -46,12 +47,13 @@ export const useTeacherBilling = (lang = 'ar') => {
   }, []);
 
   const syncAuthTierFromActiveSub = useCallback(
-    (activeSub) => {
+    (activeSub, aiCreditsPayload = null) => {
       if (!activeSub?.planTier || !syncUserProfile) return;
       syncUserProfile({
         plan_tier: activeSub.planTier,
         unlocked_features: activeSub.unlockedFeatures || null,
         plan_quotas: activeSub.quotas || getTeacherPlanQuotas(activeSub.planTier),
+        ...(aiCreditsPayload ? { ai_credits: aiCreditsPayload } : {}),
       });
     },
     [syncUserProfile]
@@ -73,7 +75,7 @@ export const useTeacherBilling = (lang = 'ar') => {
         const data = res?.data || {};
         setSummary(data);
         if (data?.activeSub) {
-          syncAuthTierFromActiveSub(data.activeSub);
+          syncAuthTierFromActiveSub(data.activeSub, data.aiCredits || null);
         }
         return data;
       } catch (err) {
@@ -107,7 +109,7 @@ export const useTeacherBilling = (lang = 'ar') => {
         const data = res?.data || {};
         setSummary(data);
         if (data?.activeSub) {
-          syncAuthTierFromActiveSub(data.activeSub);
+          syncAuthTierFromActiveSub(data.activeSub, data.aiCredits || null);
         }
         setError(null);
       } catch (err) {
@@ -133,6 +135,8 @@ export const useTeacherBilling = (lang = 'ar') => {
   }, [isAr, syncAuthTierFromActiveSub]);
 
   const activeSub = useMemo(() => summary?.activeSub || null, [summary]);
+  const aiCredits = useMemo(() => summary?.aiCredits || null, [summary]);
+  const creditPacks = useMemo(() => (Array.isArray(summary?.creditPacks) ? summary.creditPacks : []), [summary]);
   const pendingRequest = useMemo(() => summary?.pendingRequest || null, [summary]);
   const latestRejectedRequest = useMemo(() => summary?.latestRejectedRequest || null, [summary]);
   const hasPendingRequest = Boolean(pendingRequest);
@@ -243,6 +247,42 @@ export const useTeacherBilling = (lang = 'ar') => {
     },
     [hasPendingRequest, isAr, mustCancelToSwitch, openCancelModal, openCheckoutForPlan, selectedPeriod]
   );
+
+  const handleSelectCreditPack = useCallback(
+    (pack) => {
+      if (!pack) return;
+      resetCheckoutState();
+      setSelectedPlanForCheckout({
+        isCreditPack: true,
+        packKey: pack.key,
+        credits: pack.credits,
+        nameAr: pack.nameAr,
+        nameEn: pack.nameEn,
+        priceEgp: pack.priceEgp,
+        periodAr: `${pack.credits} كريدت ذكاء اصطناعي إضافي`,
+        periodEn: `${pack.credits} Extra AI Credits`,
+        isFreePromo: false,
+      });
+    },
+    [resetCheckoutState]
+  );
+
+  const handleCancelPendingCreditPurchase = useCallback(async () => {
+    if (isCancellingCreditPurchase) return;
+    setIsCancellingCreditPurchase(true);
+    try {
+      const res = await teacherApi.billing.cancelCreditPurchase();
+      await fetchSummary({ silent: true });
+      setNotice({
+        type: 'success',
+        text: res?.message || (isAr ? 'تم إلغاء طلب شراء الكريدت المعلّق بنجاح.' : 'Pending credit purchase cancelled.'),
+      });
+    } catch (err) {
+      setError(err?.message || (isAr ? 'تعذر إلغاء طلب شحن الكريدت.' : 'Failed to cancel credit purchase.'));
+    } finally {
+      setIsCancellingCreditPurchase(false);
+    }
+  }, [fetchSummary, isAr, isCancellingCreditPurchase]);
 
   const handleUpgradeFromBanner = useCallback(() => {
     if (hasPendingRequest || mustCancelToSwitch) {
@@ -355,19 +395,33 @@ export const useTeacherBilling = (lang = 'ar') => {
       setCheckoutError('');
 
       try {
-        const payload = buildSubscriptionPayload({
-          planTier: selectedPlanForCheckout.tier || 'plus',
-          billingPeriod: selectedPlanForCheckout.billingPeriod || selectedPeriod,
-          paymentMethod: paymentDetails.method || selectedPaymentMethod,
-          couponCode: couponApplied ? couponCode.trim() : null,
-          senderPhone: paymentDetails.senderPhone || null,
-          senderIpa: paymentDetails.senderIpa || null,
-          transactionRef:
-            paymentDetails.transactionRef || paymentDetails.transactionId || paymentDetails.instaRefNum || null,
-          receiptFile: paymentDetails.receiptFile || null,
-        });
-
-        const res = await teacherApi.billing.subscribe(payload);
+        let res;
+        if (selectedPlanForCheckout.isCreditPack) {
+          const payload = buildCreditPurchasePayload({
+            packKey: selectedPlanForCheckout.packKey,
+            paymentMethod: paymentDetails.method || selectedPaymentMethod,
+            couponCode: couponApplied ? couponCode.trim() : null,
+            senderPhone: paymentDetails.senderPhone || null,
+            senderIpa: paymentDetails.senderIpa || null,
+            transactionRef:
+              paymentDetails.transactionRef || paymentDetails.transactionId || paymentDetails.instaRefNum || null,
+            receiptFile: paymentDetails.receiptFile || null,
+          });
+          res = await teacherApi.billing.purchaseCredits(payload);
+        } else {
+          const payload = buildSubscriptionPayload({
+            planTier: selectedPlanForCheckout.tier || 'plus',
+            billingPeriod: selectedPlanForCheckout.billingPeriod || selectedPeriod,
+            paymentMethod: paymentDetails.method || selectedPaymentMethod,
+            couponCode: couponApplied ? couponCode.trim() : null,
+            senderPhone: paymentDetails.senderPhone || null,
+            senderIpa: paymentDetails.senderIpa || null,
+            transactionRef:
+              paymentDetails.transactionRef || paymentDetails.transactionId || paymentDetails.instaRefNum || null,
+            receiptFile: paymentDetails.receiptFile || null,
+          });
+          res = await teacherApi.billing.subscribe(payload);
+        }
         const resultData = res?.data || {};
 
         await fetchSummary({ silent: true });
@@ -434,6 +488,8 @@ export const useTeacherBilling = (lang = 'ar') => {
 
   return {
     activeSub,
+    aiCredits,
+    creditPacks,
     pendingRequest,
     latestRejectedRequest,
     hasPendingRequest,
@@ -460,6 +516,7 @@ export const useTeacherBilling = (lang = 'ar') => {
     cancelModalOpen,
     pendingSwitchTarget,
     isCancelling,
+    isCancellingCreditPurchase,
     cancelError,
     loading,
     refreshing,
@@ -468,6 +525,8 @@ export const useTeacherBilling = (lang = 'ar') => {
     setNotice,
     handleRefresh,
     handleSelectPlan,
+    handleSelectCreditPack,
+    handleCancelPendingCreditPurchase,
     handleUpgradeFromBanner,
     openCancelModal,
     closeCancelModal,

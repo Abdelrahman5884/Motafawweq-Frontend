@@ -498,6 +498,9 @@ export const teacherApi = {
       apiPost('/teacher/billing/validate-coupon', { code, order_amount: orderAmount }),
     subscribe: (data) => apiPost('/teacher/billing/subscribe', data),
     cancel: () => apiPost('/teacher/billing/cancel', {}),
+    credits: () => apiGet('/teacher/billing/credits'),
+    purchaseCredits: (data) => apiPost('/teacher/billing/credits/purchase', data),
+    cancelCreditPurchase: () => apiPost('/teacher/billing/credits/cancel', {}),
   },
 
   centerInvitations: {

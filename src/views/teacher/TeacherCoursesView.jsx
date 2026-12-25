@@ -536,8 +536,8 @@ export const TeacherCoursesView = () => {
             <Lock size={17} style={{ flexShrink: 0 }} />
             <span>
               {isAr
-                ? `لقد وصلت للحد الأقصى في الباقة المجانية (${effectiveMaxCourses} كورس فقط). اشترك في باقة المعلم بلس (120 ج.م/شهر) لإنشاء عدد غير محدود من الكورسات والحصص.`
-                : `You reached the Free plan limit (${effectiveMaxCourses} course max). Subscribe to Teacher Plus (120 EGP/mo) for unlimited courses and lessons.`}
+                ? `لقد وصلت للحد الأقصى في الباقة المجانية (${effectiveMaxCourses} كورس فقط). اشترك في باقة المعلم بلس (199 ج.م/شهر • 150 كريدت AI) لإنشاء عدد غير محدود من الكورسات والحصص.`
+                : `You reached the Free plan limit (${effectiveMaxCourses} course max). Subscribe to Teacher Plus (199 EGP/mo • 150 AI credits) for unlimited courses and lessons.`}
             </span>
           </div>
           <button

@@ -5,6 +5,7 @@ import { useLanguage } from '../../context/LanguageContext';
 import { useSetBreadcrumbs } from '../../context/BreadcrumbContext';
 import { SPage } from '../../components/student/ui';
 import { STUDENT_PLANS } from '../../constants/studentPlanFeatures';
+import { AiCreditMeterCard } from '../../components/billing/AiCreditMeterCard';
 import {
   ActiveSubscriptionBanner,
   SubscriptionRequestStatusBanner,
@@ -17,8 +18,8 @@ import {
 
 const PERIODS = [
   { id: 'monthly', labelAr: 'شهرياً', labelEn: 'Monthly', badgeAr: null, badgeEn: null },
-  { id: 'term', labelAr: 'نصف سنة (5 شهور)', labelEn: 'Semester (5 Mo)', badgeAr: 'وفر 20%', badgeEn: 'Save 20%' },
-  { id: 'annual', labelAr: 'سنة دراسية كاملة', labelEn: 'Full Year', badgeAr: 'وفر 30%', badgeEn: 'Save 30%' },
+  { id: 'term', labelAr: 'نصف سنة (5 شهور)', labelEn: 'Semester (5 Mo)', badgeAr: null, badgeEn: null },
+  { id: 'annual', labelAr: 'سنة دراسية (10 شهور)', labelEn: 'Full Year (10 Mo)', badgeAr: null, badgeEn: null },
 ];
 
 export const StudentBillingView = () => {
@@ -28,7 +29,8 @@ export const StudentBillingView = () => {
   const [searchParams] = useSearchParams();
   const plansGridRef = useRef(null);
   const requestedTier = searchParams.get('plan');
-  const requestedPlanInfo = requestedTier === 'pro' ? STUDENT_PLANS.pro : null;
+  const requestedPlanInfo =
+    requestedTier === 'plus' || requestedTier === 'pro' ? STUDENT_PLANS[requestedTier] : null;
 
   useEffect(() => {
     if (!vm.loading && requestedPlanInfo && plansGridRef.current) {
@@ -82,8 +84,8 @@ export const StudentBillingView = () => {
             </h1>
             <p style={{ fontSize: '13.5px', color: 'var(--text-secondary)', margin: 0, lineHeight: 1.5 }}>
               {isAr
-                ? 'إدارة باقتك الحالية (الطالب المجاني الشاملة للدوريات والشهادات، أو باقة برو للذكاء الاصطناعي)، الترقية أو الإلغاء في أي لحظة، ومتابعة سجل الفواتير الرسمية'
-                : 'Manage your active plan (Free with Leagues & Certificates, or Pro AI), upgrade or cancel anytime, and review verified payment invoices'}
+                ? 'إدارة باقتك الحالية (مجاني 0 كريدت • بلس 75 ج.م / 150 كريدت • برو 149 ج.م / 300 كريدت)، عدّاد الكريدت، وشراء كريدت إضافي في أي وقت'
+                : 'Manage your plan (Free 0 cr • Plus 75 EGP / 150 cr • Pro 149 EGP / 300 cr), AI credit meter, and extra credit top-ups'}
             </p>
           </div>
         </div>
@@ -258,6 +260,18 @@ export const StudentBillingView = () => {
               isCancelling={vm.isCancelling}
             />
 
+            {/* 1.75 Live AI Credits Meter & Extra Credit Packs Top-Up */}
+            <AiCreditMeterCard
+              credits={vm.aiCredits}
+              packs={vm.creditPacks}
+              lang={lang}
+              isRtl={isRtl}
+              role="student"
+              onSelectPack={vm.handleSelectCreditPack}
+              onCancelPendingPurchase={vm.handleCancelPendingCreditPurchase}
+              isCancellingPurchase={vm.isCancellingCreditPurchase}
+            />
+
             {/* 2. Three Official Student Tiers (Free, Plus, Pro) */}
             <div>
               <div
@@ -276,8 +290,8 @@ export const StudentBillingView = () => {
                   </h3>
                   <div style={{ fontSize: '13px', color: 'var(--text-secondary)', marginTop: '4px' }}>
                     {isAr
-                      ? 'اختر بين باقة الطالب المجانية أو بلس أو برو مع خصم يصل إلى 30% للاشتراك السنوي'
-                      : 'Choose between Student Free, Plus, or Pro with up to 30% annual savings'}
+                      ? 'مجاني (0 كريدت) • بلس (75 ج.م/شهر — 150 كريدت AI) • برو (149 ج.م/شهر — 300 كريدت AI)'
+                      : 'Free (0 cr) • Plus (75 EGP/mo — 150 AI cr) • Pro (149 EGP/mo — 300 AI cr)'}
                   </div>
                 </div>
 

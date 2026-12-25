@@ -133,6 +133,9 @@ export const PlanEditorModal = ({
   const [commissionPercent, setCommissionPercent] = useState(
     plan?.commissionPercent !== null && plan?.commissionPercent !== undefined ? String(plan.commissionPercent) : '10'
   );
+  const [monthlyAiCredits, setMonthlyAiCredits] = useState(
+    plan?.monthlyAiCredits !== null && plan?.monthlyAiCredits !== undefined ? String(plan.monthlyAiCredits) : '0'
+  );
 
   // Regular / sale prices
   const [priceEgp, setPriceEgp] = useState(String(initialMonthly));
@@ -306,7 +309,7 @@ export const PlanEditorModal = ({
       nameAr: nameAr.trim(),
       nameEn: nameEn.trim() || nameAr.trim(),
       targetRole,
-      tierKey: targetRole === 'student' && tierKey === 'plus' ? 'pro' : (tierKey || 'custom'),
+      tierKey: tierKey || 'custom',
       billingCycle: 'monthly',
       priceEgp: mSale,
       originalPriceEgp: mOrig,
@@ -316,6 +319,7 @@ export const PlanEditorModal = ({
       originalAnnualPriceEgp: aOrig,
       discountPercent: computedPct,
       commissionPercent: targetRole === 'teacher' ? Number(commissionPercent || 0) : null,
+      monthlyAiCredits: targetRole === 'center' ? 0 : Math.max(0, Math.round(Number(monthlyAiCredits || 0))),
       badgeAr: badgeAr.trim() || null,
       badgeEn: badgeEn.trim() || badgeAr.trim() || null,
       isPopular,
@@ -769,16 +773,32 @@ export const PlanEditorModal = ({
                     </label>
                     <select
                       aria-label={isAr ? 'فئة الباقة' : 'Tier Key'}
-                      value={targetRole === 'student' && tierKey === 'plus' ? 'pro' : tierKey}
+                      value={tierKey}
                       onChange={(e) => setTierKey(e.target.value)}
                       style={inputStyle}
                     >
                       <option value="free">Free (مجانية)</option>
-                      {targetRole !== 'student' && <option value="plus">Plus (بلس)</option>}
+                      <option value="plus">Plus (بلس)</option>
                       <option value="pro">Pro (برو)</option>
                       <option value="custom">Custom (إضافية)</option>
                     </select>
                   </div>
+                  {targetRole !== 'center' && (
+                    <div>
+                      <label style={{ display: 'block', fontSize: '11.5px', fontWeight: '800', color: 'var(--text-secondary)', marginBottom: '4px' }}>
+                        {isAr ? 'كريدت AI شهرياً' : 'Monthly AI Credits'}
+                      </label>
+                      <input
+                        type="number"
+                        min="0"
+                        max="100000"
+                        step="1"
+                        value={monthlyAiCredits}
+                        onChange={(e) => setMonthlyAiCredits(e.target.value)}
+                        style={inputStyle}
+                      />
+                    </div>
+                  )}
                   {targetRole === 'teacher' && (
                     <div>
                       <label style={{ display: 'block', fontSize: '11.5px', fontWeight: '800', color: 'var(--text-secondary)', marginBottom: '4px' }}>

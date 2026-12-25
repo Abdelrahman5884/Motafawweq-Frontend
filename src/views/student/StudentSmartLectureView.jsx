@@ -6,6 +6,7 @@ import { useSetBreadcrumbs } from '../../context/BreadcrumbContext';
 import { studentApi } from '../../services/studentApi';
 import { NotebookMindMapCanvas } from '../../components/knowledge-map/NotebookMindMapCanvas';
 import { QuizAttemptReviewModal } from '../../components/student/QuizAttemptReviewModal';
+import { AiCreditMeterCard } from '../../components/billing/AiCreditMeterCard';
 import {
   Sparkles,
   Brain,
@@ -93,6 +94,7 @@ export const StudentSmartLectureView = () => {
   const requestedLectureId = searchParams.get('lecture') || '';
   const requestedCourseId = searchParams.get('course') || '';
   const { lang, isRtl } = useLanguage();
+  const { aiCredits } = useAuth();
   const isAr = lang === 'ar';
 
   const [aiCourses, setAiCourses] = useState([]);
@@ -757,6 +759,11 @@ export const StudentSmartLectureView = () => {
 
   return (
     <div className="smart-lecture-container">
+      {aiCredits && (
+        <div style={{ marginBottom: '16px' }}>
+          <AiCreditMeterCard compact credits={aiCredits} lang={lang} isRtl={isRtl} role="student" />
+        </div>
+      )}
       {/* Header: Dedicated Lecture Viewer Header vs New Lecture Studio Header */}
       {isViewingSavedLecture ? (
         <div

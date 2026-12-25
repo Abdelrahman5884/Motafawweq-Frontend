@@ -32,6 +32,7 @@ import {
 } from 'lucide-react';
 import { TeacherSubscriptionGate } from '../../components/teacher/TeacherSubscriptionGate';
 import { hasTeacherFeatureAccess } from '../../constants/teacherPlanFeatures';
+import { AiCreditMeterCard } from '../../components/billing/AiCreditMeterCard';
 import {
   WorkspaceSidebar,
   WorkspaceMediaTab,
@@ -53,10 +54,14 @@ export const LessonWorkspace = () => {
   const requestedLessonId = searchParams.get('lesson') || '';
   const requestedCourseId = searchParams.get('courseId') || '';
   const requestedTab = searchParams.get('tab') || '';
-  const { navigate, teacherPlanTier } = useAuth();
+  const { navigate, teacherPlanTier, aiCredits } = useAuth();
   const { lang, isRtl } = useLanguage();
   const isAr = lang === 'ar';
-  const canUseLessonAi = hasTeacherFeatureAccess(teacherPlanTier, 'ai_transcript');
+  const canUseLessonAi = hasTeacherFeatureAccess(
+    teacherPlanTier,
+    'ai_transcript',
+    aiCredits?.remainingCredits || 0
+  );
 
   const [lessonsList, setLessonsList] = useState([]);
   const [coursesList, setCoursesList] = useState([]);
@@ -1146,6 +1151,12 @@ export const LessonWorkspace = () => {
 
                 {currentLesson.descriptionAr && (
                   <p className="lw-stage-desc">{currentLesson.descriptionAr}</p>
+                )}
+
+                {aiCredits && (
+                  <div style={{ marginBottom: '12px' }}>
+                    <AiCreditMeterCard compact credits={aiCredits} lang={lang} isRtl={isRtl} role="teacher" />
+                  </div>
                 )}
 
                 {/* Persistent Live AI Progress / Error Ribbon (visible on every tab) */}

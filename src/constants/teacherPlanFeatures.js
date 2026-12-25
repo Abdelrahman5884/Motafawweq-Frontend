@@ -17,6 +17,7 @@ export const TEACHER_PLANS = {
     shortAr: 'مجاني',
     shortEn: 'Free',
     monthlyPriceEgp: 0,
+    monthlyAiCredits: 0,
   },
   plus: {
     tier: 'plus',
@@ -24,7 +25,8 @@ export const TEACHER_PLANS = {
     nameEn: 'Teacher Plus',
     shortAr: 'Plus',
     shortEn: 'Plus',
-    monthlyPriceEgp: 120,
+    monthlyPriceEgp: 199,
+    monthlyAiCredits: 150,
   },
   pro: {
     tier: 'pro',
@@ -32,7 +34,8 @@ export const TEACHER_PLANS = {
     nameEn: 'Teacher Pro',
     shortAr: 'Pro',
     shortEn: 'Pro',
-    monthlyPriceEgp: 150,
+    monthlyPriceEgp: 299,
+    monthlyAiCredits: 300,
   },
 };
 
@@ -44,6 +47,7 @@ export const TEACHER_PLAN_QUOTAS = {
     maxStudentsPerGroup: 50,
     maxStudents: 50,
     allowsAi: false,
+    monthlyAiCredits: 0,
   },
   plus: {
     maxCourses: null,
@@ -51,7 +55,8 @@ export const TEACHER_PLAN_QUOTAS = {
     maxGroups: 12,
     maxStudentsPerGroup: null,
     maxStudents: null,
-    allowsAi: false,
+    allowsAi: true,
+    monthlyAiCredits: 150,
   },
   pro: {
     maxCourses: null,
@@ -60,6 +65,7 @@ export const TEACHER_PLAN_QUOTAS = {
     maxStudentsPerGroup: null,
     maxStudents: null,
     allowsAi: true,
+    monthlyAiCredits: 300,
   },
 };
 
@@ -127,57 +133,58 @@ export const TEACHER_SUBSCRIPTION_CATALOG = [
     tier: 'plus',
     nameAr: 'باقة المعلم بلس (Plus)',
     nameEn: 'Teacher Plus',
-    subtitleAr: 'كل أدوات إدارة الكورسات والمجموعات والجدول والامتحانات والماليات بلا قيود — ماعدا AI.',
-    subtitleEn: 'Full teaching suite: up to 12 groups, unlimited courses & lessons, weekly schedule, exams & financials (without AI).',
+    subtitleAr: '150 كريدت ذكاء اصطناعي شهرياً + كل أدوات التدريس والمجموعات والامتحانات والماليات.',
+    subtitleEn: '150 monthly AI credits + full teaching suite (up to 12 groups, unlimited courses & lessons, exams & financials).',
+    monthlyAiCredits: 150,
     color: '#0284C7',
     popular: true,
     pricing: {
       monthly: {
-        priceEgp: 120,
+        priceEgp: 199,
         originalPriceEgp: null,
         periodAr: 'اشتراك شهري (30 يوماً)',
         periodEn: 'Monthly (30 days)',
-        badgeAr: 'الأكثر اختياراً للمعلمين',
-        badgeEn: 'Most Popular',
+        badgeAr: '150 كريدت AI شهرياً',
+        badgeEn: '150 AI Credits / mo',
       },
       term: {
-        priceEgp: 480,
-        originalPriceEgp: 600,
+        priceEgp: 995,
+        originalPriceEgp: null,
         periodAr: 'نصف سنة دراسية (5 شهور)',
         periodEn: 'Semester Pass (5 Months)',
-        badgeAr: 'وفر 20%',
-        badgeEn: 'Save 20%',
+        badgeAr: '150 كريدت / شهر × 5 شهور',
+        badgeEn: '150 credits/mo × 5 mo',
       },
       annual: {
-        priceEgp: 900,
-        originalPriceEgp: 1200,
+        priceEgp: 1990,
+        originalPriceEgp: null,
         periodAr: 'سنة دراسية كاملة (10 شهور)',
         periodEn: 'Full Academic Year',
-        badgeAr: 'وفر 25%',
-        badgeEn: 'Save 25%',
+        badgeAr: '150 كريدت / شهر × 10 شهور',
+        badgeEn: '150 credits/mo × 10 mo',
       },
     },
     featuresAr: [
-      'إنشاء حتى 12 مجموعة دراسية بعدد طلاب مفتوح في كل مجموعة',
-      'إنشاء عدد غير محدود من الكورسات ورفع عدد غير محدود من الحصص',
+      '150 كريدت ذكاء اصطناعي شهرياً (التفريغ النصي، الملخصات، خرائط المفاهيم والفصول الذكية)',
+      'إنشاء حتى 12 مجموعة دراسية بعدد طلاب مفتوح وكورسات وحصص غير محدودة',
       'الجدول الأسبوعي الكامل لتنظيم مواعيد المجموعات والملاحظات بدون تعارض',
       'الامتحانات الإلكترونية وبنك الأسئلة + الواجبات والتصحيح الكامل',
       'دوري الكورس التنافسي، الشهادات المعتمدة بكود QR، وإدارة المدفوعات والماليات',
-      'العلامة المائية الديناميكية لحماية الحصص وتنبيهات ولي الأمر',
+      'إمكانية شراء كريدت إضافي في أي وقت (150 كريدت بـ 69 ج.م أو 600 كريدت بـ 249 ج.م)',
     ],
     featuresEn: [
-      'Create up to 12 study groups with unlimited students',
-      'Unlimited courses and unlimited lesson uploads',
+      '150 AI credits/month (AI Transcript, Summaries, Concept Maps & Smart Chapters)',
+      'Create up to 12 study groups with unlimited students, courses & lessons',
       'Full Weekly Schedule organizer with conflict detection & notes',
       'Online Exams, Question Bank & Homework grading workflows',
       'Course Leagues, QR-verified Certificates & Direct Financials',
-      'Dynamic DRM watermark protection & parent alerts',
+      'Buy extra credit packs anytime (150 for 69 EGP or 600 for 249 EGP)',
     ],
     limitationsAr: [
-      'أدوات الذكاء الاصطناعي (AI) على الحصص (التفريغ النصي، خريطة المفاهيم، والمعالجة الذكية)',
+      'الحد الأقصى 12 مجموعة دراسية (أكثر من ذلك متاح في برو)',
     ],
     limitationsEn: [
-      'Lesson AI capabilities (AI Transcript, Concept Mind Map & AI Processing)',
+      'Up to 12 study groups (unlimited in Teacher Pro)',
     ],
   },
   {
@@ -185,49 +192,50 @@ export const TEACHER_SUBSCRIPTION_CATALOG = [
     tier: 'pro',
     nameAr: 'باقة المعلم برو (Pro)',
     nameEn: 'Teacher Pro',
-    subtitleAr: 'كل مزايا بلس + مجموعات غير محدودة + كافة أدوات الذكاء الاصطناعي (AI) على الحصص.',
-    subtitleEn: 'Everything in Plus + unlimited study groups + the complete AI lesson studio & workspace.',
+    subtitleAr: '300 كريدت ذكاء اصطناعي شهرياً + مجموعات غير محدودة + كافة أدوات التدريس والـ AI.',
+    subtitleEn: '300 monthly AI credits + unlimited study groups + the complete AI lesson studio & workspace.',
+    monthlyAiCredits: 300,
     color: '#1588C7',
     popular: false,
     pricing: {
       monthly: {
-        priceEgp: 150,
+        priceEgp: 299,
         originalPriceEgp: null,
         periodAr: 'اشتراك شهري (30 يوماً)',
         periodEn: 'Monthly (30 days)',
-        badgeAr: 'شاملة AI ومجموعات مفتوحة',
-        badgeEn: 'All AI • Unlimited Groups',
+        badgeAr: '300 كريدت AI • مجموعات مفتوحة',
+        badgeEn: '300 AI Credits • Unlimited Groups',
       },
       term: {
-        priceEgp: 600,
-        originalPriceEgp: 750,
+        priceEgp: 1495,
+        originalPriceEgp: null,
         periodAr: 'نصف سنة دراسية (5 شهور)',
         periodEn: 'Semester Pass (5 Months)',
-        badgeAr: 'شاملة AI • وفر 20%',
-        badgeEn: 'AI Included • Save 20%',
+        badgeAr: '300 كريدت / شهر × 5 شهور',
+        badgeEn: '300 credits/mo × 5 mo',
       },
       annual: {
-        priceEgp: 1125,
-        originalPriceEgp: 1500,
+        priceEgp: 2990,
+        originalPriceEgp: null,
         periodAr: 'سنة دراسية كاملة (10 شهور)',
         periodEn: 'Full Academic Year',
-        badgeAr: 'أقوى قيمة • وفر 25%',
-        badgeEn: 'Best Value • Save 25%',
+        badgeAr: '300 كريدت / شهر × 10 شهور',
+        badgeEn: '300 credits/mo × 10 mo',
       },
     },
     featuresAr: [
-      'كافة مزايا باقة المعلم بلس بدون أي قيود',
-      'إنشاء عدد غير محدود من المجموعات الدراسية (أكثر من 12 مجموعة)',
+      '300 كريدت ذكاء اصطناعي شهرياً (ضعف رصيد بلس — مع إمكانية شراء كريدت زيادة)',
+      'إنشاء عدد غير محدود من المجموعات الدراسية والكورسات والحصص',
       'التفريغ النصي الذكي المتزامن للحصص بالذكاء الاصطناعي (AI Speech-to-Text)',
-      'توليد خرائط المفاهيم التفاعلية (NotebookLM Concept Graph) تلقائياً لكل حصة',
-      'فهرسة الفصول والمفاهيم الذكية وشاشة معالجة الحصص بالذكاء الاصطناعي',
+      'توليد خرائط المفاهيم التفاعلية (NotebookLM Concept Graph) وفهرسة الفصول الذكية',
+      'أقل عمولة منصة (5%) + حماية العلامة المائية وتنبيهات أولياء الأمور',
     ],
     featuresEn: [
-      'Everything in Teacher Plus with zero limits',
-      'Unlimited study groups (beyond 12 groups)',
+      '300 AI credits/month (2x Plus allowance + extra credit packs anytime)',
+      'Unlimited study groups, courses and lesson uploads',
       'AI Synchronized Lesson Transcript (Speech-to-Text)',
-      'AI Interactive Concept Mind Maps (NotebookLM Concept Graph)',
-      'AI Smart Chapter Indexing & AI Lesson Processing Studio',
+      'AI Interactive Concept Mind Maps & Smart Chapter Indexing',
+      'Lowest platform commission (5%), dynamic DRM watermark & parent alerts',
     ],
     limitationsAr: [],
     limitationsEn: [],
@@ -297,43 +305,47 @@ export const TEACHER_FEATURE_GATES = {
   },
   ai_processing: {
     key: 'ai_processing',
-    requiredTier: 'pro',
+    requiredTier: 'plus',
+    isAiFeature: true,
     titleAr: 'معالجة الحصص بالذكاء الاصطناعي (AI)',
     titleEn: 'AI Lesson Processing Studio',
     descAr:
-      'معالجة الحصص تلقائياً بالذكاء الاصطناعي لتوليد التفريغ النصي وخرائط المفاهيم وفهرسة الفصول متاح حصرياً لمشتركي باقة المعلم برو (Pro).',
+      'معالجة الحصص بالذكاء الاصطناعي تعمل بنظام الكريدت — متاحة في باقة المعلم بلس (199 ج.م • 150 كريدت) وبرو (299 ج.م • 300 كريدت) أو بشراء باقة كريدت إضافية.',
     descEn:
-      'Automated AI lesson processing for synchronized transcripts, concept maps, and smart chapters is exclusively available on Teacher Pro.',
+      'Automated AI lesson processing uses AI credits — available on Teacher Plus (199 EGP • 150 credits), Teacher Pro (299 EGP • 300 credits), or with an extra credit pack.',
   },
   ai_studio: {
     key: 'ai_studio',
-    requiredTier: 'pro',
+    requiredTier: 'plus',
+    isAiFeature: true,
     titleAr: 'أدوات الذكاء الاصطناعي في استوديو التسجيل',
     titleEn: 'AI Recording Studio Capabilities',
     descAr:
-      'تفعيل الذكاء الاصطناعي على الحصص أثناء التسجيل والرفع متاح حصرياً لمشتركي باقة المعلم برو (Pro).',
+      'تفعيل الذكاء الاصطناعي على الحصص أثناء التسجيل والرفع متاح برصيد الكريدت في باقة المعلم بلس (150 كريدت) أو برو (300 كريدت).',
     descEn:
-      'Enabling AI lesson analysis during recording and upload is exclusively available on Teacher Pro.',
+      'Enabling AI lesson analysis during recording and upload uses AI credits on Teacher Plus (150 credits) or Teacher Pro (300 credits).',
   },
   ai_transcript: {
     key: 'ai_transcript',
-    requiredTier: 'pro',
+    requiredTier: 'plus',
+    isAiFeature: true,
     titleAr: 'التفريغ النصي الذكي للحصة (AI Speech-to-Text)',
     titleEn: 'AI Synchronized Lesson Transcript',
     descAr:
-      'التفريغ النصي المتزامن للحصص بالذكاء الاصطناعي وتعديله متاح حصرياً لمشتركي باقة المعلم برو (Pro).',
+      'التفريغ النصي المتزامن للحصص بالذكاء الاصطناعي (1 كريدت = دقيقة صوت) متاح في باقة المعلم بلس (150 كريدت) أو برو (300 كريدت).',
     descEn:
-      'AI synchronized lesson transcription and editing is exclusively available on Teacher Pro.',
+      'AI synchronized lesson transcription (1 credit = 1 audio minute) is available on Teacher Plus (150 credits) or Teacher Pro (300 credits).',
   },
   ai_mindmap: {
     key: 'ai_mindmap',
-    requiredTier: 'pro',
+    requiredTier: 'plus',
+    isAiFeature: true,
     titleAr: 'خريطة المفاهيم الذكية (AI Concept Mind Map)',
     titleEn: 'AI Interactive Concept Mind Map',
     descAr:
-      'توليد وبناء خرائط المفاهيم التفاعلية (NotebookLM) على الحصص بالذكاء الاصطناعي متاح حصرياً لمشتركي باقة المعلم برو (Pro).',
+      'توليد خرائط المفاهيم التفاعلية (NotebookLM) على الحصص بالذكاء الاصطناعي متاح في باقة المعلم بلس (150 كريدت) أو برو (300 كريدت).',
     descEn:
-      'Generating and editing interactive NotebookLM concept mind maps for lessons is exclusively available on Teacher Pro.',
+      'Generating interactive NotebookLM concept mind maps for lessons is available on Teacher Plus (150 credits) or Teacher Pro (300 credits).',
   },
 };
 
@@ -346,9 +358,10 @@ export function getTeacherFeatureGate(featureKey) {
   return TEACHER_FEATURE_GATES[featureKey] || null;
 }
 
-export function hasTeacherFeatureAccess(planTier, featureKey) {
+export function hasTeacherFeatureAccess(planTier, featureKey, remainingCredits = 0) {
   const gate = getTeacherFeatureGate(featureKey);
   if (!gate) return true;
+  if (gate.isAiFeature && Number(remainingCredits) > 0) return true;
   const currentRank = TEACHER_TIER_RANK[normalizeTeacherPlanTier(planTier)] ?? 0;
   const requiredRank = TEACHER_TIER_RANK[gate.requiredTier] ?? 0;
   return currentRank >= requiredRank;

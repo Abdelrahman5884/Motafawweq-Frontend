@@ -17,6 +17,7 @@ import { useLiveSync } from '../../hooks/useLiveSync';
 import { useSetBreadcrumbs } from '../../context/BreadcrumbContext';
 import { SPage } from '../../components/student/ui';
 import { TEACHER_PLANS } from '../../constants/teacherPlanFeatures';
+import { AiCreditMeterCard } from '../../components/billing/AiCreditMeterCard';
 import {
   ActiveSubscriptionBanner,
   SubscriptionRequestStatusBanner,
@@ -29,8 +30,8 @@ import { useTeacherBilling } from '../../features/teacher/billing/useTeacherBill
 
 const PERIODS = [
   { id: 'monthly', labelAr: 'شهرياً', labelEn: 'Monthly', badgeAr: null, badgeEn: null },
-  { id: 'term', labelAr: 'نصف سنة (5 شهور)', labelEn: 'Semester (5 Mo)', badgeAr: 'وفر 20%', badgeEn: 'Save 20%' },
-  { id: 'annual', labelAr: 'سنة دراسية كاملة', labelEn: 'Full Year', badgeAr: 'وفر 25%', badgeEn: 'Save 25%' },
+  { id: 'term', labelAr: 'نصف سنة (5 شهور)', labelEn: 'Semester (5 Mo)', badgeAr: null, badgeEn: null },
+  { id: 'annual', labelAr: 'سنة دراسية (10 شهور)', labelEn: 'Full Year (10 Mo)', badgeAr: null, badgeEn: null },
 ];
 
 const DEFAULT_FREE_QUOTAS = {
@@ -81,17 +82,17 @@ export const TeacherBillingView = () => {
   const teacherBannerSubtitle = useMemo(() => {
     if (activeTier === 'pro') {
       return isAr
-        ? 'تمتلك كامل صلاحيات باقة المعلم برو: مجموعات وكورسات وحصص غير محدودة + كافة أدوات الذكاء الاصطناعي (AI) على الحصص.'
-        : 'Teacher Pro active: unlimited study groups, courses & lessons + full lesson AI suite (Transcripts, Mind Maps & AI Studio).';
+        ? 'تمتلك كامل صلاحيات باقة المعلم برو (299 ج.م/شهر): 300 كريدت ذكاء اصطناعي شهرياً + مجموعات وكورسات وحصص غير محدودة + إمكانية شراء كريدت إضافي.'
+        : 'Teacher Pro active (299 EGP/mo): 300 monthly AI credits + unlimited study groups, courses & lessons + extra credit top-ups.';
     }
     if (activeTier === 'plus') {
       return isAr
-        ? 'تمتلك صلاحيات باقة المعلم بلس: حتى 12 مجموعة دراسية، كورسات وحصص غير محدودة، الجدول الأسبوعي، الامتحانات، الواجبات، الدوري والشهادات والماليات (بدون AI).'
-        : 'Teacher Plus active: up to 12 study groups, unlimited courses & lessons, weekly schedule, exams, homework, leagues, certificates & financials (without AI).';
+        ? 'تمتلك صلاحيات باقة المعلم بلس (199 ج.م/شهر): 150 كريدت ذكاء اصطناعي شهرياً + حتى 12 مجموعة دراسية + كورسات وحصص غير محدودة + الامتحانات والماليات.'
+        : 'Teacher Plus active (199 EGP/mo): 150 monthly AI credits + up to 12 study groups, unlimited courses & lessons, exams & financials.';
     }
     return isAr
-      ? 'حسابك مفعّل على الباقة المجانية للمعلم (كورس واحد، حتى 3 حصص بدون AI، ومجموعة واحدة حتى 50 طالب) — يمكنك الاشتراك في باقة بلس (120 ج.م/شهر) أو برو (150 ج.م/شهر) لفتح جميع المميزات.'
-      : 'Your account is on Teacher Free (1 course, up to 3 lessons without AI, 1 group up to 50 students) — upgrade to Plus (120 EGP/mo) or Pro (150 EGP/mo) anytime.';
+      ? 'حسابك مفعّل على الباقة المجانية للمعلم (0 كريدت AI، كورس واحد، 3 حصص، ومجموعة واحدة) — اشترك في بلس (199 ج.م • 150 كريدت) أو برو (299 ج.م • 300 كريدت).'
+      : 'Your account is on Teacher Free (0 AI credits, 1 course, 3 lessons, 1 group) — upgrade to Plus (199 EGP • 150 cr) or Pro (299 EGP • 300 cr) anytime.';
   }, [activeTier, isAr]);
 
   const quotaCards = useMemo(() => {
@@ -142,13 +143,11 @@ export const TeacherBillingView = () => {
       },
       {
         key: 'ai',
-        icon: activeQuotas.allowsAi ? Sparkles : Lock,
-        label: isAr ? 'أدوات AI على الحصص' : 'Lesson AI Suite',
-        text: activeQuotas.allowsAi
-          ? isAr ? 'مفعّل بالكامل (Pro)' : 'Unlocked (Pro)'
-          : isAr ? 'مقفول — يتطلب Pro' : 'Locked — Pro Only',
+        icon: activeQuotas.allowsAi || Number(vm.aiCredits?.remainingCredits || 0) > 0 ? Sparkles : Lock,
+        label: isAr ? 'رصيد كريدت AI' : 'AI Credits Balance',
+        text: `${Number(vm.aiCredits?.remainingCredits ?? activeQuotas.monthlyAiCredits ?? 0)} ${isAr ? 'كريدت متبقٍ' : 'cr left'}`,
         ratio: 0,
-        isFull: !activeQuotas.allowsAi,
+        isFull: Number(vm.aiCredits?.remainingCredits ?? 0) <= 0,
         isAiCard: true,
       },
     ];
@@ -186,8 +185,8 @@ export const TeacherBillingView = () => {
             </h1>
             <p style={{ fontSize: '13.5px', color: 'var(--text-secondary)', margin: 0, lineHeight: 1.55 }}>
               {isAr
-                ? 'إدارة باقتك الحالية (مجاني • بلس 120 ج.م/شهر • برو 150 ج.م/شهر)، متابعة حدود الاستخدام، والفواتير الرسمية'
-                : 'Manage your plan (Free • Plus 120 EGP/mo • Pro 150 EGP/mo), live quota usage, and official invoices'}
+                ? 'إدارة باقتك الحالية (مجاني 0 كريدت • بلس 199 ج.م / 150 كريدت • برو 299 ج.م / 300 كريدت)، عدّاد الكريدت، وشحن كريدت إضافي'
+                : 'Manage your plan (Free 0 cr • Plus 199 EGP / 150 cr • Pro 299 EGP / 300 cr), live AI credits, and official invoices'}
             </p>
           </div>
         </div>
@@ -356,6 +355,18 @@ export const TeacherBillingView = () => {
               isCancelling={vm.isCancelling}
             />
 
+            {/* 1.75 Live AI Credits Meter & Extra Credit Packs Top-Up */}
+            <AiCreditMeterCard
+              credits={vm.aiCredits}
+              packs={vm.creditPacks}
+              lang={lang}
+              isRtl={isRtl}
+              role="teacher"
+              onSelectPack={vm.handleSelectCreditPack}
+              onCancelPendingPurchase={vm.handleCancelPendingCreditPurchase}
+              isCancellingPurchase={vm.isCancellingCreditPurchase}
+            />
+
             {/* 2. Live Quota Consumption Strip */}
             <div
               style={{
@@ -476,8 +487,8 @@ export const TeacherBillingView = () => {
                   </h3>
                   <div style={{ fontSize: '13px', color: 'var(--text-secondary)', marginTop: '4px' }}>
                     {isAr
-                      ? 'المجاني للبدء • بلس (120 ج.م/شهر) لكل الأدوات ماعدا AI • برو (150 ج.م/شهر) لكل أدوات AI ومجموعات غير محدودة'
-                      : 'Free to start • Plus (120 EGP/mo) for all tools except AI • Pro (150 EGP/mo) for all AI tools & unlimited groups'}
+                      ? 'مجاني (0 كريدت) • بلس (199 ج.م/شهر — 150 كريدت AI) • برو (299 ج.م/شهر — 300 كريدت AI ومجموعات مفتوحة)'
+                      : 'Free (0 cr) • Plus (199 EGP/mo — 150 AI cr) • Pro (299 EGP/mo — 300 AI cr & unlimited groups)'}
                   </div>
                 </div>
 
@@ -557,8 +568,8 @@ export const TeacherBillingView = () => {
                 <Sparkles size={15} color="var(--primary)" style={{ flexShrink: 0 }} />
                 <span>
                   {isAr
-                    ? 'جميع أدوات الذكاء الاصطناعي (AI) على الحصص — التفريغ النصي، خرائط المفاهيم التفاعلية، وفهرسة الفصول الذكية — متاحة حصرياً في باقة المعلم برو (150 ج.م/شهر).'
-                    : 'All lesson AI capabilities — AI Transcripts, Interactive Concept Mind Maps, and Smart Chapter Indexing — are exclusively unlocked in Teacher Pro (150 EGP/mo).'}
+                    ? 'نظام الكريدت: 1 كريدت = دقيقة صوت واحدة (تفريغ وملخص وكويز) • صفحة 100 كلمة = 0.13 كريدت. بلس تمنحك 150 كريدت وبرو 300 كريدت مع إمكانية شراء 150 كريدت بـ 69 ج.م أو 600 كريدت بـ 249 ج.م.'
+                    : 'AI Credits: 1 credit = 1 audio minute (transcription, summary & quiz) • 100-word page = 0.13 credit. Plus includes 150 credits, Pro includes 300 credits, plus extra packs (150 for 69 EGP / 600 for 249 EGP).'}
                 </span>
               </div>
 

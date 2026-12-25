@@ -7,10 +7,11 @@ export const AdminAiEconomicsPanel = memo(({ aiEconomics = {} }) => {
   const isAr = lang === 'ar';
 
   const totalMinutes = Number(aiEconomics?.totalAudioMinutesProcessed || 0);
+  const totalCredits = Number(aiEconomics?.totalCreditsConsumed ?? totalMinutes);
   const processingCost = Number(aiEconomics?.aiProcessingCostEgp || 0);
-  const costPerMin = Number(aiEconomics?.costPerMinuteEgp ?? 0.42);
+  const costPerMin = Number(aiEconomics?.costPerMinuteEgp ?? 0.31);
   const aiRevenue = Number(aiEconomics?.aiRevenueEgp || 0);
-  const revPerMin = Number(aiEconomics?.revenuePerMinuteEgp ?? 1.6);
+  const revPerMin = Number(aiEconomics?.revenuePerMinuteEgp ?? 0.5);
   const grossMargin = Math.min(100, Math.max(0, Number(aiEconomics?.grossMarginPct || 0)));
 
   return (
@@ -60,10 +61,10 @@ export const AdminAiEconomicsPanel = memo(({ aiEconomics = {} }) => {
       }}>
         <div style={{ padding: '16px', borderRadius: '14px', backgroundColor: 'var(--bg-subtle)', border: '1px solid var(--border-subtle)' }}>
           <div style={{ fontSize: '11.5px', color: 'var(--text-secondary)', fontWeight: '700' }}>
-            {isAr ? 'الدقائق الصوتية المعالجة' : 'Audio Minutes Transcribed'}
+            {isAr ? 'الكريدت / الدقائق المستهلكة' : 'AI Credits / Minutes Consumed'}
           </div>
           <div style={{ fontSize: '22px', fontWeight: '900', color: 'var(--text-primary)', marginTop: '4px', fontVariantNumeric: 'tabular-nums' }}>
-            {totalMinutes.toLocaleString()} <span style={{ fontSize: '12px', fontWeight: '700', color: 'var(--text-secondary)' }}>{isAr ? 'دقيقة' : 'mins'}</span>
+            {totalCredits.toLocaleString()} <span style={{ fontSize: '12px', fontWeight: '700', color: 'var(--text-secondary)' }}>{isAr ? 'كريدت' : 'credits'}</span>
           </div>
         </div>
 
@@ -75,7 +76,7 @@ export const AdminAiEconomicsPanel = memo(({ aiEconomics = {} }) => {
             {processingCost.toLocaleString()} <span style={{ fontSize: '12px', fontWeight: '700', color: 'var(--text-secondary)' }}>{isAr ? 'ج.م' : 'EGP'}</span>
           </div>
           <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '2px' }}>
-            {isAr ? `قرابة ${costPerMin} ج.م / دقيقة` : `~${costPerMin} EGP / min`}
+            {isAr ? `قرابة ${costPerMin} ج.م / كريدت` : `~${costPerMin} EGP / credit`}
           </div>
         </div>
 

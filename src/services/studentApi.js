@@ -302,6 +302,14 @@ export const studentApi = {
         body: data,
       }),
     cancel: () => apiPost('/student/billing/cancel', {}),
+    credits: () => apiGet('/student/billing/credits'),
+    purchaseCredits: (data) =>
+      apiRequest('/student/billing/credits/purchase', {
+        method: 'POST',
+        headers: { 'Idempotency-Key': makeIdempotencyKey('std-cr') },
+        body: data,
+      }),
+    cancelCreditPurchase: () => apiPost('/student/billing/credits/cancel', {}),
     validateCoupon: (code, amountEgp = 0) =>
       apiPost('/student/billing/coupons/validate', { code, amount_egp: amountEgp }),
     createPayment: (data) =>

@@ -114,6 +114,7 @@ function buildFrontendUser(apiUser, extras = {}) {
     avatar: resolvedAvatar,
     plan_tier: resolvedPlanTier,
     unlocked_features: apiUser?.unlocked_features || extras.unlocked_features || null,
+    ai_credits: apiUser?.ai_credits || extras.ai_credits || null,
     plan_quotas: apiUser?.plan_quotas || extras.plan_quotas || (
       roleKey === 'teacher'
         ? getTeacherPlanQuotas(resolvedPlanTier)
@@ -642,6 +643,7 @@ export const AuthProvider = ({ children }) => {
         teacherPlanQuotas: currentUser?.plan_quotas || getTeacherPlanQuotas(currentUser?.plan_tier),
         centerPlanTier: normalizeCenterPlanTier(currentUser?.plan_tier),
         centerPlanQuotas: currentUser?.plan_quotas || getCenterPlanQuotas(currentUser?.plan_tier),
+        aiCredits: currentUser?.ai_credits || null,
         selectedLessonId,
         setSelectedLessonId,
         searchModalOpen,

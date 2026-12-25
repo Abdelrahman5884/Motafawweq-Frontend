@@ -287,14 +287,15 @@ export const Sidebar = ({ mobileSidebarOpen, onClose, isCollapsed, onToggleColla
       ? (currentFullPath === item.path || (location.pathname === item.path.split('?')[0] && !location.search && item.path.endsWith('?tab=overview')))
       : (location.pathname === item.path || (item.path === '/center/groups' && location.pathname.startsWith('/center/groups/')));
 
+    const remainingAiCredits = Number(currentUser?.ai_credits?.remainingCredits || 0);
     const isStudentLocked =
       effectiveRole === 'student' &&
       Boolean(item.featureKey) &&
-      !hasStudentFeatureAccess(studentPlanTier, item.featureKey);
+      !hasStudentFeatureAccess(studentPlanTier, item.featureKey, remainingAiCredits);
     const isTeacherLocked =
       effectiveRole === 'teacher' &&
       Boolean(item.featureKey) &&
-      !hasTeacherFeatureAccess(teacherPlanTier, item.featureKey);
+      !hasTeacherFeatureAccess(teacherPlanTier, item.featureKey, remainingAiCredits);
     const isLocked = isStudentLocked || isTeacherLocked;
     const gate = isStudentLocked
       ? getStudentFeatureGate(item.featureKey)
@@ -669,6 +670,38 @@ export const Sidebar = ({ mobileSidebarOpen, onClose, isCollapsed, onToggleColla
               }}>
                 {sidebarProfileSubtitle}
               </div>
+              {(effectiveRole === 'student' || effectiveRole === 'teacher') && currentUser?.ai_credits && (
+                <div
+                  style={{
+                    marginTop: '5px',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '4px',
+                    padding: '2px 7px',
+                    borderRadius: '8px',
+                    fontSize: '10px',
+                    fontWeight: '800',
+                    backgroundColor: currentUser.ai_credits.isExhausted
+                      ? 'rgba(220, 38, 38, 0.12)'
+                      : currentUser.ai_credits.isWarning80
+                        ? 'rgba(245, 158, 11, 0.14)'
+                        : 'rgba(21, 136, 199, 0.1)',
+                    color: currentUser.ai_credits.isExhausted
+                      ? '#DC2626'
+                      : currentUser.ai_credits.isWarning80
+                        ? '#B45309'
+                        : 'var(--primary)',
+                  }}
+                >
+                  <span>⚡</span>
+                  <span>
+                    {Number(currentUser.ai_credits.remainingCredits || 0).toFixed(
+                      Number.isInteger(Number(currentUser.ai_credits.remainingCredits || 0)) ? 0 : 1
+                    )}{' '}
+                    {lang === 'ar' ? 'كريدت AI' : 'AI cr'}
+                  </span>
+                </div>
+              )}
             </div>
           </Link>
         ) : (

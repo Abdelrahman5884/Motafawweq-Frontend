@@ -317,14 +317,20 @@ export const CheckoutModal = ({
                 ? isAr
                   ? 'تفعيل الباقة مجاناً بشكل فوري'
                   : 'Instant Free Plan Activation'
-                : isAr
-                  ? 'إتمام الاشتراك ورفع وصل الدفع'
-                  : 'Complete Checkout & Upload Receipt'}
+                : selectedPlan.isCreditPack
+                  ? isAr
+                    ? 'شراء كريدت إضافي ورفع وصل الدفع'
+                    : 'Buy Extra AI Credits & Upload Receipt'
+                  : isAr
+                    ? 'إتمام الاشتراك ورفع وصل الدفع'
+                    : 'Complete Checkout & Upload Receipt'}
             </h3>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginTop: '6px' }}>
             <span style={{ fontSize: '13px', color: 'var(--text-secondary)' }}>
-              {isAr ? 'الباقة المختارة:' : 'Selected Plan:'}
+              {selectedPlan.isCreditPack
+                ? isAr ? 'حزمة الكريدت:' : 'Credit Pack:'
+                : isAr ? 'الباقة المختارة:' : 'Selected Plan:'}
             </span>
             <span style={{ fontSize: '13.5px', color: isFreeActivation ? '#059669' : 'var(--primary)', fontWeight: '900' }}>
               {isAr ? selectedPlan.nameAr : selectedPlan.nameEn || selectedPlan.nameAr}

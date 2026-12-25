@@ -216,6 +216,20 @@ export const adminApi = {
         ),
     },
 
+    creditPurchases: {
+      list: (params = {}) => apiGet(`/admin/financials/credit-purchases${buildQuery(params)}`),
+      approve: (uuid) =>
+        apiPost(`/admin/financials/credit-purchases/${uuid}/approve`, {}, {
+          headers: makeIdempotencyHeader(`cr-approve-${uuid}`),
+        }),
+      reject: (uuid, reason) =>
+        apiPost(
+          `/admin/financials/credit-purchases/${uuid}/reject`,
+          { reason, rejection_reason: reason },
+          { headers: makeIdempotencyHeader(`cr-reject-${uuid}`) }
+        ),
+    },
+
     payouts: {
       list: (params = {}) => apiGet(`/admin/financials/payouts${buildQuery(params)}`),
       create: (data) =>

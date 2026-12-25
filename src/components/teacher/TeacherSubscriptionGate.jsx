@@ -20,7 +20,7 @@ import {
  */
 export const TeacherSubscriptionGate = ({ feature, inline = false, children }) => {
   const navigate = useNavigate();
-  const { authLoading, teacherPlanTier } = useAuth();
+  const { authLoading, teacherPlanTier, aiCredits } = useAuth();
   const { lang, isRtl } = useLanguage();
   const isAr = lang === 'ar';
 
@@ -39,7 +39,7 @@ export const TeacherSubscriptionGate = ({ feature, inline = false, children }) =
   }
 
   const currentTier = normalizeTeacherPlanTier(teacherPlanTier);
-  if (hasTeacherFeatureAccess(currentTier, feature)) {
+  if (hasTeacherFeatureAccess(currentTier, feature, aiCredits?.remainingCredits || 0)) {
     return children;
   }
 
@@ -186,8 +186,8 @@ export const TeacherSubscriptionGate = ({ feature, inline = false, children }) =
             }}
           >
             {isAr
-              ? `${requiredPlan.monthlyPriceEgp} ج.م / شهرياً`
-              : `${requiredPlan.monthlyPriceEgp} EGP / mo`}
+              ? `${requiredPlan.monthlyPriceEgp} ج.م / شهر${requiredPlan.monthlyAiCredits ? ` • ${requiredPlan.monthlyAiCredits} كريدت` : ''}`
+              : `${requiredPlan.monthlyPriceEgp} EGP / mo${requiredPlan.monthlyAiCredits ? ` • ${requiredPlan.monthlyAiCredits} cr` : ''}`}
           </div>
         </div>
 

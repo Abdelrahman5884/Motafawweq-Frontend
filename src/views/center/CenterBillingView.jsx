@@ -35,15 +35,15 @@ const PERIODS = [
     id: 'term',
     labelAr: 'للترم (5 شهور)',
     labelEn: 'Semester (5 Mo)',
-    badgeAr: 'وفر 20%',
-    badgeEn: 'Save 20%',
+    badgeAr: null,
+    badgeEn: null,
   },
   {
     id: 'annual',
     labelAr: 'سنة دراسية (10 شهور)',
     labelEn: 'Full Year (10 Mo)',
-    badgeAr: 'وفر 25%',
-    badgeEn: 'Save 25%',
+    badgeAr: null,
+    badgeEn: null,
   },
 ];
 
@@ -84,8 +84,8 @@ export const CenterBillingView = () => {
         : 'Center Plus active: up to 500 active users, 5 branches, 8 rooms, 12 teachers, 15 staff & 20 cohorts + QR scanner and master schedule.';
     }
     return isAr
-      ? 'حساب السنتر مفعّل على الباقة المجانية (حتى 20 مستخدم نشط فقط، فرع واحد، قاعة واحدة، معلمان، ومجموعتان) — قم بالترقية إلى بلس (200 ج.م/شهر) أو برو (400 ج.م/شهر) لفتح جميع الأدوات.'
-      : 'Your center is on the Free tier (20 active users max, 1 branch, 1 room, 2 teachers & 2 cohorts) — upgrade to Plus (200 EGP/mo) or Pro (400 EGP/mo) anytime.';
+      ? 'حساب السنتر مفعّل على الباقة المجانية (حتى 100 مستخدم نشط، 3 مدرسين، بدون AI) — قم بالترقية إلى بلس (200 ج.م/شهر — 500 مستخدم و 12 مدرس وبوابة ولي الأمر) أو برو (400 ج.م/شهر — مفتوح بالكامل وWhite-label وواتساب).'
+      : 'Your center is on the Free tier (100 active users, 3 teachers, No AI) — upgrade to Plus (200 EGP/mo — 500 users, 12 teachers & Parent Portal) or Pro (400 EGP/mo — Unlimited, White-Label & WhatsApp).';
   }, [activeTier, isAr]);
 
   const quotaCards = useMemo(() => {
@@ -156,6 +156,17 @@ export const CenterBillingView = () => {
           'Locked — Plus+'
         ),
       },
+      {
+        key: 'storage',
+        icon: Sparkles,
+        label: isAr ? 'تخزين الحصص (بدون AI)' : 'Session Storage (No AI)',
+        text: isAr
+          ? `${Number(vm.usage.storedLessonsCount || 0)} حصة (~${Number(vm.usage.estimatedStorageCostEgp || 0).toFixed(1)} ج.م)`
+          : `${Number(vm.usage.storedLessonsCount || 0)} sessions (~${Number(vm.usage.estimatedStorageCostEgp || 0).toFixed(1)} EGP)`,
+        ratio: 0,
+        isFull: false,
+        isLocked: false,
+      },
     ];
   }, [activeQuotas, isAr, vm.usage]);
 
@@ -199,8 +210,8 @@ export const CenterBillingView = () => {
           title={isAr ? 'الباقات والاشتراك للسنتر' : 'Center Plans & Subscriptions'}
           info={
             isAr
-              ? 'إدارة باقة السنتر (مجاني 20 مستخدم • بلس 200 ج.م/شهر • برو 400 ج.م/شهر)، متابعة حدود الاستخدام الحية، والفواتير الرسمية.'
-              : 'Manage your center plan (Free 20 users • Plus 200 EGP/mo • Pro 400 EGP/mo), live quota usage, and official invoices.'
+              ? 'إدارة باقة السنتر (مجاني 100 مستخدم و3 مدرسين • بلس 200 ج.م/شهر • برو 400 ج.م/شهر — جميع باقات السنتر بدون AI ومتابعة تخزين 0.3 ج.م/حصة).'
+              : 'Manage your center plan (Free 100 users / 3 teachers • Plus 200 EGP/mo • Pro 400 EGP/mo — No AI, storage tracked at 0.3 EGP/session).'
           }
         />
 
@@ -485,8 +496,8 @@ export const CenterBillingView = () => {
                     <span>{isAr ? 'باقات الاشتراك المعتمدة للسناتر' : 'Official Center Subscription Tiers'}</span>
                     <InfoTooltip
                       text={isAr
-                        ? 'مجاني (20 مستخدم) • بلس (200 ج.م/شهر — باركود وجدول وموظفون) • برو (400 ج.م/شهر — مفتوح بالكامل + رقابة وتقارير)'
-                        : 'Free (20 users) • Plus (200 EGP/mo — QR, Schedule & Staff) • Pro (400 EGP/mo — Unlimited + Audit & Reports)'}
+                        ? 'مجاني (100 مستخدم • 3 مدرسين • بدون AI) • بلس (200 ج.م/شهر — 500 مستخدم و 12 مدرس وبوابة ولي الأمر) • برو (400 ج.م/شهر — مفتوح بالكامل وWhite-label وواتساب)'
+                        : 'Free (100 users • 3 teachers • No AI) • Plus (200 EGP/mo — 500 users, 12 teachers & Parent Portal) • Pro (400 EGP/mo — Unlimited, White-Label & WhatsApp)'}
                     />
                   </h3>
                 </div>

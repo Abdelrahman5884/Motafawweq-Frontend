@@ -4,6 +4,7 @@ import { useLanguage } from '../../context/LanguageContext';
 import { useSetBreadcrumbs } from '../../context/BreadcrumbContext';
 import { teacherApi } from '../../services/teacherApi';
 import { MAX_STORAGE_FILE_SIZE_BYTES } from '../../services/storageService';
+import { AiCreditMeterCard } from '../../components/billing/AiCreditMeterCard';
 import {
   Mic,
   UploadCloud,
@@ -75,7 +76,7 @@ function extractMediaDurationSeconds(file) {
 }
 
 export const RecordingStudio = () => {
-  const { navigate, teacherPlanTier, teacherPlanQuotas } = useAuth();
+  const { navigate, teacherPlanTier, teacherPlanQuotas, aiCredits } = useAuth();
   const { lang, isRtl } = useLanguage();
   const isAr = lang === 'ar';
 
@@ -117,7 +118,11 @@ export const RecordingStudio = () => {
   }));
 
   const effectivePlanTier = fetchedPlanTier || teacherPlanTier || 'free';
-  const isProPlan = effectivePlanTier === 'pro';
+  const hasAiAccess =
+    effectivePlanTier === 'plus' ||
+    effectivePlanTier === 'pro' ||
+    Number(aiCredits?.remainingCredits || 0) > 0;
+  const isProPlan = hasAiAccess && !aiCredits?.isExhausted;
   const isProAiActive = isProPlan && Object.values(aiFeatures).some(Boolean);
 
   // Lesson Metadata & Catalogs
@@ -323,7 +328,7 @@ export const RecordingStudio = () => {
     if (isLessonQuotaReached && !draftLessonUuidRef.current) {
       setStudioError(
         isAr
-          ? `وصلت للحد الأقصى للباقة المجانية (${effectiveMaxLessons} حصص). اشترك في باقة المعلم بلس (120 ج.م/شهر) لرفع حصص غير محدودة.`
+          ? `وصلت للحد الأقصى للباقة المجانية (${effectiveMaxLessons} حصص). اشترك في باقة المعلم بلس (199 ج.م/شهر • 150 كريدت AI) لرفع حصص غير محدودة.`
           : `You reached the Free plan lesson limit (${effectiveMaxLessons} lessons). Subscribe to Teacher Plus for unlimited lessons.`
       );
       return;
@@ -620,6 +625,13 @@ export const RecordingStudio = () => {
         </button>
       </header>
 
+      {/* Live AI Credit Meter Strip */}
+      {aiCredits && (
+        <div style={{ marginBottom: '14px' }}>
+          <AiCreditMeterCard compact credits={aiCredits} lang={lang} isRtl={isRtl} role="teacher" />
+        </div>
+      )}
+
       {/* Free Plan Quota Banner */}
       {isLessonQuotaReached && (
         <div className="rs-banner is-warning" role="alert">
@@ -627,8 +639,8 @@ export const RecordingStudio = () => {
             <Lock size={16} style={{ flexShrink: 0 }} />
             <span>
               {isAr
-                ? `وصلت للحد الأقصى للباقة المجانية (${effectiveMaxLessons} حصص). اشترك في المعلم بلس (120 ج.م/شهر) لحصص غير محدودة، أو برو (150 ج.م/شهر) مع أدوات الذكاء الاصطناعي.`
-                : `Free plan limit reached (${effectiveMaxLessons} lessons). Upgrade to Teacher Plus (120 EGP/mo) or Pro (150 EGP/mo) for unlimited lessons & AI.`}
+                ? `وصلت للحد الأقصى للباقة المجانية (${effectiveMaxLessons} حصص). اشترك في المعلم بلس (199 ج.م/شهر • 150 كريدت AI) لحصص غير محدودة، أو برو (299 ج.م/شهر • 300 كريدت AI).`
+                : `Free plan limit reached (${effectiveMaxLessons} lessons). Upgrade to Teacher Plus (199 EGP/mo • 150 AI cr) or Pro (299 EGP/mo • 300 AI cr).`}
             </span>
           </div>
           <button
@@ -818,10 +830,10 @@ export const RecordingStudio = () => {
                   type="button"
                   className="rs-btn rs-btn-sm rs-btn-warning"
                   style={{ height: '26px', padding: '0 9px', fontSize: '11px' }}
-                  onClick={() => navigate('/teacher/billing?plan=pro')}
+                  onClick={() => navigate('/teacher/billing?plan=plus')}
                 >
                   <Crown size={11} />
-                  <span>{isAr ? 'ترقية إلى Pro' : 'Upgrade Pro'}</span>
+                  <span>{isAr ? (aiCredits?.isExhausted ? 'شحن كريدت' : 'ترقية إلى Plus') : (aiCredits?.isExhausted ? 'Top Up Credits' : 'Upgrade Plus')}</span>
                 </button>
               )}
             </div>
@@ -829,8 +841,12 @@ export const RecordingStudio = () => {
             <p style={{ margin: '0 0 12px', fontSize: '12px', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
               {!isProPlan
                 ? isAr
-                  ? 'الشرح الذكي وخريطة المفاهيم وفهرسة الفصول متاحة في باقة Pro.'
-                  : 'AI tutor notes, concept maps, and chapters require Teacher Pro.'
+                  ? aiCredits?.isExhausted
+                    ? 'نفد رصيد كريدت الذكاء الاصطناعي (100%) — اشحن كريدت إضافي أو رقّ باقتك لتفعيل أدوات AI.'
+                    : 'الشرح الذكي وخريطة المفاهيم وفهرسة الفصول تعمل بالكريدت — متاحة في بلس (150 كريدت) وبرو (300 كريدت).'
+                  : aiCredits?.isExhausted
+                    ? 'AI credits reached 100% — buy an extra credit pack or upgrade to resume AI tools.'
+                    : 'AI tutor notes, concept maps, and chapters use AI credits (Plus 150 cr / Pro 300 cr).'
                 : isAr
                   ? 'يعمل تلقائياً على الصوت والفيديو وصور السبورة وملفات PDF.'
                   : 'Runs automatically on audio, video, PDFs, and whiteboard photos.'}

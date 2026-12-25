@@ -46,74 +46,109 @@ export const PricingPage = () => {
     };
   }, []);
 
-  const discount = billingCycle === 'yearly' ? 0.8 : 1;
+  // Unused legacy multiplier removed; pricing is strictly monthly/multi-month without uncalculated discounts
   const ActionArrow = isRtl ? ArrowLeft : ArrowRight;
 
-  // Student specific plans (Free with all Leagues/Certificates/Quizzes + Pro AI)
+  // Student specific plans (Free 0 / Plus 75 (150 AI cr) / Pro 149 (300 AI cr))
   const studentPlans = [
     {
       id: 'student-free',
       nameAr: 'طالب مجاني',
       nameEn: 'Student Free',
       tier: 'free',
-      taglineAr: 'الحصص والدوريات والتحديات والأوسمة والشهادات المعتمدة مجاناً',
-      taglineEn: 'Lessons, Honors Leagues, badges, challenges & verified QR certificates — 100% free',
+      taglineAr: 'الحصص والدوريات والأوسمة والشهادات المعتمدة مجاناً — 0 كريدت AI',
+      taglineEn: 'Lessons, Honors Leagues, badges & QR certificates — 100% free (0 AI credits)',
       price: 0,
+      monthlyAiCredits: 0,
       periodAr: 'دائماً مجاناً',
       periodEn: 'Forever Free',
       color: '#047857',
       popular: false,
-      usersLimitAr: 'حساب شخصي لطالب واحد • شاملة الدوريات والشهادات',
-      usersLimitEn: 'Single student account • Leagues & Certificates included',
+      usersLimitAr: '0 كريدت AI • شاملة الدوريات والشهادات',
+      usersLimitEn: '0 AI credits • Leagues & Certificates included',
       featuresAr: [
         'الوصول للحصص المسجلة، الواجبات، والجدول الأسبوعي وسجل الحضور',
         'المنافسة الكاملة في دوري المعلمين ودوري أبطال الجمهورية ونظام النقاط',
         'لوحة إنجازاتي الكاملة: التحديات الأسبوعية وشارات التميز وخريطة الالتزام',
         'شهادات إتمام وتفوق رسمية موثّقة برقم تسلسلي وكود QR',
-        'اختبارات تدريبية وبنوك أسئلة غير محدودة مع تحليلات الأداء وتقارير ولي الأمر'
+        '0 كريدت ذكاء اصطناعي (اشحن كريدت إضافي أو رقّ باقتك في أي وقت)'
       ],
       featuresEn: [
         'Access recorded lessons, homework, weekly schedule & attendance',
         'Full access to Course Leagues, Republic League & official rankings',
         'Achievements hub: weekly challenges, badges & study activity heatmap',
         'Verified certificates with serial ID and QR verification',
-        'Unlimited practice exams, performance analytics & weekly parent reports'
+        '0 AI credits (upgrade or buy extra credits anytime)'
       ],
       role: 'student',
       ctaAr: 'ابدأ كطالب مجاناً',
       ctaEn: 'Start Free as Student'
     },
     {
+      id: 'student-plus',
+      nameAr: 'طالب بلس (Student Plus)',
+      nameEn: 'Student Plus',
+      tier: 'plus',
+      taglineAr: '150 كريدت ذكاء اصطناعي شهرياً + كامل مزايا الباقة المجانية',
+      taglineEn: '150 monthly AI credits + everything in Student Free',
+      price: 75,
+      monthlyAiCredits: 150,
+      periodAr: 'جنيه مصري / شهرياً',
+      periodEn: 'EGP / month',
+      color: '#0284C7',
+      popular: true,
+      usersLimitAr: '150 كريدت AI شهرياً (1 كريدت = دقيقة صوت)',
+      usersLimitEn: '150 AI credits / mo (1 cr = 1 audio min)',
+      featuresAr: [
+        '150 كريدت ذكاء اصطناعي شهرياً (دقيقة صوت = 1 كريدت • 100 كلمة = 0.13 كريدت)',
+        'تحويل المحاضرات الذكي بالـ AI (صوت وفيديو وPDF إلى ملخصات وخرائط مفاهيم)',
+        'توليد كويزات البابل شيت الفورية من المحاضرات مع شرح كل إجابة',
+        'مركز تقوية نقاط الضعف الذكي وخطة المراجعة الشخصية',
+        'إمكانية شراء كريدت إضافي (150 كريدت بـ 69 ج.م أو 600 كريدت بـ 249 ج.م)'
+      ],
+      featuresEn: [
+        '150 monthly AI credits (1 audio min = 1 cr • 100 words = 0.13 cr)',
+        'AI Smart Lecture Converter (Audio, Video & PDF to summaries & mind maps)',
+        'Instant Bubble-Sheet quizzes generated from lectures with explanations',
+        'AI Weak Areas Diagnostics & personalized revision planner',
+        'Extra credit packs anytime (150 for 69 EGP or 600 for 249 EGP)'
+      ],
+      role: 'student',
+      ctaAr: 'اشترك في طالب بلس (75 ج.م)',
+      ctaEn: 'Upgrade to Student Plus (75 EGP)'
+    },
+    {
       id: 'student-pro',
       nameAr: 'طالب برو (Student Pro)',
       nameEn: 'Student Pro',
       tier: 'pro',
-      taglineAr: 'كل مزايا الباقة المجانية والدوريات + كامل أدوات الذكاء الاصطناعي AI',
-      taglineEn: 'Everything in Student Free & Leagues + full AI study suite',
-      price: Math.round(80 * discount),
+      taglineAr: '300 كريدت ذكاء اصطناعي شهرياً (ضعف بلس) + كامل أدوات التفوق',
+      taglineEn: '300 monthly AI credits (2x Plus) + complete AI study suite',
+      price: 149,
+      monthlyAiCredits: 300,
       periodAr: 'جنيه مصري / شهرياً',
       periodEn: 'EGP / month',
       color: 'var(--primary, #0E6BA8)',
-      popular: true,
-      usersLimitAr: 'حساب طالب VIP شامل AI',
-      usersLimitEn: 'VIP Student Pro + AI account',
+      popular: false,
+      usersLimitAr: '300 كريدت AI شهرياً • أولوية المعالجة',
+      usersLimitEn: '300 AI credits / mo • Priority processing',
       featuresAr: [
-        'كل مزايا باقة الطالب المجانية (الدوريات والأوسمة والشهادات والكويزات) بلا حدود',
-        'تحويل المحاضرات الذكي بالـ AI (تفريغ صوت وفيديو وPDF إلى ملخصات)',
-        'توليد كويزات البابل شيت الفورية من المحاضرات مع شرح كل إجابة',
-        'مركز تقوية نقاط الضعف الذكي وخرائط المفاهيم وخطة المراجعة الشخصية',
-        'أولوية كاملة في معسكرات المراجعة النهائية ودعم فني سريع'
+        '300 كريدت ذكاء اصطناعي شهرياً (حتى 5 ساعات صوت كاملة شهرياً)',
+        'كل مزايا باقة طالب بلس والباقة المجانية بلا حدود',
+        'تحويل المحاضرات، الملخصات، الكويزات الفورية وخرائط المفاهيم التفاعلية',
+        'مركز تقوية نقاط الضعف بالـ AI وبنك الأخطاء التفاعلي',
+        'أولوية في المعالجة والدعم السريع + شحن كريدت إضافي في أي وقت'
       ],
       featuresEn: [
-        'Everything in Student Free (Leagues, Badges, Certificates & Quizzes) unlimited',
-        'AI Smart Lecture Converter (Audio, Video & PDF to smart summaries)',
-        'Instant Bubble-Sheet quizzes generated from lectures with explanations',
-        'AI Weak Areas Diagnostics, concept maps & personalized revision plan',
-        'Priority access to final revision bootcamps & fast support'
+        '300 monthly AI credits (up to 5 full hours of audio processing)',
+        'Everything in Student Plus & Student Free unlimited',
+        'Smart Lecture Converter, summaries, instant quizzes & concept maps',
+        'AI Weak-Areas Diagnostics Hub & interactive mistake bank',
+        'Priority processing, fast support & extra credit top-ups anytime'
       ],
       role: 'student',
-      ctaAr: `اشترك كطالب برو (${Math.round(80 * discount)} ج.م)`,
-      ctaEn: `Upgrade to Student Pro (${Math.round(80 * discount)} EGP)`
+      ctaAr: 'اشترك في طالب برو (149 ج.م)',
+      ctaEn: 'Upgrade to Student Pro (149 EGP)'
     }
   ];
 
@@ -123,20 +158,21 @@ export const PricingPage = () => {
     nameAr: p.nameAr,
     nameEn: p.nameEn,
     tier: p.tier,
-    taglineAr: p.subtitleAr || (p.tier === 'free' ? 'ابدأ بكورس واحد و3 حصص ومجموعة واحدة' : (p.tier === 'plus' ? 'كل أدوات التدريس ماعدا الذكاء الاصطناعي AI' : 'كل مزايا بلس + مجموعات مفتوحة + كامل أدوات AI')),
-    taglineEn: p.subtitleEn || (p.tier === 'free' ? 'Start with 1 course, 3 lessons & 1 group' : (p.tier === 'plus' ? 'All teaching tools except AI' : 'Everything in Plus + unlimited groups + AI')),
-    price: Math.round(p.pricing[billingCycle === 'yearly' ? 'annual' : 'monthly'].priceEgp * (billingCycle === 'yearly' ? (1/10) : 1)),
-    periodAr: p.tier === 'free' ? 'دائماً مجاناً' : (billingCycle === 'yearly' ? 'ج.م / شهرياً (تدفع سنوياً)' : 'جنيه مصري / شهرياً'),
-    periodEn: p.tier === 'free' ? 'Forever Free' : (billingCycle === 'yearly' ? 'EGP / mo (billed yearly)' : 'EGP / month'),
-    usersLimitAr: p.tier === 'free' ? 'كورس واحد • 3 حصص • مجموعة (50 طالب)' : (p.tier === 'plus' ? 'حتى 12 مجموعة • كورسات وحصص غير محدودة' : 'مجموعات غير محدودة • شامل AI بالكامل'),
-    usersLimitEn: p.tier === 'free' ? '1 course • 3 lessons • 1 group (50 students)' : (p.tier === 'plus' ? 'Up to 12 groups • Unlimited courses & lessons' : 'Unlimited groups • Full AI included'),
+    monthlyAiCredits: p.monthlyAiCredits ?? (p.tier === 'pro' ? 300 : p.tier === 'plus' ? 150 : 0),
+    taglineAr: p.subtitleAr || (p.tier === 'free' ? 'ابدأ بكورس واحد و3 حصص ومجموعة واحدة (0 كريدت AI)' : (p.tier === 'plus' ? '150 كريدت AI شهرياً + كل أدوات التدريس' : '300 كريدت AI شهرياً + مجموعات غير محدودة')),
+    taglineEn: p.subtitleEn || (p.tier === 'free' ? 'Start with 1 course, 3 lessons & 1 group (0 AI cr)' : (p.tier === 'plus' ? '150 monthly AI credits + full teaching tools' : '300 monthly AI credits + unlimited groups')),
+    price: p.pricing.monthly.priceEgp,
+    periodAr: p.tier === 'free' ? 'دائماً مجاناً' : 'جنيه مصري / شهرياً',
+    periodEn: p.tier === 'free' ? 'Forever Free' : 'EGP / month',
+    usersLimitAr: p.tier === 'free' ? '0 كريدت AI • كورس واحد • 3 حصص' : (p.tier === 'plus' ? '150 كريدت AI شهرياً • حتى 12 مجموعة' : '300 كريدت AI شهرياً • مجموعات مفتوحة'),
+    usersLimitEn: p.tier === 'free' ? '0 AI cr • 1 course • 3 lessons' : (p.tier === 'plus' ? '150 AI cr/mo • Up to 12 groups' : '300 AI cr/mo • Unlimited groups'),
     color: p.color || (p.tier === 'pro' ? '#0E6BA8' : p.tier === 'plus' ? '#0E6BA8' : 'var(--text-secondary)'),
     popular: p.popular,
     featuresAr: p.featuresAr.slice(0, 6),
     featuresEn: p.featuresEn.slice(0, 6),
     role: 'teacher',
-    ctaAr: p.tier === 'free' ? 'ابدأ كمعلم مجاناً' : (p.tier === 'plus' ? 'اشترك في بلس (120 ج.م)' : 'اشترك في برو (150 ج.م)'),
-    ctaEn: p.tier === 'free' ? 'Start as Teacher Free' : (p.tier === 'plus' ? 'Get Teacher Plus (120 EGP)' : 'Get Teacher Pro (150 EGP)')
+    ctaAr: p.tier === 'free' ? 'ابدأ كمعلم مجاناً' : (p.tier === 'plus' ? 'اشترك في بلس (199 ج.م)' : 'اشترك في برو (299 ج.م)'),
+    ctaEn: p.tier === 'free' ? 'Start as Teacher Free' : (p.tier === 'plus' ? 'Get Teacher Plus (199 EGP)' : 'Get Teacher Pro (299 EGP)')
   }));
 
   // Convert center plans to display cards (Free, Plus 200 EGP, Pro 400 EGP)
@@ -239,8 +275,14 @@ export const PricingPage = () => {
           : displayPrice === 0
             ? 'Forever Free'
             : (billingCycle === 'yearly' ? 'EGP / mo (billed yearly)' : 'EGP / month'),
-        usersLimitAr: matchedFallback.usersLimitAr || (p.commissionPercent !== null && p.commissionPercent !== undefined ? `عمولة المنصة: ${p.commissionPercent}%` : 'وصول كامل لمزايا الباقة'),
-        usersLimitEn: matchedFallback.usersLimitEn || (p.commissionPercent !== null && p.commissionPercent !== undefined ? `Platform commission: ${p.commissionPercent}%` : 'Full tier entitlements'),
+        usersLimitAr:
+          role !== 'center' && Number(p.monthlyAiCredits || 0) > 0
+            ? `${p.monthlyAiCredits} كريدت ذكاء اصطناعي شهرياً (1 كريدت = دقيقة صوت)`
+            : matchedFallback.usersLimitAr || (p.commissionPercent !== null && p.commissionPercent !== undefined ? `عمولة المنصة: ${p.commissionPercent}%` : 'وصول كامل لمزايا الباقة'),
+        usersLimitEn:
+          role !== 'center' && Number(p.monthlyAiCredits || 0) > 0
+            ? `${p.monthlyAiCredits} monthly AI credits (1 cr = 1 audio min)`
+            : matchedFallback.usersLimitEn || (p.commissionPercent !== null && p.commissionPercent !== undefined ? `Platform commission: ${p.commissionPercent}%` : 'Full tier entitlements'),
         color,
         popular: Boolean(p.isPopular),
         featuresAr: Array.isArray(p.featuresAr) && p.featuresAr.length > 0 ? p.featuresAr : (matchedFallback.featuresAr || []),
@@ -479,12 +521,39 @@ export const PricingPage = () => {
           <Building2 size={28} color="var(--primary, #1588C7)" style={{ flexShrink: 0 }} />
           <div>
             <h2 style={{ fontSize: '15px', fontWeight: '800', color: 'var(--text-primary)', margin: '0 0 4px' }}>
-              {lang === 'ar' ? 'تقسيمة باقات السنتر التعليمي (مجاني — بلس 200 ج.م — برو 400 ج.م)' : 'Learning Center Pricing Tiers (Free — Plus 200 EGP — Pro 400 EGP)'}
+              {lang === 'ar' ? 'تقسيمة باقات السنتر التعليمي (مجاني 100 مستخدم — بلس 200 ج.م — برو 400 ج.م • بدون AI)' : 'Learning Center Pricing Tiers (Free 100 Users — Plus 200 EGP — Pro 400 EGP • No AI)'}
             </h2>
             <p style={{ fontSize: '13px', color: 'var(--text-secondary)', margin: 0, lineHeight: 1.5 }}>
               {lang === 'ar'
-                ? 'تم تصميم باقة بلس (200 ج.م/شهر) للسناتر المتوسطة بسعة محددة حتى 500 مستخدم، وباقة برو (400 ج.م/شهر) بعدد مستخدمين وطلاب غير محدود وبكامل ميزات الهوية الخاصة والربط مع واتساب.'
-                : 'Plus plan (200 EGP/mo) is optimized for medium centers with up to 500 users, while Pro plan (400 EGP/mo) provides unlimited users, white-label branding, and WhatsApp integration.'}
+                ? 'المجاني حتى 100 مستخدم و3 مدرسين، بلس (200 ج.م/شهر) حتى 500 مستخدم و12 مدرس وبوابة ولي الأمر، وبرو (400 ج.م/شهر) مستخدمين ومدرسين بلا حد مع White-label وواتساب. جميع باقات السنتر بدون AI.'
+                : 'Free includes up to 100 users & 3 teachers, Plus (200 EGP/mo) covers 500 users, 12 teachers & Parent Portal, and Pro (400 EGP/mo) offers unlimited capacity with White-Label & WhatsApp. Center plans do not include AI.'}
+            </p>
+          </div>
+        </div>
+      )}
+
+      {(selectedRole === 'student' || selectedRole === 'teacher') && (
+        <div style={{
+          backgroundColor: 'var(--primary-surface, rgba(21, 136, 199, 0.08))',
+          border: '1px solid var(--primary-light, rgba(21, 136, 199, 0.25))',
+          borderRadius: '16px',
+          padding: '18px 24px',
+          maxWidth: '860px',
+          margin: '0 auto 36px',
+          display: 'flex',
+          alignItems: 'center',
+          gap: '14px',
+          textAlign: isRtl ? 'right' : 'left'
+        }}>
+          <Sparkles size={26} color="var(--primary, #1588C7)" style={{ flexShrink: 0 }} />
+          <div>
+            <h2 style={{ fontSize: '15px', fontWeight: '800', color: 'var(--text-primary)', margin: '0 0 4px' }}>
+              {lang === 'ar' ? 'نظام الكريدت المرن للذكاء الاصطناعي (AI Credits)' : 'Flexible AI Credits System'}
+            </h2>
+            <p style={{ fontSize: '13px', color: 'var(--text-secondary)', margin: 0, lineHeight: 1.55 }}>
+              {lang === 'ar'
+                ? '1 كريدت = دقيقة صوت واحدة (تفريغ وملخص وكويز) • صفحة 100 كلمة = 0.13 كريدت. بلس تمنحك 150 كريدت/شهر، وبرو 300 كريدت/شهر. يمكنك شراء كريدت إضافي في أي وقت: 150 كريدت بـ 69 ج.م أو 600 كريدت بـ 249 ج.م (بإنستاباي أو فودافون كاش).'
+                : '1 credit = 1 audio minute (transcription, summary & quiz) • 100-word page = 0.13 credit. Plus includes 150 cr/mo, Pro includes 300 cr/mo. Buy extra packs anytime: 150 credits for 69 EGP or 600 credits for 249 EGP (InstaPay / Vodafone Cash).'}
             </p>
           </div>
         </div>

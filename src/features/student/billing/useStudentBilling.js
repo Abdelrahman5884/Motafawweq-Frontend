@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import confetti from 'canvas-confetti';
 import { studentApi } from '../../../services/studentApi';
 import { useAuth } from '../../../context/AuthContext';
-import { buildSubscriptionPayload } from './billingPayload';
+import { buildSubscriptionPayload, buildCreditPurchasePayload } from './billingPayload';
 
 export const useStudentBilling = (lang = 'ar') => {
   const isAr = lang === 'ar';
@@ -31,6 +31,7 @@ export const useStudentBilling = (lang = 'ar') => {
   const [cancelModalOpen, setCancelModalOpen] = useState(false);
   const [pendingSwitchTarget, setPendingSwitchTarget] = useState(null);
   const [isCancelling, setIsCancelling] = useState(false);
+  const [isCancellingCreditPurchase, setIsCancellingCreditPurchase] = useState(false);
   const [cancelError, setCancelError] = useState('');
 
   const [loading, setLoading] = useState(true);
@@ -63,6 +64,7 @@ export const useStudentBilling = (lang = 'ar') => {
           syncUserProfile({
             plan_tier: data.activeSub.planTier,
             unlocked_features: data.activeSub.unlockedFeatures || null,
+            ai_credits: data.aiCredits || null,
           });
         }
         return data;
@@ -100,6 +102,7 @@ export const useStudentBilling = (lang = 'ar') => {
           syncUserProfile({
             plan_tier: data.activeSub.planTier,
             unlocked_features: data.activeSub.unlockedFeatures || null,
+            ai_credits: data.aiCredits || null,
           });
         }
         setError(null);
@@ -133,6 +136,7 @@ export const useStudentBilling = (lang = 'ar') => {
           syncUserProfile({
             plan_tier: data.activeSub.planTier,
             unlocked_features: data.activeSub.unlockedFeatures || null,
+            ai_credits: data.aiCredits || null,
           });
         }
         setError(null);
@@ -157,6 +161,8 @@ export const useStudentBilling = (lang = 'ar') => {
   }, [isAr, syncUserProfile]);
 
   const activeSub = useMemo(() => overview?.activeSub || null, [overview]);
+  const aiCredits = useMemo(() => overview?.aiCredits || null, [overview]);
+  const creditPacks = useMemo(() => (Array.isArray(overview?.creditPacks) ? overview.creditPacks : []), [overview]);
   const pendingRequest = useMemo(() => overview?.pendingRequest || null, [overview]);
   const latestRejectedRequest = useMemo(() => overview?.latestRejectedRequest || null, [overview]);
   const hasPendingRequest = Boolean(pendingRequest);
@@ -244,15 +250,51 @@ export const useStudentBilling = (lang = 'ar') => {
     [hasPendingRequest, isAr, mustCancelToSwitch, openCancelModal, openCheckoutForPlan, selectedPeriod]
   );
 
+  const handleSelectCreditPack = useCallback(
+    (pack) => {
+      if (!pack) return;
+      resetCheckoutState();
+      setSelectedPlanForCheckout({
+        isCreditPack: true,
+        packKey: pack.key,
+        credits: pack.credits,
+        nameAr: pack.nameAr,
+        nameEn: pack.nameEn,
+        priceEgp: pack.priceEgp,
+        periodAr: `${pack.credits} كريدت ذكاء اصطناعي إضافي`,
+        periodEn: `${pack.credits} Extra AI Credits`,
+        isFreePromo: false,
+      });
+    },
+    [resetCheckoutState]
+  );
+
+  const handleCancelPendingCreditPurchase = useCallback(async () => {
+    if (isCancellingCreditPurchase) return;
+    setIsCancellingCreditPurchase(true);
+    try {
+      const res = await studentApi.billing.cancelCreditPurchase();
+      await fetchOverview({ silent: true });
+      setNotice({
+        type: 'success',
+        text: res?.message || (isAr ? 'تم إلغاء طلب شراء الكريدت المعلّق بنجاح.' : 'Pending credit purchase cancelled.'),
+      });
+    } catch (err) {
+      setError(err?.message || (isAr ? 'تعذر إلغاء طلب شحن الكريدت.' : 'Failed to cancel credit purchase.'));
+    } finally {
+      setIsCancellingCreditPurchase(false);
+    }
+  }, [fetchOverview, isAr, isCancellingCreditPurchase]);
+
   const handleUpgradeFromBanner = useCallback(() => {
     if (hasPendingRequest || mustCancelToSwitch) {
       openCancelModal(null);
       return;
     }
-    const proPlan = plans.find((p) => p.tier === 'pro');
-    if (!proPlan) return;
-    const pricing = proPlan.pricing?.[selectedPeriod] || proPlan.pricing?.monthly || {};
-    openCheckoutForPlan({ ...proPlan, ...pricing }, selectedPeriod);
+    const targetPlan = plans.find((p) => p.tier === 'plus') || plans.find((p) => p.tier === 'pro');
+    if (!targetPlan) return;
+    const pricing = targetPlan.pricing?.[selectedPeriod] || targetPlan.pricing?.monthly || {};
+    openCheckoutForPlan({ ...targetPlan, ...pricing }, selectedPeriod);
   }, [hasPendingRequest, mustCancelToSwitch, openCancelModal, openCheckoutForPlan, plans, selectedPeriod]);
 
   const handleConfirmCancel = useCallback(async () => {
@@ -347,19 +389,33 @@ export const useStudentBilling = (lang = 'ar') => {
       setCheckoutError('');
 
       try {
-        const payload = buildSubscriptionPayload({
-          planTier: selectedPlanForCheckout.tier || 'pro',
-          billingPeriod: selectedPlanForCheckout.billingPeriod || selectedPeriod,
-          paymentMethod: paymentDetails.method || selectedPaymentMethod,
-          couponCode: couponApplied ? couponCode.trim() : null,
-          senderPhone: paymentDetails.senderPhone || null,
-          senderIpa: paymentDetails.senderIpa || null,
-          transactionRef:
-            paymentDetails.transactionRef || paymentDetails.transactionId || paymentDetails.instaRefNum || null,
-          receiptFile: paymentDetails.receiptFile || null,
-        });
-
-        const res = await studentApi.billing.subscribe(payload);
+        let res;
+        if (selectedPlanForCheckout.isCreditPack) {
+          const payload = buildCreditPurchasePayload({
+            packKey: selectedPlanForCheckout.packKey,
+            paymentMethod: paymentDetails.method || selectedPaymentMethod,
+            couponCode: couponApplied ? couponCode.trim() : null,
+            senderPhone: paymentDetails.senderPhone || null,
+            senderIpa: paymentDetails.senderIpa || null,
+            transactionRef:
+              paymentDetails.transactionRef || paymentDetails.transactionId || paymentDetails.instaRefNum || null,
+            receiptFile: paymentDetails.receiptFile || null,
+          });
+          res = await studentApi.billing.purchaseCredits(payload);
+        } else {
+          const payload = buildSubscriptionPayload({
+            planTier: selectedPlanForCheckout.tier || 'plus',
+            billingPeriod: selectedPlanForCheckout.billingPeriod || selectedPeriod,
+            paymentMethod: paymentDetails.method || selectedPaymentMethod,
+            couponCode: couponApplied ? couponCode.trim() : null,
+            senderPhone: paymentDetails.senderPhone || null,
+            senderIpa: paymentDetails.senderIpa || null,
+            transactionRef:
+              paymentDetails.transactionRef || paymentDetails.transactionId || paymentDetails.instaRefNum || null,
+            receiptFile: paymentDetails.receiptFile || null,
+          });
+          res = await studentApi.billing.subscribe(payload);
+        }
         const resultData = res?.data || {};
 
         await fetchOverview({ silent: true });
@@ -426,6 +482,8 @@ export const useStudentBilling = (lang = 'ar') => {
 
   return {
     activeSub,
+    aiCredits,
+    creditPacks,
     pendingRequest,
     latestRejectedRequest,
     hasPendingRequest,
@@ -451,6 +509,7 @@ export const useStudentBilling = (lang = 'ar') => {
     cancelModalOpen,
     pendingSwitchTarget,
     isCancelling,
+    isCancellingCreditPurchase,
     cancelError,
     loading,
     refreshing,
@@ -459,6 +518,8 @@ export const useStudentBilling = (lang = 'ar') => {
     setNotice,
     handleRefresh,
     handleSelectPlan,
+    handleSelectCreditPack,
+    handleCancelPendingCreditPurchase,
     handleUpgradeFromBanner,
     openCancelModal,
     closeCancelModal,
