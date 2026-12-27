@@ -97,6 +97,17 @@ function buildFrontendUser(apiUser, extras = {}) {
     ? normalizeTeacherPlanTier(rawPlanTier)
     : normalizeStudentPlanTier(rawPlanTier);
 
+  const hasArabic = (val) => typeof val === 'string' && /[\u0600-\u06FF]/.test(val);
+  const resolvedRoleLabelEn =
+    (extras.roleLabel && !hasArabic(extras.roleLabel) ? extras.roleLabel : null) ||
+    (apiUser?.role_label_en && !hasArabic(apiUser.role_label_en) ? apiUser.role_label_en : null) ||
+    (apiUser?.role_label && !hasArabic(apiUser.role_label) ? apiUser.role_label : null) ||
+    baseRole.roleLabel;
+  const resolvedRoleLabelAr =
+    (extras.roleLabelAr && hasArabic(extras.roleLabelAr) ? extras.roleLabelAr : null) ||
+    (apiUser?.role_label && hasArabic(apiUser.role_label) ? apiUser.role_label : null) ||
+    baseRole.roleLabelAr;
+
   return {
     ...baseRole,
     ...extras,
@@ -123,8 +134,8 @@ function buildFrontendUser(apiUser, extras = {}) {
         : null
     ),
     role: roleKey,
-    roleLabel: extras.roleLabel || apiUser?.role_label || baseRole.roleLabel,
-    roleLabelAr: extras.roleLabelAr || apiUser?.role_label || baseRole.roleLabelAr,
+    roleLabel: resolvedRoleLabelEn,
+    roleLabelAr: resolvedRoleLabelAr,
     status: apiUser?.status || 'active',
     statusLabel: apiUser?.status_label || 'نشط',
     student_code: apiUser?.student_code || extras.student_code || extras.studentCode || baseRole.student_code || null,

@@ -3,7 +3,6 @@ import {
   ShieldCheck,
   Calendar,
   Sparkles,
-  CheckCircle2,
   XCircle,
   Loader2,
   Zap,
@@ -13,7 +12,6 @@ import {
   Clock,
   ChevronDown,
   ChevronUp,
-  Info,
   X,
 } from 'lucide-react';
 import { AI_CREDIT_PACKS } from '../../../constants/studentPlanFeatures';
@@ -29,13 +27,11 @@ export const ActiveSubscriptionBanner = ({
   lang = 'ar',
   isRtl = true,
   onUpgrade,
-  subtitleOverride = null,
   upgradeLabelOverride = null,
   hideUpgrade = false,
   onCancel = null,
   isCancelling = false,
   cancelLabel = null,
-  // Integrated AI Credits props (embedded inside the active plan — Student & Teacher only)
   aiCredits = null,
   creditPacks = null,
   onSelectCreditPack = null,
@@ -54,7 +50,6 @@ export const ActiveSubscriptionBanner = ({
 
   const hasCreditsSection = Boolean(aiCredits);
   const planTotal = Number(aiCredits?.planCreditsTotal ?? 0);
-  const planRemaining = Number(aiCredits?.planCreditsRemaining ?? 0);
   const extraBalance = Number(aiCredits?.extraCreditsBalance ?? 0);
   const usedThisCycle = Number(aiCredits?.usedThisCycle ?? 0);
   const remaining = Number(aiCredits?.remainingCredits ?? 0);
@@ -87,85 +82,27 @@ export const ActiveSubscriptionBanner = ({
     }
   }, [defaultTopUpOpen, isFree]);
 
-  if (!activeSub) {
-    return (
-      <div
-        style={{
-          backgroundColor: 'var(--bg-surface)',
-          border: '1px dashed var(--border-subtle)',
-          borderRadius: '20px',
-          padding: '28px 24px',
-          textAlign: 'center',
-          direction: isRtl ? 'rtl' : 'ltr',
-        }}
-      >
-        <div style={{ fontSize: '16px', fontWeight: '800', color: 'var(--text-primary)', marginBottom: '6px' }}>
-          {isAr ? 'لا يوجد اشتراك نشط حالياً' : 'No Active Subscription'}
-        </div>
-        <div style={{ fontSize: '13.5px', color: 'var(--text-secondary)' }}>
-          {isAr
-            ? 'اختر الباقة المناسبة لك من الباقات المتاحة بالأسفل.'
-            : 'Choose a subscription tier from the plans below.'}
-        </div>
-      </div>
-    );
-  }
-
-  const highlights = isAr
-    ? Array.isArray(activeSub.highlightsAr) && activeSub.highlightsAr.length > 0
-      ? activeSub.highlightsAr
-      : ['الحصص والمقررات', 'الدوريات والأوسمة', 'الشهادات المعتمدة بـ QR']
-    : Array.isArray(activeSub.highlightsEn) && activeSub.highlightsEn.length > 0
-      ? activeSub.highlightsEn
-      : ['Courses & Lessons', 'Leagues & Badges', 'Verified QR Certificates'];
-
-  const livePlanCredits = planTotal > 0 ? planTotal : tier === 'pro' ? 300 : tier === 'plus' ? 150 : 0;
-
-  const subtitle = subtitleOverride
-    ? subtitleOverride
-    : isFree
-      ? isAr
-        ? 'الباقة المجانية — بدون كريدت AI. اشترك في بلس أو برو لتفعيل الذكاء الاصطناعي.'
-        : 'Free plan — 0 AI credits. Upgrade to Plus or Pro to unlock AI tools.'
-      : tier === 'plus'
-        ? isAr
-          ? `باقة الطالب بلس — ${formatCredits(livePlanCredits)} كريدت AI شهرياً.`
-          : `Student Plus — ${formatCredits(livePlanCredits)} monthly AI credits.`
-        : isAr
-          ? `باقة الطالب برو — ${formatCredits(livePlanCredits)} كريدت AI شهرياً مع أولوية المعالجة.`
-          : `Student Pro — ${formatCredits(livePlanCredits)} monthly AI credits with priority processing.`;
+  if (!activeSub) return null;
 
   const upgradeLabel = upgradeLabelOverride
     ? upgradeLabelOverride
     : tier === 'pro'
-      ? isAr
-        ? 'التحويل للاشتراك السنوي'
-        : 'Switch to Annual Plan'
+      ? isAr ? 'تحويل للسنوي' : 'Switch to Yearly'
       : tier === 'plus'
-        ? isAr
-          ? 'الترقية إلى باقة برو (300 كريدت AI)'
-          : 'Upgrade to Pro (300 AI Credits)'
-        : isAr
-          ? 'الترقية إلى باقة بلس (150 كريدت AI)'
-          : 'Upgrade to Plus (150 AI Credits)';
+        ? isAr ? 'ترقية لبرو' : 'Upgrade to Pro'
+        : isAr ? 'ترقية الباقة' : 'Upgrade';
 
   const barColor = isExhausted
     ? '#DC2626'
     : isWarning80
       ? '#D97706'
-      : 'var(--primary, #1588C7)';
+      : 'var(--primary)';
 
-  const statusBg = isExhausted
-    ? 'rgba(220, 38, 38, 0.08)'
-    : isWarning80
-      ? 'rgba(245, 158, 11, 0.1)'
-      : 'rgba(21, 136, 199, 0.08)';
-
-  const statusBorder = isExhausted
-    ? 'rgba(220, 38, 38, 0.35)'
-    : isWarning80
-      ? 'rgba(245, 158, 11, 0.42)'
-      : 'rgba(21, 136, 199, 0.22)';
+  const priceDisplay = isFree
+    ? isAr ? 'مجاناً' : 'Free'
+    : Number(activeSub.amountEgp || 0) === 0
+      ? isAr ? 'مجاني (عرض)' : 'Free Promo'
+      : `${Number(activeSub.amountEgp || 0).toLocaleString()} ${cur}`;
 
   return (
     <div
@@ -173,200 +110,78 @@ export const ActiveSubscriptionBanner = ({
       id="active-plan-banner"
       style={{
         backgroundColor: 'var(--bg-surface)',
-        border: `1.5px solid ${isExhausted ? 'rgba(220, 38, 38, 0.4)' : isWarning80 ? 'rgba(245, 158, 11, 0.45)' : 'rgba(21, 136, 199, 0.28)'}`,
-        borderRadius: '24px',
-        padding: '24px 28px',
-        boxShadow: 'var(--shadow-sm)',
+        border: `1.5px solid ${isExhausted ? 'rgba(220, 38, 38, 0.4)' : isWarning80 ? 'rgba(245, 158, 11, 0.45)' : 'var(--border-medium)'}`,
+        borderRadius: '16px',
+        padding: '18px 20px',
         display: 'flex',
         flexDirection: 'column',
-        gap: '20px',
-        background:
-          'linear-gradient(135deg, rgba(21, 136, 199, 0.08) 0%, var(--bg-surface) 55%, rgba(21, 136, 199, 0.04) 100%)',
-        position: 'relative',
-        overflow: 'hidden',
+        gap: '16px',
         direction: isRtl ? 'rtl' : 'ltr',
         fontFamily: isRtl
           ? 'var(--font-arabic), "Cairo", system-ui, sans-serif'
           : 'var(--font-heading), "Outfit", sans-serif',
       }}
     >
-      {/* Decorative subtle glow */}
-      <div
-        style={{
-          position: 'absolute',
-          top: '-40px',
-          insetInlineEnd: '-40px',
-          width: '180px',
-          height: '180px',
-          borderRadius: '50%',
-          background: 'radial-gradient(circle, rgba(21, 136, 199, 0.14) 0%, transparent 70%)',
-          pointerEvents: 'none',
-        }}
-      />
-
-      {/* Top Row: Plan Info + Price & Actions */}
+      {/* Top Row: Active Plan Summary + Actions */}
       <div
         style={{
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
           flexWrap: 'wrap',
-          gap: '24px',
-          position: 'relative',
-          zIndex: 2,
+          gap: '14px',
         }}
       >
-        <div style={{ flex: 1, minWidth: 'min(100%, 260px)' }}>
-          {/* Status Chip & Renewal Date */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap', marginBottom: '8px' }}>
-            <div
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '5px',
-                padding: '4px 12px',
-                borderRadius: '99px',
-                backgroundColor: 'rgba(21, 136, 199, 0.12)',
-                color: 'var(--primary)',
-                border: '1px solid rgba(21, 136, 199, 0.28)',
-                fontSize: '11.5px',
-                fontWeight: '900',
-              }}
-            >
-              <ShieldCheck size={14} color="var(--primary)" />
-              <span>{isAr ? 'باقتك النشطة حالياً' : 'Active Plan'}</span>
-            </div>
-
-            {isFreePromo && (
-              <div
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '4px',
-                  padding: '4px 10px',
-                  borderRadius: '99px',
-                  backgroundColor: 'rgba(16, 185, 129, 0.14)',
-                  color: '#059669',
-                  border: '1px solid rgba(16, 185, 129, 0.35)',
-                  fontSize: '11px',
-                  fontWeight: '900',
-                }}
-              >
-                <Sparkles size={12} color="#059669" />
-                <span>{isAr ? 'مفعّلة بعرض مجاني مؤقت' : 'Temporary Free Promo'}</span>
-              </div>
-            )}
-
-            <div
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '6px',
-                fontSize: '12px',
-                color: 'var(--text-secondary)',
-                fontWeight: '700',
-              }}
-            >
-              <Calendar size={13} color="var(--text-muted)" />
-              <span>
-                {isFree || !activeSub.renewalDate
-                  ? isAr
-                    ? 'فعّالة مدى الحياة بدون تاريخ انتهاء'
-                    : 'Active forever • No expiry'
-                  : isAr
-                    ? `سارية حتى ${activeSub.renewalDate} (متبقي ${activeSub.daysRemaining ?? 0} يوم)`
-                    : `Valid until ${activeSub.renewalDate} (${activeSub.daysRemaining ?? 0} days left)`}
-              </span>
-            </div>
-          </div>
-
-          {/* Plan Title */}
-          <h2
-            style={{
-              fontSize: '21px',
-              fontWeight: '900',
-              color: 'var(--text-primary)',
-              margin: '0 0 6px 0',
-              lineHeight: 1.3,
-              letterSpacing: '-0.3px',
-            }}
-          >
-            {isAr ? activeSub.planNameAr : activeSub.planNameEn || activeSub.planNameAr}
-          </h2>
-
-          {/* Subtitle */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap', minWidth: 0 }}>
           <div
             style={{
-              fontSize: '13.5px',
-              color: 'var(--text-secondary)',
-              lineHeight: 1.55,
-              marginBottom: '14px',
+              width: '40px',
+              height: '40px',
+              borderRadius: '11px',
+              backgroundColor: 'var(--primary-surface)',
+              color: 'var(--primary)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              flexShrink: 0,
             }}
           >
-            {subtitle}
+            <ShieldCheck size={20} />
           </div>
 
-          {/* Feature Pills */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-            {highlights.map((tag, idx) => (
+          <div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+              <h2 style={{ fontSize: '17px', fontWeight: '900', color: 'var(--text-primary)', margin: 0 }}>
+                {isAr ? activeSub.planNameAr : activeSub.planNameEn || activeSub.planNameAr}
+              </h2>
               <span
-                key={idx}
                 style={{
                   fontSize: '11px',
                   fontWeight: '800',
-                  padding: '3px 10px',
-                  borderRadius: '8px',
-                  backgroundColor: 'var(--bg-subtle)',
-                  color: 'var(--text-primary)',
-                  border: '1px solid var(--border-subtle)',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '4px',
+                  padding: '2px 8px',
+                  borderRadius: '99px',
+                  backgroundColor: isFreePromo ? 'rgba(16, 185, 129, 0.14)' : 'var(--primary-surface)',
+                  color: isFreePromo ? '#059669' : 'var(--primary)',
                 }}
               >
-                <CheckCircle2 size={11} color="var(--primary)" />
-                <span>{tag}</span>
+                {priceDisplay}
               </span>
-            ))}
+            </div>
+
+            {!isFree && activeSub.renewalDate && (
+              <div style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', fontSize: '12px', color: 'var(--text-secondary)', marginTop: '3px', fontWeight: '600' }}>
+                <Calendar size={12} />
+                <span>
+                  {isAr
+                    ? `حتى ${activeSub.renewalDate} • متبقي ${activeSub.daysRemaining ?? 0} يوم`
+                    : `Until ${activeSub.renewalDate} • ${activeSub.daysRemaining ?? 0}d left`}
+                </span>
+              </div>
+            )}
           </div>
         </div>
 
-        {/* Right Side: Price Box & Upgrade/Cancel Buttons */}
-        <div
-          style={{
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: isRtl ? 'flex-start' : 'flex-end',
-            gap: '12px',
-          }}
-        >
-          <div
-            style={{
-              padding: '14px 22px',
-              borderRadius: '18px',
-              backgroundColor: 'var(--bg-app)',
-              border: '1px solid var(--border-subtle)',
-              boxShadow: 'var(--shadow-xs)',
-              textAlign: 'center',
-              minWidth: '150px',
-            }}
-          >
-            <div style={{ fontSize: '11.5px', fontWeight: '800', color: 'var(--text-muted)', marginBottom: '2px' }}>
-              {isAr ? 'قيمة باقتك الحالية' : 'Current Plan Value'}
-            </div>
-            <div style={{ fontSize: '24px', fontWeight: '900', color: isFreePromo ? '#059669' : 'var(--primary)', letterSpacing: '-0.5px' }}>
-              {isFree
-                ? isAr
-                  ? 'مجاناً'
-                  : 'Free'
-                : Number(activeSub.amountEgp || 0) === 0
-                  ? isAr
-                    ? 'مجاناً (عرض)'
-                    : 'Free (Promo)'
-                  : `${Number(activeSub.amountEgp || 0).toLocaleString()} ${cur}`}
-            </div>
-          </div>
-
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
           {!hideUpgrade && onUpgrade && !isMaxPlan && (
             <button
               type="button"
@@ -374,13 +189,13 @@ export const ActiveSubscriptionBanner = ({
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
-                gap: '6px',
-                padding: '9px 16px',
-                borderRadius: '12px',
-                backgroundColor: 'rgba(21, 136, 199, 0.1)',
-                color: 'var(--primary)',
-                border: '1px solid rgba(21, 136, 199, 0.28)',
-                fontSize: '12px',
+                gap: '5px',
+                padding: '8px 14px',
+                borderRadius: '10px',
+                backgroundColor: 'var(--primary)',
+                color: '#FFFFFF',
+                border: 'none',
+                fontSize: '12.5px',
                 fontWeight: '800',
                 cursor: 'pointer',
               }}
@@ -398,10 +213,10 @@ export const ActiveSubscriptionBanner = ({
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
-                gap: '6px',
-                padding: '9px 16px',
-                borderRadius: '12px',
-                backgroundColor: 'rgba(239, 68, 68, 0.08)',
+                gap: '5px',
+                padding: '8px 13px',
+                borderRadius: '10px',
+                backgroundColor: 'transparent',
                 color: '#DC2626',
                 border: '1px solid rgba(239, 68, 68, 0.35)',
                 fontSize: '12px',
@@ -411,433 +226,288 @@ export const ActiveSubscriptionBanner = ({
               }}
             >
               {isCancelling ? <Loader2 size={13} className="animate-spin" /> : <XCircle size={13} />}
-              <span>{cancelLabel || (isAr ? 'إلغاء الاشتراك الحالي' : 'Cancel Subscription')}</span>
+              <span>{cancelLabel || (isAr ? 'إلغاء' : 'Cancel')}</span>
             </button>
           )}
         </div>
       </div>
 
-      {/* ── Integrated Plan AI Credits Bar (Active Paid Plans Only — zero clutter on Free) ── */}
+      {/* Compact AI Credits Section (Paid Plans Only) */}
       {hasCreditsSection && !isFree && (
         <div
           id="ai-credits-section"
           style={{
-            position: 'relative',
-            zIndex: 2,
             borderTop: '1px solid var(--border-subtle)',
-            paddingTop: '18px',
+            paddingTop: '14px',
             display: 'flex',
             flexDirection: 'column',
-            gap: '14px',
+            gap: '10px',
           }}
         >
-              {/* Active Paid Plan Credits Meter Row */}
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '10px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+              <Zap size={15} color={barColor} />
+              <span style={{ fontSize: '13px', fontWeight: '800', color: 'var(--text-primary)' }}>
+                {isAr ? 'رصيد AI:' : 'AI Credits:'}
+              </span>
+              <span style={{ fontSize: '14px', fontWeight: '900', color: barColor, fontVariantNumeric: 'tabular-nums' }}>
+                {formatCredits(remaining)} / {formatCredits(totalBudget)} {isAr ? 'كريدت' : 'cr'}
+              </span>
+              {resetsDate && (
+                <span style={{ fontSize: '11.5px', color: 'var(--text-muted)', fontWeight: '600' }}>
+                  • {isAr ? `التجديد ${resetsDate}` : `Resets ${resetsDate}`}
+                </span>
+              )}
+            </div>
+
+            {onSelectCreditPack && (
+              <button
+                type="button"
+                onClick={() => setShowTopUp((prev) => !prev)}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '5px',
+                  padding: '6px 12px',
+                  borderRadius: '9px',
+                  border: showTopUp ? '1px solid var(--primary)' : 'none',
+                  backgroundColor: showTopUp
+                    ? 'var(--primary-surface)'
+                    : isExhausted
+                      ? '#DC2626'
+                      : 'var(--primary)',
+                  color: showTopUp ? 'var(--primary)' : '#FFFFFF',
+                  fontSize: '12px',
+                  fontWeight: '800',
+                  cursor: 'pointer',
+                }}
+              >
+                <PlusCircle size={13} />
+                <span>{showTopUp ? (isAr ? 'إخفاء' : 'Hide') : (isAr ? 'شحن كريدت' : 'Top Up')}</span>
+                {showTopUp ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
+              </button>
+            )}
+          </div>
+
+          <div style={{ width: '100%', height: '7px', borderRadius: '999px', backgroundColor: 'var(--bg-subtle)', overflow: 'hidden' }}>
+            <div
+              style={{
+                width: `${totalBudget > 0 ? usagePercent : 100}%`,
+                height: '100%',
+                borderRadius: '999px',
+                backgroundColor: barColor,
+                transition: 'width 0.35s ease',
+              }}
+            />
+          </div>
+
+          {(isExhausted || isWarning80) && (
+            <div
+              role="alert"
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '8px',
+                padding: '9px 12px',
+                borderRadius: '10px',
+                backgroundColor: isExhausted ? 'rgba(220, 38, 38, 0.08)' : 'rgba(245, 158, 11, 0.1)',
+                color: isExhausted ? '#B91C1C' : '#B45309',
+                fontSize: '12px',
+                fontWeight: '800',
+              }}
+            >
+              {isExhausted ? <OctagonAlert size={15} style={{ flexShrink: 0 }} /> : <AlertTriangle size={15} style={{ flexShrink: 0 }} />}
+              <span>
+                {isExhausted
+                  ? isAr ? 'انتهى رصيد AI. اشحن كريدت للمتابعة.' : 'AI credits depleted. Top up to continue.'
+                  : isAr ? `تبقّى ${formatCredits(remaining)} كريدت فقط.` : `Only ${formatCredits(remaining)} credits left.`}
+              </span>
+            </div>
+          )}
+
+          {pendingPurchase && (
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                flexWrap: 'wrap',
+                gap: '8px',
+                padding: '10px 12px',
+                borderRadius: '10px',
+                backgroundColor: 'rgba(245, 158, 11, 0.1)',
+                border: '1px solid rgba(245, 158, 11, 0.35)',
+                fontSize: '12.5px',
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontWeight: '800', color: 'var(--text-primary)' }}>
+                <Clock size={15} color="#D97706" />
+                <span>
+                  {isAr
+                    ? `طلب شحن ${pendingPurchase.creditsAmount} كريدت (${pendingPurchase.amountEgp} ج.م) قيد المراجعة`
+                    : `Pending +${pendingPurchase.creditsAmount} cr (${pendingPurchase.amountEgp} EGP)`}
+                </span>
+              </div>
+              {onCancelPendingCreditPurchase && (
+                <button
+                  type="button"
+                  disabled={isCancellingCreditPurchase}
+                  onClick={onCancelPendingCreditPurchase}
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '4px',
+                    padding: '5px 10px',
+                    borderRadius: '8px',
+                    border: '1px solid rgba(220, 38, 38, 0.35)',
+                    backgroundColor: 'var(--bg-surface)',
+                    color: '#DC2626',
+                    fontSize: '11.5px',
+                    fontWeight: '800',
+                    cursor: 'pointer',
+                  }}
+                >
+                  <X size={12} />
+                  <span>{isAr ? 'إلغاء' : 'Cancel'}</span>
+                </button>
+              )}
+            </div>
+          )}
+
+          {!pendingPurchase && latestRejectedPurchase && (
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '8px',
+                padding: '9px 12px',
+                borderRadius: '10px',
+                backgroundColor: 'rgba(220, 38, 38, 0.08)',
+                color: '#B91C1C',
+                fontSize: '12px',
+                fontWeight: '700',
+              }}
+            >
+              <XCircle size={15} style={{ flexShrink: 0 }} />
+              <span>
+                {isAr
+                  ? `تم رفض آخر طلب شحن: ${latestRejectedPurchase.rejectionReason || 'تحقق من الإيصال.'}`
+                  : `Last top-up rejected: ${latestRejectedPurchase.rejectionReason || 'Check receipt.'}`}
+              </span>
+            </div>
+          )}
+
+          {showTopUp && onSelectCreditPack && (
+            <div
+              style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))',
+                gap: '10px',
+                paddingTop: '4px',
+              }}
+            >
+              {availablePacks.map((pack) => {
+                const isPopular = Boolean(pack.popular);
+                return (
                   <div
+                    key={pack.key}
                     style={{
-                      width: '36px',
-                      height: '36px',
-                      borderRadius: '11px',
-                      backgroundColor: statusBg,
-                      color: barColor,
-                      border: `1px solid ${statusBorder}`,
+                      padding: '12px 14px',
+                      borderRadius: '12px',
+                      backgroundColor: isPopular ? 'var(--primary-surface)' : 'var(--bg-subtle)',
+                      border: isPopular ? '1.5px solid var(--primary)' : '1px solid var(--border-subtle)',
                       display: 'flex',
                       alignItems: 'center',
-                      justifyContent: 'center',
-                      flexShrink: 0,
+                      justifyContent: 'space-between',
+                      gap: '10px',
                     }}
                   >
-                    {isExhausted ? <OctagonAlert size={18} /> : isWarning80 ? <AlertTriangle size={18} /> : <Zap size={18} />}
-                  </div>
-                  <div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                      <span style={{ fontSize: '14px', fontWeight: '900', color: 'var(--text-primary)' }}>
-                        {isAr ? 'رصيد كريدت الذكاء الاصطناعي ضمن باقتك:' : 'Included Plan AI Credits:'}
-                      </span>
-                      <span style={{ fontSize: '16px', fontWeight: '900', color: barColor, fontVariantNumeric: 'tabular-nums' }}>
-                        {formatCredits(remaining)} {isAr ? 'كريدت متبقٍ' : 'credits left'}
-                      </span>
-                      <span
-                        style={{
-                          fontSize: '11px',
-                          fontWeight: '900',
-                          padding: '2px 9px',
-                          borderRadius: '999px',
-                          backgroundColor: statusBg,
-                          color: barColor,
-                          border: `1px solid ${statusBorder}`,
-                        }}
-                      >
-                        {isExhausted
-                          ? isAr ? '100% — تم الإيقاف عند الحد' : '100% — Limit Reached'
-                          : isWarning80
-                            ? isAr ? `تحذير ${Math.round(usagePercent)}%` : `Warning ${Math.round(usagePercent)}%`
-                            : isAr ? `مستهلك ${Math.round(usagePercent)}%` : `${Math.round(usagePercent)}% Used`}
-                      </span>
-                    </div>
-                    <div style={{ fontSize: '11.5px', color: 'var(--text-secondary)', fontWeight: '600', marginTop: '2px' }}>
-                      {isAr
-                        ? `رصيد الباقة: ${formatCredits(planRemaining)} / ${formatCredits(planTotal)} كريدت${extraBalance > 0 ? ` • كريدت إضافي: ${formatCredits(extraBalance)}` : ''}${resetsDate ? ` • يتجدد في ${resetsDate}` : ''}`
-                        : `Plan allowance: ${formatCredits(planRemaining)} / ${formatCredits(planTotal)} cr${extraBalance > 0 ? ` • Extra: ${formatCredits(extraBalance)}` : ''}${resetsDate ? ` • Resets ${resetsDate}` : ''}`}
-                    </div>
-                  </div>
-                </div>
-
-                {onSelectCreditPack && (
-                  <button
-                    type="button"
-                    onClick={() => setShowTopUp((prev) => !prev)}
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '6px',
-                      padding: '8px 14px',
-                      borderRadius: '11px',
-                      border: showTopUp ? '1.5px solid var(--primary)' : 'none',
-                      backgroundColor: showTopUp
-                        ? 'var(--primary-surface)'
-                        : isExhausted
-                          ? '#DC2626'
-                          : isWarning80
-                            ? '#D97706'
-                            : 'var(--primary)',
-                      color: showTopUp ? 'var(--primary)' : '#FFFFFF',
-                      fontSize: '12px',
-                      fontWeight: '900',
-                      cursor: 'pointer',
-                      whiteSpace: 'nowrap',
-                    }}
-                  >
-                    <PlusCircle size={14} />
-                    <span>
-                      {showTopUp
-                        ? isAr ? 'إخفاء إضافات الكريدت' : 'Hide Credit Add-Ons'
-                        : isAr ? 'شحن كريدت زيادة للباقة' : 'Add Extra Credits to Plan'}
-                    </span>
-                    {showTopUp ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
-                  </button>
-                )}
-              </div>
-
-              {/* Progress Bar with 80% Marker */}
-              <div>
-                <div style={{ position: 'relative', width: '100%', height: '10px', borderRadius: '999px', backgroundColor: 'var(--bg-subtle)', overflow: 'hidden' }}>
-                  <div
-                    style={{
-                      width: `${totalBudget > 0 ? usagePercent : 100}%`,
-                      height: '100%',
-                      borderRadius: '999px',
-                      background: isExhausted
-                        ? 'linear-gradient(90deg, #DC2626, #EF4444)'
-                        : isWarning80
-                          ? 'linear-gradient(90deg, #D97706, #F59E0B)'
-                          : 'linear-gradient(90deg, #0E6BA8, #1588C7)',
-                      transition: 'width 0.45s ease',
-                    }}
-                  />
-                  <div
-                    title={isAr ? 'حد التحذير 80%' : '80% warning threshold'}
-                    style={{
-                      position: 'absolute',
-                      top: 0,
-                      bottom: 0,
-                      insetInlineStart: '80%',
-                      width: '2px',
-                      backgroundColor: 'rgba(245, 158, 11, 0.9)',
-                    }}
-                  />
-                </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px', marginTop: '6px', fontSize: '11px', color: 'var(--text-muted)', fontWeight: '600' }}>
-                  <span>
-                    {isAr
-                      ? `المستهلك: ${formatCredits(usedThisCycle)} / ${formatCredits(totalBudget)} كريدت`
-                      : `Used: ${formatCredits(usedThisCycle)} / ${formatCredits(totalBudget)} cr`}
-                  </span>
-                  {resetsDate && (
-                    <span>{isAr ? `التجديد: ${resetsDate}` : `Resets: ${resetsDate}`}</span>
-                  )}
-                </div>
-              </div>
-
-              {/* 80% Warning or 100% Hard-Stop Alert */}
-              {(isExhausted || isWarning80) && (
-                <div
-                  role="alert"
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '10px',
-                    padding: '11px 14px',
-                    borderRadius: '12px',
-                    backgroundColor: statusBg,
-                    border: `1.5px solid ${statusBorder}`,
-                    color: isExhausted ? '#B91C1C' : '#B45309',
-                    fontSize: '12.5px',
-                    fontWeight: '800',
-                  }}
-                >
-                  {isExhausted ? <OctagonAlert size={18} style={{ flexShrink: 0 }} /> : <AlertTriangle size={18} style={{ flexShrink: 0 }} />}
-                  <span>
-                    {isExhausted
-                      ? isAr
-                        ? 'وصلت إلى 100% من رصيد الكريدت! تم إيقاف أدوات AI مؤقتاً حتى تشحن كريدت إضافي لباقتك من الأسفل.'
-                        : 'You hit 100% of your plan credits! AI tools are paused until you add extra credits below.'
-                      : isAr
-                        ? `تحذير: استهلكت ${Math.round(usagePercent)}% من رصيد باقتك (${formatCredits(remaining)} كريدت متبقٍ). يمكنك شحن كريدت زيادة الآن لتفادي التوقف.`
-                        : `Warning: ${Math.round(usagePercent)}% of your plan credits used (${formatCredits(remaining)} left). Add extra credits below to stay uninterrupted.`}
-                  </span>
-                </div>
-              )}
-
-              {/* Pending / Rejected Credit Add-On Status */}
-              {pendingPurchase && (
-                <div
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    flexWrap: 'wrap',
-                    gap: '10px',
-                    padding: '12px 14px',
-                    borderRadius: '12px',
-                    backgroundColor: 'rgba(245, 158, 11, 0.1)',
-                    border: '1.5px solid rgba(245, 158, 11, 0.4)',
-                  }}
-                >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '9px' }}>
-                    <Clock size={17} color="#D97706" />
                     <div>
-                      <div style={{ fontSize: '13px', fontWeight: '900', color: 'var(--text-primary)' }}>
-                        {isAr
-                          ? `طلب إضافة «${pendingPurchase.packNameAr}» (${pendingPurchase.amountEgp} ج.م) قيد المراجعة`
-                          : `Pending add-on: "${pendingPurchase.packNameEn}" (${pendingPurchase.amountEgp} EGP)`}
+                      <div style={{ fontSize: '14px', fontWeight: '900', color: 'var(--text-primary)' }}>
+                        +{pack.credits} {isAr ? 'كريدت' : 'cr'}
                       </div>
-                      <div style={{ fontSize: '11.5px', color: 'var(--text-secondary)' }}>
-                        {isAr
-                          ? `كود العملية: ${pendingPurchase.transactionReference || '—'} • يُضاف ${pendingPurchase.creditsAmount} كريدت لباقتك فور اعتماد الإدارة.`
-                          : `Ref: ${pendingPurchase.transactionReference || '—'} • ${pendingPurchase.creditsAmount} credits will be added upon approval.`}
+                      <div style={{ fontSize: '12.5px', fontWeight: '800', color: 'var(--primary)' }}>
+                        {Number(pack.priceEgp).toLocaleString()} {cur}
                       </div>
                     </div>
-                  </div>
-                  {onCancelPendingCreditPurchase && (
+
                     <button
                       type="button"
-                      disabled={isCancellingCreditPurchase}
-                      onClick={onCancelPendingCreditPurchase}
+                      disabled={Boolean(pendingPurchase)}
+                      onClick={() => onSelectCreditPack(pack)}
                       style={{
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: '4px',
-                        padding: '6px 11px',
+                        padding: '7px 14px',
                         borderRadius: '9px',
-                        border: '1px solid rgba(220, 38, 38, 0.35)',
-                        backgroundColor: 'var(--bg-surface)',
-                        color: '#DC2626',
-                        fontSize: '11.5px',
+                        border: 'none',
+                        backgroundColor: pendingPurchase ? 'var(--border-medium)' : 'var(--primary)',
+                        color: '#FFFFFF',
+                        fontSize: '12px',
                         fontWeight: '800',
-                        cursor: 'pointer',
+                        cursor: pendingPurchase ? 'not-allowed' : 'pointer',
+                        whiteSpace: 'nowrap',
                       }}
                     >
-                      <X size={13} />
-                      <span>{isAr ? 'إلغاء الطلب' : 'Cancel'}</span>
+                      {pendingPurchase ? (isAr ? 'معلّق' : 'Pending') : (isAr ? 'شحن' : 'Buy')}
                     </button>
-                  )}
-                </div>
-              )}
-
-              {!pendingPurchase && latestRejectedPurchase && (
-                <div
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '9px',
-                    padding: '11px 14px',
-                    borderRadius: '12px',
-                    backgroundColor: 'rgba(220, 38, 38, 0.08)',
-                    border: '1px solid rgba(220, 38, 38, 0.3)',
-                    color: '#B91C1C',
-                    fontSize: '12px',
-                    fontWeight: '700',
-                  }}
-                >
-                  <XCircle size={16} style={{ flexShrink: 0 }} />
-                  <span>
-                    {isAr
-                      ? `تم رفض آخر طلب شحن كريدت (${latestRejectedPurchase.packNameAr}). السبب: ${latestRejectedPurchase.rejectionReason || 'يرجى التحقق من الإيصال وإعادة الإرسال.'}`
-                      : `Last credit add-on (${latestRejectedPurchase.packNameEn}) rejected. Reason: ${latestRejectedPurchase.rejectionReason || 'Please verify receipt.'}`}
-                  </span>
-                </div>
-              )}
-
-              {/* Expandable Inline Credit Add-On Packs (attached inside Active Plan) */}
-              {showTopUp && onSelectCreditPack && (
-                <div
-                  style={{
-                    padding: '16px',
-                    borderRadius: '16px',
-                    backgroundColor: 'var(--bg-app)',
-                    border: '1px solid var(--border-subtle)',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: '12px',
-                  }}
-                >
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px' }}>
-                    <span style={{ fontSize: '13.5px', fontWeight: '900', color: 'var(--text-primary)' }}>
-                      {isAr ? 'إضافات كريدت لباقتك الحالية (إنستاباي أو فودافون كاش + إيصال)' : 'Extra Credit Add-Ons for Your Plan (InstaPay / Vodafone Cash + Receipt)'}
-                    </span>
-                    <span style={{ fontSize: '11px', color: 'var(--text-secondary)', fontWeight: '600', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                      <Info size={12} />
-                      {isAr ? 'الكريدت الإضافي لا ينتهي مع نهاية الشهر' : 'Extra credits roll over & never expire'}
-                    </span>
                   </div>
+                );
+              })}
+            </div>
+          )}
 
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 250px), 1fr))', gap: '12px' }}>
-                    {availablePacks.map((pack) => {
-                      const isPopular = Boolean(pack.popular);
-                      return (
-                        <div
-                          key={pack.key}
-                          style={{
-                            padding: '14px 16px',
-                            borderRadius: '14px',
-                            backgroundColor: isPopular ? 'var(--primary-surface)' : 'var(--bg-surface)',
-                            border: isPopular ? '1.5px solid var(--primary)' : '1px solid var(--border-subtle)',
-                            display: 'flex',
-                            flexDirection: 'column',
-                            justifyContent: 'space-between',
-                            gap: '10px',
-                          }}
-                        >
-                          <div>
-                            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', marginBottom: '4px' }}>
-                              <span style={{ fontSize: '14px', fontWeight: '900', color: 'var(--text-primary)' }}>
-                                {isAr ? pack.nameAr : pack.nameEn}
-                              </span>
-                              <span
-                                style={{
-                                  fontSize: '10px',
-                                  fontWeight: '900',
-                                  padding: '2px 8px',
-                                  borderRadius: '999px',
-                                  backgroundColor: isPopular ? 'var(--primary)' : 'var(--bg-subtle)',
-                                  color: isPopular ? '#FFFFFF' : 'var(--primary)',
-                                }}
-                              >
-                                {isAr ? pack.badgeAr : pack.badgeEn}
-                              </span>
-                            </div>
-                            <div style={{ display: 'flex', alignItems: 'baseline', gap: '5px', marginBottom: '4px' }}>
-                              <span style={{ fontSize: '22px', fontWeight: '900', color: 'var(--primary)', fontVariantNumeric: 'tabular-nums' }}>
-                                {Number(pack.priceEgp).toLocaleString()}
-                              </span>
-                              <span style={{ fontSize: '12px', fontWeight: '800', color: 'var(--text-secondary)' }}>{cur}</span>
-                              <span style={{ fontSize: '11.5px', fontWeight: '700', color: 'var(--text-muted)' }}>
-                                / +{pack.credits} {isAr ? 'كريدت' : 'cr'}
-                              </span>
-                            </div>
-                            <div style={{ fontSize: '11.5px', color: 'var(--text-secondary)' }}>
-                              {isAr ? pack.taglineAr : pack.taglineEn}
-                            </div>
-                          </div>
+          {recentTransactions.length > 0 && (
+            <div>
+              <button
+                type="button"
+                onClick={() => setShowHistory((v) => !v)}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '5px',
+                  background: 'none',
+                  border: 'none',
+                  padding: 0,
+                  cursor: 'pointer',
+                  color: 'var(--text-secondary)',
+                  fontSize: '12px',
+                  fontWeight: '700',
+                }}
+              >
+                <span>{isAr ? `السجل (${recentTransactions.length})` : `History (${recentTransactions.length})`}</span>
+                {showHistory ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
+              </button>
 
-                          <button
-                            type="button"
-                            disabled={Boolean(pendingPurchase)}
-                            onClick={() => onSelectCreditPack(pack)}
-                            style={{
-                              width: '100%',
-                              padding: '9px 12px',
-                              borderRadius: '10px',
-                              border: 'none',
-                              backgroundColor: pendingPurchase ? 'var(--border-medium)' : 'var(--primary)',
-                              color: '#FFFFFF',
-                              fontSize: '12.5px',
-                              fontWeight: '900',
-                              cursor: pendingPurchase ? 'not-allowed' : 'pointer',
-                              display: 'inline-flex',
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                              gap: '6px',
-                            }}
-                          >
-                            <PlusCircle size={14} />
-                            <span>
-                              {pendingPurchase
-                                ? isAr ? 'يوجد طلب قيد المراجعة' : 'Top-Up Pending'
-                                : isAr ? `إضافة ${pack.credits} كريدت (${pack.priceEgp} ج.م)` : `Add ${pack.credits} Credits (${pack.priceEgp} EGP)`}
-                            </span>
-                          </button>
-                        </div>
-                      );
-                    })}
-                  </div>
+              {showHistory && (
+                <div style={{ marginTop: '8px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                  {recentTransactions.slice(0, 8).map((tx, idx) => {
+                    const isCredit = Number(tx.amount || 0) > 0;
+                    return (
+                      <div
+                        key={tx.id || idx}
+                        style={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'space-between',
+                          gap: '10px',
+                          padding: '7px 10px',
+                          borderRadius: '9px',
+                          backgroundColor: 'var(--bg-subtle)',
+                          fontSize: '12px',
+                        }}
+                      >
+                        <span style={{ fontWeight: '700', color: 'var(--text-primary)' }}>
+                          {isAr ? tx.descriptionAr || tx.action : tx.descriptionEn || tx.action}
+                        </span>
+                        <span style={{ fontWeight: '900', color: isCredit ? '#059669' : 'var(--text-secondary)', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>
+                          {isCredit ? `+${formatCredits(tx.amount)}` : formatCredits(tx.amount)} {isAr ? 'كريدت' : 'cr'}
+                        </span>
+                      </div>
+                    );
+                  })}
                 </div>
               )}
-
-              {/* Collapsible Activity Log inside Active Plan */}
-              {recentTransactions.length > 0 && (
-                <div>
-                  <button
-                    type="button"
-                    onClick={() => setShowHistory((v) => !v)}
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '6px',
-                      background: 'none',
-                      border: 'none',
-                      padding: '2px 0',
-                      cursor: 'pointer',
-                      color: 'var(--text-secondary)',
-                      fontSize: '12px',
-                      fontWeight: '800',
-                    }}
-                  >
-                    <span>{isAr ? `سجل استهلاك وشحن كريدت الباقة (${recentTransactions.length})` : `Plan Credit Activity (${recentTransactions.length})`}</span>
-                    {showHistory ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
-                  </button>
-
-                  {showHistory && (
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', marginTop: '8px', maxHeight: '210px', overflowY: 'auto' }}>
-                      {recentTransactions.map((tx) => {
-                        const isCredit = Number(tx.amount) >= 0;
-                        return (
-                          <div
-                            key={tx.id}
-                            style={{
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'space-between',
-                              gap: '10px',
-                              padding: '8px 11px',
-                              borderRadius: '10px',
-                              backgroundColor: 'var(--bg-subtle)',
-                              fontSize: '11.5px',
-                            }}
-                          >
-                            <div style={{ minWidth: 0 }}>
-                              <div style={{ fontWeight: '700', color: 'var(--text-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                                {isAr ? tx.descriptionAr : tx.descriptionEn}
-                              </div>
-                              <div style={{ fontSize: '10px', color: 'var(--text-muted)' }}>{tx.createdDate}</div>
-                            </div>
-                            <div style={{ textAlign: isRtl ? 'left' : 'right', flexShrink: 0, fontVariantNumeric: 'tabular-nums' }}>
-                              <div style={{ fontWeight: '900', color: isCredit ? '#059669' : '#DC2626' }}>
-                                {isCredit ? `+${formatCredits(tx.amount)}` : formatCredits(tx.amount)} {isAr ? 'كريدت' : 'cr'}
-                              </div>
-                              <div style={{ fontSize: '10px', color: 'var(--text-muted)' }}>
-                                {isAr ? `الرصيد: ${formatCredits(tx.balanceAfter)}` : `Bal: ${formatCredits(tx.balanceAfter)}`}
-                              </div>
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  )}
-                </div>
-              )}
+            </div>
+          )}
         </div>
       )}
     </div>

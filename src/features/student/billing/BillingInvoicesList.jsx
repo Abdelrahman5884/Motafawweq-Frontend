@@ -18,7 +18,7 @@ function resolveStatusMeta(rawStatus, isAr) {
   const s = String(rawStatus || '').toLowerCase();
   if (s === 'pending' || s.includes('مراجعة')) {
     return {
-      label: isAr ? 'قيد المراجعة' : 'Pending Review',
+      label: isAr ? 'مراجعة' : 'Pending',
       color: '#D97706',
       bg: 'rgba(245, 158, 11, 0.12)',
       border: 'rgba(245, 158, 11, 0.3)',
@@ -27,7 +27,7 @@ function resolveStatusMeta(rawStatus, isAr) {
   }
   if (s === 'rejected' || s === 'failed' || s.includes('مرفوض') || s.includes('ملغ')) {
     return {
-      label: isAr ? 'مرفوض / ملغي' : 'Rejected / Cancelled',
+      label: isAr ? 'مرفوض' : 'Rejected',
       color: '#DC2626',
       bg: 'rgba(239, 68, 68, 0.1)',
       border: 'rgba(239, 68, 68, 0.3)',
@@ -35,7 +35,7 @@ function resolveStatusMeta(rawStatus, isAr) {
     };
   }
   return {
-    label: isAr ? 'مدفوع ومعتمد' : 'Paid & Verified',
+    label: isAr ? 'مدفوع' : 'Paid',
     color: 'var(--primary)',
     bg: 'rgba(21, 136, 199, 0.08)',
     border: 'rgba(21, 136, 199, 0.22)',
@@ -120,9 +120,8 @@ export const BillingInvoicesList = ({ invoices = [], lang = 'ar', isRtl = true }
       style={{
         backgroundColor: 'var(--bg-surface)',
         border: '1px solid var(--border-subtle)',
-        borderRadius: '24px',
-        padding: '24px 26px',
-        boxShadow: 'var(--shadow-sm)',
+        borderRadius: '16px',
+        padding: '18px 20px',
         direction: isRtl ? 'rtl' : 'ltr',
         fontFamily: isRtl
           ? 'var(--font-arabic), "Cairo", system-ui, sans-serif'
@@ -135,36 +134,16 @@ export const BillingInvoicesList = ({ invoices = [], lang = 'ar', isRtl = true }
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          marginBottom: '18px',
+          marginBottom: '14px',
           flexWrap: 'wrap',
-          gap: '12px',
+          gap: '10px',
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-          <div
-            style={{
-              width: '36px',
-              height: '36px',
-              borderRadius: '10px',
-              backgroundColor: 'rgba(21, 136, 199, 0.1)',
-              color: 'var(--primary)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-          >
-            <Receipt size={18} />
-          </div>
-          <div>
-            <h3 style={{ fontSize: '17px', fontWeight: '900', color: 'var(--text-primary)', margin: 0 }}>
-              {isAr ? 'سجل العمليات والفواتير السابقة' : 'Payment History & Invoices'}
-            </h3>
-            <div style={{ fontSize: '12px', color: 'var(--text-secondary)', marginTop: '2px' }}>
-              {isAr
-                ? 'فواتير اشتراكات المنصة ومدفوعات المقررات المباشرة مع المعلمين'
-                : 'Verified receipts for platform subscriptions and direct course payments'}
-            </div>
-          </div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '9px' }}>
+          <Receipt size={18} color="var(--primary)" />
+          <h3 style={{ fontSize: '16px', fontWeight: '900', color: 'var(--text-primary)', margin: 0 }}>
+            {isAr ? 'الفواتير' : 'Invoices'}
+          </h3>
         </div>
 
         <span

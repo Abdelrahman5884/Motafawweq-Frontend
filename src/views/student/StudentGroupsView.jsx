@@ -1,6 +1,7 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { useNavigate, useLocation, useSearchParams } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext';
+import { useTheme } from '../../context/ThemeContext';
 import { useGroups } from '../../context/GroupsContext';
 import { useAuth } from '../../context/AuthContext';
 import { useSetBreadcrumbs } from '../../context/BreadcrumbContext';
@@ -40,6 +41,7 @@ export const StudentGroupsView = ({ defaultTab }) => {
   const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
   const { lang, isRtl } = useLanguage();
+  const { isDark } = useTheme();
   const isAr = lang === 'ar';
   const { currentUser } = useAuth();
   const {
@@ -306,11 +308,11 @@ export const StudentGroupsView = ({ defaultTab }) => {
         <div style={{
           display: 'flex',
           alignItems: 'center',
-          gap: '6px',
-          backgroundColor: 'var(--bg-subtle)',
+          gap: '4px',
+          backgroundColor: isDark ? 'var(--bg-subtle)' : '#E7F3FC',
           padding: '4px',
           borderRadius: '12px',
-          border: '1px solid var(--border-subtle)',
+          border: isDark ? '1px solid var(--border-subtle)' : '1px solid #C0DDF1',
           width: 'fit-content'
         }}>
           <button
@@ -322,15 +324,14 @@ export const StudentGroupsView = ({ defaultTab }) => {
             style={{
               display: 'inline-flex',
               alignItems: 'center',
-              gap: '8px',
-              padding: '9px 18px',
-              borderRadius: '10px',
+              gap: '7px',
+              padding: '8px 16px',
+              borderRadius: '9px',
               border: 'none',
-              fontSize: '13.5px',
-              fontWeight: activeTab === 'groups' ? '800' : '600',
-              backgroundColor: activeTab === 'groups' ? 'var(--bg-surface)' : 'transparent',
-              color: activeTab === 'groups' ? 'var(--primary)' : 'var(--text-secondary)',
-              boxShadow: activeTab === 'groups' ? '0 2px 8px rgba(0,0,0,0.06)' : 'none',
+              fontSize: '13px',
+              fontWeight: activeTab === 'groups' ? '800' : '700',
+              backgroundColor: activeTab === 'groups' ? (isDark ? 'var(--bg-surface)' : '#06254E') : 'transparent',
+              color: activeTab === 'groups' ? (isDark ? 'var(--primary)' : '#FFFFFF') : (isDark ? 'var(--text-secondary)' : '#06254E'),
               cursor: 'pointer',
               transition: 'all 0.15s ease'
             }}
@@ -342,8 +343,10 @@ export const StudentGroupsView = ({ defaultTab }) => {
               fontWeight: '800',
               padding: '1px 7px',
               borderRadius: '999px',
-              backgroundColor: activeTab === 'groups' ? 'rgba(21, 136, 199, 0.12)' : 'var(--border-subtle)',
-              color: activeTab === 'groups' ? 'var(--primary)' : 'var(--text-secondary)'
+              backgroundColor: activeTab === 'groups'
+                ? (isDark ? 'rgba(92, 182, 219, 0.18)' : 'rgba(255, 255, 255, 0.2)')
+                : (isDark ? 'var(--border-subtle)' : '#CFE4F4'),
+              color: activeTab === 'groups' ? '#FFFFFF' : (isDark ? 'var(--text-secondary)' : '#06254E')
             }}>
               {studentGroups.length}
             </span>
@@ -360,13 +363,12 @@ export const StudentGroupsView = ({ defaultTab }) => {
               alignItems: 'center',
               gap: '7px',
               padding: '8px 16px',
-              borderRadius: '10px',
+              borderRadius: '9px',
               border: 'none',
               fontSize: '13px',
-              fontWeight: activeTab === 'schedule' ? '800' : '600',
-              backgroundColor: activeTab === 'schedule' ? 'var(--bg-surface)' : 'transparent',
-              color: activeTab === 'schedule' ? 'var(--primary)' : 'var(--text-secondary)',
-              boxShadow: activeTab === 'schedule' ? '0 2px 8px rgba(0,0,0,0.06)' : 'none',
+              fontWeight: activeTab === 'schedule' ? '800' : '700',
+              backgroundColor: activeTab === 'schedule' ? (isDark ? 'var(--bg-surface)' : '#06254E') : 'transparent',
+              color: activeTab === 'schedule' ? (isDark ? 'var(--primary)' : '#FFFFFF') : (isDark ? 'var(--text-secondary)' : '#06254E'),
               cursor: 'pointer',
               transition: 'all 0.15s ease'
             }}
@@ -379,8 +381,8 @@ export const StudentGroupsView = ({ defaultTab }) => {
                 fontWeight: '800',
                 padding: '1px 7px',
                 borderRadius: '999px',
-                backgroundColor: 'rgba(21, 136, 199, 0.15)',
-                color: 'var(--primary)',
+                backgroundColor: activeTab === 'schedule' && !isDark ? '#5CB6DB' : 'rgba(21, 136, 199, 0.15)',
+                color: activeTab === 'schedule' && !isDark ? '#06254E' : 'var(--primary)',
               }}>
                 {todaySessionsCount}
               </span>
@@ -569,7 +571,11 @@ export const StudentGroupsView = ({ defaultTab }) => {
             justifyContent: 'space-between',
             flexWrap: 'wrap',
             gap: '10px',
-            marginBottom: '18px'
+            marginBottom: '18px',
+            padding: '12px 14px',
+            borderRadius: '14px',
+            backgroundColor: isDark ? 'var(--bg-surface)' : '#EAF4FC',
+            border: isDark ? '1px solid var(--border-subtle)' : '1px solid #C4DFF2',
           }}>
             <form
               onSubmit={handleJoinSubmit}
@@ -595,8 +601,8 @@ export const StudentGroupsView = ({ defaultTab }) => {
                   minWidth: 0,
                   padding: '9px 12px',
                   borderRadius: '10px',
-                  border: '1px solid var(--border-subtle)',
-                  backgroundColor: 'var(--bg-surface)',
+                  border: isDark ? '1px solid var(--border-subtle)' : '1.5px solid #B5D5EC',
+                  backgroundColor: isDark ? 'var(--bg-subtle)' : '#FFFFFF',
                   color: 'var(--text-primary)',
                   fontSize: '13px',
                   fontWeight: '700',
@@ -615,12 +621,11 @@ export const StudentGroupsView = ({ defaultTab }) => {
                   padding: '9px 16px',
                   borderRadius: '10px',
                   border: 'none',
-                  backgroundColor: (!inputCode.trim() || isJoining) ? 'var(--text-muted)' : 'var(--primary)',
+                  backgroundColor: (!inputCode.trim() || isJoining) ? (isDark ? 'var(--text-muted)' : '#94A3B8') : '#0E6BA8',
                   color: '#FFFFFF',
                   fontSize: '12.5px',
                   fontWeight: '800',
                   cursor: (!inputCode.trim() || isJoining) ? 'not-allowed' : 'pointer',
-                  opacity: (!inputCode.trim() || isJoining) ? 0.65 : 1,
                   whiteSpace: 'nowrap'
                 }}
               >
@@ -636,8 +641,8 @@ export const StudentGroupsView = ({ defaultTab }) => {
                     display: 'flex',
                     alignItems: 'center',
                     gap: '6px',
-                    backgroundColor: 'var(--bg-surface)',
-                    border: '1px solid var(--border-subtle)',
+                    backgroundColor: isDark ? 'var(--bg-subtle)' : '#FFFFFF',
+                    border: isDark ? '1px solid var(--border-subtle)' : '1px solid #B5D5EC',
                     borderRadius: '10px',
                     padding: '6px 10px'
                   }}>
@@ -662,10 +667,10 @@ export const StudentGroupsView = ({ defaultTab }) => {
 
                 <div style={{
                   display: 'inline-flex',
-                  backgroundColor: 'var(--bg-subtle)',
+                  backgroundColor: isDark ? 'var(--bg-subtle)' : '#FFFFFF',
                   padding: '3px',
                   borderRadius: '9px',
-                  border: '1px solid var(--border-subtle)'
+                  border: isDark ? '1px solid var(--border-subtle)' : '1px solid #C4DFF2'
                 }}>
                   {[
                     { id: 'all', ar: 'الكل', en: 'All' },
@@ -683,8 +688,8 @@ export const StudentGroupsView = ({ defaultTab }) => {
                         padding: '5px 10px',
                         borderRadius: '6px',
                         border: 'none',
-                        backgroundColor: statusFilter === f.id ? 'var(--bg-surface)' : 'transparent',
-                        color: statusFilter === f.id ? 'var(--primary)' : 'var(--text-secondary)',
+                        backgroundColor: statusFilter === f.id ? (isDark ? 'var(--bg-surface)' : '#0E6BA8') : 'transparent',
+                        color: statusFilter === f.id ? (isDark ? 'var(--primary)' : '#FFFFFF') : 'var(--text-secondary)',
                         fontSize: '11.5px',
                         fontWeight: statusFilter === f.id ? '800' : '600',
                         cursor: 'pointer'
@@ -753,9 +758,9 @@ export const StudentGroupsView = ({ defaultTab }) => {
             </div>
           ) : studentGroups.length === 0 ? (
             <div style={{
-              backgroundColor: 'var(--bg-surface)',
+              backgroundColor: isDark ? 'var(--bg-surface)' : '#F2F8FD',
               borderRadius: '16px',
-              border: '1px solid var(--border-subtle)',
+              border: isDark ? '1px dashed var(--border-subtle)' : '1.5px dashed #A8CCE6',
               padding: '44px 20px',
               textAlign: 'center',
               color: 'var(--text-secondary)'
@@ -798,21 +803,33 @@ export const StudentGroupsView = ({ defaultTab }) => {
                   <div
                     key={g.id}
                     style={{
-                      backgroundColor: 'var(--bg-surface)',
-                      borderRadius: '18px',
-                      border: '1px solid var(--border-subtle)',
-                      padding: '22px',
-                      boxShadow: 'var(--shadow-xs)',
+                      backgroundColor: isDark ? 'var(--bg-surface)' : '#FFFFFF',
+                      borderRadius: '16px',
+                      border: isDark ? '1px solid var(--border-subtle)' : '1.5px solid #C2DCF0',
+                      padding: '18px 20px',
+                      boxShadow: isDark ? 'var(--shadow-xs)' : '0 4px 14px rgba(6, 37, 78, 0.06)',
                       display: 'flex',
                       flexDirection: 'column',
                       justifyContent: 'space-between',
-                      gap: '16px',
+                      gap: '14px',
                       transition: 'all 0.2s ease'
                     }}
                   >
                     <div>
-                      {/* Status Badge & Quick QR Trigger */}
-                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', marginBottom: '12px' }}>
+                      {/* Brand-tinted Header Band */}
+                      <div style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        gap: '8px',
+                        marginBottom: '12px',
+                        marginInline: '-20px',
+                        marginTop: '-18px',
+                        padding: '12px 18px',
+                        borderRadius: '14px 14px 0 0',
+                        backgroundColor: isDark ? 'rgba(92, 182, 219, 0.08)' : '#EAF4FC',
+                        borderBottom: isDark ? '1px solid var(--border-subtle)' : '1px solid #CCE2F3',
+                      }}>
                         <span style={{
                           display: 'inline-flex',
                           alignItems: 'center',

@@ -1,6 +1,6 @@
 import React from 'react';
 import { useLocation, useNavigate, Link } from 'react-router-dom';
-import { useAuth } from '../../context/AuthContext';
+import { useAuth, ROLES } from '../../context/AuthContext';
 import { useStudentActivity } from '../../context/StudentActivityContext';
 import { useStudentNotifications } from '../../hooks/useStudentNotifications';
 import { useTeacherNotifications } from '../../hooks/useTeacherNotifications';
@@ -102,14 +102,21 @@ export const Sidebar = ({ mobileSidebarOpen, onClose, isCollapsed, onToggleColla
       ? currentUser?.nameAr || currentUser?.name || ''
       : currentUser?.nameEn || currentUser?.name || '';
 
+  const roleFallbackEn = ROLES[effectiveRole]?.roleLabel || 'Student';
+  const roleFallbackAr = ROLES[effectiveRole]?.roleLabelAr || 'طالب';
+  const safeRoleEn =
+    currentUser?.roleLabel && !/[\u0600-\u06FF]/.test(currentUser.roleLabel)
+      ? currentUser.roleLabel
+      : roleFallbackEn;
+
   const sidebarProfileSubtitle =
     effectiveRole === 'center' && currentUser?.name && currentUser.name !== sidebarProfileName
       ? lang === 'ar'
         ? `إدارة: ${currentUser.name}`
         : `Manager: ${currentUser.name}`
       : lang === 'ar'
-      ? currentUser?.roleLabelAr || currentUser?.roleLabel || ''
-      : currentUser?.roleLabel || '';
+      ? currentUser?.roleLabelAr || roleFallbackAr
+      : safeRoleEn;
 
   // Role accent color strictly adhering to platform palette (#1588C7)
   const roleAccent = {
@@ -670,7 +677,7 @@ export const Sidebar = ({ mobileSidebarOpen, onClose, isCollapsed, onToggleColla
                     </span>
                     {teacherPlanTier !== 'free' && currentUser?.ai_credits && (
                       <span>
-                        • ⚡{Number(currentUser.ai_credits.remainingCredits || 0).toFixed(
+                        • {Number(currentUser.ai_credits.remainingCredits || 0).toFixed(
                           Number.isInteger(Number(currentUser.ai_credits.remainingCredits || 0)) ? 0 : 1
                         )}
                       </span>
@@ -718,7 +725,7 @@ export const Sidebar = ({ mobileSidebarOpen, onClose, isCollapsed, onToggleColla
                       : (STUDENT_PLANS[studentPlanTier]?.shortEn || 'Plus')}
                   </span>
                   <span>
-                    • ⚡{' '}
+                    •{' '}
                     {Number(currentUser.ai_credits.remainingCredits || 0).toFixed(
                       Number.isInteger(Number(currentUser.ai_credits.remainingCredits || 0)) ? 0 : 1
                     )}{' '}

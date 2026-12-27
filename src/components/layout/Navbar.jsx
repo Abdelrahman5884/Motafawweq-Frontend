@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
-import { useAuth } from '../../context/AuthContext';
+import { useAuth, ROLES } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { useTheme } from '../../context/ThemeContext';
 import {
@@ -690,7 +690,11 @@ export const Navbar = ({ mobileSidebarOpen, setMobileSidebarOpen, isFullPage, ha
                       {lang === 'ar' ? (currentUser.nameAr || currentUser.name) : currentUser.name}
                     </div>
                     <div style={{ fontSize: '11px', color: 'var(--primary)' }}>
-                      {lang === 'ar' ? (currentUser.roleLabelAr || currentUser.roleLabel) : currentUser.roleLabel}
+                      {lang === 'ar'
+                        ? (currentUser.roleLabelAr || ROLES[currentUser.role]?.roleLabelAr || currentUser.roleLabel)
+                        : (currentUser.roleLabel && !/[\u0600-\u06FF]/.test(currentUser.roleLabel)
+                            ? currentUser.roleLabel
+                            : (ROLES[currentUser.role]?.roleLabel || 'Student'))}
                     </div>
                   </div>
                 </div>

@@ -549,6 +549,10 @@ export const StudentWeeklySchedule = () => {
           justifyContent: 'space-between',
           flexWrap: 'wrap',
           gap: '10px',
+          padding: '10px 12px',
+          borderRadius: '14px',
+          backgroundColor: isDark ? 'var(--bg-surface)' : '#EAF4FC',
+          border: isDark ? '1px solid var(--border-subtle)' : '1px solid #C4DFF2',
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
@@ -556,10 +560,10 @@ export const StudentWeeklySchedule = () => {
           <div
             style={{
               display: 'inline-flex',
-              backgroundColor: 'var(--bg-subtle)',
+              backgroundColor: isDark ? 'var(--bg-subtle)' : '#FFFFFF',
               padding: '3px',
               borderRadius: '10px',
-              border: '1px solid var(--border-subtle)',
+              border: isDark ? '1px solid var(--border-subtle)' : '1px solid #C4DFF2',
             }}
           >
             <button
@@ -572,8 +576,8 @@ export const StudentWeeklySchedule = () => {
                 padding: '6px 12px',
                 borderRadius: '7px',
                 border: 'none',
-                backgroundColor: viewMode === 'grid' ? 'var(--primary)' : 'transparent',
-                color: viewMode === 'grid' ? '#FFFFFF' : 'var(--text-secondary)',
+                backgroundColor: viewMode === 'grid' ? (isDark ? 'var(--primary)' : '#06254E') : 'transparent',
+                color: viewMode === 'grid' ? '#FFFFFF' : 'var(--text-primary)',
                 fontSize: '12px',
                 fontWeight: '800',
                 cursor: 'pointer',
@@ -596,8 +600,8 @@ export const StudentWeeklySchedule = () => {
                 padding: '6px 12px',
                 borderRadius: '7px',
                 border: 'none',
-                backgroundColor: viewMode === 'focus' ? 'var(--primary)' : 'transparent',
-                color: viewMode === 'focus' ? '#FFFFFF' : 'var(--text-secondary)',
+                backgroundColor: viewMode === 'focus' ? (isDark ? 'var(--primary)' : '#06254E') : 'transparent',
+                color: viewMode === 'focus' ? '#FFFFFF' : 'var(--text-primary)',
                 fontSize: '12px',
                 fontWeight: '800',
                 cursor: 'pointer',
@@ -612,10 +616,10 @@ export const StudentWeeklySchedule = () => {
           <div
             style={{
               display: 'inline-flex',
-              backgroundColor: 'var(--bg-subtle)',
+              backgroundColor: isDark ? 'var(--bg-subtle)' : '#FFFFFF',
               padding: '3px',
               borderRadius: '10px',
-              border: '1px solid var(--border-subtle)',
+              border: isDark ? '1px solid var(--border-subtle)' : '1px solid #C4DFF2',
             }}
           >
             {[
@@ -631,8 +635,8 @@ export const StudentWeeklySchedule = () => {
                   padding: '5px 10px',
                   borderRadius: '6px',
                   border: 'none',
-                  backgroundColor: filterType === pill.id ? 'var(--bg-surface)' : 'transparent',
-                  color: filterType === pill.id ? 'var(--primary)' : 'var(--text-secondary)',
+                  backgroundColor: filterType === pill.id ? (isDark ? 'var(--bg-surface)' : '#0E6BA8') : 'transparent',
+                  color: filterType === pill.id ? (isDark ? 'var(--primary)' : '#FFFFFF') : 'var(--text-secondary)',
                   fontWeight: filterType === pill.id ? '800' : '600',
                   fontSize: '12px',
                   cursor: 'pointer',
@@ -657,15 +661,15 @@ export const StudentWeeklySchedule = () => {
               gap: '5px',
               padding: '8px 11px',
               borderRadius: '10px',
-              border: '1px solid var(--border-subtle)',
-              backgroundColor: 'var(--bg-surface)',
-              color: 'var(--text-secondary)',
+              border: isDark ? '1px solid var(--border-subtle)' : '1px solid #B5D5EC',
+              backgroundColor: isDark ? 'var(--bg-surface)' : '#FFFFFF',
+              color: isDark ? 'var(--text-secondary)' : '#06254E',
               fontSize: '12px',
               fontWeight: '700',
               cursor: 'pointer',
             }}
           >
-            <Printer size={14} />
+            <Printer size={14} color="var(--primary)" />
             <span>{isAr ? 'طباعة' : 'Print'}</span>
           </button>
 
@@ -678,7 +682,7 @@ export const StudentWeeklySchedule = () => {
               gap: '5px',
               padding: '8px 14px',
               borderRadius: '10px',
-              backgroundColor: 'var(--primary)',
+              backgroundColor: isDark ? 'var(--primary)' : '#0E6BA8',
               color: '#FFFFFF',
               border: 'none',
               fontSize: '12.5px',
@@ -751,13 +755,13 @@ export const StudentWeeklySchedule = () => {
                   padding: '9px 12px',
                   borderRadius: '12px',
                   border: isSelected
-                    ? '2px solid var(--primary)'
+                    ? '2px solid #0E6BA8'
                     : isToday
-                      ? '1.5px solid rgba(21, 136, 199, 0.45)'
-                      : '1px solid var(--border-subtle)',
+                      ? '1.5px solid #5CB6DB'
+                      : isDark ? '1px solid var(--border-subtle)' : '1px solid #C4DFF2',
                   backgroundColor: isSelected
-                    ? 'var(--primary-surface)'
-                    : 'var(--bg-surface-elevated)',
+                    ? (isDark ? 'var(--primary-surface)' : '#06254E')
+                    : (isDark ? 'var(--bg-surface-elevated)' : '#EAF4FC'),
                   cursor: 'pointer',
                   textAlign: 'center',
                   display: 'flex',
@@ -770,7 +774,7 @@ export const StudentWeeklySchedule = () => {
                     style={{
                       fontSize: '13px',
                       fontWeight: isSelected || isToday ? '900' : '700',
-                      color: isSelected ? 'var(--primary)' : 'var(--text-primary)',
+                      color: isSelected ? (isDark ? 'var(--primary)' : '#FFFFFF') : 'var(--text-primary)',
                     }}
                   >
                     {isAr ? day.ar : day.en}
@@ -782,8 +786,8 @@ export const StudentWeeklySchedule = () => {
                         fontWeight: '900',
                         padding: '1px 5px',
                         borderRadius: '4px',
-                        backgroundColor: 'var(--primary)',
-                        color: '#FFFFFF',
+                        backgroundColor: isSelected && !isDark ? '#5CB6DB' : 'var(--primary)',
+                        color: isSelected && !isDark ? '#06254E' : '#FFFFFF',
                       }}
                     >
                       {isAr ? 'اليوم' : 'Today'}
@@ -838,23 +842,23 @@ export const StudentWeeklySchedule = () => {
                 style={{
                   minWidth: 0,
                   overflow: 'hidden',
-                  backgroundColor: 'var(--bg-surface-elevated)',
-                  borderRadius: '16px',
+                  backgroundColor: isDark ? 'var(--bg-surface-elevated)' : '#FFFFFF',
+                  borderRadius: '14px',
                   border: isToday
-                    ? '2px solid var(--primary)'
+                    ? '2px solid #0E6BA8'
                     : isSelected
-                      ? '1.5px solid rgba(21, 136, 199, 0.4)'
-                      : '1px solid var(--border-subtle)',
+                      ? '1.5px solid #5CB6DB'
+                      : isDark ? '1px solid var(--border-subtle)' : '1.5px solid #C6DDF0',
                   boxShadow: isToday
-                    ? '0 0 0 1px rgba(21, 136, 199, 0.25), var(--shadow-sm)'
-                    : 'var(--shadow-xs)',
+                    ? '0 6px 18px rgba(14, 107, 168, 0.14)'
+                    : isDark ? 'var(--shadow-xs)' : '0 2px 8px rgba(6, 37, 78, 0.05)',
                   display: 'flex',
                   flexDirection: 'column',
                   height: '100%',
                   transition: 'box-shadow 0.18s ease',
                 }}
               >
-                {/* Column Day Header (Click to expand Day Focus) */}
+                {/* Column Day Header */}
                 <button
                   type="button"
                   onClick={(e) => {
@@ -866,12 +870,12 @@ export const StudentWeeklySchedule = () => {
                     width: '100%',
                     padding: '11px 12px',
                     backgroundColor: isToday
-                      ? 'var(--primary-surface)'
-                      : isSelected
-                        ? 'var(--bg-subtle)'
-                        : 'var(--bg-surface)',
+                      ? (isDark ? 'rgba(92, 182, 219, 0.18)' : '#06254E')
+                      : isDark ? 'var(--bg-subtle)' : '#E8F4FC',
                     border: 'none',
-                    borderBottom: '1px solid var(--border-subtle)',
+                    borderBottom: isToday
+                      ? '1px solid rgba(14, 107, 168, 0.35)'
+                      : isDark ? '1px solid var(--border-subtle)' : '1px solid #C6DDF0',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'space-between',
@@ -885,7 +889,7 @@ export const StudentWeeklySchedule = () => {
                       style={{
                         fontSize: '13.5px',
                         fontWeight: '900',
-                        color: isToday ? 'var(--primary)' : 'var(--text-primary)',
+                        color: isToday ? (isDark ? '#5CB6DB' : '#FFFFFF') : (isDark ? 'var(--text-primary)' : '#06254E'),
                         whiteSpace: 'nowrap',
                       }}
                     >
@@ -896,10 +900,10 @@ export const StudentWeeklySchedule = () => {
                         style={{
                           fontSize: '9px',
                           fontWeight: '900',
-                          padding: '1px 5px',
+                          padding: '1px 6px',
                           borderRadius: '4px',
-                          backgroundColor: 'var(--primary)',
-                          color: '#FFFFFF',
+                          backgroundColor: isDark ? '#5CB6DB' : '#5CB6DB',
+                          color: '#06254E',
                           flexShrink: 0,
                         }}
                       >
@@ -912,8 +916,11 @@ export const StudentWeeklySchedule = () => {
                     <span
                       style={{
                         fontSize: '11px',
-                        fontWeight: '800',
-                        color: 'var(--primary)',
+                        fontWeight: '900',
+                        padding: '1px 7px',
+                        borderRadius: '99px',
+                        backgroundColor: isToday && !isDark ? 'rgba(255,255,255,0.18)' : isDark ? 'rgba(92,182,219,0.18)' : '#0E6BA8',
+                        color: '#FFFFFF',
                         flexShrink: 0,
                       }}
                     >
@@ -937,11 +944,15 @@ export const StudentWeeklySchedule = () => {
                     <div
                       style={{
                         flex: 1,
-                        minHeight: '96px',
+                        minHeight: '92px',
                         padding: '16px 8px',
                         textAlign: 'center',
-                        color: 'var(--text-muted)',
+                        color: isDark ? 'var(--text-muted)' : '#64829E',
+                        backgroundColor: isDark ? 'rgba(255,255,255,0.02)' : '#F4F9FD',
+                        border: isDark ? '1px dashed var(--border-subtle)' : '1px dashed #C7DDF0',
+                        borderRadius: '10px',
                         fontSize: '11.5px',
+                        fontWeight: '700',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
@@ -954,25 +965,25 @@ export const StudentWeeklySchedule = () => {
                       const isCenter = item.type === 'center';
                       const preset = getColorPreset(item.color);
                       const accentColor = isCenter
-                        ? '#1588C7'
+                        ? '#0E6BA8'
                         : item.isCompleted
                           ? '#059669'
                           : preset.hex;
                       const cardBg = isCenter
                         ? isDark
-                          ? 'rgba(21, 136, 199, 0.14)'
-                          : 'rgba(21, 136, 199, 0.06)'
+                          ? 'rgba(21, 136, 199, 0.16)'
+                          : '#E3F2FC'
                         : item.isCompleted
                           ? isDark
-                            ? 'rgba(5, 150, 105, 0.15)'
-                            : 'rgba(5, 150, 105, 0.07)'
+                            ? 'rgba(5, 150, 105, 0.16)'
+                            : '#E7F8F0'
                           : isDark
                             ? preset.darkBg
                             : preset.lightBg;
                       const cardBorder = isCenter
-                        ? 'rgba(21, 136, 199, 0.28)'
+                        ? (isDark ? 'rgba(92, 182, 219, 0.35)' : '#8CC5E8')
                         : item.isCompleted
-                          ? 'rgba(5, 150, 105, 0.32)'
+                          ? (isDark ? 'rgba(5, 150, 105, 0.38)' : '#6EE7B7')
                           : preset.border;
                       const isBusy = busyIds.has(item.id);
 
@@ -987,7 +998,7 @@ export const StudentWeeklySchedule = () => {
                             minWidth: 0,
                             overflow: 'hidden',
                             backgroundColor: cardBg,
-                            border: `1px solid ${cardBorder}`,
+                            border: `1.5px solid ${cardBorder}`,
                             borderRadius: '10px',
                             padding: '8px 9px',
                             display: 'flex',
@@ -1069,13 +1080,13 @@ export const StudentWeeklySchedule = () => {
                     style={{
                       width: '100%',
                       marginTop: 'auto',
-                      padding: '5px',
-                      borderRadius: '7px',
-                      border: '1px dashed var(--border-subtle)',
-                      backgroundColor: 'transparent',
-                      color: 'var(--text-muted)',
+                      padding: '6px',
+                      borderRadius: '8px',
+                      border: isDark ? '1px dashed var(--border-medium)' : '1px dashed #9AC5E3',
+                      backgroundColor: isDark ? 'transparent' : '#F2F8FD',
+                      color: isDark ? 'var(--text-secondary)' : '#0E6BA8',
                       fontSize: '11px',
-                      fontWeight: '700',
+                      fontWeight: '800',
                       cursor: 'pointer',
                       display: 'inline-flex',
                       alignItems: 'center',

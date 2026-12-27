@@ -361,7 +361,7 @@ export const SubscriptionPlansSection = ({
                         fontWeight: '900',
                       }}
                     >
-                      ⚡ {Number(plan.monthlyAiCredits || 0)} {isAr ? 'كريدت/شهر' : 'cr/mo'}
+                      {Number(plan.monthlyAiCredits || 0)} {isAr ? 'كريدت/شهر' : 'cr/mo'}
                     </span>
                   ) : (
                     <span
