@@ -16,7 +16,6 @@ import { QuizAttemptReviewModal } from '../../../components/student/QuizAttemptR
 
 export const LessonQuestionsTab = ({
   lessonId = '',
-  lessonTitleAr = '',
   hasTranscript = false,
   ministryExam = null,
   courseExamCode = null,
@@ -84,9 +83,7 @@ export const LessonQuestionsTab = ({
             <div style={{ minWidth: 0 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
                 <span style={{ fontSize: '15px', fontWeight: '900', color: 'var(--text-primary)' }}>
-                  {isAr
-                    ? `امتحان الحصة الرسمي (${ministryExam.questionsCount || 30} سؤالاً)`
-                    : `Official Lesson Exam (${ministryExam.questionsCount || 30} Questions)`}
+                  {isAr ? 'امتحان الحصة' : 'Lesson Exam'}
                 </span>
                 {ministryExam.bestPercentage !== null && ministryExam.bestPercentage !== undefined && (
                   <span
@@ -103,16 +100,14 @@ export const LessonQuestionsTab = ({
                     }}
                   >
                     <Award size={12} />
-                    {isAr
-                      ? `أعلى درجة: ${Math.round(ministryExam.bestPercentage)}%`
-                      : `Best: ${Math.round(ministryExam.bestPercentage)}%`}
+                    {`${Math.round(ministryExam.bestPercentage)}%`}
                   </span>
                 )}
               </div>
               <div style={{ fontSize: '12.5px', color: 'var(--text-secondary)', marginTop: '4px', lineHeight: 1.55 }}>
                 {isAr
-                  ? `امتحان شامل على «${lessonTitleAr}» بنظام البابل شيت (${ministryExam.questionsCount || 30} سؤال اختيار من متعدد وصح وخطأ • المدة ${ministryExam.durationMinutes || 30} دقيقة) مع تصحيح تلقائي فوري وشرح تفصيلي لكل إجابة.`
-                  : `Complete ${ministryExam.questionsCount || 30}-question timed exam on "${lessonTitleAr}" with instant auto-grading and explanations.`}
+                  ? `${ministryExam.questionsCount || 30} سؤال • ${ministryExam.durationMinutes || 30} دقيقة • تصحيح فوري`
+                  : `${ministryExam.questionsCount || 30} questions • ${ministryExam.durationMinutes || 30} min • Instant grading`}
               </div>
             </div>
           </div>
@@ -146,11 +141,11 @@ export const LessonQuestionsTab = ({
               <span>
                 {ministryExam.bestPercentage !== null && ministryExam.bestPercentage !== undefined
                   ? isAr
-                    ? 'إعادة امتحان الحصة أو مراجعة النتيجة'
-                    : 'Retake or Review Exam'
+                    ? 'إعادة / مراجعة'
+                    : 'Retake / Review'
                   : isAr
-                    ? `ابدأ امتحان الحصة (${ministryExam.questionsCount || 30} سؤال)`
-                    : `Start Lesson Exam (${ministryExam.questionsCount || 30} Qs)`}
+                    ? 'ابدأ الامتحان'
+                    : 'Start Exam'}
               </span>
             </button>
 
@@ -179,7 +174,7 @@ export const LessonQuestionsTab = ({
                 }}
               >
                 <Landmark size={13} color="#059669" />
-                <span>{isAr ? 'الاختبار الشامل للمادة' : 'Comprehensive Exam'}</span>
+                <span>{isAr ? 'امتحان المادة' : 'Course Exam'}</span>
               </button>
             )}
           </div>
@@ -221,12 +216,10 @@ export const LessonQuestionsTab = ({
             </div>
             <div style={{ minWidth: 0 }}>
               <div style={{ fontSize: '14px', fontWeight: '900', color: 'var(--text-primary)' }}>
-                {isAr ? 'كويز تقييمي تفاعلي للحصة' : 'Interactive Lesson Assessment Quiz'}
+                {isAr ? 'كويز سريع' : 'Quick Quiz'}
               </div>
               <div style={{ fontSize: '12px', color: 'var(--text-secondary)', marginTop: '3px', lineHeight: 1.45 }}>
-                {isAr
-                  ? `أسئلة تدريبية سريعة مبنية مباشرة على محاور شرح «${lessonTitleAr || 'هذه الحصة'}» لاختبار مدى استيعابك وتثبيت المعلومة مع التفسير النموذجي.`
-                  : `Quick practice questions based on "${lessonTitleAr || 'this lesson'}" to evaluate comprehension with detailed model answers.`}
+                {isAr ? 'تدريب سريع على أهم نقاط الحصة.' : 'Quick practice on key points.'}
               </div>
             </div>
           </div>
@@ -251,7 +244,7 @@ export const LessonQuestionsTab = ({
             }}
           >
             <Play size={14} fill="currentColor" />
-            <span>{isAr ? 'بدء كويز تدريبي فوري' : 'Start Practice Quiz'}</span>
+            <span>{isAr ? 'ابدأ الكويز' : 'Start Quiz'}</span>
           </button>
         </div>
       )}
@@ -272,8 +265,8 @@ export const LessonQuestionsTab = ({
             <Award size={16} color="var(--primary)" />
             <span>
               {isAr
-                ? `سجل نتائج كويزاتك في هذه الحصة (${lessonQuizHistory.length})`
-                : `Previous Quiz Results for this Lesson (${lessonQuizHistory.length})`}
+                ? `محاولاتك السابقة (${lessonQuizHistory.length})`
+                : `Past Attempts (${lessonQuizHistory.length})`}
             </span>
           </div>
 
@@ -400,9 +393,7 @@ export const LessonQuestionsTab = ({
       {questions.length > 0 ? (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
           <div style={{ fontSize: '13px', fontWeight: '900', color: 'var(--text-secondary)' }}>
-            {isAr
-              ? `أسئلة المراجعة والإجابات النموذجية (${questions.length}):`
-              : `Review Questions & Model Answers (${questions.length}):`}
+            {isAr ? `أسئلة المراجعة (${questions.length})` : `Review Questions (${questions.length})`}
           </div>
 
           {questions.map((q, i) => (
@@ -468,11 +459,11 @@ export const LessonQuestionsTab = ({
                 >
                   {revealedA[q.id]
                     ? isAr
-                      ? 'إخفاء الإجابة النموذجية'
+                      ? 'إخفاء الإجابة'
                       : 'Hide Answer'
                     : isAr
-                      ? 'عرض الإجابة النموذجية والتفسير'
-                      : 'Show Model Answer'}
+                      ? 'عرض الإجابة'
+                      : 'Show Answer'}
                 </button>
               </div>
 
@@ -508,9 +499,7 @@ export const LessonQuestionsTab = ({
           >
             <HelpCircle size={28} color="var(--primary)" style={{ opacity: 0.65, margin: '0 auto 8px' }} />
             <div>
-              {isAr
-                ? 'ابدأ أول كويز تدريبي للحصة من الأعلى، وستُسجّل نتائجك هنا لمراجعتها في أي وقت.'
-                : 'Start your first practice quiz above to save and review your results here anytime.'}
+              {isAr ? 'لا توجد أسئلة بعد.' : 'No questions yet.'}
             </div>
           </div>
         )

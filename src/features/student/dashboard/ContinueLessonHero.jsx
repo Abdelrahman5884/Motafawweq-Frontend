@@ -9,12 +9,12 @@ export const ContinueLessonHero = ({ lastLesson, lang, isRtl, isDark, themeAccen
     return (
       <div className="executive-card" style={{ padding: '24px', textAlign: 'center' }}>
         <div style={{ fontSize: '15px', fontWeight: '800', color: 'var(--text-primary)', marginBottom: '6px' }}>
-          {lang === 'ar' ? 'لا توجد محاضرات قيد المشاهدة حالياً' : 'No Lesson in Progress'}
+          {lang === 'ar' ? 'لم تبدأ أي درس بعد' : 'No Lesson Started Yet'}
         </div>
         <div style={{ fontSize: '13px', color: 'var(--text-secondary)', marginBottom: '14px' }}>
           {lang === 'ar'
-            ? 'لم تبدأ مشاهدة أي درس بعد. تصفح المقررات المتاحة وابدأ رحلة المذاكرة الآن.'
-            : 'You have not started any lessons yet. Browse your courses to begin.'}
+            ? 'اختر مقرراً للبدء.'
+            : 'Choose a course to start.'}
         </div>
         <button
           type="button"
@@ -34,7 +34,7 @@ export const ContinueLessonHero = ({ lastLesson, lang, isRtl, isDark, themeAccen
           }}
         >
           <Play size={15} fill="#FFFFFF" />
-          <span>{lang === 'ar' ? 'استعراض المقررات' : 'Browse Courses'}</span>
+          <span>{lang === 'ar' ? 'المقررات' : 'Courses'}</span>
         </button>
       </div>
     );
@@ -93,10 +93,10 @@ export const ContinueLessonHero = ({ lastLesson, lang, isRtl, isDark, themeAccen
                   : (isDark ? 'rgba(56, 189, 248, 0.25)' : 'rgba(2, 132, 199, 0.25)')}`
               }}>
                 {isCompleted
-                  ? (lang === 'ar' ? 'حصة مكتملة — جاهزة للمراجعة' : 'Completed — Ready to Review')
+                  ? (lang === 'ar' ? 'مكتملة' : 'Completed')
                   : hasStarted
-                  ? (lang === 'ar' ? 'آخر درس توقفت عنده' : 'Last Studied Lesson')
-                  : (lang === 'ar' ? 'الحصة المقترحة للبدء' : 'Next Up Lesson')}
+                  ? (lang === 'ar' ? 'أكمل المذاكرة' : 'Continue')
+                  : (lang === 'ar' ? 'الدرس التالي' : 'Up Next')}
               </span>
               <span style={{ fontSize: '12px', color: 'var(--text-secondary)', fontWeight: '600' }}>
                 {subjectName}
@@ -118,22 +118,22 @@ export const ContinueLessonHero = ({ lastLesson, lang, isRtl, isDark, themeAccen
               <span>
                 {isCompleted
                   ? (lang === 'ar'
-                      ? `أتممت مشاهدة الحصة بالكامل (${lastLesson.totalDuration})`
-                      : `Completed full lesson (${lastLesson.totalDuration})`)
+                      ? `مكتملة • ${lastLesson.totalDuration}`
+                      : `Done • ${lastLesson.totalDuration}`)
                   : hasStarted
                   ? (lang === 'ar'
-                      ? `توقفت عند الدقيقة ${lastLesson.pausedMinute} من ${lastLesson.totalDuration} (متبقي ${lastLesson.remainingMinutes} دقيقة)`
-                      : `Paused at ${lastLesson.pausedMinute} / ${lastLesson.totalDuration} (${lastLesson.remainingMinutes}m left)`)
+                      ? `${lastLesson.pausedMinute} / ${lastLesson.totalDuration} • متبقي ${lastLesson.remainingMinutes} د`
+                      : `${lastLesson.pausedMinute} / ${lastLesson.totalDuration} • ${lastLesson.remainingMinutes}m left`)
                   : (lang === 'ar'
-                      ? `مدة الحصة: ${lastLesson.totalDuration}`
-                      : `Duration: ${lastLesson.totalDuration}`)
+                      ? `${lastLesson.totalDuration}`
+                      : `${lastLesson.totalDuration}`)
                 }
               </span>
               {lastLesson.nextLessonTitleAr && (
                 <>
                   <span>•</span>
                   <span style={{ color: themeAccent, fontWeight: '600' }}>
-                    {lang === 'ar' ? `الدرس القادم: ${lastLesson.nextLessonTitleAr}` : `Next: ${lastLesson.nextLessonTitleEn || lastLesson.nextLessonTitleAr}`}
+                    {lang === 'ar' ? `التالي: ${lastLesson.nextLessonTitleAr}` : `Next: ${lastLesson.nextLessonTitleEn || lastLesson.nextLessonTitleAr}`}
                   </span>
                 </>
               )}
@@ -179,10 +179,10 @@ export const ContinueLessonHero = ({ lastLesson, lang, isRtl, isDark, themeAccen
             <Play size={16} fill="#FFFFFF" />
             <span>
               {isCompleted
-                ? (lang === 'ar' ? 'مراجعة الحصة' : 'Review Lesson')
+                ? (lang === 'ar' ? 'مراجعة' : 'Review')
                 : hasStarted
-                ? (lang === 'ar' ? `أكمل من حيث توقفت (${lastLesson.pausedMinute})` : `Resume (${lastLesson.pausedMinute})`)
-                : (lang === 'ar' ? 'ابدأ مشاهدة الحصة الآن' : 'Start Lesson Now')}
+                ? (lang === 'ar' ? `استكمال (${lastLesson.pausedMinute})` : `Resume (${lastLesson.pausedMinute})`)
+                : (lang === 'ar' ? 'ابدأ الدرس' : 'Start')}
             </span>
             {isRtl ? <ArrowLeft size={15} /> : <ArrowRight size={15} />}
           </button>

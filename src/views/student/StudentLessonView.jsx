@@ -28,7 +28,6 @@ import {
   LessonMaterialsTab,
   LessonQuestionsTab,
   LessonModals,
-  LessonTodayCard,
   useLesson,
 } from '../../features/student/lesson';
 import { useSetBreadcrumbs } from '../../context/BreadcrumbContext';
@@ -83,11 +82,8 @@ export const StudentLessonView = () => {
     showCelebrationModal,
     setShowCelebrationModal,
     lastEarnedXp,
-    lessonChecklist,
-    toggleChecklistItem,
     confirmDialog,
     setConfirmDialog,
-    triggerConfirm,
     handleConfirmAction,
     activeTab,
     setActiveTab,
@@ -249,70 +245,58 @@ export const StudentLessonView = () => {
     () => [
       {
         id: 'notes',
-        label: isAr ? 'ملاحظات الدرس' : 'Lesson Notes',
+        label: isAr ? 'ملاحظاتي' : 'Notes',
         icon: FileText,
         count: notes.length,
-        tourTitleAr: 'ملاحظات الدرس',
-        tourTitleEn: 'Lesson Notes',
-        tourDescAr:
-          'اكتب هنا ملاحظاتك وأهم النقاط أثناء مشاهدة الحصة، ويتم حفظها تلقائياً مع التوقيت لتراجعها بسهولة قبل الامتحان.',
-        tourDescEn:
-          'Write and save your own timestamped study notes while watching the lesson so you can review them quickly before exams.',
+        tourTitleAr: 'ملاحظاتي',
+        tourTitleEn: 'Notes',
+        tourDescAr: 'سجّل ملاحظاتك المرتبطة بتوقيت الحصة.',
+        tourDescEn: 'Save timestamped notes while watching.',
       },
       {
         id: 'transcript',
-        label: isMinistryMode
-          ? (isAr ? 'شرح الحصة الكامل' : 'Full Explanation')
-          : (isAr ? 'الشرح الذكي للحصة' : 'AI Lesson Explanation'),
+        label: isAr ? 'الشرح' : 'Explanation',
         icon: BookOpen,
         count: (aiExplanation?.sections || []).length,
-        tourTitleAr: 'الشرح الذكي للحصة',
-        tourTitleEn: 'AI Lesson Explanation',
-        tourDescAr:
-          'يعرض لك ملخصاً ذكياً ومقسّماً لأهم محاور وأفكار الحصة بأسلوب مبسط يساعدك على الفهم السريع والمراجعة.',
-        tourDescEn:
-          'Shows a structured AI breakdown of the lesson’s key sections and concepts for fast understanding and revision.',
+        tourTitleAr: 'الشرح',
+        tourTitleEn: 'Explanation',
+        tourDescAr: 'ملخص منظم لأهم أفكار الحصة.',
+        tourDescEn: 'Structured summary of key lesson ideas.',
       },
       {
         id: 'roadmap',
-        label: isAr ? 'خريطة الحصة' : 'Lesson Map',
+        label: isAr ? 'الخريطة' : 'Map',
         icon: Map,
         count: (lesson.chapters || []).length || graphNodes.length,
-        tourTitleAr: 'خريطة الحصة',
-        tourTitleEn: 'Lesson Map',
-        tourDescAr:
-          'تعرض تقسيم الحصة إلى فصول ومفاهيم مترابطة. اضغط على أي جزء في الخريطة للانتقال مباشرةً إلى نفس النقطة في الشرح.',
-        tourDescEn:
-          'Displays the lesson’s chapters and connected concepts. Tap any item to jump straight to that point in the lesson.',
+        tourTitleAr: 'الخريطة',
+        tourTitleEn: 'Map',
+        tourDescAr: 'اضغط على أي مفهوم للانتقال لنقطته في الشرح.',
+        tourDescEn: 'Tap any concept to jump to it in the lesson.',
       },
       {
         id: 'materials',
         label: isAr ? 'الملفات' : 'Files',
         icon: Folder,
         count: materialsCount,
-        tourTitleAr: 'الملفات والملازم',
-        tourTitleEn: 'Files & Materials',
-        tourDescAr:
-          'تجد هنا كل الملازم وملفات PDF وصور السبورة التي أرفقها المعلم لهذه الحصة، ويمكنك عرضها أو تحميلها على جهازك.',
-        tourDescEn:
-          'Find all PDFs, worksheets, and whiteboard photos uploaded by your teacher for this lesson to view or download.',
+        tourTitleAr: 'الملفات',
+        tourTitleEn: 'Files',
+        tourDescAr: 'ملازم PDF وصور السبورة الخاصة بالحصة.',
+        tourDescEn: 'PDFs and whiteboard photos for this lesson.',
       },
       {
         id: 'questions',
         label: lesson?.examCode
-          ? (isAr ? 'امتحان الحصة' : 'Lesson Exam')
+          ? (isAr ? 'الامتحان' : 'Exam')
           : (isAr ? 'الأسئلة' : 'Questions'),
         icon: HelpCircle,
         count: questionsBadgeCount,
-        tourTitleAr: 'الأسئلة والكويز التفاعلي',
-        tourTitleEn: 'Questions & Practice Quiz',
-        tourDescAr:
-          'اختبر فهمك للحصة فوراً عبر «الكويز التقييمي التفاعلي» مع تصحيح فوري وعرض الإجابة النموذجية والتفسير لكل سؤال.',
-        tourDescEn:
-          'Test your understanding immediately with an interactive practice quiz featuring instant grading and explanations.',
+        tourTitleAr: 'الأسئلة',
+        tourTitleEn: 'Questions',
+        tourDescAr: 'اختبر فهمك بالكويز والأسئلة مع التصحيح الفوري.',
+        tourDescEn: 'Test your understanding with instant grading.',
       },
     ],
-    [isAr, isMinistryMode, lesson?.examCode, notes.length, aiExplanation, lesson.chapters, graphNodes.length, materialsCount, questionsBadgeCount]
+    [isAr, lesson?.examCode, notes.length, aiExplanation, lesson.chapters, graphNodes.length, materialsCount, questionsBadgeCount]
   );
 
   const toggleLandscape = async () => {
@@ -356,79 +340,19 @@ export const StudentLessonView = () => {
   const handleSummaryClick = () => {
     const firstPdf = attachments[0];
     if (!firstPdf) return;
-    triggerConfirm({
-      title: isAr ? 'تأكيد تحميل ملخص الحصة' : 'Download Summary PDF',
-      message: isAr
-        ? `هل تريد بدء تحميل ملف "${firstPdf.titleAr || 'ملخص الحصة'}"؟`
-        : `Do you want to download "${firstPdf.titleAr || 'Lesson Summary PDF'}"?`,
-      confirmText: isAr ? 'نعم، ابدأ التحميل' : 'Yes, Download',
-      confirmColor: 'primary',
-      onConfirm: () => handleDL(firstPdf),
-    });
+    handleDL(firstPdf);
   };
 
   const handleAttachmentDownloadClick = (att) => {
-    triggerConfirm({
-      title: isAr ? `تحميل ملف: ${att.titleAr}` : `Download: ${att.titleAr}`,
-      message: isAr
-        ? `هل تريد تحميل ملف "${att.titleAr}" (${att.size || ''}${att.pages ? ` • ${att.pages}` : ''}) إلى جهازك؟`
-        : `Download "${att.titleAr}" (${att.size || ''})?`,
-      confirmText: isAr ? 'بدء التنزيل' : 'Download Now',
-      confirmColor: 'emerald',
-      onConfirm: () => handleDL(att),
-    });
+    handleDL(att);
   };
 
   const handleSaveQuestionClick = (q) => {
-    const isSaved = Boolean(savedQ[q.id]);
-    triggerConfirm({
-      title: isSaved
-        ? isAr
-          ? 'إلغاء حفظ السؤال'
-          : 'Unsave Question'
-        : isAr
-          ? 'حفظ السؤال للمراجعة'
-          : 'Save Question',
-      message: isSaved
-        ? isAr
-          ? 'هل تريد إزالة هذا السؤال من قائمة أسئلتك المحفوظة؟'
-          : 'Remove this question from saved list?'
-        : isAr
-          ? 'سيتم حفظ هذا السؤال في قائمتك المخصصة للمراجعة السريعة قبل الامتحانات.'
-          : 'Save this question to your revision list?',
-      confirmText: isSaved ? (isAr ? 'نعم، إزالة' : 'Remove') : isAr ? 'تأكيد الحفظ' : 'Save',
-      confirmColor: isSaved ? 'amber' : 'emerald',
-      onConfirm: () => toggleSavedQuestion(q.id),
-    });
+    toggleSavedQuestion(q.id);
   };
 
   const handleToggleMasteredClick = (ch) => {
-    const isMastered = Boolean(masteredConcepts[ch.id]);
-    triggerConfirm({
-      title: isMastered
-        ? isAr
-          ? 'إلغاء تأكيد استيعاب المحطة'
-          : 'Unmark Chapter'
-        : isAr
-          ? `تأكيد استيعاب: ${ch.titleAr}`
-          : 'Confirm Chapter Mastery',
-      message: isMastered
-        ? isAr
-          ? 'هل تريد إرجاع هذه المحطة إلى قائمة المحطات الجاري مراجعتها؟'
-          : 'Revert this chapter to review status?'
-        : isAr
-          ? 'سيتم تسجيل هذه المحطة ضمن المفاهيم المتقنة في خطة مذاكرتك.'
-          : 'Mark this chapter as mastered in your study plan?',
-      confirmText: isMastered
-        ? isAr
-          ? 'نعم، إلغاء التأكيد'
-          : 'Unmark'
-        : isAr
-          ? 'نعم، أتقنت المحطة'
-          : 'Confirm Mastery',
-      confirmColor: isMastered ? 'amber' : 'emerald',
-      onConfirm: () => toggleConceptMastered(ch.id),
-    });
+    toggleConceptMastered(ch.id);
   };
 
   const renderTabContent = (targetTab) => {
@@ -560,7 +484,7 @@ export const StudentLessonView = () => {
       >
         <AlertCircle size={38} color="#DC2626" style={{ marginBottom: '12px' }} />
         <h2 style={{ fontSize: '18px', fontWeight: '800', color: 'var(--text-primary)', margin: '0 0 8px' }}>
-          {isAr ? 'تعذر تحميل الحصة الدراسية' : 'Unable to Load Lesson'}
+          {isAr ? 'تعذر تحميل الحصة' : 'Unable to Load Lesson'}
         </h2>
         <p style={{ fontSize: '13.5px', color: 'var(--text-secondary)', margin: '0 0 20px' }}>
           {lessonError}
@@ -624,12 +548,12 @@ export const StudentLessonView = () => {
       >
         <BookOpen size={40} color="var(--primary)" style={{ marginBottom: '12px', opacity: 0.7 }} />
         <h2 style={{ fontSize: '18px', fontWeight: '800', color: 'var(--text-primary)', margin: '0 0 8px' }}>
-          {isAr ? 'لا توجد حصص متاحة للمشاهدة حالياً' : 'No Lessons Available Yet'}
+          {isAr ? 'لا توجد حصص حالياً' : 'No Lessons Yet'}
         </h2>
         <p style={{ fontSize: '13.5px', color: 'var(--text-secondary)', margin: '0 0 20px' }}>
           {isAr
-            ? 'انضم إلى مجموعة دراسية بكود المعلم أو استعرض المقررات المتاحة لتظهر حصصك هنا.'
-            : 'Join a study group or browse available courses to access lessons here.'}
+            ? 'اختر مقرراً أو انضم لمجموعة لتظهر حصصك هنا.'
+            : 'Enroll in a course or join a group to see lessons here.'}
         </p>
         <button
           type="button"
@@ -645,7 +569,7 @@ export const StudentLessonView = () => {
             cursor: 'pointer',
           }}
         >
-          {isAr ? 'الذهاب إلى المقررات' : 'Go to Courses'}
+          {isAr ? 'المقررات' : 'Courses'}
         </button>
       </div>
     );
@@ -702,31 +626,6 @@ export const StudentLessonView = () => {
           </button>
         </div>
       )}
-
-      {/* BREADCRUMB BAR */}
-      <div className="lv-top-bar">
-        <nav className="lv-crumb" aria-label="Breadcrumb">
-          <button
-            type="button"
-            className="lv-crumb-link"
-            onClick={() => navigate('/student/courses')}
-          >
-            {isAr ? 'مقرراتي (حصصي)' : 'My Courses'}
-          </button>
-          {isRtl ? (
-            <ChevronLeft size={13} className="lv-crumb-sep" />
-          ) : (
-            <ChevronRight size={13} className="lv-crumb-sep" />
-          )}
-          <span className="lv-crumb-item">{courseInfo.subjectAr}</span>
-          {isRtl ? (
-            <ChevronLeft size={13} className="lv-crumb-sep" />
-          ) : (
-            <ChevronRight size={13} className="lv-crumb-sep" />
-          )}
-          <span className="lv-crumb-current">{lesson.titleAr}</span>
-        </nav>
-      </div>
 
       {/* MOBILE QUICK SUBJECT / COURSE SWITCHER PILLS */}
       {availableSources.length > 1 && switchToSource && (
@@ -827,27 +726,14 @@ export const StudentLessonView = () => {
             />
           </div>
 
-          <LessonTodayCard
-            className="mobile-only"
-            lessonChecklist={lessonChecklist}
-            toggleChecklistItem={toggleChecklistItem}
-            progress={progress}
-            isCompleted={isCompleted}
-            currentTime={currentTime}
-            durationSec={lesson.durationSec}
-            durationFmt={lesson.durationFmt}
-            fmt={fmt}
-            lang={lang}
-          />
-
           <button
             type="button"
             className="lv-mobile-playlist-card mobile-only"
             onClick={() => setMobilePlaylistOpen(true)}
-            data-tour-title-ar="فهرس حصص المقرر"
-            data-tour-title-en="Course Lessons Index"
-            data-tour-desc-ar="اضغط هنا لفتح قائمة جميع حصص هذا المقرر ومتابعة نسبة إكمالك والتنقل بين أي حصة بسهولة."
-            data-tour-desc-en="Tap here to open all lessons in this course, check your completion percentage, and switch lessons easily."
+            data-tour-title-ar="قائمة الحصص"
+            data-tour-title-en="Lessons List"
+            data-tour-desc-ar="افتح قائمة حصص المقرر وتابع تقدمك."
+            data-tour-desc-en="Open course lessons and track progress."
           >
             <div className="lv-mobile-playlist-card__info">
               <div className="lv-mobile-playlist-card__icon">
@@ -855,12 +741,12 @@ export const StudentLessonView = () => {
               </div>
               <div className="lv-mobile-playlist-card__text">
                 <span className="lv-mobile-playlist-card__title">
-                  {isAr ? 'فهرس حصص المنهج ومحتوى الدورة' : 'Course Modules & Lessons'}
+                  {isAr ? 'حصص المقرر' : 'Course Lessons'}
                 </span>
                 <span className="lv-mobile-playlist-card__sub">
                   {isAr
-                    ? `${completedCount} من ${playlist.length} حصص مكتملة`
-                    : `${completedCount} of ${playlist.length} completed`}
+                    ? `${completedCount}/${playlist.length} مكتملة`
+                    : `${completedCount}/${playlist.length} completed`}
                 </span>
               </div>
             </div>
@@ -936,14 +822,6 @@ export const StudentLessonView = () => {
             completedCount={completedCount}
             courseCompletionPct={courseCompletionPct}
             activeLessonId={activeLessonId}
-            isCompleted={isCompleted}
-            progress={progress}
-            currentTime={currentTime}
-            durationSec={lesson.durationSec}
-            durationFmt={lesson.durationFmt}
-            fmt={fmt}
-            lessonChecklist={lessonChecklist}
-            toggleChecklistItem={toggleChecklistItem}
             handlePlaylistLessonClick={handlePlaylistLessonClick}
             lang={lang}
             isRtl={isRtl}

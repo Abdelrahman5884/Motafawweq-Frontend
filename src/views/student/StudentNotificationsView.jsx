@@ -304,15 +304,10 @@ export const StudentNotificationsView = () => {
                 {isLiveConnected && (
                   <span className="sn-live-chip">
                     <span className="sn-live-dot" aria-hidden="true" />
-                    {isAr ? 'تحديث مباشر' : 'Live'}
+                    {isAr ? 'مباشر' : 'Live'}
                   </span>
                 )}
               </div>
-              <p className="sn-hero-subtitle">
-                {isAr
-                  ? 'كل مستجدات مجموعاتك، حصصك، اختباراتك، وشهاداتك مرتبة حسب التوقيت.'
-                  : 'All updates from your groups, lessons, exams, and certificates in one timeline.'}
-              </p>
             </div>
           </div>
 
@@ -325,7 +320,7 @@ export const StudentNotificationsView = () => {
                 onClick={handleMarkAllRead}
                 disabled={busyAction}
               >
-                {isAr ? 'تحديد الكل كمقروء' : 'Mark All Read'}
+                {isAr ? 'قراءة الكل' : 'Mark All Read'}
               </SButton>
             )}
 

@@ -39,7 +39,7 @@ export const TodayTasks = ({
               margin: 0,
               fontFamily: 'var(--font-heading), var(--font-arabic)'
             }}>
-              {lang === 'ar' ? 'مهام اليوم المجدولة' : "Today's Tasks"}
+              {lang === 'ar' ? 'مهام اليوم' : "Today's Tasks"}
             </h2>
             <span style={{
               fontSize: '11px',
@@ -49,14 +49,9 @@ export const TodayTasks = ({
               color: themeAccent,
               fontWeight: '700'
             }}>
-              {completedTasksCount} / {tasks.length} {lang === 'ar' ? 'مكتملة' : 'completed'}
+              {completedTasksCount}/{tasks.length}
             </span>
           </div>
-          <p style={{ fontSize: '12.5px', color: 'var(--text-secondary)', margin: '3px 0 0' }}>
-            {lang === 'ar'
-              ? 'الحصص والاختبارات والواجبات المطلوبة منك اليوم لإنجاز خطتك الدراسية.'
-              : 'Daily lessons, quizzes, and homework scheduled for today.'}
-          </p>
         </div>
 
         {/* Task Category Filter Pills */}
@@ -118,7 +113,7 @@ export const TodayTasks = ({
             fontSize: '13.5px',
             fontWeight: '700'
           }}>
-            {lang === 'ar' ? 'لا توجد مهام مجدولة في هذا التصنيف حالياً.' : 'No tasks scheduled in this category.'}
+            {lang === 'ar' ? 'لا توجد مهام اليوم.' : 'No tasks today.'}
           </div>
         )}
         {filteredTasks.map((task) => {

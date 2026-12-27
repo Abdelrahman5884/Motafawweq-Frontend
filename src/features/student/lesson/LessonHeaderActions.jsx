@@ -80,13 +80,6 @@ export const LessonHeaderActions = ({
                 <span className="lv-info__badge">{courseInfo.subjectAr}</span>
               </>
             )}
-
-            {isCompleted && (
-              <span className="lv-info__status-pill completed">
-                <CheckCircle2 size={12} />
-                <span>{isAr ? 'مكتملة' : 'Completed'}</span>
-              </span>
-            )}
           </div>
 
           {lesson?.descAr && (
@@ -111,11 +104,11 @@ export const LessonHeaderActions = ({
               <span>
                 {lesson.examBestPercentage !== null && lesson.examBestPercentage !== undefined
                   ? isAr
-                    ? `امتحان الحصة (${Math.round(lesson.examBestPercentage)}%)`
-                    : `Lesson Exam (${Math.round(lesson.examBestPercentage)}%)`
+                    ? `الامتحان (${Math.round(lesson.examBestPercentage)}%)`
+                    : `Exam (${Math.round(lesson.examBestPercentage)}%)`
                   : isAr
-                    ? `امتحان الحصة (${lesson.examQuestionsCount || 30} سؤال)`
-                    : `Lesson Exam (${lesson.examQuestionsCount || 30} Qs)`}
+                    ? `الامتحان (${lesson.examQuestionsCount || 30})`
+                    : `Exam (${lesson.examQuestionsCount || 30})`}
               </span>
             </button>
           )}
@@ -129,10 +122,10 @@ export const LessonHeaderActions = ({
               isCompleted
                 ? isAr
                   ? 'إلغاء الإتمام'
-                  : 'Revert Completion'
+                  : 'Undo Complete'
                 : isAr
-                  ? 'تحديد كمكتمل'
-                  : 'Mark Complete'
+                  ? 'إتمام الحصة'
+                  : 'Complete'
             }
           >
             <CheckCircle2 size={16} />
@@ -143,11 +136,11 @@ export const LessonHeaderActions = ({
                   : 'Saving...'
                 : isCompleted
                   ? isAr
-                    ? 'مكتمل بنجاح'
-                    : 'Completed'
+                    ? 'مكتملة'
+                    : 'Done'
                   : isAr
-                    ? 'تحديد كمكتمل'
-                    : 'Mark Complete'}
+                    ? 'إتمام الحصة'
+                    : 'Complete'}
             </span>
           </button>
 
@@ -156,10 +149,10 @@ export const LessonHeaderActions = ({
               type="button"
               className="lv-info__summary-btn"
               onClick={handleSummaryClick}
-              title={isAr ? 'تحميل ملخص الحصة' : 'Download Summary PDF'}
+              title={isAr ? 'ملخص PDF' : 'Summary PDF'}
             >
               <Download size={15} />
-              <span>{isAr ? 'تحميل الملخص (PDF)' : 'Summary PDF'}</span>
+              <span>{isAr ? 'ملخص PDF' : 'Summary PDF'}</span>
             </button>
           )}
 
@@ -168,8 +161,8 @@ export const LessonHeaderActions = ({
             disabled={isTogglingBookmark}
             className={`lv-info__bm-btn ${isBookmarked ? 'active' : ''}`}
             onClick={handleBookmarkClick}
-            title={isAr ? 'حفظ للمراجعة اللاحقة' : 'Bookmark Lesson'}
-            aria-label={isAr ? 'حفظ للمراجعة اللاحقة' : 'Bookmark Lesson'}
+            title={isAr ? 'حفظ' : 'Bookmark'}
+            aria-label={isAr ? 'حفظ' : 'Bookmark'}
           >
             {isBookmarked ? <BookmarkCheck size={16} /> : <Bookmark size={16} />}
           </button>

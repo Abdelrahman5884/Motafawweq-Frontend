@@ -198,14 +198,9 @@ export const StudentRevisionView = () => {
         marginBottom: '24px',
       }}>
         <div>
-          <h1 style={{ fontSize: '24px', fontWeight: '900', color: 'var(--text-primary)', margin: 0 }}>
-            {isAr ? 'مركز المراجعة وبنك الأخطاء' : 'Revision Center & Mistake Bank'}
+          <h1 style={{ fontSize: '22px', fontWeight: '900', color: 'var(--text-primary)', margin: 0 }}>
+            {isAr ? 'المراجعة وبنك الأخطاء' : 'Revision & Mistakes'}
           </h1>
-          <p style={{ fontSize: '13px', color: 'var(--text-secondary)', margin: '4px 0 0 0' }}>
-            {isAr
-              ? 'حوّل نقاط ضعفك إلى إتقان كامل قبل الامتحانات من خلال إعادة حل الأسئلة الخاطئة والتدريب بالذكاء الاصطناعي'
-              : 'Review past mistakes, saved lessons, and pre-exam checklists with AI-targeted drills'}
-          </p>
         </div>
 
         {mistakes.length > 0 && (

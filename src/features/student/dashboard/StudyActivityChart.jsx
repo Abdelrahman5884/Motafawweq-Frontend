@@ -75,31 +75,15 @@ export const StudyActivityChart = ({
           gap: '10px'
         }}>
           <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-              <h2 style={{
-                fontSize: '16px',
-                fontWeight: '800',
-                color: 'var(--text-primary)',
-                margin: 0,
-                fontFamily: 'var(--font-heading), var(--font-arabic)'
-              }}>
-                {lang === 'ar' ? 'معدل المذاكرة — آخر 7 أيام' : 'Study Activity — Last 7 Days'}
-              </h2>
-              <span style={{
-                fontSize: '11px',
-                fontWeight: '800',
-                color: themeAccent,
-                backgroundColor: isDark ? 'rgba(56, 189, 248, 0.12)' : 'rgba(2, 132, 199, 0.1)',
-                padding: '2px 8px',
-                borderRadius: '6px',
-                border: `1px solid ${isDark ? 'rgba(56, 189, 248, 0.25)' : 'rgba(2, 132, 199, 0.2)'}`
-              }}>
-                {lang === 'ar' ? 'القيم بالدقائق (دقيقة)' : 'Values in Minutes'}
-              </span>
-            </div>
-            <p style={{ fontSize: '12px', color: 'var(--text-secondary)', margin: '4px 0 0' }}>
-              {lang === 'ar' ? 'إجمالي دقائق تواجدك ومذاكرتك على المنصة يومياً' : 'Daily active minutes on the platform and completed lessons'}
-            </p>
+            <h2 style={{
+              fontSize: '16px',
+              fontWeight: '800',
+              color: 'var(--text-primary)',
+              margin: 0,
+              fontFamily: 'var(--font-heading), var(--font-arabic)'
+            }}>
+              {lang === 'ar' ? 'نشاط المذاكرة' : 'Study Activity'}
+            </h2>
           </div>
 
           <div style={{

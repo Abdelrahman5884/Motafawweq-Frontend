@@ -5,7 +5,6 @@ import { useAuth } from '../../context/AuthContext';
 import { AiCreditMeterCard } from '../../components/billing/AiCreditMeterCard';
 import { studentApi } from '../../services/studentApi';
 import {
-  AlertTriangle,
   Sparkles,
   Loader2,
   CheckCircle2,
@@ -214,25 +213,19 @@ export const WeakAreasHub = () => {
         marginBottom: '26px',
       }}>
         <div style={{ maxWidth: '660px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
-            <AlertTriangle size={19} color="var(--danger)" />
-            <span style={{ fontSize: '12px', fontWeight: '800', textTransform: 'uppercase', color: 'var(--danger)', letterSpacing: '0.5px' }}>
-              {isAr ? 'المدرب الذكي لتشخيص نقاط الضعف (AI)' : 'Motafawweq AI Diagnostic Coach'}
-            </span>
-          </div>
           <h1 style={{
-            fontSize: '25px',
+            fontSize: '22px',
             fontWeight: '900',
             color: 'var(--text-primary)',
-            margin: '0 0 6px 0',
+            margin: '0 0 4px 0',
             fontFamily: isRtl ? 'var(--font-arabic)' : 'var(--font-heading)',
           }}>
-            {isAr ? 'مركز معالجة نقاط الضعف والمراجعة الذكية' : 'Weak Areas & Targeted Revision Hub'}
+            {isAr ? 'نقاط الضعف' : 'Weak Areas'}
           </h1>
-          <p style={{ fontSize: '13.5px', color: 'var(--text-secondary)', margin: 0, lineHeight: 1.6 }}>
+          <p style={{ fontSize: '13px', color: 'var(--text-secondary)', margin: 0, lineHeight: 1.5 }}>
             {isAr
-              ? 'يقوم محرك متفوق للذكاء الاصطناعي بتحليل أخطائك الحقيقية في الامتحانات، وكشف السبب العلمي لكل خطأ، وبناء خطة مراجعة وكويز علاجي مخصص لك.'
-              : 'Motafawweq AI diagnoses your real exam mistakes, pinpoints root misconceptions, and builds a personalized revision plan & targeted remediation quiz.'}
+              ? 'تحليل أخطائك وبناء خطة مراجعة مخصصة.'
+              : 'Analyze exam mistakes and build a focused revision plan.'}
           </p>
         </div>
 

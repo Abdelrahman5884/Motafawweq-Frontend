@@ -8,13 +8,13 @@ export const SmartNextStepBanner = ({ lang, isRtl, isDark, recommendation }) => 
   const messageText = recommendation
     ? (lang === 'ar' ? recommendation.textAr : recommendation.textEn)
     : (lang === 'ar'
-      ? 'ابدأ رحلتك الدراسية بالانضمام إلى مجموعات معلميك أو استعراض المقررات المتاحة.'
-      : 'Start your learning journey by joining your teacher cohorts or exploring available courses.');
+      ? 'اختر مقرراً أو انضم لمجموعة لتبدأ المذاكرة.'
+      : 'Pick a course or join a group to start.');
 
   const targetRoute = recommendation?.route || '/student/courses';
   const buttonText = recommendation
     ? (lang === 'ar' ? recommendation.buttonAr : recommendation.buttonEn)
-    : (lang === 'ar' ? 'استعراض المقررات' : 'Browse Courses');
+    : (lang === 'ar' ? 'المقررات' : 'Courses');
 
   return (
     <div className="executive-card" style={{
@@ -46,10 +46,7 @@ export const SmartNextStepBanner = ({ lang, isRtl, isDark, recommendation }) => 
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '2px' }}>
             <span style={{ fontSize: '11px', fontWeight: '700', color: 'var(--primary)', background: 'rgba(21, 136, 199, 0.12)', padding: '2px 8px', borderRadius: '6px' }}>
-              {lang === 'ar' ? 'توصية المستشار الذكي' : 'AI Smart Next Step'}
-            </span>
-            <span style={{ fontSize: '11px', color: 'var(--text-secondary)' }}>
-              {lang === 'ar' ? 'إرشاد موجه حسب تقدمك الفعلي' : 'Personalized workflow'}
+              {lang === 'ar' ? 'الخطوة التالية' : 'Next Step'}
             </span>
           </div>
 

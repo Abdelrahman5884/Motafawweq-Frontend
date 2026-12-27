@@ -296,27 +296,18 @@ export const StudentGroupsView = ({ defaultTab }) => {
       transition: 'max-width 0.2s ease'
     }}>
       {/* Header */}
-      <div style={{ marginBottom: '24px' }}>
+      <div style={{ marginBottom: '20px' }}>
         <h1 style={{
-          fontSize: '24px',
+          fontSize: '22px',
           fontWeight: '900',
           color: 'var(--text-primary)',
-          margin: '0 0 6px 0',
+          margin: 0,
           letterSpacing: '-0.3px'
         }}>
           {activeTab === 'schedule'
-            ? (isAr ? 'جدول المواعيد الأسبوعي وتنظيم المذاكرة' : 'Weekly Schedule & Study Plan')
-            : (isAr ? 'مجموعاتي الدراسية ومجموعات السنتر' : 'My Study Groups & Cohorts')}
+            ? (isAr ? 'الجدول' : 'Schedule')
+            : (isAr ? 'المجموعات' : 'Groups')}
         </h1>
-        <p style={{ fontSize: '13.5px', color: 'var(--text-secondary)', margin: 0, lineHeight: 1.5 }}>
-          {activeTab === 'schedule'
-            ? (isAr
-                ? 'متابعة مواعيد حصصك وقاعات السنتر مع معلميك، تنظيم جلسات المذاكرة الشخصية، وتدوين الملاحظات اليومية'
-                : 'Track your center classes, organize personal study sessions, and manage daily notes')
-            : (isAr
-                ? 'متابعة المجموعات والقاعات المسجل بها مع معلميك، مواعيد الحصص، الانضمام بكود المجموعة، وطباعة بطاقة السنتر الذكية'
-                : 'Track your enrolled cohorts, join via group code, and print your smart center student pass')}
-        </p>
       </div>
 
       {/* Tab Switcher & Smart Center Pass Bar */}

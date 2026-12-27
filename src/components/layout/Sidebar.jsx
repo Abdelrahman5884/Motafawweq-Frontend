@@ -167,26 +167,26 @@ export const Sidebar = ({ mobileSidebarOpen, onClose, isCollapsed, onToggleColla
       case 'student':
         return [
           {
-            group: lang === 'ar' ? 'المذاكرة والمقررات' : 'Study & Courses',
+            group: lang === 'ar' ? 'الدراسة' : 'Study',
             items: [
               { id: 'student-dashboard', path: '/student/dashboard', label: lang === 'ar' ? 'الرئيسية' : 'Home', icon: LayoutDashboard },
               { id: 'courses', path: '/student/courses', label: lang === 'ar' ? 'المقررات' : 'Courses', icon: BookOpen },
               { id: 'my-lessons', path: '/student/lesson', label: lang === 'ar' ? 'حصصي' : 'My Lessons', icon: PlayCircle },
               { id: 'take-exam', path: '/student/exam', label: lang === 'ar' ? 'الاختبارات' : 'Exams', icon: ClipboardList },
               { id: 'homework', path: '/student/homework', label: lang === 'ar' ? 'الواجبات' : 'Homework', icon: FileText },
-              { id: 'student-groups', path: '/student/groups', label: lang === 'ar' ? 'مجموعاتي الدراسية' : 'My Study Groups', icon: Building2 },
-              { id: 'student-schedule', path: '/student/schedule', label: lang === 'ar' ? 'جدول المواعيد والمذاكرة' : 'Weekly Schedule', icon: Calendar },
+              { id: 'student-groups', path: '/student/groups', label: lang === 'ar' ? 'المجموعات' : 'Groups', icon: Building2 },
+              { id: 'student-schedule', path: '/student/schedule', label: lang === 'ar' ? 'الجدول' : 'Schedule', icon: Calendar },
               { id: 'league', path: '/student/league', label: lang === 'ar' ? 'الدوري' : 'League', icon: Trophy, featureKey: 'league' },
             ]
           },
           {
-            group: lang === 'ar' ? 'أدوات التعلم الذكية' : 'Smart Learning Tools',
+            group: lang === 'ar' ? 'الأدوات والحساب' : 'Tools & Account',
             items: [
-              { id: 'smart-lecture', path: '/student/smart-lecture', label: lang === 'ar' ? 'تحويل المحاضرة' : 'Lecture Tool', icon: Mic, badge: 'AI', featureKey: 'smart-lecture' },
-              { id: 'converted-lectures', path: '/student/converted-lectures', label: lang === 'ar' ? 'المحاضرات المحولة' : 'Converted Lectures', icon: FolderCheck, featureKey: 'converted-lectures' },
-              { id: 'gamification', path: '/student/gamification', label: lang === 'ar' ? 'الإنجازات والجوائز' : 'Achievements', icon: Medal, featureKey: 'gamification' },
-              { id: 'certificates', path: '/student/certificates', label: lang === 'ar' ? 'الشهادات المعتمدة' : 'Certificates', icon: Award, featureKey: 'certificates' },
-              { id: 'billing', path: '/student/billing', label: lang === 'ar' ? 'الاشتراك والباقات' : 'Subscription', icon: CreditCard },
+              { id: 'smart-lecture', path: '/student/smart-lecture', label: lang === 'ar' ? 'تحويل محاضرة' : 'AI Lecture', icon: Mic, badge: 'AI', featureKey: 'smart-lecture' },
+              { id: 'converted-lectures', path: '/student/converted-lectures', label: lang === 'ar' ? 'محاضراتي' : 'My Lectures', icon: FolderCheck, featureKey: 'converted-lectures' },
+              { id: 'gamification', path: '/student/gamification', label: lang === 'ar' ? 'الإنجازات' : 'Achievements', icon: Medal, featureKey: 'gamification' },
+              { id: 'certificates', path: '/student/certificates', label: lang === 'ar' ? 'الشهادات' : 'Certificates', icon: Award, featureKey: 'certificates' },
+              { id: 'billing', path: '/student/billing', label: lang === 'ar' ? 'الاشتراك' : 'Plan', icon: CreditCard },
               {
                 id: 'student-notifications',
                 path: '/student/notifications',
@@ -194,7 +194,7 @@ export const Sidebar = ({ mobileSidebarOpen, onClose, isCollapsed, onToggleColla
                 icon: Bell,
                 badge: unreadNotificationsCount > 0 ? (unreadNotificationsCount > 99 ? '99+' : String(unreadNotificationsCount)) : null
               },
-              { id: 'student-settings', path: '/student/settings', label: lang === 'ar' ? 'الإعدادات والملف الشخصي' : 'Settings', icon: Settings },
+              { id: 'student-settings', path: '/student/settings', label: lang === 'ar' ? 'الإعدادات' : 'Settings', icon: Settings },
             ]
           }
         ];

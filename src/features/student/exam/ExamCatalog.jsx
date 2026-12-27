@@ -74,10 +74,10 @@ export const ExamCatalog = ({
 
   const filterTabs = [
     { id: 'all', ar: 'الكل', en: 'All', count: tabCounts.totalCount },
-    { id: 'ready', ar: 'متاحة الآن', en: 'Available', count: tabCounts.readyCount },
-    { id: 'in_progress', ar: 'قيد الحل', en: 'In Progress', count: tabCounts.inProgressCount },
-    { id: 'completed', ar: 'مكتملة', en: 'Completed', count: tabCounts.completedCount },
-    { id: 'closed', ar: 'مغلقة / قادمة', en: 'Closed / Upcoming', count: tabCounts.closedCount },
+    { id: 'ready', ar: 'متاحة', en: 'Available', count: tabCounts.readyCount },
+    { id: 'in_progress', ar: 'قيد الحل', en: 'Active', count: tabCounts.inProgressCount },
+    { id: 'completed', ar: 'مكتملة', en: 'Done', count: tabCounts.completedCount },
+    { id: 'closed', ar: 'مغلقة', en: 'Closed', count: tabCounts.closedCount },
   ];
 
   const hasFilters = statusFilter !== 'all' || searchQuery.trim().length > 0;
@@ -87,21 +87,21 @@ export const ExamCatalog = ({
       {/* Header */}
       <div
         style={{
-          paddingBottom: '16px',
+          paddingBottom: '14px',
           borderBottom: '1px solid var(--border-subtle)',
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap', marginBottom: '6px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
           <h1
             style={{
-              fontSize: '19.5px',
+              fontSize: '20px',
               fontWeight: '900',
               color: 'var(--text-primary)',
               margin: 0,
               letterSpacing: '-0.01em',
             }}
           >
-            {isAr ? 'الاختبارات والامتحانات' : 'Exams & Assessments'}
+            {isAr ? 'الاختبارات' : 'Exams'}
           </h1>
           {studentGradeAr && (
             <span
@@ -119,11 +119,6 @@ export const ExamCatalog = ({
             </span>
           )}
         </div>
-        <p style={{ fontSize: '12.5px', color: 'var(--text-secondary)', margin: 0, lineHeight: 1.5 }}>
-          {isAr
-            ? 'امتحانات معلميك واختبارات الوزارة لصفّك الدراسي — استخدم البحث للوصول لباقي الصفوف'
-            : 'Teacher and Ministry exams for your grade — use search to browse other grades'}
-        </p>
       </div>
 
       {/* Source Switcher: All | Ministry of Education Guided Exams | Teacher Exams */}
@@ -151,9 +146,9 @@ export const ExamCatalog = ({
           }}
         >
           {[
-            { id: 'all', ar: 'جميع الاختبارات', en: 'All Exams', count: sourceCounts.all },
-            { id: 'ministry', ar: 'اختبارات وزارة التربية والتعليم', en: 'Ministry Guided Exams', count: sourceCounts.ministry, icon: Landmark, highlight: true },
-            { id: 'teachers', ar: 'امتحانات المعلمين', en: 'Teacher Exams', count: sourceCounts.teachers, icon: GraduationCap },
+            { id: 'all', ar: 'الكل', en: 'All', count: sourceCounts.all },
+            { id: 'ministry', ar: 'الوزارة', en: 'Ministry', count: sourceCounts.ministry, icon: Landmark, highlight: true },
+            { id: 'teachers', ar: 'المعلمون', en: 'Teachers', count: sourceCounts.teachers, icon: GraduationCap },
           ].map((src) => {
             const active = sourceFilter === src.id;
             const SrcIcon = src.icon;

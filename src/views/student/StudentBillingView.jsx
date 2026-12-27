@@ -86,14 +86,9 @@ export const StudentBillingView = () => {
           }}
         >
           <div>
-            <h1 style={{ fontSize: '24px', fontWeight: '900', color: 'var(--text-primary)', margin: '0 0 6px 0', letterSpacing: '-0.3px' }}>
-              {isAr ? 'الاشتراكات والباقات التعليمية والمدفوعات' : 'Subscriptions & Billing'}
+            <h1 style={{ fontSize: '22px', fontWeight: '900', color: 'var(--text-primary)', margin: 0, letterSpacing: '-0.3px' }}>
+              {isAr ? 'الاشتراك' : 'Subscription'}
             </h1>
-            <p style={{ fontSize: '13.5px', color: 'var(--text-secondary)', margin: 0, lineHeight: 1.5 }}>
-              {isAr
-                ? 'إدارة باقتك الحالية ورصيد كريدت الذكاء الاصطناعي'
-                : 'Manage your subscription plan and AI credits'}
-            </p>
           </div>
         </div>
 

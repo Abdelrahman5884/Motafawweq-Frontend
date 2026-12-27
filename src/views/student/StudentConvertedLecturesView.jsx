@@ -306,20 +306,15 @@ export const StudentConvertedLecturesView = () => {
             <div>
               <h1
                 style={{
-                  fontSize: '22px',
+                  fontSize: '20px',
                   fontWeight: '900',
                   color: 'var(--text-primary)',
                   margin: 0,
                   letterSpacing: '-0.01em',
                 }}
               >
-                {isAr ? 'مكتبة محاضراتي التفاعلية' : 'My Interactive Lectures'}
+                {isAr ? 'محاضراتي المحوّلة' : 'My Lectures'}
               </h1>
-              <p style={{ fontSize: '13px', color: 'var(--text-secondary)', margin: '3px 0 0 0', lineHeight: 1.5 }}>
-                {isAr
-                  ? 'كل محاضراتك وملخصاتك وخرائط المفاهيم وكويزاتك محفوظة ومنظمة في مكان واحد.'
-                  : 'All your lectures, concept maps, summaries, and practice quizzes organized in one place.'}
-              </p>
             </div>
           </div>
         </div>
@@ -371,7 +366,7 @@ export const StudentConvertedLecturesView = () => {
             }}
           >
             <FolderPlus size={16} />
-            <span>{isAr ? 'إنشاء مقرر جديد' : 'New Course'}</span>
+            <span>{isAr ? 'مقرر جديد' : 'New Course'}</span>
           </button>
 
           <button
@@ -403,11 +398,11 @@ export const StudentConvertedLecturesView = () => {
             <span>
               {activeCourseObj
                 ? isAr
-                  ? `إضافة محاضرة في ${activeCourseObj.titleAr}`
-                  : `Add Lecture to ${activeCourseObj.titleAr}`
+                  ? `إضافة في ${activeCourseObj.titleAr}`
+                  : `Add to ${activeCourseObj.titleAr}`
                 : isAr
-                  ? 'إضافة محاضرة جديدة'
-                  : 'Add New Lecture'}
+                  ? 'محاضرة جديدة'
+                  : 'New Lecture'}
             </span>
           </button>
         </div>

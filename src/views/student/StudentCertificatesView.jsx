@@ -54,20 +54,15 @@ export const StudentCertificatesView = () => {
           <div>
             <h1
               style={{
-                fontSize: '24px',
+                fontSize: '22px',
                 fontWeight: '900',
                 color: 'var(--text-primary)',
-                margin: '0 0 6px 0',
+                margin: 0,
                 letterSpacing: '-0.3px',
               }}
             >
-              {isAr ? 'الشهادات المعتمدة والتوثيق الأكاديمي' : 'Official Certificates & Academic Verification'}
+              {isAr ? 'الشهادات' : 'Certificates'}
             </h1>
-            <p style={{ fontSize: '13.5px', color: 'var(--text-secondary)', margin: 0, lineHeight: 1.5 }}>
-              {isAr
-                ? 'شهادات إنجاز وتفوق موثقة برقم تسلسلي وتوقيع رقمي وكود QR صالحة للتحقق الفوري والتحميل كصورة PNG'
-                : 'Verified achievement credentials authenticated with serial IDs, digital signatures, and scannable QR verification'}
-            </p>
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
@@ -88,7 +83,7 @@ export const StudentCertificatesView = () => {
               }}
             >
               <ShieldCheck size={14} />
-              <span>{isAr ? 'التحقق من شهادة' : 'Verify a Certificate'}</span>
+              <span>{isAr ? 'تحقق من شهادة' : 'Verify'}</span>
             </Link>
           </div>
         </div>

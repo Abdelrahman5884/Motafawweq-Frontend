@@ -44,7 +44,7 @@ export const DashboardKpis = ({
             <ClipboardCheck size={19} />
           </div>
           <span style={{ fontSize: '11px', fontWeight: '700', color: '#10B981', background: 'rgba(16, 185, 129, 0.1)', padding: '2px 8px', borderRadius: '6px' }}>
-            {lang === 'ar' ? `معدل تميز ${topScoreRate}%` : `${topScoreRate}% Top Score`}
+            {`${topScoreRate}%`}
           </span>
         </div>
         <div>
@@ -54,7 +54,7 @@ export const DashboardKpis = ({
                 {examsSolved}
               </div>
               <div className="executive-kpi-sub" style={{ marginTop: '3px' }}>
-                {lang === 'ar' ? 'امتحانات تم حلها' : 'Exams Solved'}
+                {lang === 'ar' ? 'الامتحانات' : 'Exams'}
               </div>
             </div>
 
@@ -65,21 +65,21 @@ export const DashboardKpis = ({
                 {fullMarkCount}
               </div>
               <div className="executive-kpi-sub" style={{ marginTop: '3px' }}>
-                {lang === 'ar' ? 'الدرجة النهائية' : 'Full Mark'}
+                {lang === 'ar' ? 'درجة كاملة' : 'Full Mark'}
               </div>
             </div>
           </div>
         </div>
       </div>
 
-      {/* Card 2: Lessons Studied (حصص تمت مذاكرتها) */}
+      {/* Card 2: Lessons Studied */}
       <div className="executive-kpi-card">
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <div className="executive-icon-box" style={{ background: 'rgba(99, 102, 241, 0.12)', color: '#6366F1' }}>
             <BookOpen size={19} />
           </div>
           <span style={{ fontSize: '11px', fontWeight: '700', color: '#6366F1', background: 'rgba(99, 102, 241, 0.1)', padding: '2px 8px', borderRadius: '6px' }}>
-            {lang === 'ar' ? `تقدم ${lessonProgressPct}%` : `${lessonProgressPct}% Progress`}
+            {`${lessonProgressPct}%`}
           </span>
         </div>
         <div>
@@ -90,12 +90,12 @@ export const DashboardKpis = ({
             </span>
           </div>
           <div className="executive-kpi-sub">
-            {lang === 'ar' ? 'حصص تمت مذاكرتها' : 'Lessons Studied'}
+            {lang === 'ar' ? 'الحصص المكتملة' : 'Lessons Done'}
           </div>
         </div>
       </div>
 
-      {/* Card 3: Daily Consecutive Streak (أيام الاستمرار والستريك) */}
+      {/* Card 3: Daily Consecutive Streak */}
       <div className="executive-kpi-card">
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
           <div
@@ -109,7 +109,7 @@ export const DashboardKpis = ({
             <Flame size={19} fill={streakDays > 0 ? 'rgba(249, 115, 22, 0.25)' : 'none'} />
           </div>
           <span style={{ fontSize: '11px', fontWeight: '700', color: '#EA580C', background: 'rgba(249, 115, 22, 0.1)', padding: '2px 8px', borderRadius: '6px' }}>
-            {lang === 'ar' ? `أطول سلسلة: ${longestStreak} ${formatArabicDaysUnit(longestStreak)}` : `Longest: ${longestStreak}d`}
+            {lang === 'ar' ? `الأطول: ${longestStreak} ${formatArabicDaysUnit(longestStreak)}` : `Best: ${longestStreak}d`}
           </span>
         </div>
         <div>
@@ -123,17 +123,15 @@ export const DashboardKpis = ({
             <span>
               {streakWasReset
                 ? (previousStreakDays > 0
-                    ? (lang === 'ar'
-                        ? `انتهت سلسلتك السابقة (${previousStreakDays} ${formatArabicDaysUnit(previousStreakDays)}) — بدأت من الأول اليوم`
-                        : `Previous ${previousStreakDays}d streak ended — restarted at Day 1`)
-                    : (lang === 'ar' ? 'بدأت سلسلة جديدة من الأول اليوم' : 'New streak started from Day 1'))
-                : (lang === 'ar' ? 'أيام الاستمرار والستريك' : 'Consecutive Study Days')}
+                    ? (lang === 'ar' ? 'بداية سلسلة جديدة اليوم' : 'Restarted today')
+                    : (lang === 'ar' ? 'سلسلة جديدة اليوم' : 'New streak'))
+                : (lang === 'ar' ? 'أيام الاستمرار' : 'Study Streak')}
             </span>
             {streakDays > 0 && (
               <span style={{ fontSize: '10.5px', fontWeight: '700', color: streakWasReset ? '#F59E0B' : '#10B981' }}>
                 {streakWasReset
-                  ? (lang === 'ar' ? 'بداية جديدة' : 'Fresh start')
-                  : (lang === 'ar' ? 'نشط اليوم' : 'Active today')}
+                  ? (lang === 'ar' ? 'جديدة' : 'New')
+                  : (lang === 'ar' ? 'نشط' : 'Active')}
               </span>
             )}
           </div>
@@ -160,7 +158,7 @@ export const DashboardKpis = ({
                 </span>
               </div>
               <div className="executive-kpi-sub" style={{ marginTop: '3px', display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
-                <span>{lang === 'ar' ? 'وقت المنصة اليوم' : "Today's Time"}</span>
+                <span>{lang === 'ar' ? 'اليوم' : 'Today'}</span>
                 <span
                   dir="ltr"
                   title={lang === 'ar' ? 'العداد يحسب وقت فتحك للمنصة اليوم لحظة بلحظة' : 'Live platform active time today'}

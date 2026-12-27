@@ -148,15 +148,13 @@ export const LessonMaterialsTab = ({
             </div>
             <div style={{ minWidth: 0 }}>
               <div style={{ fontSize: '14px', fontWeight: '800', color: 'var(--text-primary)' }}>
-                {isAr
-                  ? `ملخص شرح الحصة (PDF)${summaryLessonTitle ? ` — ${summaryLessonTitle}` : ''}`
-                  : `Lesson Study Summary (PDF)${summaryLessonTitle ? ` — ${summaryLessonTitle}` : ''}`}
+                {isAr ? 'ملخص الحصة (PDF)' : 'Lesson Summary (PDF)'}
               </div>
-              <div style={{ fontSize: '12px', color: 'var(--text-secondary)', marginTop: '2px' }}>
-                {isAr
-                  ? 'مذكرة A4 منسّقة بالشرائح والجداول والتنبيهات الامتحانية وشعار منصة متفوّق جاهزة للحفظ والطباعة.'
-                  : 'Branded Motafawweq A4 study sheet with slides, tables, and exam notes ready to save or print.'}
-              </div>
+              {summaryLessonTitle && (
+                <div style={{ fontSize: '12px', color: 'var(--text-secondary)', marginTop: '2px' }}>
+                  {summaryLessonTitle}
+                </div>
+              )}
             </div>
           </div>
 
@@ -185,11 +183,11 @@ export const LessonMaterialsTab = ({
             <span>
               {isExportingSummaryPdf
                 ? isAr
-                  ? 'جاري تجهيز PDF...'
-                  : 'Preparing PDF...'
+                  ? 'جاري التجهيز...'
+                  : 'Preparing...'
                 : isAr
-                  ? 'تحميل الملخص PDF'
-                  : 'Download Summary PDF'}
+                  ? 'تحميل PDF'
+                  : 'Download PDF'}
             </span>
           </button>
         </div>
@@ -210,7 +208,7 @@ export const LessonMaterialsTab = ({
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
           <Layers size={18} color="var(--primary)" />
           <span style={{ fontSize: '14px', fontWeight: '800', color: 'var(--text-primary)' }}>
-            {isAr ? 'ملفات ومرفقات الحصة التفاعلية' : 'Lesson Materials & Media'}
+            {isAr ? 'المرفقات' : 'Materials'}
           </span>
         </div>
 
@@ -240,11 +238,11 @@ export const LessonMaterialsTab = ({
               <span>
                 {showUploadBox
                   ? isAr
-                    ? 'إغلاق الرفع'
+                    ? 'إغلاق'
                     : 'Close'
                   : isAr
-                    ? 'رفع ملف أو صورة'
-                    : 'Upload File / Image'}
+                    ? 'رفع ملف'
+                    : 'Upload'}
               </span>
             </button>
           )}
@@ -260,8 +258,8 @@ export const LessonMaterialsTab = ({
           >
           {[
             { id: 'all', labelAr: 'الكل', labelEn: 'All', count: attachments.length + whiteboardImages.length },
-            { id: 'pdf', labelAr: 'ملازم PDF', labelEn: 'PDFs', count: attachments.length },
-            { id: 'images', labelAr: 'صور السبورة', labelEn: 'Board Photos', count: whiteboardImages.length },
+            { id: 'pdf', labelAr: 'PDF', labelEn: 'PDFs', count: attachments.length },
+            { id: 'images', labelAr: 'السبورة', labelEn: 'Photos', count: whiteboardImages.length },
           ].map((f) => (
             <button
               key={f.id}
@@ -317,7 +315,7 @@ export const LessonMaterialsTab = ({
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '7px', fontSize: '13px', fontWeight: '800', color: 'var(--text-primary)' }}>
               <Upload size={15} color="var(--primary)" />
-              <span>{isAr ? 'مشاركة ملف PDF أو صورة مع طلاب الحصة' : 'Share a PDF or Image with Classmates'}</span>
+              <span>{isAr ? 'رفع ملف أو صورة' : 'Upload File or Image'}</span>
             </div>
             <span style={{
               display: 'inline-flex',
@@ -331,7 +329,7 @@ export const LessonMaterialsTab = ({
               borderRadius: '6px',
             }}>
               <Users size={11} />
-              <span>{isAr ? 'يظهر لجميع طلاب الحصة' : 'Visible to all enrolled students'}</span>
+              <span>{isAr ? 'متاح لطلاب الحصة' : 'Shared with class'}</span>
             </span>
           </div>
 
@@ -416,7 +414,7 @@ export const LessonMaterialsTab = ({
 
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '10px' }}>
             <span style={{ fontSize: '11.5px', color: 'var(--text-muted)' }}>
-              {isAr ? 'الصيغ المدعومة: PDF, JPG, PNG, WEBP — الحد الأقصى 20 ميجابايت' : 'Supported: PDF, JPG, PNG, WEBP — Max 20 MB'}
+              {isAr ? 'PDF أو صور • حتى 20MB' : 'PDF or Images • Max 20 MB'}
             </span>
             <button
               type="submit"
@@ -442,8 +440,8 @@ export const LessonMaterialsTab = ({
                     ? 'جاري الرفع...'
                     : 'Uploading...'
                   : isAr
-                    ? 'رفع ومشاركة الآن'
-                    : 'Upload & Share'}
+                    ? 'رفع'
+                    : 'Upload'}
               </span>
             </button>
           </div>
@@ -468,9 +466,7 @@ export const LessonMaterialsTab = ({
         >
           <FileText size={28} color="var(--primary)" style={{ opacity: 0.6, marginBottom: '8px' }} />
           <div>
-            {isAr
-              ? 'لا توجد ملفات أو صور سبورة مرفقة بهذه الحصة حالياً.'
-              : 'No files or whiteboard images attached to this lesson yet.'}
+            {isAr ? 'لا توجد ملفات مرفقة.' : 'No files attached.'}
           </div>
           {onUploadAttachment && !showUploadBox && (
             <button
@@ -492,7 +488,7 @@ export const LessonMaterialsTab = ({
               }}
             >
               <Upload size={14} />
-              <span>{isAr ? 'شارك أول ملف أو صورة مع زملائك' : 'Share First File or Image'}</span>
+              <span>{isAr ? 'رفع ملف' : 'Upload File'}</span>
             </button>
           )}
         </div>
@@ -514,9 +510,7 @@ export const LessonMaterialsTab = ({
           >
             <FileText size={15} color="var(--primary)" />
             <span>
-              {isAr
-                ? `المذكرات والملفات بصيغة PDF (${attachments.length}):`
-                : `PDF Booklets (${attachments.length}):`}
+              {isAr ? `ملفات PDF (${attachments.length})` : `PDFs (${attachments.length})`}
             </span>
           </div>
 
@@ -645,9 +639,7 @@ export const LessonMaterialsTab = ({
           >
             <ImageIcon size={15} color="var(--primary)" />
             <span>
-              {isAr
-                ? `صور ومخططات السبورة بالترتيب (${whiteboardImages.length}):`
-                : `Ordered Whiteboards (${whiteboardImages.length}):`}
+              {isAr ? `صور السبورة (${whiteboardImages.length})` : `Board Photos (${whiteboardImages.length})`}
             </span>
           </div>
 

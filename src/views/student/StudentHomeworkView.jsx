@@ -35,8 +35,8 @@ export const StudentHomeworkView = () => {
   const breadcrumbs = useMemo(
     () => [
       {
-        labelAr: 'الواجبات والتكليفات',
-        labelEn: 'Homework & Assignments',
+        labelAr: 'الواجبات',
+        labelEn: 'Homework',
       },
     ],
     []
@@ -46,9 +46,9 @@ export const StudentHomeworkView = () => {
   const tabs = useMemo(
     () => [
       { id: 'all', labelAr: 'الكل', labelEn: 'All', count: hw.tabCounts.all },
-      { id: 'pending', labelAr: 'مطلوب تسليمه', labelEn: 'Due', count: hw.tabCounts.pending },
+      { id: 'pending', labelAr: 'مطلوب', labelEn: 'Due', count: hw.tabCounts.pending },
       { id: 'submitted', labelAr: 'قيد المراجعة', labelEn: 'In Review', count: hw.tabCounts.submitted },
-      { id: 'graded', labelAr: 'تم التصحيح', labelEn: 'Graded', count: hw.tabCounts.graded },
+      { id: 'graded', labelAr: 'مصحّح', labelEn: 'Graded', count: hw.tabCounts.graded },
     ],
     [hw.tabCounts.all, hw.tabCounts.pending, hw.tabCounts.submitted, hw.tabCounts.graded]
   );
@@ -97,26 +97,21 @@ export const StudentHomeworkView = () => {
         {/* Header */}
         <div
           style={{
-            paddingBottom: '16px',
+            paddingBottom: '14px',
             borderBottom: '1px solid var(--border-subtle)',
           }}
         >
           <h1
             style={{
-              fontSize: '24px',
+              fontSize: '22px',
               fontWeight: '900',
               color: 'var(--text-primary)',
-              margin: '0 0 6px 0',
+              margin: 0,
               letterSpacing: '-0.01em',
             }}
           >
-            {isAr ? 'الواجبات والتكليفات' : 'Homework & Assignments'}
+            {isAr ? 'الواجبات' : 'Homework'}
           </h1>
-          <p style={{ fontSize: '13.5px', color: 'var(--text-secondary)', margin: 0, lineHeight: 1.5 }}>
-            {isAr
-              ? 'استعرض واجباتك وملفات المعلمين، سلّم حلك نصاً أو ملف PDF/صورة، وتابع التقييم والملاحظات'
-              : 'Review assigned homework sheets, submit text or PDF/image solutions, and track grading feedback'}
-          </p>
         </div>
 
         {/* Error Banner with Retry */}

@@ -68,8 +68,8 @@ export const StudentCoursesView = () => {
   const breadcrumbs = useMemo(
     () => [
       {
-        labelAr: 'المقررات الدراسية',
-        labelEn: 'Courses & Curriculum',
+        labelAr: 'المقررات',
+        labelEn: 'Courses',
       },
     ],
     []
@@ -112,10 +112,10 @@ export const StudentCoursesView = () => {
   const tabs = useMemo(
     () => [
       { id: 'all', ar: 'الكل', en: 'All', count: coursesCatalog.length },
-      { id: 'enrolled', ar: 'مقرراتي المسجّلة', en: 'My Enrolled', count: stats.enrolledCount },
+      { id: 'enrolled', ar: 'مسجّلة', en: 'Enrolled', count: stats.enrolledCount },
       { id: 'pending', ar: 'قيد المراجعة', en: 'Pending', count: stats.pendingCount },
-      { id: 'discover', ar: 'استكشاف الكورسات', en: 'Discover', count: stats.discoverCount },
-      { id: 'ministry', ar: 'مقررات وزارة التربية والتعليم', en: 'Ministry Curricula', count: stats.ministryCount, highlight: true },
+      { id: 'discover', ar: 'استكشاف', en: 'Discover', count: stats.discoverCount },
+      { id: 'ministry', ar: 'الوزارة', en: 'Ministry', count: stats.ministryCount, highlight: true },
     ],
     [coursesCatalog.length, stats.ministryCount, stats.enrolledCount, stats.pendingCount, stats.discoverCount]
   );
@@ -212,17 +212,17 @@ export const StudentCoursesView = () => {
           }}
         >
           <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap', marginBottom: '6px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
               <h1
                 style={{
-                  fontSize: '19.5px',
+                  fontSize: '20px',
                   fontWeight: '900',
                   color: 'var(--text-primary)',
                   margin: 0,
                   letterSpacing: '-0.01em',
                 }}
               >
-                {isAr ? 'المقررات الدراسية' : 'Courses & Curricula'}
+                {isAr ? 'المقررات' : 'Courses'}
               </h1>
               {studentGradeAr && (
                 <span
@@ -240,11 +240,6 @@ export const StudentCoursesView = () => {
                 </span>
               )}
             </div>
-            <p style={{ fontSize: '12.5px', color: 'var(--text-secondary)', margin: 0, lineHeight: 1.5 }}>
-              {isAr
-                ? 'مقررات صفّك الدراسي وكورساتك في مكان واحد — استخدم البحث لاستكشاف جميع الصفوف'
-                : 'Your grade curricula and courses in one place — search to explore all grades'}
-            </p>
           </div>
 
           <div style={{ position: 'relative', width: '100%', maxWidth: '340px' }}>
@@ -278,8 +273,8 @@ export const StudentCoursesView = () => {
               onChange={(e) => handleSearchChange(e.target.value)}
               placeholder={
                 isAr
-                  ? 'ابحث في جميع الصفوف (مادة، صف، كورس، معلم)...'
-                  : 'Search all grades (subject, grade, course, teacher)...'
+                  ? 'ابحث عن مادة أو كورس...'
+                  : 'Search courses or subjects...'
               }
               style={{
                 width: '100%',

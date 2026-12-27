@@ -1,9 +1,8 @@
 import React from 'react';
 import {
   Play, CheckCircle2,
-  Headphones, Video, ChevronLeft, ChevronRight, Landmark, BookOpen,
+  Headphones, Video, ChevronLeft, ChevronRight,
 } from 'lucide-react';
-import { LessonTodayCard } from './LessonTodayCard';
 
 export const LessonPlaylistSidebar = ({
   courseInfo,
@@ -13,14 +12,6 @@ export const LessonPlaylistSidebar = ({
   completedCount,
   courseCompletionPct,
   activeLessonId,
-  isCompleted,
-  progress,
-  currentTime,
-  durationSec,
-  durationFmt,
-  fmt,
-  lessonChecklist,
-  toggleChecklistItem,
   handlePlaylistLessonClick,
   lang,
   isRtl
@@ -31,91 +22,61 @@ export const LessonPlaylistSidebar = ({
       ? `course:${courseInfo.id}`
       : '';
   return (
-    <>
-      {/* ── CARD 1: "درس اليوم" Checklist & Circular Progress ── */}
-      <LessonTodayCard
-        lessonChecklist={lessonChecklist}
-        toggleChecklistItem={toggleChecklistItem}
-        progress={progress}
-        isCompleted={isCompleted}
-        currentTime={currentTime}
-        durationSec={durationSec}
-        durationFmt={durationFmt}
-        fmt={fmt}
-        lang={lang}
-      />
-
-      {/* ── CARD 2: "محتوى الدورة" Playlist with Explicit Progress ── */}
-      <div className="lv-playlist-card">
-        {availableSources.length > 1 && switchToSource && (
-          <div
+    <div className="lv-playlist-card">
+      {availableSources.length > 1 && switchToSource && (
+        <div
+          style={{
+            padding: '10px 14px',
+            borderBottom: '1px solid var(--border-subtle)',
+            backgroundColor: 'var(--bg-subtle)',
+          }}
+        >
+          <select
+            aria-label={lang === 'ar' ? 'اختر المادة' : 'Select Subject'}
+            value={activeSourceKey}
+            onChange={(e) => switchToSource(e.target.value)}
             style={{
-              padding: '10px 14px',
-              borderBottom: '1px solid var(--border-subtle)',
-              backgroundColor: 'var(--bg-subtle)',
+              width: '100%',
+              padding: '7px 10px',
+              borderRadius: '9px',
+              border: '1px solid var(--border-medium)',
+              backgroundColor: 'var(--bg-surface)',
+              color: 'var(--text-primary)',
+              fontSize: '12px',
+              fontWeight: '800',
+              fontFamily: 'inherit',
+              cursor: 'pointer',
             }}
           >
-            <label
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '5px',
-                fontSize: '11px',
-                fontWeight: '800',
-                color: 'var(--text-secondary)',
-                marginBottom: '6px',
-              }}
-            >
-              {courseInfo?.isMinistry ? <Landmark size={12} color="#059669" /> : <BookOpen size={12} color="var(--primary)" />}
-              <span>{lang === 'ar' ? 'تبديل المقرر / المادة:' : 'Switch Course / Subject:'}</span>
-            </label>
-            <select
-              value={activeSourceKey}
-              onChange={(e) => switchToSource(e.target.value)}
-              style={{
-                width: '100%',
-                padding: '7px 10px',
-                borderRadius: '9px',
-                border: '1px solid var(--border-medium)',
-                backgroundColor: 'var(--bg-surface)',
-                color: 'var(--text-primary)',
-                fontSize: '12px',
-                fontWeight: '800',
-                fontFamily: 'inherit',
-                cursor: 'pointer',
-              }}
-            >
-              {availableSources.map((src) => (
-                <option key={src.key} value={src.key}>
-                  {src.type === 'ministry'
-                    ? `${lang === 'ar' ? '🏛️ الوزارة: ' : 'MOE: '}${src.titleAr} (${src.lessonsCount})`
-                    : `📚 ${src.titleAr} (${src.lessonsCount})`}
-                </option>
-              ))}
-            </select>
-          </div>
-        )}
-
-        <div className="lv-playlist-card__head">
-          <div>
-            <span className="lv-playlist-card__sub">
-              {courseInfo?.isMinistry
-                ? `${lang === 'ar' ? 'منهج الوزارة • ' : 'MOE • '}${courseInfo.gradeAr || ''}`
-                : courseInfo.gradeAr}
-            </span>
-            <h3 className="lv-playlist-card__title">
-              {courseInfo?.isMinistry
-                ? (lang === 'ar' ? 'حصص المنهج الوزاري' : 'Ministry Lessons')
-                : (lang === 'ar' ? 'محتوى الدورة' : 'Course Content')}
-            </h3>
-          </div>
-          <div className="lv-playlist-card__progress-pill">
-            <span className="lv-playlist-card__pct">{courseCompletionPct}%</span>
-            <span className="lv-playlist-card__count">
-              {lang === 'ar' ? `${completedCount} من ${playlist.length} حصص` : `${completedCount} of ${playlist.length} lessons`}
-            </span>
-          </div>
+            {availableSources.map((src) => (
+              <option key={src.key} value={src.key}>
+                {src.type === 'ministry'
+                  ? `${lang === 'ar' ? 'الوزارة: ' : 'MOE: '}${src.titleAr} (${src.lessonsCount})`
+                  : `${src.titleAr} (${src.lessonsCount})`}
+              </option>
+            ))}
+          </select>
         </div>
+      )}
+
+      <div className="lv-playlist-card__head">
+        <div>
+          {courseInfo?.gradeAr && (
+            <span className="lv-playlist-card__sub">
+              {courseInfo.gradeAr}
+            </span>
+          )}
+          <h3 className="lv-playlist-card__title">
+            {lang === 'ar' ? 'الحصص' : 'Lessons'}
+          </h3>
+        </div>
+        <div className="lv-playlist-card__progress-pill">
+          <span className="lv-playlist-card__pct">{courseCompletionPct}%</span>
+          <span className="lv-playlist-card__count">
+            {`${completedCount}/${playlist.length}`}
+          </span>
+        </div>
+      </div>
 
         {/* Global Course Progress Bar */}
         <div className="lv-course-pbar">
@@ -126,7 +87,7 @@ export const LessonPlaylistSidebar = ({
         <div className="lv-playlist-list">
           {playlist.length === 0 && (
             <div style={{ padding: '20px 14px', textAlign: 'center', color: 'var(--text-secondary)', fontSize: '12.5px', fontWeight: '600' }}>
-              {lang === 'ar' ? 'لا توجد دروس متاحة في هذه الدورة حالياً.' : 'No lessons available in this course.'}
+              {lang === 'ar' ? 'لا توجد حصص.' : 'No lessons.'}
             </div>
           )}
           {playlist.map((l, i) => {
@@ -175,7 +136,7 @@ export const LessonPlaylistSidebar = ({
 
                   <div className="lv-pl-item__meta">
                     {isActive ? (
-                      <span className="lv-pl-item__status-tag active">{lang === 'ar' ? 'تدرسه الآن' : 'Now'}</span>
+                      <span className="lv-pl-item__status-tag active">{lang === 'ar' ? 'الحالية' : 'Now'}</span>
                     ) : l.completed ? (
                       <span className="lv-pl-item__status-tag completed">{lang === 'ar' ? 'مكتمل' : 'Done'}</span>
                     ) : l.examBestPercentage !== null && l.examBestPercentage !== undefined ? (
@@ -193,6 +154,5 @@ export const LessonPlaylistSidebar = ({
           })}
         </div>
       </div>
-    </>
   );
 };

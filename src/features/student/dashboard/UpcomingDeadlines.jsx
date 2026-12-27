@@ -26,7 +26,7 @@ export const UpcomingDeadlines = ({ upcomingExams = [], upcomingHomeworks = [], 
                 <Calendar size={17} />
               </div>
               <h3 style={{ fontSize: '15px', fontWeight: '700', color: 'var(--text-primary)', margin: 0 }}>
-                {lang === 'ar' ? 'الاختبارات المتاحة والقادمة' : 'Upcoming Exams'}
+                {lang === 'ar' ? 'الاختبارات' : 'Exams'}
               </h3>
             </div>
             <span style={{
@@ -91,7 +91,7 @@ export const UpcomingDeadlines = ({ upcomingExams = [], upcomingHomeworks = [], 
             </div>
           ) : (
             <div style={{ fontSize: '13px', color: 'var(--text-secondary)', padding: '12px 0 6px', fontWeight: '600' }}>
-              {lang === 'ar' ? 'لا توجد اختبارات غير محلولة حالياً.' : 'No pending exams at the moment.'}
+              {lang === 'ar' ? 'لا توجد اختبارات حالياً.' : 'No pending exams.'}
             </div>
           )}
         </div>
@@ -116,7 +116,7 @@ export const UpcomingDeadlines = ({ upcomingExams = [], upcomingHomeworks = [], 
             minHeight: '40px'
           }}
         >
-          <span>{lang === 'ar' ? 'صفحة الامتحانات' : 'View Exams'}</span>
+          <span>{lang === 'ar' ? 'كل الامتحانات' : 'All Exams'}</span>
           {isRtl ? <ArrowLeft size={14} /> : <ArrowRight size={14} />}
         </button>
       </div>
@@ -140,7 +140,7 @@ export const UpcomingDeadlines = ({ upcomingExams = [], upcomingHomeworks = [], 
                 <FileText size={17} />
               </div>
               <h3 style={{ fontSize: '15px', fontWeight: '700', color: 'var(--text-primary)', margin: 0 }}>
-                {lang === 'ar' ? 'الواجبات المطلوبة' : 'Upcoming Homework'}
+                {lang === 'ar' ? 'الواجبات' : 'Homework'}
               </h3>
             </div>
             <span style={{

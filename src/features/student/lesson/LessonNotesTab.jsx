@@ -49,38 +49,18 @@ export const LessonNotesTab = ({
 
   return (
     <div className="lv-notes">
-      <div className="lv-notes__head">
-        <div className="lv-notes__title-group">
-          <h3 className="lv-notes__heading">
-            {isAr ? 'مفكرة الطالب الذكية' : 'Student Notebook'}
-          </h3>
-          <span className="lv-notes__saved">
-            <span className="lv-notes__saved-dot" />
-            {isAr
-              ? `ملاحظاتك المحفوظة: ${notes.length}`
-              : `Saved Notes: ${notes.length}`}
-          </span>
-        </div>
-      </div>
-
       <form onSubmit={onSubmit} className="lv-notes__form">
         <textarea
-          rows={3}
+          rows={2}
           maxLength={2000}
           value={noteInput}
           onChange={(e) => setNoteInput(e.target.value)}
-          placeholder={
-            isAr
-              ? 'اكتب ملاحظاتك هنا... سيتم ربط الملاحظة بالتوقيت الحالي للشرح تلقائياً'
-              : 'Type your notes here... automatically linked to the current timestamp.'
-          }
+          placeholder={isAr ? 'اكتب ملاحظتك...' : 'Write a note...'}
           className="lv-notes__input"
         />
         <div className="lv-notes__form-footer">
           <span className="lv-notes__hint">
-            {isAr
-              ? `مرتبطة عند الدقيقة ${fmt(currentTime)} • ${noteInput.length}/2000`
-              : `Linked at ${fmt(currentTime)} • ${noteInput.length}/2000`}
+            {fmt(currentTime)}
           </span>
           <button
             type="submit"
@@ -94,8 +74,8 @@ export const LessonNotesTab = ({
                   ? 'جاري الحفظ...'
                   : 'Saving...'
                 : isAr
-                  ? 'حفظ الملاحظة'
-                  : 'Save Note'}
+                  ? 'حفظ'
+                  : 'Save'}
             </span>
           </button>
         </div>
@@ -104,16 +84,14 @@ export const LessonNotesTab = ({
       {notes.length === 0 ? (
         <div
           style={{
-            padding: '24px 16px',
+            padding: '20px 16px',
             textAlign: 'center',
             color: 'var(--text-secondary)',
             fontSize: '13px',
             fontWeight: '600',
           }}
         >
-          {isAr
-            ? 'لا توجد ملاحظات مسجلة على هذا الدرس حتى الآن. دوّن أول ملاحظة للرجوع إليها قبل الامتحان.'
-            : 'No notes saved for this lesson yet.'}
+          {isAr ? 'لا توجد ملاحظات بعد.' : 'No notes yet.'}
         </div>
       ) : (
         <div className="lv-notes__list">

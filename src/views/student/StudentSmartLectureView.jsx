@@ -1049,7 +1049,7 @@ export const StudentSmartLectureView = () => {
           <div>
             <h1
               style={{
-                fontSize: '22px',
+                fontSize: '20px',
                 fontWeight: '900',
                 color: 'var(--text-primary)',
                 margin: 0,
@@ -1057,11 +1057,11 @@ export const StudentSmartLectureView = () => {
                 fontFamily: 'var(--font-arabic)',
               }}
             >
-              {isAr ? 'إضافة محاضرة تفاعلية جديدة' : 'Add New Interactive Lecture'}
+              {isAr ? 'تحويل محاضرة' : 'Convert Lecture'}
             </h1>
             <p
               style={{
-                fontSize: '13.5px',
+                fontSize: '13px',
                 color: 'var(--text-secondary)',
                 margin: '4px 0 0 0',
                 fontFamily: 'var(--font-arabic)',
@@ -1069,8 +1069,8 @@ export const StudentSmartLectureView = () => {
               }}
             >
               {isAr
-                ? 'ارفع الفيديو أو التسجيل الصوتي مع صور السبورة والملخصات لتحويلها إلى شرح منظم وخريطة مفاهيم وكويز تدريبي.'
-                : 'Upload video, audio, whiteboard photos, or notes to organize them into a study map, summary, and practice quiz.'}
+                ? 'ارفع ملفاً أو تسجيلاً لتحويله إلى شرح وكويز.'
+                : 'Upload a file or recording to generate notes and a quiz.'}
             </p>
           </div>
 
