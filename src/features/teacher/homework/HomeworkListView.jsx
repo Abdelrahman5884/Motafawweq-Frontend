@@ -9,9 +9,7 @@ import {
   Calendar,
   MapPin,
   Users,
-  BookOpen,
   Building2,
-  Cloud,
   AlertCircle,
   RefreshCw,
 } from 'lucide-react';
@@ -35,16 +33,16 @@ export const HomeworkListView = ({
   onOpenEdit,
   onOpenDetail,
   onPromptDelete,
-  headerBadge,
   headerTitle,
-  headerSubtitle,
   extraFiltersNode = null,
   showTeacherMeta = false,
   emptyTitle,
-  emptySubtitle,
 }) => {
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(9);
+  const cardBorder = isDark ? 'var(--border-subtle)' : '#C2DCF0';
+  const headingColor = isDark ? 'var(--text-primary)' : '#06254E';
+  const brandBlue = isDark ? 'var(--primary)' : '#0E6BA8';
 
   const courseOptions = useMemo(() => {
     const names = new Set();
@@ -77,11 +75,6 @@ export const HomeworkListView = ({
     });
   }, [homeworks, searchQuery, filterCourse, filterStatus]);
 
-  const totalHomeworksCount = homeworks.length;
-  const totalSubmissionsCount = homeworks.reduce((acc, h) => acc + Number(h.submittedCount || 0), 0);
-  const totalGradedCount = homeworks.reduce((acc, h) => acc + Number(h.gradedCount || 0), 0);
-  const totalPendingCount = homeworks.reduce((acc, h) => acc + Number(h.pendingGrading || 0), 0);
-
   return (
     <div>
       {/* Top Header */}
@@ -92,47 +85,21 @@ export const HomeworkListView = ({
           alignItems: 'center',
           justifyContent: 'space-between',
           flexWrap: 'wrap',
-          gap: '16px',
-          marginBottom: '24px',
+          gap: '12px',
+          marginBottom: '16px',
         }}
       >
-        <div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
-            <span
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '6px',
-                padding: '3px 10px',
-                borderRadius: '8px',
-                backgroundColor: isDark ? 'rgba(0, 102, 204, 0.15)' : 'rgba(0, 102, 204, 0.08)',
-                color: 'var(--primary)',
-                fontSize: '11.5px',
-                fontWeight: '800',
-              }}
-            >
-              <BookOpen size={13} />
-              <span>{headerBadge || (isAr ? 'تصحيح الواجبات' : 'Homework & Grading')}</span>
-            </span>
-          </div>
-
-          <h1
-            style={{
-              fontSize: '22px',
-              fontWeight: '900',
-              color: 'var(--text-primary)',
-              margin: 0,
-              fontFamily: 'var(--font-heading), var(--font-arabic)',
-            }}
-          >
-            {headerTitle || (isAr ? 'إدارة وتصحيح الواجبات المنزلية' : 'Homework Grading & Feedback')}
-          </h1>
-          <p style={{ fontSize: '13px', color: 'var(--text-secondary)', margin: '4px 0 0' }}>
-            {headerSubtitle || (isAr
-              ? 'نشر الواجبات ورفع ملفاتها على الخادم، مراجعة حلول الطلاب، ورصد الدرجات والتغذية الراجعة'
-              : 'Publish assignments to cloud storage, review student submissions, and send graded feedback')}
-          </p>
-        </div>
+        <h1
+          style={{
+            fontSize: '22px',
+            fontWeight: '900',
+            color: headingColor,
+            margin: 0,
+            fontFamily: 'var(--font-heading), var(--font-arabic)',
+          }}
+        >
+          {headerTitle || (isAr ? 'الواجبات' : 'Homework')}
+        </h1>
 
         {onOpenCreate && (
         <button
@@ -142,124 +109,22 @@ export const HomeworkListView = ({
           style={{
             display: 'inline-flex',
             alignItems: 'center',
-            gap: '8px',
-            padding: '10px 20px',
+            gap: '7px',
+            padding: '9px 18px',
             borderRadius: '10px',
-            backgroundColor: 'var(--primary)',
+            backgroundColor: brandBlue,
             color: '#FFFFFF',
             fontSize: '13px',
             fontWeight: '800',
             border: 'none',
             cursor: 'pointer',
-            boxShadow: 'var(--shadow-sm)',
           }}
         >
           <Plus size={16} />
-          <span>{isAr ? 'إضافة واجب جديد' : 'New Assignment'}</span>
+          <span>{isAr ? 'واجب جديد' : 'New Homework'}</span>
         </button>
         )}
       </div>
-
-      {/* Overview Stats Ribbon (only after successful fetch) */}
-      {!isLoading && !loadError && (
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 160px), 1fr))',
-          gap: '12px',
-          marginBottom: '22px',
-        }}
-      >
-        <div
-          style={{
-            backgroundColor: 'var(--bg-surface-elevated)',
-            border: '1px solid var(--border-subtle)',
-            borderRadius: 'var(--radius-lg)',
-            padding: '14px 18px',
-            boxShadow: 'var(--shadow-xs)',
-          }}
-        >
-          <div style={{ fontSize: '11.5px', color: 'var(--text-secondary)', fontWeight: '700' }}>
-            {isAr ? 'إجمالي الواجبات المنشورة' : 'Total Assignments'}
-          </div>
-          <div style={{ fontSize: '22px', fontWeight: '900', color: 'var(--text-primary)', marginTop: '4px' }}>
-            {totalHomeworksCount}{' '}
-            <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>{isAr ? 'واجب' : 'tasks'}</span>
-          </div>
-        </div>
-
-        <div
-          style={{
-            backgroundColor: 'var(--bg-surface-elevated)',
-            border: '1px solid var(--border-subtle)',
-            borderRadius: 'var(--radius-lg)',
-            padding: '14px 18px',
-            boxShadow: 'var(--shadow-xs)',
-          }}
-        >
-          <div style={{ fontSize: '11.5px', color: 'var(--text-secondary)', fontWeight: '700' }}>
-            {isAr ? 'إجمالي تسليمات الطلاب' : 'Total Submissions'}
-          </div>
-          <div style={{ fontSize: '22px', fontWeight: '900', color: 'var(--primary)', marginTop: '4px' }}>
-            {totalSubmissionsCount.toLocaleString()}{' '}
-            <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>{isAr ? 'تسليم' : 'submitted'}</span>
-          </div>
-        </div>
-
-        <div
-          style={{
-            backgroundColor: 'var(--bg-surface-elevated)',
-            border: '1px solid var(--border-subtle)',
-            borderRadius: 'var(--radius-lg)',
-            padding: '14px 18px',
-            boxShadow: 'var(--shadow-xs)',
-          }}
-        >
-          <div style={{ fontSize: '11.5px', color: 'var(--text-secondary)', fontWeight: '700' }}>
-            {isAr ? 'تم تصحيحه واعتماده' : 'Graded Submissions'}
-          </div>
-          <div style={{ fontSize: '22px', fontWeight: '900', color: 'var(--success)', marginTop: '4px' }}>
-            {totalGradedCount.toLocaleString()}{' '}
-            <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>{isAr ? 'طالب' : 'graded'}</span>
-          </div>
-        </div>
-
-        <div
-          onClick={() => totalPendingCount > 0 && onFilterStatusChange('pending')}
-          style={{
-            backgroundColor:
-              totalPendingCount > 0
-                ? isDark
-                  ? 'rgba(245, 158, 11, 0.12)'
-                  : '#FFFBEB'
-                : 'var(--bg-surface-elevated)',
-            border:
-              totalPendingCount > 0
-                ? '1px solid rgba(245, 158, 11, 0.35)'
-                : '1px solid var(--border-subtle)',
-            borderRadius: 'var(--radius-lg)',
-            padding: '14px 18px',
-            boxShadow: 'var(--shadow-xs)',
-            cursor: totalPendingCount > 0 ? 'pointer' : 'default',
-          }}
-        >
-          <div style={{ fontSize: '11.5px', color: 'var(--text-secondary)', fontWeight: '700' }}>
-            {isAr ? 'قيد الانتظار والتصحيح' : 'Pending Review'}
-          </div>
-          <div
-            style={{
-              fontSize: '22px',
-              fontWeight: '900',
-              color: totalPendingCount > 0 ? '#D97706' : 'var(--text-primary)',
-              marginTop: '4px',
-            }}
-          >
-            {totalPendingCount.toLocaleString()}{' '}
-            <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>{isAr ? 'طالب' : 'pending'}</span>
-          </div>
-        </div>
-      </div>
-      )}
 
       {/* Unified Search & Filter Toolbar */}
       {!loadError && (
@@ -270,17 +135,17 @@ export const HomeworkListView = ({
           onSearchChange(val);
           setCurrentPage(1);
         }}
-        searchPlaceholder={isAr ? 'بحث في أسماء الواجبات، الحصص، أو المقررات...' : 'Search by title, lesson, or course...'}
+        searchPlaceholder={isAr ? 'بحث في الواجبات...' : 'Search homework...'}
         tabs={[
           { id: 'all', label: isAr ? 'الكل' : 'All', count: homeworks.length },
           {
             id: 'pending',
-            label: isAr ? 'قيد التصحيح' : 'Pending',
+            label: isAr ? 'للتصحيح' : 'To Grade',
             count: homeworks.filter((h) => Number(h.pendingGrading || 0) > 0).length,
           },
           {
             id: 'completed',
-            label: isAr ? 'مكتمل' : 'Completed',
+            label: isAr ? 'مكتمل' : 'Done',
             count: homeworks.filter((h) => Number(h.pendingGrading || 0) === 0).length,
           },
         ]}
@@ -302,16 +167,16 @@ export const HomeworkListView = ({
               style={{
                 padding: '7px 12px',
                 borderRadius: '10px',
-                border: '1px solid var(--border-subtle)',
-                backgroundColor: 'var(--bg-subtle)',
-                color: 'var(--text-primary)',
+                border: `1px solid ${cardBorder}`,
+                backgroundColor: isDark ? 'var(--bg-subtle)' : '#F5FAFE',
+                color: headingColor,
                 fontSize: '12.5px',
                 fontFamily: 'inherit',
                 outline: 'none',
                 cursor: 'pointer',
               }}
             >
-              <option value="all">{isAr ? 'جميع المقررات والكورسات' : 'All Courses'}</option>
+              <option value="all">{isAr ? 'كل المقررات' : 'All Courses'}</option>
               {courseOptions.map((name) => (
                 <option key={name} value={name}>
                   {name}
@@ -419,21 +284,12 @@ export const HomeworkListView = ({
               }}
             >
               <FileText size={40} style={{ margin: '0 auto 12px', opacity: 0.35, display: 'block' }} />
-              <p style={{ margin: 0, fontSize: '15px', fontWeight: '700', color: 'var(--text-primary)' }}>
+              <p style={{ margin: '0 0 14px', fontSize: '15px', fontWeight: '700', color: headingColor }}>
                 {homeworks.length === 0
-                  ? emptyTitle || (isAr ? 'لا توجد واجبات مضافة حتى الآن' : 'No homework assignments yet')
+                  ? emptyTitle || (isAr ? 'لا توجد واجبات بعد' : 'No homework yet')
                   : isAr
-                    ? 'لا توجد واجبات مطابقة لخيارات البحث الحالية'
-                    : 'No assignments match your filters'}
-              </p>
-              <p style={{ margin: '6px 0 16px', fontSize: '13px' }}>
-                {homeworks.length === 0
-                  ? emptySubtitle || (isAr
-                    ? 'اضغط على زر «إضافة واجب جديد» لإنشاء أول واجب ورفع ملفاته على الخادم.'
-                    : 'Click "New Assignment" to create your first homework.')
-                  : isAr
-                    ? 'جرّب مسح كلمات البحث أو تغيير الفلاتر.'
-                    : 'Try clearing your search or changing filters.'}
+                    ? 'لا توجد نتائج مطابقة'
+                    : 'No matching homework'}
               </p>
               {homeworks.length === 0 ? (
                 onOpenCreate ? (
@@ -441,9 +297,9 @@ export const HomeworkListView = ({
                   type="button"
                   onClick={onOpenCreate}
                   style={{
-                    padding: '9px 20px',
-                    borderRadius: 'var(--radius-full)',
-                    backgroundColor: 'var(--primary)',
+                    padding: '9px 18px',
+                    borderRadius: '10px',
+                    backgroundColor: brandBlue,
                     color: '#FFFFFF',
                     border: 'none',
                     fontSize: '13px',
@@ -451,7 +307,7 @@ export const HomeworkListView = ({
                     cursor: 'pointer',
                   }}
                 >
-                  {isAr ? 'إضافة واجب جديد الآن' : 'Create Homework Now'}
+                  {isAr ? 'واجب جديد' : 'New Homework'}
                 </button>
                 ) : null
               ) : (
@@ -465,15 +321,15 @@ export const HomeworkListView = ({
                   style={{
                     padding: '8px 16px',
                     borderRadius: '8px',
-                    backgroundColor: 'var(--bg-subtle)',
-                    color: 'var(--text-primary)',
-                    border: '1px solid var(--border-subtle)',
+                    backgroundColor: isDark ? 'var(--bg-subtle)' : '#EAF4FC',
+                    color: headingColor,
+                    border: `1px solid ${cardBorder}`,
                     fontSize: '12.5px',
                     fontWeight: '700',
                     cursor: 'pointer',
                   }}
                 >
-                  {isAr ? 'عرض جميع الواجبات' : 'Reset Filters'}
+                  {isAr ? 'مسح الفلاتر' : 'Reset'}
                 </button>
               )}
             </div>
@@ -485,20 +341,17 @@ export const HomeworkListView = ({
               )
               .map((hw) => {
               const hasAttachment = Boolean(hw.attachmentUrl);
-              const isCloud = ['b2', 'r2', 'supabase', 's3'].includes(hw.attachmentDisk);
               return (
                 <div
                   key={hw.id}
                   style={{
-                    backgroundColor: 'var(--bg-surface-elevated)',
-                    border: '1px solid var(--border-subtle)',
-                    borderRadius: 'var(--radius-xl)',
-                    boxShadow: 'var(--shadow-xs)',
-                    padding: '20px',
+                    backgroundColor: isDark ? 'var(--bg-surface-elevated)' : '#FFFFFF',
+                    border: `1px solid ${cardBorder}`,
+                    borderRadius: '14px',
+                    padding: '18px',
                     display: 'flex',
                     flexDirection: 'column',
                     justifyContent: 'space-between',
-                    transition: 'all 0.2s ease',
                   }}
                 >
                   <div>
@@ -577,28 +430,7 @@ export const HomeworkListView = ({
                             }}
                           >
                             <Building2 size={11} />
-                            <span>{hw.studyGroupNameAr || hw.centerName || (isAr ? 'مجموعة سنتر' : 'Center Cohort')}</span>
-                          </span>
-                        )}
-
-                        {hasAttachment && isCloud && (
-                          <span
-                            title={isAr ? 'مرفوع على الخادم السحابي' : 'Stored on Cloud Server'}
-                            style={{
-                              fontSize: '10.5px',
-                              fontWeight: '700',
-                              padding: '3px 7px',
-                              borderRadius: '6px',
-                              backgroundColor: isDark ? 'rgba(16, 185, 129, 0.14)' : '#ECFDF5',
-                              color: 'var(--success)',
-                              border: '1px solid rgba(16, 185, 129, 0.25)',
-                              display: 'inline-flex',
-                              alignItems: 'center',
-                              gap: '3px',
-                            }}
-                          >
-                            <Cloud size={11} />
-                            <span>{isAr ? 'سحابي' : 'Cloud'}</span>
+                            <span>{hw.studyGroupNameAr || hw.centerName || (isAr ? 'مجموعة سنتر' : 'Center')}</span>
                           </span>
                         )}
                       </div>
@@ -654,9 +486,9 @@ export const HomeworkListView = ({
                       style={{
                         fontSize: '15.5px',
                         fontWeight: '900',
-                        color: 'var(--text-primary)',
-                        margin: '0 0 10px',
-                        lineHeight: 1.45,
+                        color: headingColor,
+                        margin: '0 0 8px',
+                        lineHeight: 1.4,
                         fontFamily: 'var(--font-heading), var(--font-arabic)',
                       }}
                     >
@@ -705,11 +537,11 @@ export const HomeworkListView = ({
                         display: 'grid',
                         gridTemplateColumns: 'repeat(3, 1fr)',
                         gap: '6px',
-                        padding: '10px 8px',
-                        borderRadius: '8px',
-                        backgroundColor: 'var(--bg-subtle)',
-                        border: '1px solid var(--border-subtle)',
-                        marginBottom: '14px',
+                        padding: '9px 8px',
+                        borderRadius: '9px',
+                        backgroundColor: isDark ? 'var(--bg-subtle)' : '#F1F7FC',
+                        border: `1px solid ${cardBorder}`,
+                        marginBottom: '12px',
                         textAlign: 'center',
                       }}
                     >
@@ -717,8 +549,8 @@ export const HomeworkListView = ({
                         <div style={{ fontSize: '13.5px', fontWeight: '900', color: 'var(--success)' }}>
                           {Math.max(0, Number(hw.submittedCount || 0) - Number(hw.pendingGrading || 0))}
                         </div>
-                        <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '2px' }}>
-                          {isAr ? 'تم التصحيح' : 'Graded'}
+                        <div style={{ fontSize: '10.5px', color: 'var(--text-muted)', marginTop: '1px' }}>
+                          {isAr ? 'مصحح' : 'Graded'}
                         </div>
                       </div>
 
@@ -727,22 +559,22 @@ export const HomeworkListView = ({
                           style={{
                             fontSize: '13.5px',
                             fontWeight: '900',
-                            color: Number(hw.pendingGrading || 0) > 0 ? '#D97706' : 'var(--text-primary)',
+                            color: Number(hw.pendingGrading || 0) > 0 ? '#D97706' : headingColor,
                           }}
                         >
                           {hw.pendingGrading || 0}
                         </div>
-                        <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '2px' }}>
-                          {isAr ? 'بانتظار التصحيح' : 'Awaiting Grading'}
+                        <div style={{ fontSize: '10.5px', color: 'var(--text-muted)', marginTop: '1px' }}>
+                          {isAr ? 'للتصحيح' : 'Pending'}
                         </div>
                       </div>
 
                       <div>
-                        <div style={{ fontSize: '13.5px', fontWeight: '900', color: 'var(--primary)' }}>
-                          {hw.maxGrade} {isAr ? 'درجة' : 'pts'}
+                        <div style={{ fontSize: '13.5px', fontWeight: '900', color: brandBlue }}>
+                          {hw.maxGrade}
                         </div>
-                        <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '2px' }}>
-                          {isAr ? 'الدرجة الكلية' : 'Max Grade'}
+                        <div style={{ fontSize: '10.5px', color: 'var(--text-muted)', marginTop: '1px' }}>
+                          {isAr ? 'الدرجة' : 'Max'}
                         </div>
                       </div>
                     </div>
@@ -757,22 +589,21 @@ export const HomeworkListView = ({
                         alignItems: 'center',
                         justifyContent: 'center',
                         gap: '6px',
-                        padding: '10px 14px',
-                        borderRadius: '8px',
-                        backgroundColor: 'var(--primary)',
+                        padding: '9px 14px',
+                        borderRadius: '9px',
+                        backgroundColor: brandBlue,
                         color: '#FFFFFF',
                         fontSize: '12.5px',
                         fontWeight: '800',
                         border: 'none',
                         cursor: 'pointer',
-                        boxShadow: 'var(--shadow-xs)',
                       }}
                     >
                       <Users size={14} />
                       <span>
                         {isAr
-                          ? `عرض تسليمات الطلاب (${hw.submittedCount || 0})`
-                          : `View Student Submissions (${hw.submittedCount || 0})`}
+                          ? `التسليمات (${hw.submittedCount || 0})`
+                          : `Submissions (${hw.submittedCount || 0})`}
                       </span>
                     </button>
                   </div>

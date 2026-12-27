@@ -7,7 +7,6 @@ import {
   Eye,
   EyeOff,
   CheckCircle2,
-  TrendingUp,
   Copy,
   Trash2,
   Clock,
@@ -42,11 +41,8 @@ export const ExamsListView = ({
   allowCreate = true,
   allowDuplicate = true,
   allowDelete = true,
-  badgeText,
   titleText,
-  subtitleText,
   emptyTitleText,
-  emptySubtitleText,
   extraFilters = null,
 }) => {
   const [currentPage, setCurrentPage] = useState(1);
@@ -55,64 +51,19 @@ export const ExamsListView = ({
   const safePage = Math.min(currentPage, totalPages);
   const paginatedExams = filteredExams.slice((safePage - 1) * pageSize, safePage * pageSize);
 
-  const totalExamsCount = exams.length;
   const activeExamsCount = exams.filter((e) => e.status === 'active').length;
   const totalPendingGrading = exams.reduce((sum, e) => sum + (Number(e.pendingGradingCount) || 0), 0);
-  const totalSubmissions = exams.reduce((sum, e) => sum + (Number(e.submissionsCount) || 0), 0);
-  const gradedExamsWithScores = exams.filter(
-    (e) => (Number(e.gradedSubmissionsCount ?? e.submissionsCount) || 0) > 0 && Number(e.fullMark) > 0
-  );
-  const overallAvgPct = gradedExamsWithScores.length > 0
-    ? `${(
-        gradedExamsWithScores.reduce((sum, e) => sum + (Number(e.avgScore || 0) / Number(e.fullMark)) * 100, 0) /
-        gradedExamsWithScores.length
-      ).toFixed(1)}%`
-    : '0%';
-
-  const summaryCards = [
-    {
-      label: isAr ? 'إجمالي الاختبارات' : 'Total Exams',
-      val: totalExamsCount.toLocaleString(),
-      sub: isAr ? 'اختبارات تم إنشاؤها' : 'Created assessments',
-      icon: ClipboardList,
-      accent: 'var(--primary)',
-    },
-    {
-      label: isAr ? 'متاح للطلاب الآن' : 'Active Exams',
-      val: activeExamsCount.toLocaleString(),
-      sub: isAr ? 'متاحة للحل حالياً' : 'Open for students',
-      icon: Unlock,
-      accent: 'var(--success)',
-    },
-    {
-      label: isAr ? 'بانتظار التصحيح والاعتماد' : 'Pending Review',
-      val: totalPendingGrading.toLocaleString(),
-      sub: totalPendingGrading > 0
-        ? (isAr ? 'أسئلة مقالية تحتاج اعتمادك' : 'Essays awaiting grading')
-        : (isAr ? 'لا توجد إجابات معلقة' : 'All caught up'),
-      icon: Clock,
-      accent: totalPendingGrading > 0 ? '#D97706' : 'var(--success)',
-      highlight: totalPendingGrading > 0,
-      onClick: totalPendingGrading > 0 ? () => setStatusFilter('pending_grading') : undefined,
-    },
-    {
-      label: isAr ? 'التسليمات ومتوسط الدرجات' : 'Submissions & Avg',
-      val: `${totalSubmissions.toLocaleString()} • ${overallAvgPct}`,
-      sub: totalSubmissions > 0
-        ? (isAr ? 'إجمالي الإجابات المسلمة' : 'Total student submissions')
-        : (isAr ? 'لا توجد تسليمات بعد' : 'No submissions yet'),
-      icon: TrendingUp,
-      accent: 'var(--primary)',
-    },
-  ];
+  const cardBorder = isDark ? 'var(--border-subtle)' : '#C2DCF0';
+  const headingColor = isDark ? 'var(--text-primary)' : '#06254E';
+  const brandBlue = isDark ? 'var(--primary)' : '#0E6BA8';
 
   const filterTabs = [
     { id: 'all', label: isAr ? 'الكل' : 'All', count: exams.length },
-    { id: 'active', label: isAr ? 'متاح للطلاب' : 'Active', count: activeExamsCount },
+    { id: 'active', label: isAr ? 'متاح' : 'Open', count: activeExamsCount },
     { id: 'closed', label: isAr ? 'مغلق' : 'Closed', count: exams.filter((e) => e.status === 'closed').length },
     {
       id: 'pending_grading',
-      label: isAr ? 'بانتظار التصحيح' : 'Needs Grading',
+      label: isAr ? 'للتصحيح' : 'To Grade',
       count: exams.filter((e) => Number(e.pendingGradingCount || 0) > 0).length,
       warning: totalPendingGrading > 0,
     },
@@ -126,38 +77,18 @@ export const ExamsListView = ({
         alignItems: 'center',
         justifyContent: 'space-between',
         flexWrap: 'wrap',
-        gap: '14px',
-        marginBottom: '20px',
+        gap: '12px',
+        marginBottom: '16px',
       }}>
-        <div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '4px' }}>
-            <span style={{
-              fontSize: '11px',
-              fontWeight: '800',
-              color: 'var(--primary)',
-              backgroundColor: 'rgba(0, 102, 204, 0.08)',
-              padding: '3px 9px',
-              borderRadius: '6px',
-            }}>
-              {badgeText || (isAr ? 'بنك الأسئلة والامتحانات' : 'Question Bank & Exams')}
-            </span>
-          </div>
-
-          <h1 style={{
-            fontSize: '21px',
-            fontWeight: '900',
-            color: 'var(--text-primary)',
-            margin: 0,
-            fontFamily: 'var(--font-heading), var(--font-arabic)',
-          }}>
-            {titleText || (isAr ? 'إدارة الاختبارات ومراجعة إجابات الطلاب' : 'Exam Management & Student Review')}
-          </h1>
-          <p style={{ fontSize: '12.5px', color: 'var(--text-secondary)', margin: '3px 0 0' }}>
-            {subtitleText || (isAr
-              ? 'إنشاء وتعديل الامتحانات، مراجعة إجابات الطلاب وتصحيح الأسئلة المقالية واعتماد الدرجات النهائية'
-              : 'Create exams, review student submissions, grade essay answers, and approve final scores')}
-          </p>
-        </div>
+        <h1 style={{
+          fontSize: '22px',
+          fontWeight: '900',
+          color: headingColor,
+          margin: 0,
+          fontFamily: 'var(--font-heading), var(--font-arabic)',
+        }}>
+          {titleText || (isAr ? 'الامتحانات' : 'Exams')}
+        </h1>
 
         {allowCreate && onCreateNew && (
           <button
@@ -168,74 +99,21 @@ export const ExamsListView = ({
               display: 'inline-flex',
               alignItems: 'center',
               gap: '6px',
-              padding: '10px 18px',
-              borderRadius: '8px',
-              backgroundColor: 'var(--primary)',
+              padding: '9px 18px',
+              borderRadius: '10px',
+              backgroundColor: brandBlue,
               color: '#FFFFFF',
               fontSize: '13px',
               fontWeight: '800',
               border: 'none',
               cursor: 'pointer',
-              boxShadow: 'var(--shadow-sm)',
             }}
           >
             <Plus size={16} />
-            <span>{isAr ? 'إنشاء اختبار جديد' : 'New Exam'}</span>
+            <span>{isAr ? 'امتحان جديد' : 'New Exam'}</span>
           </button>
         )}
       </div>
-
-      {/* Summary Strip (hidden on load/error so fake zeros never show) */}
-      {!isLoading && !loadError && (
-      <div
-        className="mobile-kpi-grid"
-        style={{
-        display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 230px), 1fr))',
-        gap: '12px',
-        marginBottom: '20px',
-      }}>
-        {summaryCards.map((stat, i) => {
-          const Icon = stat.icon;
-          return (
-            <div
-              key={i}
-              className="mobile-kpi-card"
-              role={stat.onClick ? 'button' : undefined}
-              tabIndex={stat.onClick ? 0 : undefined}
-              onClick={stat.onClick}
-              onKeyDown={(e) => {
-                if (stat.onClick && (e.key === 'Enter' || e.key === ' ')) {
-                  e.preventDefault();
-                  stat.onClick();
-                }
-              }}
-              style={{
-                backgroundColor: 'var(--bg-surface-elevated)',
-                border: `1px solid ${stat.highlight ? 'rgba(245, 158, 11, 0.45)' : 'var(--border-subtle)'}`,
-                borderRadius: 'var(--radius-lg)',
-                padding: '14px 16px',
-                boxShadow: 'var(--shadow-xs)',
-                cursor: stat.onClick ? 'pointer' : 'default',
-              }}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px' }}>
-                <span style={{ fontSize: '11.5px', fontWeight: '700', color: 'var(--text-secondary)' }}>
-                  {stat.label}
-                </span>
-                <Icon size={15} color={stat.accent} />
-              </div>
-              <div style={{ fontSize: '20px', fontWeight: '900', color: stat.highlight ? '#D97706' : 'var(--text-primary)', fontFamily: 'var(--font-heading)' }}>
-                {stat.val}
-              </div>
-              <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '2px' }}>
-                {stat.sub}
-              </div>
-            </div>
-          );
-        })}
-      </div>
-      )}
 
       {/* Search & Filter Strip */}
       {!loadError && (
@@ -246,7 +124,7 @@ export const ExamsListView = ({
           setSearchQuery(val);
           setCurrentPage(1);
         }}
-        searchPlaceholder={isAr ? 'بحث في أسماء الاختبارات والمقررات...' : 'Search exams or courses...'}
+        searchPlaceholder={isAr ? 'بحث في الامتحانات...' : 'Search exams...'}
         tabs={filterTabs.map((f) => ({
           id: f.id,
           label: f.label,
@@ -337,16 +215,11 @@ export const ExamsListView = ({
           textAlign: 'center',
         }}>
           <ClipboardList size={40} color="var(--text-muted)" style={{ opacity: 0.4, margin: '0 auto 12px', display: 'block' }} />
-          <h3 style={{ fontSize: '16px', fontWeight: '800', color: 'var(--text-primary)', margin: '0 0 6px' }}>
+          <h3 style={{ fontSize: '15.5px', fontWeight: '800', color: headingColor, margin: '0 0 14px' }}>
             {exams.length === 0
-              ? (emptyTitleText || (isAr ? 'لم تقم بإنشاء أي اختبارات بعد' : 'No exams created yet'))
-              : (isAr ? 'لا توجد اختبارات مطابقة للبحث أو الفلتر' : 'No exams match your filters')}
+              ? (emptyTitleText || (isAr ? 'لا توجد امتحانات بعد' : 'No exams yet'))
+              : (isAr ? 'لا توجد نتائج مطابقة' : 'No matching exams')}
           </h3>
-          <p style={{ fontSize: '13px', color: 'var(--text-secondary)', margin: '0 0 18px' }}>
-            {exams.length === 0
-              ? (emptySubtitleText || (isAr ? 'أنشئ أول اختبار (اختيار من متعدد، صح وخطأ، ومقالي) وابدأ تقييم طلابك.' : 'Create your first MCQ, True/False, or Essay exam to start assessing students.'))
-              : (isAr ? 'جرّب تعديل البحث أو إعادة ضبط فلتر الحالة.' : 'Try clearing your search or status filter.')}
-          </p>
           {exams.length === 0 ? (
             allowCreate && onCreateNew ? (
               <button
@@ -356,9 +229,9 @@ export const ExamsListView = ({
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: '6px',
-                  padding: '10px 20px',
-                  borderRadius: '8px',
-                  backgroundColor: 'var(--primary)',
+                  padding: '9px 18px',
+                  borderRadius: '10px',
+                  backgroundColor: brandBlue,
                   color: '#FFFFFF',
                   fontSize: '13px',
                   fontWeight: '800',
@@ -367,7 +240,7 @@ export const ExamsListView = ({
                 }}
               >
                 <Plus size={15} />
-                <span>{isAr ? 'إنشاء أول اختبار' : 'Create First Exam'}</span>
+                <span>{isAr ? 'امتحان جديد' : 'New Exam'}</span>
               </button>
             ) : null
           ) : (
@@ -380,15 +253,15 @@ export const ExamsListView = ({
               style={{
                 padding: '8px 16px',
                 borderRadius: '8px',
-                backgroundColor: 'var(--bg-subtle)',
-                color: 'var(--text-primary)',
+                backgroundColor: isDark ? 'var(--bg-subtle)' : '#EAF4FC',
+                color: headingColor,
                 fontSize: '12.5px',
                 fontWeight: '700',
-                border: '1px solid var(--border-subtle)',
+                border: `1px solid ${cardBorder}`,
                 cursor: 'pointer',
               }}
             >
-              {isAr ? 'عرض كافة الاختبارات' : 'Show All Exams'}
+              {isAr ? 'مسح الفلاتر' : 'Reset'}
             </button>
           )}
         </div>
@@ -409,10 +282,9 @@ export const ExamsListView = ({
               <div
                 key={exam.id}
                 style={{
-                  backgroundColor: 'var(--bg-surface-elevated)',
-                  border: `1px solid ${pendingCount > 0 ? 'rgba(245, 158, 11, 0.45)' : 'var(--border-subtle)'}`,
-                  borderRadius: 'var(--radius-lg)',
-                  boxShadow: 'var(--shadow-xs)',
+                  backgroundColor: isDark ? 'var(--bg-surface-elevated)' : '#FFFFFF',
+                  border: `1px solid ${pendingCount > 0 ? 'rgba(245, 158, 11, 0.45)' : cardBorder}`,
+                  borderRadius: '14px',
                   padding: '16px',
                   display: 'flex',
                   flexDirection: 'column',
@@ -420,8 +292,8 @@ export const ExamsListView = ({
                   transition: 'border-color 0.15s ease',
                   opacity: isBusy ? 0.7 : 1,
                 }}
-                onMouseEnter={(e) => { e.currentTarget.style.borderColor = 'var(--primary)'; }}
-                onMouseLeave={(e) => { e.currentTarget.style.borderColor = pendingCount > 0 ? 'rgba(245, 158, 11, 0.45)' : 'var(--border-subtle)'; }}
+                onMouseEnter={(e) => { e.currentTarget.style.borderColor = brandBlue; }}
+                onMouseLeave={(e) => { e.currentTarget.style.borderColor = pendingCount > 0 ? 'rgba(245, 158, 11, 0.45)' : cardBorder; }}
               >
                 <div>
                   {/* Header Tag + Quick Toggles */}
@@ -498,7 +370,7 @@ export const ExamsListView = ({
                     style={{
                       fontSize: '15px',
                       fontWeight: '800',
-                      color: 'var(--text-primary)',
+                      color: headingColor,
                       margin: '0 0 8px',
                       lineHeight: 1.4,
                       cursor: 'pointer',
@@ -580,11 +452,9 @@ export const ExamsListView = ({
                     >
                       <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
                         <Clock size={13} />
-                        {isAr
-                          ? `${pendingCount} إجابة بانتظار تصحيح المقالي والاعتماد`
-                          : `${pendingCount} submission(s) awaiting essay review`}
+                        {isAr ? `${pendingCount} للتصحيح` : `${pendingCount} to grade`}
                       </span>
-                      <span>{isAr ? 'راجع الآن ←' : 'Review →'}</span>
+                      <span>{isAr ? 'تصحيح' : 'Grade'}</span>
                     </button>
                   )}
 
@@ -597,17 +467,18 @@ export const ExamsListView = ({
                     fontSize: '11.5px',
                     color: 'var(--text-secondary)',
                     padding: '8px 10px',
-                    backgroundColor: 'var(--bg-subtle)',
-                    borderRadius: '6px',
-                    marginBottom: '14px',
+                    backgroundColor: isDark ? 'var(--bg-subtle)' : '#F1F7FC',
+                    border: `1px solid ${cardBorder}`,
+                    borderRadius: '8px',
+                    marginBottom: '12px',
                   }}>
                     <span>{exam.questions?.length ?? exam.questionsCount ?? 0} {isAr ? 'سؤال' : 'Q'}</span>
                     <span>•</span>
-                    <span>{exam.durationMinutes} {isAr ? 'دقيقة' : 'min'}</span>
+                    <span>{exam.durationMinutes} {isAr ? 'د' : 'm'}</span>
                     <span>•</span>
                     <span>{exam.fullMark} {isAr ? 'درجة' : 'pts'}</span>
                     <span>•</span>
-                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '3px', fontWeight: '700', color: subsCount > 0 ? 'var(--primary)' : 'var(--text-muted)' }}>
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '3px', fontWeight: '700', color: subsCount > 0 ? brandBlue : 'var(--text-muted)' }}>
                       <CheckCircle2 size={12} />
                       {subsCount} {isAr ? 'تسليم' : 'sub'}
                     </span>
@@ -620,7 +491,7 @@ export const ExamsListView = ({
                   alignItems: 'center',
                   justifyContent: 'space-between',
                   paddingTop: '10px',
-                  borderTop: '1px solid var(--border-subtle)',
+                  borderTop: `1px solid ${cardBorder}`,
                   gap: '6px',
                 }}>
                   <button
@@ -628,8 +499,8 @@ export const ExamsListView = ({
                     onClick={() => onOpenExam(exam.id)}
                     style={{
                       padding: '7px 10px',
-                      borderRadius: '6px',
-                      backgroundColor: 'var(--primary)',
+                      borderRadius: '8px',
+                      backgroundColor: brandBlue,
                       color: '#FFFFFF',
                       fontSize: '11.5px',
                       fontWeight: '700',
@@ -638,7 +509,7 @@ export const ExamsListView = ({
                       flex: 1,
                     }}
                   >
-                    {isAr ? 'الأسئلة والنموذج' : 'Questions'}
+                    {isAr ? 'الأسئلة' : 'Questions'}
                   </button>
 
                   <button
@@ -650,19 +521,19 @@ export const ExamsListView = ({
                       justifyContent: 'center',
                       gap: '5px',
                       padding: '7px 10px',
-                      borderRadius: '6px',
-                      backgroundColor: pendingCount > 0 ? 'rgba(245, 158, 11, 0.14)' : 'var(--bg-subtle)',
-                      color: pendingCount > 0 ? '#D97706' : 'var(--text-primary)',
+                      borderRadius: '8px',
+                      backgroundColor: pendingCount > 0 ? 'rgba(245, 158, 11, 0.14)' : (isDark ? 'var(--bg-subtle)' : '#EAF4FC'),
+                      color: pendingCount > 0 ? '#D97706' : headingColor,
                       fontSize: '11.5px',
                       fontWeight: '800',
-                      border: `1px solid ${pendingCount > 0 ? 'rgba(245, 158, 11, 0.4)' : 'var(--border-subtle)'}`,
+                      border: `1px solid ${pendingCount > 0 ? 'rgba(245, 158, 11, 0.4)' : cardBorder}`,
                       cursor: 'pointer',
                       flex: 1,
                     }}
                   >
                     <FileCheck size={13} />
                     <span>
-                      {isAr ? 'إجابات الطلاب' : 'Submissions'}
+                      {isAr ? 'التسليمات' : 'Submissions'}
                       {subsCount > 0 ? ` (${subsCount})` : ''}
                     </span>
                   </button>

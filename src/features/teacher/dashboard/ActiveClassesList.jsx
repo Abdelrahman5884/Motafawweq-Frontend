@@ -16,6 +16,7 @@ import {
   Lock,
 } from 'lucide-react';
 import { teacherApi } from '../../../services/teacherApi';
+import { useTheme } from '../../../context/ThemeContext';
 
 const BROADCAST_TYPES = [
   { id: 'announcement', labelAr: 'تنبيه هام', labelEn: 'Important Alert' },
@@ -33,8 +34,12 @@ export const ActiveClassesList = ({
   onOpenRoster,
   onAnnouncementSent,
 }) => {
+  const { isDark } = useTheme();
   const isAr = lang === 'ar';
   const classes = activeClasses;
+  const cardBorder = isDark ? 'var(--border-subtle)' : '#C2DCF0';
+  const rowBg = isDark ? 'var(--bg-subtle)' : '#F5FAFE';
+  const headingColor = isDark ? 'var(--text-primary)' : '#06254E';
 
   // Modal states
   const [selectedCohortForTrack, setSelectedCohortForTrack] = useState(null);
@@ -191,14 +196,13 @@ export const ActiveClassesList = ({
 
   return (
     <div style={{
-      backgroundColor: 'var(--bg-surface-elevated)',
-      border: '1px solid var(--border-subtle)',
-      borderRadius: 'var(--radius-xl)',
-      padding: '24px',
-      boxShadow: 'var(--shadow-xs)',
+      backgroundColor: isDark ? 'var(--bg-surface-elevated)' : '#FFFFFF',
+      border: `1px solid ${cardBorder}`,
+      borderRadius: '14px',
+      padding: '18px 20px',
       display: 'flex',
       flexDirection: 'column',
-      gap: '16px',
+      gap: '14px',
     }}>
       {/* Header */}
       <div style={{
@@ -209,15 +213,10 @@ export const ActiveClassesList = ({
         gap: '8px',
       }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <Users size={18} color="var(--primary)" />
-          <div>
-            <h3 style={{ fontSize: '16.5px', fontWeight: '800', color: 'var(--text-primary)', margin: 0 }}>
-              {isAr ? 'المجموعات والقاعات النشطة' : 'Active Classes & Cohorts'}
-            </h3>
-            <p style={{ fontSize: '12px', color: 'var(--text-secondary)', margin: '2px 0 0' }}>
-              {isAr ? 'جدول المتابعة الميدانية ونسب استيعاب المقاعد' : 'Live cohort capacity and quick action controls'}
-            </p>
-          </div>
+          <Users size={17} color={isDark ? 'var(--primary)' : '#0E6BA8'} />
+          <h3 style={{ fontSize: '15.5px', fontWeight: '800', color: headingColor, margin: 0 }}>
+            {isAr ? 'المجموعات النشطة' : 'Active Groups'}
+          </h3>
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -226,22 +225,21 @@ export const ActiveClassesList = ({
               type="button"
               onClick={onOpenSchedule}
               style={{
-                border: '1px solid var(--border-subtle)',
-                background: 'var(--bg-subtle)',
-                color: 'var(--text-primary)',
-                fontSize: '12px',
+                border: `1px solid ${cardBorder}`,
+                background: isDark ? 'var(--bg-subtle)' : '#EAF4FC',
+                color: headingColor,
+                fontSize: '11.5px',
                 fontWeight: '700',
                 cursor: 'pointer',
-                padding: '6px 12px',
+                padding: '5px 10px',
                 borderRadius: '8px',
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: '5px',
-                transition: 'all 0.15s ease',
               }}
             >
-              <Calendar size={13} color={isScheduleLocked ? '#D97706' : 'var(--primary)'} />
-              <span>{isAr ? 'الجدول الأسبوعي' : 'Weekly Schedule'}</span>
+              <Calendar size={13} color={isScheduleLocked ? '#D97706' : (isDark ? 'var(--primary)' : '#0E6BA8')} />
+              <span>{isAr ? 'الجدول' : 'Schedule'}</span>
               {isScheduleLocked && <Lock size={11} color="#D97706" />}
             </button>
           )}
@@ -250,21 +248,20 @@ export const ActiveClassesList = ({
             type="button"
             onClick={onOpenClasses}
             style={{
-              border: 'none',
-              background: 'var(--bg-subtle)',
-              color: 'var(--primary)',
-              fontSize: '12px',
-              fontWeight: '700',
+              border: `1px solid ${cardBorder}`,
+              background: isDark ? 'var(--bg-subtle)' : '#EAF4FC',
+              color: isDark ? 'var(--primary)' : '#0E6BA8',
+              fontSize: '11.5px',
+              fontWeight: '800',
               cursor: 'pointer',
-              padding: '6px 12px',
+              padding: '5px 10px',
               borderRadius: '8px',
               display: 'inline-flex',
               alignItems: 'center',
               gap: '4px',
-              transition: 'all 0.15s ease',
             }}
           >
-            <span>{isAr ? 'إدارة كافة القاعات' : 'Manage All'}</span>
+            <span>{isAr ? 'الكل' : 'All'}</span>
             <ArrowUpRight size={13} />
           </button>
         </div>
@@ -279,20 +276,20 @@ export const ActiveClassesList = ({
           fontSize: '12.5px',
         }}>
           <thead>
-            <tr style={{ color: 'var(--text-muted)', fontSize: '11px', textAlign: isAr ? 'right' : 'left' }}>
-              <th style={{ padding: '8px 12px', fontWeight: '700' }}>{isAr ? 'المجموعة والكود' : 'Group & Code'}</th>
-              <th style={{ padding: '8px 12px', fontWeight: '700' }}>{isAr ? 'المادة والمرحلة' : 'Subject & Stage'}</th>
-              <th style={{ padding: '8px 12px', fontWeight: '700' }}>{isAr ? 'الموعد' : 'Schedule'}</th>
-              <th style={{ padding: '8px 12px', fontWeight: '700' }}>{isAr ? 'العدد والسعة' : 'Enrolled'}</th>
-              <th style={{ padding: '8px 12px', fontWeight: '700' }}>{isAr ? 'حالة الاستيعاب' : 'Capacity'}</th>
-              <th style={{ padding: '8px 12px', fontWeight: '700', textAlign: 'center' }}>{isAr ? 'إجراءات سريعة' : 'Actions'}</th>
+            <tr style={{ color: isDark ? 'var(--text-muted)' : '#06254E', fontSize: '11px', textAlign: isAr ? 'right' : 'left' }}>
+              <th style={{ padding: '6px 12px', fontWeight: '800' }}>{isAr ? 'المجموعة' : 'Group'}</th>
+              <th style={{ padding: '6px 12px', fontWeight: '800' }}>{isAr ? 'المادة' : 'Subject'}</th>
+              <th style={{ padding: '6px 12px', fontWeight: '800' }}>{isAr ? 'الموعد' : 'Schedule'}</th>
+              <th style={{ padding: '6px 12px', fontWeight: '800' }}>{isAr ? 'الطلاب' : 'Students'}</th>
+              <th style={{ padding: '6px 12px', fontWeight: '800' }}>{isAr ? 'الحالة' : 'Status'}</th>
+              <th style={{ padding: '6px 12px', fontWeight: '800', textAlign: 'center' }}>{isAr ? 'إجراءات' : 'Actions'}</th>
             </tr>
           </thead>
           <tbody>
             {classes.length === 0 ? (
               <tr>
                 <td colSpan={6} style={{ textAlign: 'center', padding: '24px', color: 'var(--text-muted)' }}>
-                  {isAr ? 'لا توجد مجموعات دراسية نشطة حالياً' : 'No active study groups found'}
+                  {isAr ? 'لا توجد مجموعات بعد' : 'No groups yet'}
                 </td>
               </tr>
             ) : (
@@ -311,20 +308,19 @@ export const ActiveClassesList = ({
                   <tr
                     key={cls.id}
                     style={{
-                      backgroundColor: 'var(--bg-subtle)',
+                      backgroundColor: rowBg,
                       borderRadius: 'var(--radius-md)',
-                      transition: 'all 0.15s ease',
                     }}
                   >
                     {/* Group Name & Code */}
                     <td style={{
-                      padding: '12px',
+                      padding: '11px 12px',
                       borderRadius: isAr ? '0 8px 8px 0' : '8px 0 0 8px',
-                      borderTop: '1px solid var(--border-subtle)',
-                      borderBottom: '1px solid var(--border-subtle)',
-                      borderInlineStart: '1px solid var(--border-subtle)',
+                      borderTop: `1px solid ${cardBorder}`,
+                      borderBottom: `1px solid ${cardBorder}`,
+                      borderInlineStart: `1px solid ${cardBorder}`,
                     }}>
-                      <div style={{ fontWeight: '800', color: 'var(--text-primary)', marginBottom: '4px' }}>
+                      <div style={{ fontWeight: '800', color: headingColor, marginBottom: '3px' }}>
                         {groupName}
                       </div>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '5px', flexWrap: 'wrap' }}>
@@ -334,9 +330,9 @@ export const ActiveClassesList = ({
                             fontWeight: '700',
                             padding: '1px 6px',
                             borderRadius: '4px',
-                            backgroundColor: 'var(--bg-surface)',
-                            color: 'var(--primary)',
-                            border: '1px solid var(--border-subtle)',
+                            backgroundColor: isDark ? 'var(--bg-surface)' : '#EAF4FC',
+                            color: isDark ? 'var(--primary)' : '#0E6BA8',
+                            border: `1px solid ${cardBorder}`,
                             fontFamily: 'var(--font-mono, monospace)',
                           }}>
                             {cls.joinCode}
@@ -352,11 +348,11 @@ export const ActiveClassesList = ({
 
                     {/* Subject & Grade */}
                     <td style={{
-                      padding: '12px',
-                      borderTop: '1px solid var(--border-subtle)',
-                      borderBottom: '1px solid var(--border-subtle)',
+                      padding: '11px 12px',
+                      borderTop: `1px solid ${cardBorder}`,
+                      borderBottom: `1px solid ${cardBorder}`,
                     }}>
-                      <div style={{ fontWeight: '700', color: 'var(--text-primary)' }}>
+                      <div style={{ fontWeight: '700', color: headingColor }}>
                         {subjectLabel}
                       </div>
                       {gradeLabel && (
@@ -368,9 +364,9 @@ export const ActiveClassesList = ({
 
                     {/* Schedule */}
                     <td style={{
-                      padding: '12px',
-                      borderTop: '1px solid var(--border-subtle)',
-                      borderBottom: '1px solid var(--border-subtle)',
+                      padding: '11px 12px',
+                      borderTop: `1px solid ${cardBorder}`,
+                      borderBottom: `1px solid ${cardBorder}`,
                       color: 'var(--text-secondary)',
                       whiteSpace: 'nowrap',
                     }}>
@@ -382,17 +378,17 @@ export const ActiveClassesList = ({
 
                     {/* Enrolled Students & Mini Bar */}
                     <td style={{
-                      padding: '12px',
-                      borderTop: '1px solid var(--border-subtle)',
-                      borderBottom: '1px solid var(--border-subtle)',
+                      padding: '11px 12px',
+                      borderTop: `1px solid ${cardBorder}`,
+                      borderBottom: `1px solid ${cardBorder}`,
                     }}>
-                      <div style={{ fontWeight: '800', color: 'var(--text-primary)', fontFamily: 'var(--font-heading)' }}>
+                      <div style={{ fontWeight: '800', color: headingColor, fontFamily: 'var(--font-heading)' }}>
                         {enrolled} <span style={{ fontSize: '11px', fontWeight: '500', color: 'var(--text-muted)' }}>/ {capacity}</span>
                       </div>
                       <div style={{
-                        width: '80px',
+                        width: '74px',
                         height: '5px',
-                        backgroundColor: 'var(--bg-surface)',
+                        backgroundColor: isDark ? 'var(--bg-surface)' : '#D6E9F8',
                         borderRadius: '4px',
                         overflow: 'hidden',
                         marginTop: '4px',
@@ -400,7 +396,7 @@ export const ActiveClassesList = ({
                         <div style={{
                           width: `${fillPct}%`,
                           height: '100%',
-                          backgroundColor: isFullOrNearly ? '#F59E0B' : 'var(--primary)',
+                          backgroundColor: isFullOrNearly ? '#F59E0B' : (isDark ? 'var(--primary)' : '#0E6BA8'),
                           borderRadius: '4px',
                         }} />
                       </div>
@@ -408,9 +404,9 @@ export const ActiveClassesList = ({
 
                     {/* Capacity Status Badge */}
                     <td style={{
-                      padding: '12px',
-                      borderTop: '1px solid var(--border-subtle)',
-                      borderBottom: '1px solid var(--border-subtle)',
+                      padding: '11px 12px',
+                      borderTop: `1px solid ${cardBorder}`,
+                      borderBottom: `1px solid ${cardBorder}`,
                       whiteSpace: 'nowrap',
                     }}>
                       {renderCapacityBadge(remainingSeats, isFullOrNearly)}
@@ -418,58 +414,54 @@ export const ActiveClassesList = ({
 
                     {/* Action Buttons */}
                     <td style={{
-                      padding: '12px',
+                      padding: '11px 12px',
                       borderRadius: isAr ? '8px 0 0 8px' : '0 8px 8px 0',
-                      borderTop: '1px solid var(--border-subtle)',
-                      borderBottom: '1px solid var(--border-subtle)',
-                      borderInlineEnd: '1px solid var(--border-subtle)',
+                      borderTop: `1px solid ${cardBorder}`,
+                      borderBottom: `1px solid ${cardBorder}`,
+                      borderInlineEnd: `1px solid ${cardBorder}`,
                       textAlign: 'center',
                     }}>
                       <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
                         <button
                           type="button"
                           onClick={() => setSelectedCohortForTrack(cls)}
-                          title={isAr ? 'متابعة الحضور والدرجات' : 'Track Attendance & Grades'}
                           style={{
                             display: 'inline-flex',
                             alignItems: 'center',
                             gap: '4px',
                             padding: '5px 9px',
                             borderRadius: '6px',
-                            border: '1px solid var(--border-subtle)',
-                            backgroundColor: 'var(--bg-surface)',
-                            color: 'var(--text-primary)',
+                            border: `1px solid ${cardBorder}`,
+                            backgroundColor: isDark ? 'var(--bg-surface)' : '#FFFFFF',
+                            color: headingColor,
                             fontSize: '11px',
                             fontWeight: '700',
                             cursor: 'pointer',
-                            transition: 'all 0.15s ease',
                           }}
                         >
-                          <Eye size={12} color="var(--primary)" />
+                          <Eye size={12} color={isDark ? 'var(--primary)' : '#0E6BA8'} />
                           <span>{isAr ? 'متابعة' : 'Track'}</span>
                         </button>
 
                         <button
                           type="button"
                           onClick={() => handleOpenBroadcast(cls)}
-                          title={isAr ? 'إرسال تنبيه أو إشعار للمجموعة' : 'Send Alert / Announcement'}
                           style={{
                             display: 'inline-flex',
                             alignItems: 'center',
                             gap: '4px',
                             padding: '5px 9px',
                             borderRadius: '6px',
-                            border: '1px solid rgba(0, 102, 204, 0.25)',
-                            backgroundColor: 'rgba(0, 102, 204, 0.08)',
-                            color: 'var(--primary)',
+                            border: `1px solid ${isDark ? 'rgba(21, 136, 199, 0.3)' : '#8CC5E8'}`,
+                            backgroundColor: isDark ? 'rgba(21, 136, 199, 0.1)' : '#EAF4FC',
+                            color: isDark ? 'var(--primary)' : '#0E6BA8',
                             fontSize: '11px',
                             fontWeight: '700',
                             cursor: 'pointer',
-                            transition: 'all 0.15s ease',
                           }}
                         >
                           <Send size={12} />
-                          <span>{isAr ? 'إرسال تنبيه' : 'Alert'}</span>
+                          <span>{isAr ? 'تنبيه' : 'Alert'}</span>
                         </button>
                       </div>
                     </td>
@@ -571,7 +563,7 @@ export const ActiveClassesList = ({
                   </div>
                 </div>
 
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', paddingTop: '6px', borderTop: '1px solid var(--border-subtle)' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', paddingTop: '6px', borderTop: `1px solid ${cardBorder}` }}>
                   <button
                     type="button"
                     onClick={() => setSelectedCohortForTrack(cls)}
@@ -582,16 +574,16 @@ export const ActiveClassesList = ({
                       gap: '4px',
                       padding: '7px',
                       borderRadius: '6px',
-                      border: '1px solid var(--border-subtle)',
-                      backgroundColor: 'var(--bg-surface)',
-                      color: 'var(--text-primary)',
+                      border: `1px solid ${cardBorder}`,
+                      backgroundColor: isDark ? 'var(--bg-surface)' : '#FFFFFF',
+                      color: headingColor,
                       fontSize: '11.5px',
                       fontWeight: '700',
                       cursor: 'pointer',
                     }}
                   >
-                    <Eye size={13} color="var(--primary)" />
-                    <span>{isAr ? 'متابعة الطلاب' : 'Track'}</span>
+                    <Eye size={13} color={isDark ? 'var(--primary)' : '#0E6BA8'} />
+                    <span>{isAr ? 'متابعة' : 'Track'}</span>
                   </button>
 
                   <button
@@ -605,7 +597,7 @@ export const ActiveClassesList = ({
                       padding: '7px',
                       borderRadius: '6px',
                       border: 'none',
-                      backgroundColor: 'var(--primary)',
+                      backgroundColor: isDark ? 'var(--primary)' : '#0E6BA8',
                       color: '#FFFFFF',
                       fontSize: '11.5px',
                       fontWeight: '700',
@@ -613,7 +605,7 @@ export const ActiveClassesList = ({
                     }}
                   >
                     <Send size={13} />
-                    <span>{isAr ? 'إرسال تنبيه' : 'Alert'}</span>
+                    <span>{isAr ? 'تنبيه' : 'Alert'}</span>
                   </button>
                 </div>
               </div>

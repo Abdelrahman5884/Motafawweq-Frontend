@@ -305,15 +305,10 @@ export const TeacherNotificationsView = () => {
                 {isLiveConnected && (
                   <span className="sn-live-chip">
                     <span className="sn-live-dot" aria-hidden="true" />
-                    {isAr ? 'تحديث مباشر' : 'Live'}
+                    {isAr ? 'مباشر' : 'Live'}
                   </span>
                 )}
               </div>
-              <p className="sn-hero-subtitle">
-                {isAr
-                  ? 'كل مستجدات طلابك، تصحيح الامتحانات والواجبات، الماليات، والسناتر مرتبة حسب التوقيت.'
-                  : 'All student requests, exam & homework grading, payouts, and center updates in one timeline.'}
-              </p>
             </div>
           </div>
 
@@ -326,7 +321,7 @@ export const TeacherNotificationsView = () => {
                 onClick={handleMarkAllRead}
                 disabled={busyAction}
               >
-                {isAr ? 'تحديد الكل كمقروء' : 'Mark All Read'}
+                {isAr ? 'قراءة الكل' : 'Mark all read'}
               </SButton>
             )}
 
@@ -532,17 +527,12 @@ export const TeacherNotificationsView = () => {
                   : 'No unread notifications'
                 : activeCategory !== 'all'
                   ? isAr
-                    ? `لا توجد إشعارات في قسم ${activeCatMeta.labelAr}`
+                    ? `لا توجد إشعارات في ${activeCatMeta.labelAr}`
                     : `No notifications in ${activeCatMeta.labelEn}`
                   : isAr
-                    ? 'صندوق الإشعارات فارغ حالياً'
-                    : 'Your inbox is currently empty'}
+                    ? 'لا توجد إشعارات حالياً'
+                    : 'No notifications yet'}
             </h2>
-            <p className="sn-state-desc">
-              {isAr
-                ? 'بمجرد وصول طلب انضمام، تسليم امتحان أو واجب، إيصال دفع، أو دعوة سنتر ستظهر هنا فوراً.'
-                : 'As soon as a student joins, submits an exam/homework, sends a payment, or a center invites you, it will appear here.'}
-            </p>
             {(unreadOnly || activeCategory !== 'all') && (
               <SButton
                 variant="ghost"

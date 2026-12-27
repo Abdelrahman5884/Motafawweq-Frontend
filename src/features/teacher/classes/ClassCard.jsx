@@ -15,6 +15,7 @@ import {
   FileText,
   ClipboardList,
 } from 'lucide-react';
+import { useTheme } from '../../../context/ThemeContext';
 
 export const ClassCard = ({
   cls,
@@ -31,30 +32,33 @@ export const ClassCard = ({
   onEdit,
   onDelete
 }) => {
+  const { isDark } = useTheme();
   const isCenterGroup = Boolean(cls?.isCenterGroup || cls?.readOnly);
+  const cardBorder = isDark ? 'var(--border-subtle)' : '#C2DCF0';
+  const headingColor = isDark ? 'var(--text-primary)' : '#06254E';
+  const brandBlue = isDark ? 'var(--primary)' : '#0E6BA8';
+  const softTint = isDark ? 'var(--primary-surface)' : '#EAF4FC';
+
   return (
     <div
       style={{
-        backgroundColor: 'var(--bg-surface)',
-        border: '1px solid var(--border-subtle)',
-        borderRadius: '18px',
-        padding: '22px',
-        boxShadow: 'var(--shadow-xs)',
+        backgroundColor: isDark ? 'var(--bg-surface)' : '#FFFFFF',
+        border: `1px solid ${cardBorder}`,
+        borderRadius: '14px',
+        padding: '18px',
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'space-between',
-        gap: '16px',
-        transition: 'transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease'
+        gap: '14px',
+        transition: 'border-color 0.16s ease, transform 0.16s ease'
       }}
       onMouseEnter={(e) => {
-        e.currentTarget.style.transform = 'translateY(-2px)';
-        e.currentTarget.style.boxShadow = '0 8px 24px var(--primary-glow)';
-        e.currentTarget.style.borderColor = 'rgba(21, 136, 199, 0.35)';
+        e.currentTarget.style.transform = 'translateY(-1px)';
+        e.currentTarget.style.borderColor = brandBlue;
       }}
       onMouseLeave={(e) => {
         e.currentTarget.style.transform = 'none';
-        e.currentTarget.style.boxShadow = 'var(--shadow-xs)';
-        e.currentTarget.style.borderColor = 'var(--border-subtle)';
+        e.currentTarget.style.borderColor = cardBorder;
       }}
     >
       <div>
@@ -189,29 +193,29 @@ export const ClassCard = ({
 
         {/* Group Name & Subject Name */}
         <h3 style={{
-          fontSize: '17px',
+          fontSize: '16px',
           fontWeight: '900',
-          color: 'var(--text-primary)',
-          margin: '0 0 6px 0',
+          color: headingColor,
+          margin: '0 0 8px 0',
           lineHeight: 1.35
         }}>
           {lang === 'ar' ? cls.nameAr : cls.nameEn || cls.name}
         </h3>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap', marginBottom: '14px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap', marginBottom: '12px' }}>
           <div style={{
             display: 'inline-flex',
             alignItems: 'center',
-            gap: '6px',
-            padding: '4px 10px',
-            borderRadius: '8px',
-            backgroundColor: 'var(--primary-surface)',
-            border: '1px solid rgba(21, 136, 199, 0.15)',
-            color: 'var(--primary)',
-            fontSize: '12px',
+            gap: '5px',
+            padding: '3px 9px',
+            borderRadius: '7px',
+            backgroundColor: softTint,
+            border: `1px solid ${cardBorder}`,
+            color: brandBlue,
+            fontSize: '11.5px',
             fontWeight: '800',
           }}>
-            <BookOpen size={13} />
+            <BookOpen size={12} />
             <span>{lang === 'ar' ? (cls.subjectAr || 'الأحياء') : (cls.subjectEn || cls.subject || 'Biology')}</span>
           </div>
 
@@ -220,19 +224,15 @@ export const ClassCard = ({
               display: 'inline-flex',
               alignItems: 'center',
               gap: '5px',
-              padding: '4px 10px',
-              borderRadius: '8px',
+              padding: '3px 9px',
+              borderRadius: '7px',
               backgroundColor: 'rgba(16, 185, 129, 0.1)',
               border: '1px solid rgba(16, 185, 129, 0.25)',
               color: '#059669',
               fontSize: '11.5px',
               fontWeight: '800',
             }}>
-              <span>
-                {lang === 'ar'
-                  ? `المقرر: ${cls.courseTitleAr}`
-                  : `Course: ${cls.courseTitleEn || cls.courseTitleAr}`}
-              </span>
+              <span>{lang === 'ar' ? cls.courseTitleAr : (cls.courseTitleEn || cls.courseTitleAr)}</span>
             </div>
           )}
         </div>
@@ -269,8 +269,8 @@ export const ClassCard = ({
           display: 'grid',
           gridTemplateColumns: onCreateHomework && onCreateExam ? '1fr 1fr' : '1fr',
           gap: '8px',
-          paddingTop: '12px',
-          borderTop: '1px dashed var(--border-subtle)',
+          paddingTop: '10px',
+          borderTop: `1px dashed ${cardBorder}`,
         }}>
           {onCreateHomework && (
             <button
@@ -280,23 +280,20 @@ export const ClassCard = ({
                 display: 'inline-flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                gap: '6px',
-                padding: '8px 10px',
-                borderRadius: '10px',
-                backgroundColor: 'var(--primary-surface)',
-                border: '1px solid rgba(21, 136, 199, 0.22)',
-                color: 'var(--primary)',
+                gap: '5px',
+                padding: '7px 10px',
+                borderRadius: '9px',
+                backgroundColor: softTint,
+                border: `1px solid ${cardBorder}`,
+                color: brandBlue,
                 fontSize: '12px',
                 fontWeight: '800',
                 cursor: 'pointer',
-                transition: 'opacity 0.15s ease',
               }}
-              onMouseEnter={(e) => { e.currentTarget.style.opacity = '0.88'; }}
-              onMouseLeave={(e) => { e.currentTarget.style.opacity = '1'; }}
             >
               <FileText size={13} />
               <span>
-                {lang === 'ar' ? 'إضافة واجب' : 'Add Homework'}
+                {lang === 'ar' ? 'واجب' : 'Homework'}
                 {Number(cls.homeworksCount || 0) > 0 ? ` (${cls.homeworksCount})` : ''}
               </span>
             </button>
@@ -309,23 +306,20 @@ export const ClassCard = ({
                 display: 'inline-flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                gap: '6px',
-                padding: '8px 10px',
-                borderRadius: '10px',
-                backgroundColor: 'rgba(124, 58, 237, 0.08)',
-                border: '1px solid rgba(124, 58, 237, 0.22)',
+                gap: '5px',
+                padding: '7px 10px',
+                borderRadius: '9px',
+                backgroundColor: isDark ? 'rgba(124, 58, 237, 0.12)' : '#F5F3FF',
+                border: '1px solid rgba(124, 58, 237, 0.25)',
                 color: '#7C3AED',
                 fontSize: '12px',
                 fontWeight: '800',
                 cursor: 'pointer',
-                transition: 'opacity 0.15s ease',
               }}
-              onMouseEnter={(e) => { e.currentTarget.style.opacity = '0.88'; }}
-              onMouseLeave={(e) => { e.currentTarget.style.opacity = '1'; }}
             >
               <ClipboardList size={13} />
               <span>
-                {lang === 'ar' ? 'إضافة امتحان' : 'Add Exam'}
+                {lang === 'ar' ? 'امتحان' : 'Exam'}
                 {Number(cls.examsCount || 0) > 0 ? ` (${cls.examsCount})` : ''}
               </span>
             </button>
@@ -335,8 +329,8 @@ export const ClassCard = ({
 
       {/* Join Code, QR & Roster Actions */}
       <div style={{
-        paddingTop: '14px',
-        borderTop: '1px solid var(--border-subtle)',
+        paddingTop: '12px',
+        borderTop: `1px solid ${cardBorder}`,
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
@@ -346,57 +340,47 @@ export const ClassCard = ({
         {/* Join Code Button */}
         <button
           onClick={onCopyCode}
-          title={lang === 'ar' ? 'نسخ كود الانضمام' : 'Copy Join Code'}
+          title={lang === 'ar' ? 'نسخ الكود' : 'Copy Code'}
           style={{
             display: 'inline-flex',
             alignItems: 'center',
-            gap: '6px',
-            padding: '7px 12px',
-            borderRadius: '10px',
-            backgroundColor: 'var(--bg-subtle)',
-            border: '1px solid var(--border-subtle)',
+            gap: '5px',
+            padding: '6px 10px',
+            borderRadius: '9px',
+            backgroundColor: isDark ? 'var(--bg-subtle)' : '#F1F7FC',
+            border: `1px solid ${cardBorder}`,
             fontSize: '12px',
             fontWeight: '800',
             fontFamily: 'monospace',
-            color: 'var(--text-primary)',
+            color: headingColor,
             cursor: 'pointer',
-            transition: 'all 0.15s ease'
           }}
         >
-          {copiedCode === cls.joinCode ? <Check size={13} color="var(--primary)" /> : <Copy size={13} />}
+          {copiedCode === cls.joinCode ? <Check size={13} color={brandBlue} /> : <Copy size={13} />}
           <span>{cls.joinCode}</span>
         </button>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '7px' }}>
           {/* QR Button */}
           <button
             onClick={onOpenQr}
-            title={lang === 'ar' ? 'عرض الباركود الحقيقي للمجموعة' : 'View Real QR Code'}
+            title={lang === 'ar' ? 'الباركود' : 'QR Code'}
             style={{
               display: 'inline-flex',
               alignItems: 'center',
-              gap: '6px',
-              padding: '7px 12px',
-              borderRadius: '10px',
-              backgroundColor: 'var(--bg-subtle)',
-              border: '1px solid var(--border-subtle)',
-              color: 'var(--text-primary)',
+              gap: '5px',
+              padding: '6px 10px',
+              borderRadius: '9px',
+              backgroundColor: softTint,
+              border: `1px solid ${cardBorder}`,
+              color: brandBlue,
               fontSize: '12px',
-              fontWeight: '700',
+              fontWeight: '800',
               cursor: 'pointer',
-              transition: 'all 0.15s ease'
-            }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.backgroundColor = 'var(--primary-surface)';
-              e.currentTarget.style.color = 'var(--primary)';
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.backgroundColor = 'var(--bg-subtle)';
-              e.currentTarget.style.color = 'var(--text-primary)';
             }}
           >
             <QrCode size={14} />
-            <span>{lang === 'ar' ? 'الباركود' : 'QR Code'}</span>
+            <span>QR</span>
           </button>
 
           {/* Roster Button */}
@@ -405,22 +389,18 @@ export const ClassCard = ({
             style={{
               display: 'inline-flex',
               alignItems: 'center',
-              gap: '6px',
-              padding: '7px 14px',
-              borderRadius: '10px',
-              backgroundColor: 'var(--primary)',
+              gap: '5px',
+              padding: '7px 13px',
+              borderRadius: '9px',
+              backgroundColor: brandBlue,
               color: '#FFFFFF',
               border: 'none',
-              fontSize: '12.5px',
+              fontSize: '12px',
               fontWeight: '800',
               cursor: 'pointer',
-              boxShadow: '0 2px 8px var(--primary-glow)',
-              transition: 'opacity 0.15s ease'
             }}
-            onMouseEnter={(e) => e.currentTarget.style.opacity = '0.9'}
-            onMouseLeave={(e) => e.currentTarget.style.opacity = '1'}
           >
-            <span>{lang === 'ar' ? 'سجل الطلاب' : 'View Roster'}</span>
+            <span>{lang === 'ar' ? 'الطلاب' : 'Roster'}</span>
             <ArrowRight size={13} style={{ transform: isRtl ? 'rotate(180deg)' : 'none' }} />
           </button>
         </div>

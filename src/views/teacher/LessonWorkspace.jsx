@@ -32,7 +32,6 @@ import {
 } from 'lucide-react';
 import { TeacherSubscriptionGate } from '../../components/teacher/TeacherSubscriptionGate';
 import { hasTeacherFeatureAccess } from '../../constants/teacherPlanFeatures';
-import { AiCreditMeterCard } from '../../components/billing/AiCreditMeterCard';
 import {
   WorkspaceSidebar,
   WorkspaceMediaTab,
@@ -959,7 +958,7 @@ export const LessonWorkspace = () => {
 
           <div style={{ minWidth: 0 }}>
             <h1 className="lw-topbar-title">
-              {isAr ? 'مكتبة الحصص والذكاء الاصطناعي' : 'Lesson Studio Workspace'}
+              {isAr ? 'الحصص' : 'Lessons'}
             </h1>
             {!isLoading && !loadError && (
               <div className="lw-topbar-meta lw-tabular">
@@ -970,15 +969,7 @@ export const LessonWorkspace = () => {
                   <>
                     <span className="lw-dot-sep" aria-hidden="true" />
                     <span>
-                      {workspaceStats.totalHours} {isAr ? 'ساعة شرح' : 'hrs'}
-                    </span>
-                  </>
-                )}
-                {workspaceStats.aiReadyCount > 0 && (
-                  <>
-                    <span className="lw-dot-sep" aria-hidden="true" />
-                    <span style={{ color: 'var(--color-success)' }}>
-                      {workspaceStats.aiReadyCount} {isAr ? 'مجهزة بالذكاء' : 'AI ready'}
+                      {workspaceStats.totalHours} {isAr ? 'س' : 'h'}
                     </span>
                   </>
                 )}
@@ -994,7 +985,7 @@ export const LessonWorkspace = () => {
             onClick={() => navigate('/teacher/studio')}
           >
             <Plus size={16} />
-            <span>{isAr ? 'رفع حصة جديدة' : 'New Lesson'}</span>
+            <span>{isAr ? 'حصة جديدة' : 'New Lesson'}</span>
           </button>
         </div>
       </header>
@@ -1052,14 +1043,9 @@ export const LessonWorkspace = () => {
           >
             <Headphones size={26} />
           </div>
-          <h2 style={{ margin: '4px 0 0', fontSize: '18px', fontWeight: 800, color: 'var(--text-primary)' }}>
-            {isAr ? 'مكتبة حصصك فارغة حالياً' : 'Your lesson library is empty'}
+          <h2 style={{ margin: '4px 0 0', fontSize: '17px', fontWeight: 800, color: 'var(--text-primary)' }}>
+            {isAr ? 'لا توجد حصص بعد' : 'No lessons yet'}
           </h2>
-          <p style={{ margin: 0, maxWidth: '420px', fontSize: '13.5px', lineHeight: 1.65, color: 'var(--text-secondary)' }}>
-            {isAr
-              ? 'ارفع أول حصة (فيديو، صوت، ملازم PDF أو صور سبورة) ليقوم الذكاء الاصطناعي ببناء الشرح والفصول وخريطة المفاهيم تلقائياً.'
-              : 'Upload your first lesson (video, audio, PDF notes, or whiteboard photos) and let AI build the explanation, chapters, and concept map.'}
-          </p>
           <button
             type="button"
             className="lw-btn lw-btn-primary"
@@ -1067,7 +1053,7 @@ export const LessonWorkspace = () => {
             onClick={() => navigate('/teacher/studio')}
           >
             <Plus size={16} />
-            <span>{isAr ? 'إضافة أول حصة الآن' : 'Upload First Lesson'}</span>
+            <span>{isAr ? 'حصة جديدة' : 'New Lesson'}</span>
           </button>
         </div>
       ) : (
@@ -1178,19 +1164,19 @@ export const LessonWorkspace = () => {
                         <span>
                           {isFullAiBusy
                             ? isAr
-                              ? 'جاري التحليل الذكي...'
+                              ? 'جاري التحليل...'
                               : 'Analyzing...'
                             : isCreditsExhausted
                               ? isAr
-                                ? 'رصيدك 0 كريدت'
-                                : '0 Credits Left'
+                                ? '0 كريدت'
+                                : '0 Credits'
                               : hasAnyAiOutput
                                 ? isAr
-                                  ? 'تحديث تحليل AI'
-                                  : 'Refresh Full AI'
+                                  ? 'تحديث AI'
+                                  : 'Refresh AI'
                                 : isAr
-                                  ? 'تحليل الحصة بالذكاء'
-                                  : 'Run Full AI'}
+                                  ? 'تحليل AI'
+                                  : 'Run AI'}
                         </span>
                       </button>
                     )}
@@ -1201,7 +1187,7 @@ export const LessonWorkspace = () => {
                       onClick={handleOpenEditModal}
                     >
                       <Edit3 size={14} />
-                      <span>{isAr ? 'تعديل والمرفقات' : 'Edit & Files'}</span>
+                      <span>{isAr ? 'تعديل' : 'Edit'}</span>
                     </button>
                   </div>
                 </div>
@@ -1209,30 +1195,6 @@ export const LessonWorkspace = () => {
                 {currentLesson.descriptionAr && (
                   <p className="lw-stage-desc">{currentLesson.descriptionAr}</p>
                 )}
-
-                <div style={{ marginBottom: '12px' }}>
-                  {effectiveCredits ? (
-                    <AiCreditMeterCard compact credits={effectiveCredits} lang={lang} isRtl={isRtl} role="teacher" />
-                  ) : (
-                    <div
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '8px',
-                        padding: '10px 14px',
-                        borderRadius: '14px',
-                        backgroundColor: 'var(--bg-surface)',
-                        border: '1px solid var(--border-subtle)',
-                        fontSize: '12.5px',
-                        fontWeight: '700',
-                        color: 'var(--text-secondary)',
-                      }}
-                    >
-                      <Loader2 size={15} className="lw-spin" />
-                      <span>{isAr ? 'جاري التحقق من رصيد كريدت الذكاء الاصطناعي...' : 'Checking live AI credits...'}</span>
-                    </div>
-                  )}
-                </div>
 
                 {/* Persistent Live AI Progress / Error Ribbon (visible on every tab) */}
                 {canUseLessonAi && activeJobForRibbon && (
@@ -1289,7 +1251,7 @@ export const LessonWorkspace = () => {
                   {[
                     {
                       id: 'media',
-                      label: isAr ? 'المحتوى والمرفقات' : 'Media & Files',
+                      label: isAr ? 'المحتوى' : 'Media',
                       icon: Headphones,
                       badge:
                         (currentLesson.chapters?.length || 0) + currentLessonAttachmentsCount || null,
@@ -1297,7 +1259,7 @@ export const LessonWorkspace = () => {
                     },
                     {
                       id: 'transcript',
-                      label: isAr ? 'الشرح الذكي والنص' : 'AI Tutor & Text',
+                      label: isAr ? 'الشرح والنص' : 'AI Tutor',
                       icon: Sparkles,
                       badge:
                         currentLesson.aiExplanation?.sections?.length ||
@@ -1307,7 +1269,7 @@ export const LessonWorkspace = () => {
                     },
                     {
                       id: 'graph',
-                      label: isAr ? 'خريطة المفاهيم' : 'Concept Map',
+                      label: isAr ? 'الخريطة' : 'Map',
                       icon: Share2,
                       badge: currentLessonConceptCount || null,
                       proOnly: true,

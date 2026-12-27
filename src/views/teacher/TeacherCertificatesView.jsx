@@ -1,7 +1,6 @@
 import React, { useState, useMemo, useEffect, useRef, useCallback } from 'react';
 import { toPng } from 'html-to-image';
 import {
-  Award,
   Plus,
   Search,
   X,
@@ -10,6 +9,7 @@ import {
   RefreshCw,
 } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
+import { useTheme } from '../../context/ThemeContext';
 import { teacherApi } from '../../services/teacherApi';
 import { CertificateModal } from '../../features/student/certificates/CertificateModal';
 import { OfficialCertificateDocument } from '../../features/student/certificates/OfficialCertificateDocument';
@@ -17,7 +17,6 @@ import {
   formatCertForOfficial,
   resolveLiveVerifyUrl,
   waitForQrImage,
-  CertificateStatsCards,
   CertificatesTable,
   IssueCertificateModal,
   RevokeCertificateModal,
@@ -25,7 +24,11 @@ import {
 
 export const TeacherCertificatesView = () => {
   const { lang, isRtl } = useLanguage();
+  const { isDark } = useTheme();
   const isAr = lang === 'ar';
+  const cardBorder = isDark ? 'var(--border-subtle)' : '#C2DCF0';
+  const headingColor = isDark ? 'var(--text-primary)' : '#06254E';
+  const brandBlue = isDark ? 'var(--primary)' : '#0E6BA8';
 
   // Responsive breakpoint via matchMedia
   const [isMobile, setIsMobile] = useState(
@@ -41,7 +44,6 @@ export const TeacherCertificatesView = () => {
   // Data state
   const [certificates, setCertificates] = useState([]);
   const [coursesList, setCoursesList] = useState([]);
-  const [stats, setStats] = useState({ total: 0, verifiedCount: 0, revokedCount: 0, averageGrade: 0 });
   const [pagination, setPagination] = useState({ current_page: 1, last_page: 1, total: 0 });
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
@@ -127,16 +129,6 @@ export const TeacherCertificatesView = () => {
           last_page: Number(meta.last_page || 1),
           total: Number(meta.total ?? list.length),
         });
-        if (meta.stats) {
-          setStats(meta.stats);
-        } else {
-          setStats({
-            total: Number(meta.total ?? list.length),
-            verifiedCount: list.filter((c) => c.status !== 'revoked').length,
-            revokedCount: list.filter((c) => c.status === 'revoked').length,
-            averageGrade: 0,
-          });
-        }
         setLoadError('');
       })
       .catch((err) => {
@@ -254,8 +246,8 @@ export const TeacherCertificatesView = () => {
       const file = new File([blob], fileName, { type: 'image/png' });
       const verifyUrl = resolveLiveVerifyUrl(cert);
       const message = isAr
-        ? `شهادة تقدير وتفوق معتمدة للطالب: *${studentName}*\nفي مقرر: *${courseName}*\nمنصة متفوّق التعليمية 🎓\nرابط التوثيق الرسمي: ${verifyUrl}`
-        : `Official Verified Certificate for: *${studentName}*\nCourse: *${courseName}*\nMotafawweq Platform 🎓\nVerification: ${verifyUrl}`;
+        ? `شهادة تقدير معتمدة للطالب: *${studentName}*\nفي مقرر: *${courseName}*\nمنصة متفوّق التعليمية\nرابط التحقق: ${verifyUrl}`
+        : `Official Verified Certificate for: *${studentName}*\nCourse: *${courseName}*\nMotafawweq Platform\nVerification: ${verifyUrl}`;
 
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
         await navigator.share({
@@ -389,50 +381,23 @@ export const TeacherCertificatesView = () => {
       <div
         style={{
           display: 'flex',
-          alignItems: isMobile ? 'flex-start' : 'center',
+          alignItems: 'center',
           justifyContent: 'space-between',
-          flexDirection: isMobile ? 'column' : 'row',
-          gap: '16px',
-          marginBottom: '22px',
+          flexWrap: 'wrap',
+          gap: '12px',
+          marginBottom: '18px',
         }}
       >
-        <div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
-            <span
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '6px',
-                padding: '4px 11px',
-                borderRadius: '8px',
-                backgroundColor: 'rgba(21, 136, 199, 0.12)',
-                color: 'var(--primary)',
-                border: '1px solid rgba(21, 136, 199, 0.2)',
-                fontSize: '11.5px',
-                fontWeight: '800',
-              }}
-            >
-              <Award size={14} />
-              <span>{isAr ? 'إصدار وتوثيق الشهادات المعتمدة' : 'Official Certificates Hub'}</span>
-            </span>
-          </div>
-
-          <h1
-            style={{
-              fontSize: isMobile ? '20px' : '24px',
-              fontWeight: '900',
-              color: 'var(--text-primary)',
-              margin: '0 0 5px 0',
-            }}
-          >
-            {isAr ? 'سجل واعتماد شهادات التقدير والدرجات النهائية' : 'Issued Honors & Course Certificates'}
-          </h1>
-          <p style={{ fontSize: isMobile ? '12.5px' : '13.5px', color: 'var(--text-secondary)', margin: 0 }}>
-            {isAr
-              ? 'إصدار فردي أو جماعي لشهادات التفوق بتوقيع رقمي ورمز تحقق QR مع إمكانية المشاركة والإلغاء'
-              : 'Issue single or bulk cryptographically signed certificates with live QR verification and revocation.'}
-          </p>
-        </div>
+        <h1
+          style={{
+            fontSize: isMobile ? '20px' : '22px',
+            fontWeight: '900',
+            color: headingColor,
+            margin: 0,
+          }}
+        >
+          {isAr ? 'الشهادات' : 'Certificates'}
+        </h1>
 
         <button
           type="button"
@@ -441,26 +406,22 @@ export const TeacherCertificatesView = () => {
             display: 'inline-flex',
             alignItems: 'center',
             justifyContent: 'center',
-            gap: '8px',
-            padding: '11px 20px',
-            borderRadius: '12px',
-            backgroundColor: 'var(--primary)',
+            gap: '7px',
+            padding: '9px 18px',
+            borderRadius: '10px',
+            backgroundColor: brandBlue,
             color: '#FFFFFF',
             border: 'none',
             fontSize: '13px',
             fontWeight: '800',
             cursor: 'pointer',
-            boxShadow: 'var(--shadow-primary)',
             width: isMobile ? '100%' : 'auto',
           }}
         >
           <Plus size={16} />
-          <span>{isAr ? 'إصدار شهادة جديدة' : 'Issue Certificate'}</span>
+          <span>{isAr ? 'إصدار شهادة' : 'Issue'}</span>
         </button>
       </div>
-
-      {/* Live Stats Cards */}
-      <CertificateStatsCards stats={stats} lang={lang} isMobile={isMobile} />
 
       {/* Search, Course Filter & Status Filter */}
       <div
@@ -470,7 +431,7 @@ export const TeacherCertificatesView = () => {
           justifyContent: 'space-between',
           flexDirection: isMobile ? 'column' : 'row',
           gap: '10px',
-          marginBottom: '18px',
+          marginBottom: '16px',
           flexWrap: 'wrap',
         }}
       >
@@ -478,29 +439,29 @@ export const TeacherCertificatesView = () => {
           style={{
             display: 'flex',
             alignItems: 'center',
-            gap: '10px',
-            backgroundColor: 'var(--bg-surface)',
-            border: '1px solid var(--border-subtle)',
-            borderRadius: '12px',
-            padding: '6px 14px',
-            flex: '1 1 240px',
+            gap: '8px',
+            backgroundColor: isDark ? 'var(--bg-surface)' : '#FFFFFF',
+            border: `1px solid ${cardBorder}`,
+            borderRadius: '11px',
+            padding: '6px 12px',
+            flex: '1 1 220px',
           }}
         >
-          <Search size={16} color="var(--text-secondary)" />
+          <Search size={15} color="var(--text-secondary)" />
           <input
             type="text"
-            placeholder={isAr ? 'ابحث باسم الطالب أو رقم الشهادة أو المقرر...' : 'Search student, serial, or course...'}
+            placeholder={isAr ? 'بحث...' : 'Search...'}
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
             style={{
               border: 'none',
               outline: 'none',
               background: 'transparent',
-              color: 'var(--text-primary)',
+              color: headingColor,
               fontSize: '13px',
               fontFamily: 'inherit',
               width: '100%',
-              padding: '5px 0',
+              padding: '4px 0',
             }}
           />
           {searchInput && (
@@ -521,12 +482,12 @@ export const TeacherCertificatesView = () => {
             setPage(1);
           }}
           style={{
-            padding: '10px 14px',
-            borderRadius: '12px',
-            backgroundColor: 'var(--bg-surface)',
-            border: '1px solid var(--border-subtle)',
-            color: 'var(--text-primary)',
-            fontSize: '13px',
+            padding: '8px 12px',
+            borderRadius: '11px',
+            backgroundColor: isDark ? 'var(--bg-surface)' : '#FFFFFF',
+            border: `1px solid ${cardBorder}`,
+            color: headingColor,
+            fontSize: '12.5px',
             fontWeight: '700',
             fontFamily: 'inherit',
             outline: 'none',
@@ -544,10 +505,10 @@ export const TeacherCertificatesView = () => {
         <div
           style={{
             display: 'inline-flex',
-            backgroundColor: 'var(--bg-surface)',
-            border: '1px solid var(--border-subtle)',
-            borderRadius: '12px',
-            padding: '4px',
+            backgroundColor: isDark ? 'var(--bg-surface)' : '#EAF4FC',
+            border: `1px solid ${cardBorder}`,
+            borderRadius: '11px',
+            padding: '3px',
             gap: '3px',
           }}
         >
@@ -571,9 +532,9 @@ export const TeacherCertificatesView = () => {
                   borderRadius: '8px',
                   padding: '6px 12px',
                   fontSize: '12px',
-                  fontWeight: active ? '800' : '600',
-                  backgroundColor: active ? 'var(--primary)' : 'transparent',
-                  color: active ? '#FFFFFF' : 'var(--text-secondary)',
+                  fontWeight: '800',
+                  backgroundColor: active ? (isDark ? 'var(--primary)' : '#06254E') : 'transparent',
+                  color: active ? '#FFFFFF' : headingColor,
                   cursor: 'pointer',
                 }}
               >

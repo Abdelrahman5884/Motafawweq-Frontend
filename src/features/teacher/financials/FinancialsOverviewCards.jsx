@@ -1,65 +1,59 @@
 import React from 'react';
+import { useTheme } from '../../../context/ThemeContext';
 
 export const FinancialsOverviewCards = ({ earnings, lang }) => {
+  const { isDark } = useTheme();
   const isAr = lang === 'ar';
+  const cardBorder = isDark ? 'var(--border-subtle)' : '#C2DCF0';
+  const cardBg = isDark ? 'var(--bg-surface-elevated)' : '#FFFFFF';
+  const headingColor = isDark ? 'var(--text-primary)' : '#06254E';
+
   return (
     <div style={{
       display: 'grid',
-      gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))',
-      gap: '20px',
-      marginBottom: '36px'
+      gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
+      gap: '14px',
+      marginBottom: '24px'
     }}>
       <div style={{
-        backgroundColor: 'var(--bg-surface-elevated)',
-        border: '1px solid var(--border-medium)',
-        borderRadius: 'var(--radius-xl)',
-        padding: '24px',
-        boxShadow: 'var(--shadow-sm)'
+        backgroundColor: cardBg,
+        border: `1px solid ${cardBorder}`,
+        borderRadius: '14px',
+        padding: '18px 20px',
       }}>
-        <div style={{ fontSize: '12px', fontWeight: '700', color: 'var(--text-secondary)', marginBottom: '8px' }}>
-          {isAr ? 'إجمالي التحويلات المستلمة مباشرة' : 'Direct Payments Received'}
+        <div style={{ fontSize: '12px', fontWeight: '700', color: 'var(--text-secondary)', marginBottom: '6px' }}>
+          {isAr ? 'إجمالي التحويلات' : 'Total Received'}
         </div>
-        <div style={{ fontSize: '30px', fontWeight: '900', color: 'var(--success)', fontFamily: 'var(--font-heading)' }}>
-          {(earnings?.totalRevenueEgp ?? 0).toLocaleString()} <span style={{ fontSize: '14px' }}>{isAr ? 'ج.م' : 'EGP'}</span>
-        </div>
-        <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginTop: '6px' }}>
-          {isAr ? 'محولة مباشرة لحساباتك (إنستاباي / فودافون كاش / بنكي)' : 'Deposited directly to your personal accounts'}
+        <div style={{ fontSize: '26px', fontWeight: '900', color: 'var(--success)', fontFamily: 'var(--font-heading)' }}>
+          {(earnings?.totalRevenueEgp ?? 0).toLocaleString()} <span style={{ fontSize: '13px' }}>{isAr ? 'ج.م' : 'EGP'}</span>
         </div>
       </div>
 
       <div style={{
-        backgroundColor: 'var(--bg-surface-elevated)',
-        border: '1px solid var(--border-medium)',
-        borderRadius: 'var(--radius-xl)',
-        padding: '24px',
-        boxShadow: 'var(--shadow-sm)'
+        backgroundColor: cardBg,
+        border: `1px solid ${cardBorder}`,
+        borderRadius: '14px',
+        padding: '18px 20px',
       }}>
-        <div style={{ fontSize: '12px', fontWeight: '700', color: 'var(--text-secondary)', marginBottom: '8px' }}>
-          {isAr ? 'إجمالي اشتراكات الطلاب المؤكدة' : 'Active Student Purchases'}
+        <div style={{ fontSize: '12px', fontWeight: '700', color: 'var(--text-secondary)', marginBottom: '6px' }}>
+          {isAr ? 'الطلاب المشتركون' : 'Paid Students'}
         </div>
-        <div style={{ fontSize: '30px', fontWeight: '900', color: 'var(--primary)', fontFamily: 'var(--font-heading)' }}>
-          {(earnings?.confirmedStudentsCount ?? earnings?.activePurchasesCount ?? 0).toLocaleString()} <span style={{ fontSize: '14px' }}>{isAr ? 'طالباً مسجلاً' : 'students'}</span>
-        </div>
-        <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginTop: '6px' }}>
-          {isAr ? 'مستلمة ومفعلة عبر السناتر والمنصة أونلاين' : 'Direct enrollments across centers and online'}
+        <div style={{ fontSize: '26px', fontWeight: '900', color: isDark ? 'var(--primary)' : '#0E6BA8', fontFamily: 'var(--font-heading)' }}>
+          {(earnings?.confirmedStudentsCount ?? earnings?.activePurchasesCount ?? 0).toLocaleString()}
         </div>
       </div>
 
       <div style={{
-        backgroundColor: 'var(--bg-surface-elevated)',
-        border: '1px solid var(--border-medium)',
-        borderRadius: 'var(--radius-xl)',
-        padding: '24px',
-        boxShadow: 'var(--shadow-sm)'
+        backgroundColor: cardBg,
+        border: `1px solid ${cardBorder}`,
+        borderRadius: '14px',
+        padding: '18px 20px',
       }}>
-        <div style={{ fontSize: '12px', fontWeight: '700', color: 'var(--text-secondary)', marginBottom: '8px' }}>
-          {isAr ? 'الكورسات المدفوعة النشطة' : 'Active Paid Courses'}
+        <div style={{ fontSize: '12px', fontWeight: '700', color: 'var(--text-secondary)', marginBottom: '6px' }}>
+          {isAr ? 'الكورسات المدفوعة' : 'Paid Courses'}
         </div>
-        <div style={{ fontSize: '30px', fontWeight: '900', color: 'var(--text-primary)', fontFamily: 'var(--font-heading)' }}>
-          {(earnings?.activeCoursesCount ?? 0).toLocaleString()} <span style={{ fontSize: '14px' }}>{isAr ? 'كورسات مفعلة' : 'courses'}</span>
-        </div>
-        <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginTop: '6px' }}>
-          {isAr ? 'شاملة الملازم وامتحانات البابل شيت' : 'Including study packs and Bubble Sheet quizzes'}
+        <div style={{ fontSize: '26px', fontWeight: '900', color: headingColor, fontFamily: 'var(--font-heading)' }}>
+          {(earnings?.activeCoursesCount ?? 0).toLocaleString()}
         </div>
       </div>
     </div>

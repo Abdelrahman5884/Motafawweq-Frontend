@@ -30,29 +30,29 @@ export const CourseCard = ({
   const isLongDescription = Boolean(description && description.trim().length > 110);
   const isFree = Number(course.priceEgp) === 0;
 
+  const cardBorder = isDark ? 'var(--border-subtle)' : '#C2DCF0';
+  const headingColor = isDark ? 'var(--text-primary)' : '#06254E';
+
   return (
     <div
       style={{
-        backgroundColor: 'var(--bg-surface-elevated)',
-        border: '1px solid var(--border-subtle)',
-        borderRadius: 'var(--radius-xl)',
-        boxShadow: 'var(--shadow-xs)',
-        padding: '20px',
+        backgroundColor: isDark ? 'var(--bg-surface-elevated)' : '#FFFFFF',
+        border: `1px solid ${cardBorder}`,
+        borderRadius: '14px',
+        padding: '18px',
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'space-between',
-        transition: 'all 0.2s ease',
+        transition: 'border-color 0.16s ease, transform 0.16s ease',
         position: 'relative',
       }}
       onMouseEnter={(e) => {
-        e.currentTarget.style.borderColor = 'var(--primary)';
-        e.currentTarget.style.transform = 'translateY(-2px)';
-        e.currentTarget.style.boxShadow = 'var(--shadow-md)';
+        e.currentTarget.style.borderColor = isDark ? 'var(--primary)' : '#0E6BA8';
+        e.currentTarget.style.transform = 'translateY(-1px)';
       }}
       onMouseLeave={(e) => {
-        e.currentTarget.style.borderColor = 'var(--border-subtle)';
+        e.currentTarget.style.borderColor = cardBorder;
         e.currentTarget.style.transform = 'none';
-        e.currentTarget.style.boxShadow = 'var(--shadow-xs)';
       }}
     >
       <div>
@@ -192,7 +192,7 @@ export const CourseCard = ({
         <h2 style={{
           fontSize: '15.5px',
           fontWeight: '900',
-          color: 'var(--text-primary)',
+          color: headingColor,
           margin: '0 0 8px',
           lineHeight: 1.4,
           fontFamily: 'var(--font-heading), var(--font-arabic)',
@@ -200,25 +200,24 @@ export const CourseCard = ({
           {title}
         </h2>
 
-        {/* Description (smart expand toggle only when text is long) */}
-        {description ? (
+        {/* Description (only when present) */}
+        {description && (
           <div
             onClick={isLongDescription ? () => onToggleDescription(course.id) : undefined}
             style={{
-              margin: '0 0 16px',
+              margin: '0 0 14px',
               padding: isExpanded ? '8px 10px' : '2px 0',
               borderRadius: '8px',
-              backgroundColor: isExpanded ? 'var(--bg-subtle)' : 'transparent',
-              border: isExpanded ? '1px dashed var(--border-subtle)' : '1px solid transparent',
+              backgroundColor: isExpanded ? (isDark ? 'var(--bg-subtle)' : '#F5FAFE') : 'transparent',
+              border: isExpanded ? `1px dashed ${cardBorder}` : '1px solid transparent',
               cursor: isLongDescription ? 'pointer' : 'default',
-              transition: 'all 0.2s ease',
             }}
           >
             <p style={{
               fontSize: '12px',
-              color: isExpanded ? 'var(--text-primary)' : 'var(--text-secondary)',
+              color: isExpanded ? headingColor : 'var(--text-secondary)',
               margin: 0,
-              lineHeight: 1.6,
+              lineHeight: 1.55,
               ...(!isExpanded && isLongDescription ? {
                 display: '-webkit-box',
                 WebkitLineClamp: 2,
@@ -237,26 +236,22 @@ export const CourseCard = ({
                 gap: '4px',
                 fontSize: '11px',
                 fontWeight: '800',
-                color: 'var(--primary)',
+                color: isDark ? 'var(--primary)' : '#0E6BA8',
                 marginTop: '4px',
               }}>
                 {isExpanded ? (
                   <>
                     <ChevronUp size={12} />
-                    <span>{isAr ? 'عرض أقل' : 'Show less'}</span>
+                    <span>{isAr ? 'أقل' : 'Less'}</span>
                   </>
                 ) : (
                   <>
                     <ChevronDown size={12} />
-                    <span>{isAr ? 'عرض المزيد' : 'Show more'}</span>
+                    <span>{isAr ? 'المزيد' : 'More'}</span>
                   </>
                 )}
               </div>
             )}
-          </div>
-        ) : (
-          <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '12px', fontStyle: 'italic' }}>
-            {isAr ? 'لا يوجد وصف مضاف لهذا المقرر بعد.' : 'No description added yet.'}
           </div>
         )}
 
@@ -305,8 +300,8 @@ export const CourseCard = ({
                 <Clock size={11} />
                 <span>
                   {isAr
-                    ? `${course.pendingRequestsCount} طلب تسجيل بانتظار موافقتك`
-                    : `${course.pendingRequestsCount} pending request${course.pendingRequestsCount > 1 ? 's' : ''}`}
+                    ? `${course.pendingRequestsCount} طلب تسجيل`
+                    : `${course.pendingRequestsCount} pending`}
                 </span>
               </button>
             )}
@@ -320,24 +315,24 @@ export const CourseCard = ({
           display: 'grid',
           gridTemplateColumns: 'repeat(3, 1fr)',
           gap: '8px',
-          padding: '10px 8px',
-          borderRadius: '8px',
-          backgroundColor: 'var(--bg-subtle)',
-          border: '1px solid var(--border-subtle)',
-          marginBottom: '14px',
+          padding: '9px 8px',
+          borderRadius: '10px',
+          backgroundColor: isDark ? 'var(--bg-subtle)' : '#F1F7FC',
+          border: `1px solid ${cardBorder}`,
+          marginBottom: '12px',
           textAlign: 'center',
         }}>
           <div>
             <div style={{
               fontSize: '14px',
               fontWeight: '900',
-              color: 'var(--text-primary)',
+              color: headingColor,
               fontFamily: 'var(--font-heading)',
             }}>
               {course.studentsCount.toLocaleString()}
             </div>
-            <div style={{ fontSize: '10.5px', color: 'var(--text-muted)', marginTop: '2px' }}>
-              {isAr ? 'طالب مقيد' : 'Students'}
+            <div style={{ fontSize: '10.5px', color: 'var(--text-muted)', marginTop: '1px' }}>
+              {isAr ? 'طالب' : 'Students'}
             </div>
           </div>
 
@@ -345,13 +340,13 @@ export const CourseCard = ({
             <div style={{
               fontSize: '14px',
               fontWeight: '900',
-              color: 'var(--text-primary)',
+              color: headingColor,
               fontFamily: 'var(--font-heading)',
             }}>
               {course.lessonsCount.toLocaleString()}
             </div>
-            <div style={{ fontSize: '10.5px', color: 'var(--text-muted)', marginTop: '2px' }}>
-              {isAr ? 'حصة مسجلة' : 'Lessons'}
+            <div style={{ fontSize: '10.5px', color: 'var(--text-muted)', marginTop: '1px' }}>
+              {isAr ? 'حصة' : 'Lessons'}
             </div>
           </div>
 
@@ -359,21 +354,21 @@ export const CourseCard = ({
             <div style={{
               fontSize: '14px',
               fontWeight: '900',
-              color: 'var(--text-primary)',
+              color: headingColor,
               fontFamily: 'var(--font-heading)',
             }}>
               {(() => {
                 const raw = String(course.hoursTotal || '').trim();
-                if (isAr || !raw) return raw || (isAr ? '0 ساعة' : '0 hrs');
+                if (isAr || !raw) return raw || (isAr ? '0 س' : '0h');
                 const minMatch = raw.match(/^([\d.]+)\s*(?:دقيقة|دقائق)/);
-                if (minMatch) return `${minMatch[1]} min`;
+                if (minMatch) return `${minMatch[1]}m`;
                 const hrMatch = raw.match(/^([\d.]+)\s*(?:ساعة|ساعات)/);
-                if (hrMatch) return `${hrMatch[1]} hrs`;
+                if (hrMatch) return `${hrMatch[1]}h`;
                 return raw;
               })()}
             </div>
-            <div style={{ fontSize: '10.5px', color: 'var(--text-muted)', marginTop: '2px' }}>
-              {isAr ? 'ساعات الشرح' : 'Duration'}
+            <div style={{ fontSize: '10.5px', color: 'var(--text-muted)', marginTop: '1px' }}>
+              {isAr ? 'المدة' : 'Duration'}
             </div>
           </div>
         </div>
@@ -390,19 +385,16 @@ export const CourseCard = ({
               gap: '6px',
               padding: '8px 10px',
               borderRadius: '8px',
-              backgroundColor: 'rgba(0, 102, 204, 0.08)',
-              border: '1px solid rgba(0, 102, 204, 0.22)',
-              color: 'var(--primary)',
+              backgroundColor: isDark ? 'rgba(21, 136, 199, 0.14)' : '#EAF4FC',
+              border: `1px solid ${isDark ? 'rgba(21, 136, 199, 0.3)' : '#8CC5E8'}`,
+              color: isDark ? 'var(--primary)' : '#0E6BA8',
               fontSize: '12px',
               fontWeight: '800',
               cursor: 'pointer',
-              transition: 'all 0.15s ease',
             }}
-            onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = 'rgba(0, 102, 204, 0.15)'; }}
-            onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = 'rgba(0, 102, 204, 0.08)'; }}
           >
             <Layers size={13} />
-            <span>{isAr ? 'خريطة الحصص' : 'Lessons Map'}</span>
+            <span>{isAr ? 'الحصص' : 'Lessons'}</span>
           </button>
 
           <button
@@ -415,19 +407,16 @@ export const CourseCard = ({
               gap: '6px',
               padding: '8px 10px',
               borderRadius: '8px',
-              backgroundColor: 'var(--bg-subtle)',
-              border: '1px solid var(--border-subtle)',
-              color: 'var(--text-primary)',
+              backgroundColor: isDark ? 'var(--bg-subtle)' : '#0E6BA8',
+              border: `1px solid ${isDark ? 'var(--border-subtle)' : '#0E6BA8'}`,
+              color: isDark ? 'var(--text-primary)' : '#FFFFFF',
               fontSize: '12px',
               fontWeight: '700',
               cursor: 'pointer',
-              transition: 'all 0.15s ease',
             }}
-            onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = 'var(--bg-hover)'; }}
-            onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = 'var(--bg-subtle)'; }}
           >
             <PlayCircle size={13} />
-            <span>{isAr ? 'تسجيل حصة' : 'Add Lesson'}</span>
+            <span>{isAr ? 'حصة جديدة' : 'Add Lesson'}</span>
           </button>
         </div>
       </div>

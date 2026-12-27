@@ -267,25 +267,19 @@ export const AIProcessingScreen = () => {
     const list = [
       {
         id: 'extract',
-        title: isAr
-          ? 'تجهيز ملف الحصة واستخراج الصوت وعزل الضوضاء الخلفية'
-          : 'Media Audio Extraction & Classroom Noise Suppression',
+        title: isAr ? 'استخراج الصوت وتنقيته' : 'Audio extraction',
         icon: Video,
         threshold: Math.round(sttCap * 0.25),
       },
       {
         id: 'detect_lang',
-        title: isAr
-          ? 'اكتشاف لغة الشرح تلقائياً (العربية / اللهجة المصرية / الإنجليزية / أي لغة)'
-          : 'Automatic Multilingual Detection (Arabic, English & 99+ languages)',
+        title: isAr ? 'التعرف على اللغة' : 'Language detection',
         icon: Globe,
         threshold: Math.round(sttCap * 0.45),
       },
       {
         id: 'speechToText',
-        title: isAr
-          ? 'التفريغ النصي الذكي (عربي/مصري + كلمات إنجليزي + باقي اللغات) مع التوقيت'
-          : 'High-Accuracy Egyptian Arabic Code-Switching & Multilingual Speech-to-Text',
+        title: isAr ? 'التفريغ النصي والشرح' : 'Transcript & AI notes',
         icon: FileText,
         threshold: sttCap,
       },
@@ -294,9 +288,7 @@ export const AIProcessingScreen = () => {
     if (wantsChapters) {
       list.push({
         id: 'chapters',
-        title: isAr
-          ? 'فهرسة الفصول والتوقيتات الزمنية بالذكاء الاصطناعي'
-          : 'AI Timestamped Chapter Indexing',
+        title: isAr ? 'فهرسة الفصول' : 'Chapter indexing',
         icon: Clock,
         threshold: wantsConceptGraph ? 78 : 98,
       });
@@ -305,9 +297,7 @@ export const AIProcessingScreen = () => {
     if (wantsConceptGraph) {
       list.push({
         id: 'graph',
-        title: isAr
-          ? 'استخراج وبناء خريطة المفاهيم التفاعلية (NotebookLM AI)'
-          : 'Interactive NotebookLM Concept Graph Generation',
+        title: isAr ? 'خريطة المفاهيم' : 'Concept map',
         icon: Share2,
         threshold: 99,
       });
@@ -394,34 +384,34 @@ export const AIProcessingScreen = () => {
           <span>
             {isFailed
               ? isAr
-                ? 'توقفت المعالجة الذكية'
-                : 'AI Processing Interrupted'
+                ? 'توقفت المعالجة'
+                : 'Interrupted'
               : isAr
-                ? 'محرك متفوق للذكاء الاصطناعي (Motafawweq AI)'
-                : 'Motafawweq AI Intelligence Engine'}
+                ? 'متفوق AI'
+                : 'Motafawweq AI'}
           </span>
         </div>
 
         <h1
           style={{
-            fontSize: '25px',
+            fontSize: '22px',
             fontWeight: '800',
             color: 'var(--text-primary)',
-            marginBottom: '10px',
+            marginBottom: '8px',
             fontFamily: isRtl ? 'var(--font-arabic)' : 'var(--font-heading)',
           }}
         >
           {isComplete
             ? isAr
-              ? 'اكتملت المعالجة الذكية للحصة بنجاح!'
-              : 'Lesson AI Pipeline Completed!'
+              ? 'اكتملت المعالجة'
+              : 'Processing Complete'
             : isFailed
               ? isAr
-                ? 'تعذر إتمام المعالجة الذكية'
-                : 'AI Processing Could Not Complete'
+                ? 'تعذرت المعالجة'
+                : 'Processing Failed'
               : isAr
-                ? 'جاري تجهيز مخرجات الذكاء الاصطناعي للحصة...'
-                : 'Generating AI Lesson Intelligence...'}
+                ? 'جاري معالجة الحصة...'
+                : 'Processing Lesson...'}
         </h1>
 
         <p style={{ fontSize: '14px', color: 'var(--text-secondary)', marginBottom: '20px', lineHeight: 1.6 }}>
@@ -656,7 +646,7 @@ export const AIProcessingScreen = () => {
               }}
             >
               <RefreshCw size={15} />
-              <span>{isAr ? 'إعادة محاولة المعالجة الذكية' : 'Retry AI Pipeline'}</span>
+              <span>{isAr ? 'إعادة المحاولة' : 'Retry'}</span>
             </button>
           )}
 
@@ -669,7 +659,7 @@ export const AIProcessingScreen = () => {
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: '10px',
-                  padding: '13px 28px',
+                  padding: '12px 24px',
                   borderRadius: 'var(--radius-full)',
                   backgroundColor: isComplete ? 'var(--primary)' : 'var(--bg-subtle)',
                   color: isComplete ? '#FFFFFF' : 'var(--text-primary)',
@@ -677,21 +667,10 @@ export const AIProcessingScreen = () => {
                   fontSize: '14px',
                   fontWeight: '800',
                   cursor: 'pointer',
-                  boxShadow: isComplete ? '0 8px 24px rgba(21, 136, 199, 0.35)' : 'none',
                 }}
               >
                 <span>
-                  {isComplete
-                    ? wantsConceptGraph
-                      ? isAr
-                        ? 'عرض خريطة المفاهيم في مساحة العمل'
-                        : 'Open Concept Map in Workspace'
-                      : isAr
-                        ? 'عرض النتائج في مساحة العمل'
-                        : 'Open Results in Workspace'
-                    : isAr
-                      ? 'الانتقال لمساحة عمل الدرس'
-                      : 'Go to Lesson Workspace'}
+                  {isAr ? 'فتح الحصة' : 'Open Lesson'}
                 </span>
                 <ArrowRight size={16} style={{ transform: isRtl ? 'rotate(180deg)' : 'none' }} />
               </button>

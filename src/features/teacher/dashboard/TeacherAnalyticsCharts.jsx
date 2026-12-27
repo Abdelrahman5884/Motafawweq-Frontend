@@ -1,10 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import {
-  Calendar,
-  Award,
-  Sparkles,
-  Layers,
-} from 'lucide-react';
+import { Award } from 'lucide-react';
 import { generateSplinePaths } from '../../../utils';
 
 export const TeacherAnalyticsCharts = ({
@@ -12,15 +7,14 @@ export const TeacherAnalyticsCharts = ({
   isDark,
   weeklyActivity = [],
   subjectMastery = [],
-  groupDistribution = [],
   classMastery = 0,
-  totalStudents = 0,
-  onSelectGroup,
 }) => {
   const isAr = lang === 'ar';
   const [hoveredPointIndex, setHoveredPointIndex] = useState(null);
 
-  const themeAccent = isDark ? '#38BDF8' : '#0066CC';
+  const themeAccent = isDark ? '#38BDF8' : '#0E6BA8';
+  const cardBorder = isDark ? 'var(--border-subtle)' : '#C2DCF0';
+  const headingColor = isDark ? 'var(--text-primary)' : '#06254E';
   const overallMasteryValue = Math.min(100, Math.max(0, Number(classMastery) || 0));
 
   const weeklyData = useMemo(() => {
@@ -92,7 +86,6 @@ export const TeacherAnalyticsCharts = ({
   const themeTrackStroke = isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(15, 23, 42, 0.08)';
   const themeAxisFill = isDark ? '#94A3B8' : '#64748B';
 
-  const totalEnrolled = Number(totalStudents) || 0;
   const hoveredPoint = hoveredPointIndex !== null ? points[hoveredPointIndex] : null;
   const tooltipTransform = hoveredPointIndex === 0
     ? 'translate(-12%, -145%)'
@@ -101,70 +94,42 @@ export const TeacherAnalyticsCharts = ({
       : 'translate(-50%, -145%)';
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
-      {/* ── ROW 1: EXECUTIVE CHARTS (WEEKLY ATTENDANCE SPLINE GRAPH + MASTERY DONUT) ── */}
-      <div className="executive-charts-grid">
-        {/* Left Chart: Weekly Attendance & Engagement */}
-        <div className="executive-card executive-chart-main" style={{
-          backgroundColor: 'var(--bg-surface-elevated)',
-          border: '1px solid var(--border-subtle)',
-          borderRadius: 'var(--radius-xl)',
-          padding: '24px',
-          boxShadow: 'var(--shadow-xs)',
+    <div className="executive-charts-grid">
+      {/* Left Chart: Weekly Attendance & Engagement */}
+      <div className="executive-card executive-chart-main" style={{
+        backgroundColor: isDark ? 'var(--bg-surface-elevated)' : '#FFFFFF',
+        border: `1px solid ${cardBorder}`,
+        borderRadius: '14px',
+        padding: '18px 20px',
+      }}>
+        <div style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          marginBottom: '12px',
+          gap: '8px',
         }}>
-          {/* Header */}
-          <div style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            marginBottom: '16px',
-            flexWrap: 'wrap',
-            gap: '12px',
+          <h2 style={{
+            fontSize: '15.5px',
+            fontWeight: '800',
+            color: headingColor,
+            margin: 0,
+            fontFamily: 'var(--font-heading), var(--font-arabic)',
           }}>
-            <div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                <h2 style={{
-                  fontSize: '16px',
-                  fontWeight: '800',
-                  color: 'var(--text-primary)',
-                  margin: 0,
-                  fontFamily: 'var(--font-heading), var(--font-arabic)',
-                }}>
-                  {isAr ? 'معدل حضور ونشاط الطلاب — آخر 7 أيام' : 'Student Attendance & Engagement — Last 7 Days'}
-                </h2>
-                <span style={{
-                  fontSize: '11px',
-                  fontWeight: '800',
-                  color: themeAccent,
-                  backgroundColor: isDark ? 'rgba(56, 189, 248, 0.12)' : 'rgba(0, 102, 204, 0.08)',
-                  padding: '2px 8px',
-                  borderRadius: '6px',
-                  border: `1px solid ${isDark ? 'rgba(56, 189, 248, 0.25)' : 'rgba(0, 102, 204, 0.2)'}`,
-                }}>
-                  {isAr ? 'الطلاب النشطون يومياً' : 'Daily Active Students'}
-                </span>
-              </div>
-              <p style={{ fontSize: '12px', color: 'var(--text-secondary)', margin: '4px 0 0' }}>
-                {isAr ? 'إجمالي حضور القاعات ومتابعي الحصص المسجلة يومياً' : 'Daily classroom attendance and recorded lesson listeners'}
-              </p>
-            </div>
-
-            <div style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '6px',
-              background: isDark ? 'rgba(255, 255, 255, 0.05)' : 'rgba(15, 23, 42, 0.04)',
-              border: `1px solid ${isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(15, 23, 42, 0.08)'}`,
-              padding: '5px 10px',
-              borderRadius: '8px',
-              fontSize: '12px',
-              color: 'var(--text-secondary)',
-              fontWeight: '600',
-            }}>
-              <Calendar size={13} style={{ color: themeAccent }} />
-              <span>{isAr ? 'آخر 7 أيام' : 'Last 7 Days'}</span>
-            </div>
-          </div>
+            {isAr ? 'النشاط الأسبوعي' : 'Weekly Activity'}
+          </h2>
+          <span style={{
+            fontSize: '11.5px',
+            fontWeight: '700',
+            color: isDark ? 'var(--text-secondary)' : '#0E6BA8',
+            backgroundColor: isDark ? 'var(--bg-subtle)' : '#EAF4FC',
+            border: `1px solid ${cardBorder}`,
+            padding: '3px 9px',
+            borderRadius: '7px',
+          }}>
+            {isAr ? 'آخر 7 أيام' : 'Last 7d'}
+          </span>
+        </div>
 
           {/* Interactive SVG Area Spline Visualizer (true aspect ratio — zero font/circle distortion) */}
           <div style={{ position: 'relative', width: '100%' }}>
@@ -390,59 +355,52 @@ export const TeacherAnalyticsCharts = ({
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
-            paddingTop: '14px',
-            marginTop: '10px',
-            borderTop: '1px solid var(--border-subtle)',
+            paddingTop: '10px',
+            marginTop: '8px',
+            borderTop: `1px solid ${isDark ? 'var(--border-subtle)' : '#E3F0FA'}`,
             flexWrap: 'wrap',
             gap: '8px',
+            fontSize: '11.5px',
           }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <span style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: '#10B981' }} />
-              <span style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>
-                {isAr ? 'ذروة الأسبوع:' : 'Weekly Peak:'}
+              <span style={{ width: '7px', height: '7px', borderRadius: '50%', backgroundColor: '#10B981' }} />
+              <span style={{ color: 'var(--text-secondary)' }}>
+                {isAr ? 'الذروة:' : 'Peak:'}
               </span>
-              <span style={{ fontSize: '12px', fontWeight: '800', color: 'var(--text-primary)' }}>
+              <span style={{ fontWeight: '800', color: headingColor }}>
                 {peakIndex >= 0
-                  ? (isAr
-                      ? `${points[peakIndex].dayAr} (${peakValue} طالب)`
-                      : `${points[peakIndex].dayEn} (${peakValue} students)`)
-                  : (isAr ? 'لا يوجد نشاط مسجل خلال آخر 7 أيام' : 'No activity recorded in last 7 days')}
+                  ? `${isAr ? points[peakIndex].dayAr : points[peakIndex].dayEn} (${peakValue})`
+                  : '—'}
               </span>
             </div>
 
-            <span style={{ fontSize: '11.5px', color: 'var(--text-muted)' }}>
-              {isAr ? `متوسط النشاط اليومي: ${weeklyAvg} طالب` : `Daily Avg: ${weeklyAvg} students`}
+            <span style={{ color: 'var(--text-muted)' }}>
+              {isAr ? `المتوسط: ${weeklyAvg} يومياً` : `Avg: ${weeklyAvg}/day`}
             </span>
           </div>
         </div>
 
-        {/* Right Chart: Class Mastery & Comprehension Donut Gauge */}
+        {/* Right Chart: Class Mastery Donut */}
         <div className="executive-card executive-chart-side" style={{
-          backgroundColor: 'var(--bg-surface-elevated)',
-          border: '1px solid var(--border-subtle)',
-          borderRadius: 'var(--radius-xl)',
-          padding: '24px',
-          boxShadow: 'var(--shadow-xs)',
+          backgroundColor: isDark ? 'var(--bg-surface-elevated)' : '#FFFFFF',
+          border: `1px solid ${cardBorder}`,
+          borderRadius: '14px',
+          padding: '18px 20px',
           display: 'flex',
           flexDirection: 'column',
           justifyContent: 'space-between',
         }}>
-          <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
-              <Award size={18} color="var(--primary)" />
-              <h2 style={{
-                fontSize: '16px',
-                fontWeight: '800',
-                color: 'var(--text-primary)',
-                margin: 0,
-                fontFamily: 'var(--font-heading), var(--font-arabic)',
-              }}>
-                {isAr ? 'معدل إتقان واستيعاب الدفعة' : 'Class Mastery & Comprehension'}
-              </h2>
-            </div>
-            <p style={{ fontSize: '12px', color: 'var(--text-secondary)', margin: 0 }}>
-              {isAr ? 'مؤشر الفهم التراكمي بناءً على نتائج الامتحانات المصححة' : 'Cumulative mastery from graded exam submissions'}
-            </p>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <Award size={17} color={themeAccent} />
+            <h2 style={{
+              fontSize: '15.5px',
+              fontWeight: '800',
+              color: headingColor,
+              margin: 0,
+              fontFamily: 'var(--font-heading), var(--font-arabic)',
+            }}>
+              {isAr ? 'معدل الإتقان' : 'Class Mastery'}
+            </h2>
           </div>
 
           {/* Donut Circle */}
@@ -451,9 +409,9 @@ export const TeacherAnalyticsCharts = ({
             alignItems: 'center',
             justifyContent: 'center',
             position: 'relative',
-            padding: '12px 0',
+            padding: '10px 0',
           }}>
-            <svg width="150" height="150" viewBox="0 0 150 150">
+            <svg width="142" height="142" viewBox="0 0 150 150">
               <circle
                 cx="75"
                 cy="75"
@@ -485,9 +443,9 @@ export const TeacherAnalyticsCharts = ({
               textAlign: 'center',
             }}>
               <span style={{
-                fontSize: '26px',
+                fontSize: '25px',
                 fontWeight: '900',
-                color: 'var(--text-primary)',
+                color: headingColor,
                 fontFamily: 'var(--font-heading)',
                 lineHeight: 1,
               }}>
@@ -496,10 +454,10 @@ export const TeacherAnalyticsCharts = ({
               <span style={{
                 fontSize: '11px',
                 color: 'var(--text-secondary)',
-                marginTop: '4px',
+                marginTop: '3px',
                 fontWeight: '600',
               }}>
-                {isAr ? 'معدل الإتقان العام' : 'Overall Mastery'}
+                {isAr ? 'الإتقان' : 'Mastery'}
               </span>
             </div>
           </div>
@@ -508,13 +466,13 @@ export const TeacherAnalyticsCharts = ({
           <div style={{
             display: 'flex',
             flexDirection: 'column',
-            gap: '8px',
+            gap: '7px',
             paddingTop: '10px',
-            borderTop: `1px solid ${isDark ? 'rgba(255, 255, 255, 0.06)' : 'rgba(15, 23, 42, 0.08)'}`,
+            borderTop: `1px solid ${isDark ? 'rgba(255, 255, 255, 0.06)' : '#E3F0FA'}`,
           }}>
             {subjectMastery.length === 0 ? (
-              <div style={{ fontSize: '12px', color: 'var(--text-muted)', textAlign: 'center', padding: '6px 0' }}>
-                {isAr ? 'لا توجد امتحانات مصححة بعد' : 'No graded exams yet'}
+              <div style={{ fontSize: '12px', color: 'var(--text-muted)', textAlign: 'center', padding: '4px 0' }}>
+                {isAr ? 'لا توجد نتائج بعد' : 'No graded exams yet'}
               </div>
             ) : (
               subjectMastery.map((sub, i) => (
@@ -528,203 +486,22 @@ export const TeacherAnalyticsCharts = ({
                   }}>
                     {isAr ? sub.nameAr : sub.nameEn}
                   </span>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
-                    <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
-                      ({Number(sub.students || 0).toLocaleString()} {isAr ? 'طالب' : 'std'})
-                    </span>
-                    <span style={{
-                      fontWeight: '800',
-                      color: 'var(--text-primary)',
-                      fontFamily: 'var(--font-heading)',
-                      backgroundColor: 'var(--bg-subtle)',
-                      padding: '2px 6px',
-                      borderRadius: '5px',
-                    }}>
-                      {sub.pct}%
-                    </span>
-                  </div>
+                  <span style={{
+                    fontWeight: '800',
+                    color: headingColor,
+                    fontFamily: 'var(--font-heading)',
+                    backgroundColor: isDark ? 'var(--bg-subtle)' : '#EAF4FC',
+                    padding: '2px 7px',
+                    borderRadius: '5px',
+                    flexShrink: 0,
+                  }}>
+                    {sub.pct}%
+                  </span>
                 </div>
               ))
             )}
           </div>
         </div>
-      </div>
-
-      {/* ── ROW 2: ENROLLED STUDENT DISTRIBUTION PER GROUP ── */}
-      <div style={{
-        backgroundColor: 'var(--bg-surface-elevated)',
-        border: '1px solid var(--border-subtle)',
-        borderRadius: 'var(--radius-xl)',
-        padding: '24px',
-        boxShadow: 'var(--shadow-xs)',
-      }}>
-        <div style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          marginBottom: '20px',
-          flexWrap: 'wrap',
-          gap: '12px',
-        }}>
-          <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <Layers size={18} color="var(--primary)" />
-              <h3 style={{
-                fontSize: '16px',
-                fontWeight: '800',
-                color: 'var(--text-primary)',
-                margin: 0,
-              }}>
-                {isAr ? 'توزيع الطلاب المسجلين' : 'Enrolled Student Distribution'}
-              </h3>
-            </div>
-            <p style={{ fontSize: '12px', color: 'var(--text-secondary)', margin: '3px 0 0' }}>
-              {isAr
-                ? 'عدد الطلاب المقيدين في كل مجموعة من مجموعاتك'
-                : 'Enrolled students per study group'}
-            </p>
-          </div>
-        </div>
-
-        <div style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 250px), 1fr))',
-          gap: '14px',
-        }}>
-          {groupDistribution.length === 0 ? (
-            <div style={{ gridColumn: '1 / -1', textAlign: 'center', padding: '24px 0', fontSize: '13px', color: 'var(--text-muted)' }}>
-              {isAr ? 'لا يوجد طلاب مسجلون في مجموعاتك بعد' : 'No students enrolled in your groups yet'}
-            </div>
-          ) : (
-            groupDistribution.map((item) => (
-              <div
-                key={item.id}
-                role={onSelectGroup ? 'button' : undefined}
-                tabIndex={onSelectGroup ? 0 : undefined}
-                onClick={() => onSelectGroup?.(item.id)}
-                onKeyDown={(e) => {
-                  if (onSelectGroup && (e.key === 'Enter' || e.key === ' ')) {
-                    e.preventDefault();
-                    onSelectGroup(item.id);
-                  }
-                }}
-                style={{
-                  backgroundColor: 'var(--bg-subtle)',
-                  border: '1px solid var(--border-subtle)',
-                  borderRadius: 'var(--radius-lg)',
-                  padding: '16px',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  justifyContent: 'space-between',
-                  transition: 'all 0.18s ease',
-                  cursor: onSelectGroup ? 'pointer' : 'default',
-                }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.borderColor = 'var(--primary)';
-                  e.currentTarget.style.backgroundColor = 'var(--bg-hover)';
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.borderColor = 'var(--border-subtle)';
-                  e.currentTarget.style.backgroundColor = 'var(--bg-subtle)';
-                }}
-              >
-                <div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '8px', marginBottom: '8px' }}>
-                    <span style={{
-                      fontSize: '11px',
-                      fontWeight: '700',
-                      color: 'var(--text-muted)',
-                      backgroundColor: 'var(--bg-surface)',
-                      padding: '2px 8px',
-                      borderRadius: '6px',
-                      border: '1px solid var(--border-subtle)',
-                    }}>
-                      {isAr ? item.categoryAr : item.categoryEn}
-                    </span>
-                    <span style={{
-                      fontSize: '11.5px',
-                      fontWeight: '800',
-                      color: 'var(--text-primary)',
-                      backgroundColor: 'var(--bg-surface)',
-                      padding: '2px 7px',
-                      borderRadius: '6px',
-                    }}>
-                      {item.pct}%
-                    </span>
-                  </div>
-
-                  <div style={{
-                    fontSize: '14px',
-                    fontWeight: '800',
-                    color: 'var(--text-primary)',
-                    marginBottom: '10px',
-                    lineHeight: 1.3,
-                  }}>
-                    {isAr ? item.titleAr : item.titleEn}
-                  </div>
-                </div>
-
-                <div>
-                  <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: '8px' }}>
-                    <div style={{
-                      fontSize: '22px',
-                      fontWeight: '900',
-                      color: 'var(--text-primary)',
-                      fontFamily: 'var(--font-heading)',
-                    }}>
-                      {Number(item.count || 0).toLocaleString()}
-                      <span style={{ fontSize: '12px', fontWeight: '600', marginInlineStart: '4px', color: 'var(--text-secondary)' }}>
-                        {isAr ? 'طالب' : 'students'}
-                      </span>
-                    </div>
-
-                    <span style={{ fontSize: '11.5px', color: 'var(--text-muted)' }}>
-                      {isAr ? 'من إجمالي طلابك' : 'of your students'}
-                    </span>
-                  </div>
-
-                  <div style={{
-                    width: '100%',
-                    height: '6px',
-                    backgroundColor: isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(15, 23, 42, 0.06)',
-                    borderRadius: '6px',
-                    overflow: 'hidden',
-                  }}>
-                    <div style={{
-                      width: `${Math.min(100, Math.max(0, Number(item.pct) || 0))}%`,
-                      height: '100%',
-                      backgroundColor: 'var(--primary)',
-                      borderRadius: '6px',
-                      transition: 'width 0.4s ease',
-                    }} />
-                  </div>
-                </div>
-              </div>
-            ))
-          )}
-        </div>
-
-        {/* Total Summary Footer */}
-        <div style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          paddingTop: '16px',
-          marginTop: '16px',
-          borderTop: '1px solid var(--border-subtle)',
-          flexWrap: 'wrap',
-          gap: '8px',
-        }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-            <Sparkles size={14} color="var(--primary)" />
-            <span style={{ fontSize: '12px', fontWeight: '800', color: 'var(--text-primary)' }}>
-              {isAr
-                ? `إجمالي الطلاب المسجلين مع المعلم: ${totalEnrolled.toLocaleString()} طالب`
-                : `Total Enrolled Students: ${totalEnrolled.toLocaleString()}`}
-            </span>
-          </div>
-        </div>
-      </div>
     </div>
   );
 };

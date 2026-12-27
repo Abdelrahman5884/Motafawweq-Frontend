@@ -360,18 +360,18 @@ export const TeacherSettingsView = () => {
 
   const tabs = useMemo(
     () => [
-      { id: 'profile', labelAr: 'البيانات الشخصية', labelEn: 'Profile & Info', icon: User },
-      { id: 'stages', labelAr: 'المراحل والمناهج', labelEn: 'Stages & Curriculum', icon: GraduationCap },
+      { id: 'profile', labelAr: 'الملف الشخصي', labelEn: 'Profile', icon: User },
+      { id: 'stages', labelAr: 'المراحل', labelEn: 'Stages', icon: GraduationCap },
       {
         id: 'payouts',
-        labelAr: 'حسابات الاستلام البنكية',
-        labelEn: 'Receiving Accounts',
+        labelAr: 'حسابات الاستلام',
+        labelEn: 'Payouts',
         icon: CreditCard,
         locked: !canAccessFinancials,
       },
       { id: 'notifications', labelAr: 'الإشعارات', labelEn: 'Notifications', icon: Bell },
-      { id: 'preferences', labelAr: 'المظهر واللغة', labelEn: 'Theme & Language', icon: Palette },
-      { id: 'security', labelAr: 'الأمان والجلسات', labelEn: 'Security & Sessions', icon: Shield },
+      { id: 'preferences', labelAr: 'المظهر واللغة', labelEn: 'Appearance', icon: Palette },
+      { id: 'security', labelAr: 'الأمان', labelEn: 'Security', icon: Shield },
     ],
     [canAccessFinancials]
   );
@@ -409,12 +409,7 @@ export const TeacherSettingsView = () => {
       >
         {/* ── Page Header ── */}
         <SPageHeader
-          title={isAr ? 'إعدادات حساب المعلم' : 'Teacher Settings'}
-          subtitle={
-            isAr
-              ? 'تحديث بياناتك الأكاديمية، المراحل الدراسية، حسابات الاستلام المباشر، المظهر، وأمان حسابك.'
-              : 'Manage your academic profile, curriculum stages, direct receiving accounts, appearance, and security.'
-          }
+          title={isAr ? 'الإعدادات' : 'Settings'}
           action={
             showSaveAction ? (
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>

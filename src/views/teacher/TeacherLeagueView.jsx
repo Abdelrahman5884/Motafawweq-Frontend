@@ -386,45 +386,24 @@ export const TeacherLeagueView = () => {
           alignItems: 'center',
           justifyContent: 'space-between',
           flexWrap: 'wrap',
-          gap: '14px',
-          marginBottom: '20px',
+          gap: '12px',
+          marginBottom: '18px',
         }}
       >
-        <div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
-            <span
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '6px',
-                padding: '3px 10px',
-                borderRadius: '8px',
-                backgroundColor: isDark ? 'rgba(21, 136, 199, 0.16)' : 'rgba(21, 136, 199, 0.12)',
-                color: 'var(--primary)',
-                fontSize: '11px',
-                fontWeight: '800',
-              }}
-            >
-              <Trophy size={13} />
-              <span>{isAr ? 'بطولة الكورس والمنافسات' : 'Course Leagues'}</span>
-            </span>
-          </div>
-
-          <h1
-            style={{
-              fontSize: isMobile ? '20px' : '24px',
-              fontWeight: '900',
-              color: 'var(--text-primary)',
-              margin: 0,
-              display: 'flex',
-              alignItems: 'center',
-              gap: '8px',
-            }}
-          >
-            <Crown size={isMobile ? 22 : 24} color="#D97706" />
-            <span>{isAr ? 'إدارة دوري الكورس وصدارة الطلاب' : 'Course League Management'}</span>
-          </h1>
-        </div>
+        <h1
+          style={{
+            fontSize: isMobile ? '20px' : '22px',
+            fontWeight: '900',
+            color: isDark ? 'var(--text-primary)' : '#06254E',
+            margin: 0,
+            display: 'flex',
+            alignItems: 'center',
+            gap: '8px',
+          }}
+        >
+          <Crown size={20} color="#D97706" />
+          <span>{isAr ? 'الدوري' : 'League'}</span>
+        </h1>
 
         {/* Top Action Buttons */}
         <div
@@ -445,19 +424,18 @@ export const TeacherLeagueView = () => {
               alignItems: 'center',
               justifyContent: 'center',
               gap: '6px',
-              padding: isMobile ? '9px 14px' : '10px 18px',
-              borderRadius: '12px',
-              backgroundColor: 'var(--primary)',
+              padding: '9px 16px',
+              borderRadius: '10px',
+              backgroundColor: isDark ? 'var(--primary)' : '#0E6BA8',
               color: '#FFFFFF',
               fontSize: '12.5px',
               fontWeight: '800',
               border: 'none',
               cursor: 'pointer',
-              boxShadow: '0 4px 14px rgba(21, 136, 199, 0.3)',
             }}
           >
             <Plus size={15} />
-            <span>{isAr ? 'بدء دوري جديد' : 'New League'}</span>
+            <span>{isAr ? 'دوري جديد' : 'New League'}</span>
           </button>
 
           {currentLeague?.id && !currentLeague.isCrowned && Number(currentLeague.totalCompetitors || 0) > 0 && (
@@ -470,18 +448,18 @@ export const TeacherLeagueView = () => {
                 alignItems: 'center',
                 justifyContent: 'center',
                 gap: '6px',
-                padding: isMobile ? '9px 14px' : '10px 16px',
-                borderRadius: '12px',
+                padding: '9px 14px',
+                borderRadius: '10px',
                 backgroundColor: 'rgba(245, 158, 11, 0.14)',
-                border: '1.5px solid rgba(245, 158, 11, 0.45)',
+                border: '1px solid rgba(245, 158, 11, 0.45)',
                 color: isDark ? '#FBBF24' : '#B45309',
                 fontSize: '12.5px',
                 fontWeight: '800',
                 cursor: 'pointer',
               }}
             >
-              <Award size={15} color="#D97706" />
-              <span>{isAr ? 'إعلان تتويج الدوري' : 'Crown & End League'}</span>
+              <Award size={14} color="#D97706" />
+              <span>{isAr ? 'تتويج' : 'Crown'}</span>
             </button>
           )}
 
@@ -495,19 +473,19 @@ export const TeacherLeagueView = () => {
                   display: 'inline-flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  gap: '6px',
-                  padding: isMobile ? '9px 12px' : '10px 15px',
-                  borderRadius: '12px',
-                  backgroundColor: 'rgba(21, 136, 199, 0.08)',
-                  border: '1.5px solid rgba(21, 136, 199, 0.25)',
-                  color: 'var(--primary)',
+                  gap: '5px',
+                  padding: '9px 12px',
+                  borderRadius: '10px',
+                  backgroundColor: isDark ? 'rgba(21, 136, 199, 0.12)' : '#EAF4FC',
+                  border: `1px solid ${isDark ? 'rgba(21, 136, 199, 0.25)' : '#C2DCF0'}`,
+                  color: isDark ? 'var(--primary)' : '#0E6BA8',
                   fontSize: '12.5px',
                   fontWeight: '800',
                   cursor: 'pointer',
                 }}
               >
                 <Edit3 size={14} />
-                <span>{isAr ? 'تعديل الدوري' : 'Edit'}</span>
+                <span>{isAr ? 'تعديل' : 'Edit'}</span>
               </button>
 
               <button
@@ -518,11 +496,11 @@ export const TeacherLeagueView = () => {
                   display: 'inline-flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  gap: '6px',
-                  padding: isMobile ? '9px 12px' : '10px 15px',
-                  borderRadius: '12px',
+                  gap: '5px',
+                  padding: '9px 12px',
+                  borderRadius: '10px',
                   backgroundColor: 'rgba(239, 68, 68, 0.08)',
-                  border: '1.5px solid rgba(239, 68, 68, 0.25)',
+                  border: '1px solid rgba(239, 68, 68, 0.25)',
                   color: '#EF4444',
                   fontSize: '12.5px',
                   fontWeight: '800',
@@ -530,7 +508,7 @@ export const TeacherLeagueView = () => {
                 }}
               >
                 <Trash2 size={14} />
-                <span>{isAr ? 'حذف الدوري' : 'Delete'}</span>
+                <span>{isAr ? 'حذف' : 'Delete'}</span>
               </button>
             </>
           )}
@@ -678,34 +656,28 @@ export const TeacherLeagueView = () => {
           >
             <Trophy size={32} />
           </div>
-          <h2 style={{ fontSize: '19px', fontWeight: '900', color: 'var(--text-primary)', margin: '0 0 8px' }}>
-            {isAr ? 'ابدأ أول دوري تنافسي لطلابك!' : 'Launch Your First Course League!'}
+          <h2 style={{ fontSize: '17px', fontWeight: '900', color: isDark ? 'var(--text-primary)' : '#06254E', margin: '0 0 14px' }}>
+            {isAr ? 'لا توجد دوريات بعد' : 'No leagues yet'}
           </h2>
-          <p style={{ fontSize: '13.5px', color: 'var(--text-secondary)', maxWidth: '480px', margin: '0 auto 20px', lineHeight: 1.65 }}>
-            {isAr
-              ? 'حفّز طلابك على التفوق وحل الامتحانات والالتزام اليومي من خلال دوري رسمي بنقاط تلقائية ومنصة تتويج ومستويات تنافسية.'
-              : 'Motivate your students with automated exam & streak XP scoring, a live winners podium, and competitive tiers.'}
-          </p>
           <button
             type="button"
             onClick={() => setShowStartModal(true)}
             style={{
               display: 'inline-flex',
               alignItems: 'center',
-              gap: '7px',
-              padding: '11px 24px',
-              borderRadius: '13px',
-              backgroundColor: 'var(--primary)',
+              gap: '6px',
+              padding: '10px 20px',
+              borderRadius: '11px',
+              backgroundColor: isDark ? 'var(--primary)' : '#0E6BA8',
               color: '#FFFFFF',
-              fontSize: '13.5px',
+              fontSize: '13px',
               fontWeight: '800',
               border: 'none',
               cursor: 'pointer',
-              boxShadow: '0 4px 16px rgba(21, 136, 199, 0.35)',
             }}
           >
-            <Plus size={16} />
-            <span>{isAr ? 'إنشاء وبدء أول دوري' : 'Create First League'}</span>
+            <Plus size={15} />
+            <span>{isAr ? 'دوري جديد' : 'New League'}</span>
           </button>
         </div>
       ) : (

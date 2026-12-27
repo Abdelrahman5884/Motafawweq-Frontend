@@ -33,7 +33,7 @@ export const StudioLessonConfigCard = ({
       >
         <h2 className="rs-rail-title">
           <BookOpen size={15} style={{ color: 'var(--primary)' }} />
-          <span>{isAr ? 'بيانات الحصة والمقرر' : 'Lesson & Course Details'}</span>
+          <span>{isAr ? 'بيانات الحصة' : 'Lesson Info'}</span>
         </h2>
 
         {(subject || grade) && (
@@ -49,7 +49,7 @@ export const StudioLessonConfigCard = ({
         <div>
           <label htmlFor="rs-lesson-title" className="rs-label">
             <Type size={13} style={{ color: 'var(--primary)' }} />
-            <span>{isAr ? 'عنوان الحصة أو المحاضرة' : 'Lesson Title'}</span>
+            <span>{isAr ? 'العنوان' : 'Title'}</span>
             <span style={{ color: 'var(--danger)' }}>*</span>
           </label>
           <input
@@ -60,8 +60,8 @@ export const StudioLessonConfigCard = ({
             onChange={(e) => setTitle(e.target.value)}
             placeholder={
               isAr
-                ? 'مثال: شرح الفصل الأول — الدعامة في الكائنات الحية'
-                : 'e.g., Chapter 1: Support in Living Organisms'
+                ? 'مثال: الفصل الأول — الدعامة'
+                : 'e.g., Chapter 1'
             }
           />
         </div>
@@ -71,7 +71,7 @@ export const StudioLessonConfigCard = ({
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '6px' }}>
             <label htmlFor="rs-lesson-course" className="rs-label">
               <BookOpen size={13} style={{ color: 'var(--primary)' }} />
-              <span>{isAr ? 'المقرر الدراسي (الكورس)' : 'Target Course'}</span>
+              <span>{isAr ? 'المقرر' : 'Course'}</span>
               <span style={{ color: 'var(--danger)' }}>*</span>
             </label>
             {courses.length === 0 && onCreateCourse && (
@@ -82,7 +82,7 @@ export const StudioLessonConfigCard = ({
                 onClick={onCreateCourse}
               >
                 <Plus size={11} />
-                <span>{isAr ? 'إنشاء مقرر' : 'New Course'}</span>
+                <span>{isAr ? 'مقرر جديد' : 'New Course'}</span>
               </button>
             )}
           </div>
@@ -96,11 +96,11 @@ export const StudioLessonConfigCard = ({
             <option value="">
               {courses.length === 0
                 ? isAr
-                  ? 'لا توجد مقررات — أنشئ مقرراً أولاً'
-                  : 'No courses yet — create one first'
+                  ? 'لا توجد مقررات بعد'
+                  : 'No courses yet'
                 : isAr
-                  ? 'اختر المقرر الدراسي (مطلوب)'
-                  : 'Select target course (required)'}
+                  ? 'اختر المقرر'
+                  : 'Select course'}
             </option>
             {courses.map((c) => {
               const cid = c.uuid || c.id;
@@ -117,7 +117,7 @@ export const StudioLessonConfigCard = ({
         <div>
           <label htmlFor="rs-lesson-group" className="rs-label">
             <Users size={13} style={{ color: 'var(--primary)' }} />
-            <span>{isAr ? 'المجموعة والقاعة (اختياري)' : 'Study Group / Hall (Optional)'}</span>
+            <span>{isAr ? 'المجموعة (اختياري)' : 'Group (Optional)'}</span>
           </label>
           <select
             id="rs-lesson-group"
@@ -125,7 +125,7 @@ export const StudioLessonConfigCard = ({
             value={classGroup}
             onChange={(e) => setClassGroup(e.target.value)}
           >
-            <option value="">{isAr ? 'جميع المجموعات' : 'All study groups'}</option>
+            <option value="">{isAr ? 'كل المجموعات' : 'All groups'}</option>
             {groups.map((grp) => {
               const val = grp.code || grp.uuid || grp.id;
               const name = isAr
@@ -145,18 +145,18 @@ export const StudioLessonConfigCard = ({
         <div>
           <label htmlFor="rs-lesson-desc" className="rs-label">
             <AlignRight size={13} style={{ color: 'var(--primary)' }} />
-            <span>{isAr ? 'وصف الحصة وملاحظات للطلاب' : 'Overview & Student Notes'}</span>
+            <span>{isAr ? 'ملاحظات (اختياري)' : 'Notes (Optional)'}</span>
           </label>
           <textarea
             id="rs-lesson-desc"
-            rows={3}
+            rows={2}
             className="rs-textarea"
             value={description || ''}
             onChange={(e) => setDescription && setDescription(e.target.value)}
             placeholder={
               isAr
-                ? 'نبذة مختصرة عن أهم النقاط المشروحة في هذه الحصة...'
-                : 'Short summary of concepts covered in this lesson...'
+                ? 'نبذة مختصرة للحصة...'
+                : 'Short lesson summary...'
             }
           />
         </div>

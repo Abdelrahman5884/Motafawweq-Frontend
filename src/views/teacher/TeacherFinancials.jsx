@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext';
+import { useTheme } from '../../context/ThemeContext';
 import { teacherApi } from '../../services/teacherApi';
 import { CreditCard } from 'lucide-react';
 import {
@@ -11,6 +12,7 @@ import {
 export const TeacherFinancials = () => {
   const navigate = useNavigate();
   const { lang, isRtl } = useLanguage();
+  const { isDark } = useTheme();
   const isAr = lang === 'ar';
 
   const [earnings, setEarnings] = useState({
@@ -91,91 +93,64 @@ export const TeacherFinancials = () => {
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          marginBottom: '30px',
+          marginBottom: '22px',
           flexWrap: 'wrap',
-          gap: '16px'
+          gap: '12px'
         }}
       >
-        <div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
-            <span
-              style={{
-                padding: '3px 10px',
-                borderRadius: '99px',
-                backgroundColor: 'var(--primary-light)',
-                color: 'var(--primary)',
-                fontSize: '11px',
-                fontWeight: '900'
-              }}
-            >
-              {isAr ? 'التحويل المباشر للمعلم' : 'Direct Educator Payout'}
-            </span>
-            <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>•</span>
-            <span style={{ fontSize: '12px', color: 'var(--text-secondary)', fontWeight: '600' }}>
-              {isAr ? 'بدون وساطة مالية من المنصة' : 'Zero Platform Escrow'}
-            </span>
-          </div>
+        <h1
+          style={{
+            fontSize: '22px',
+            fontWeight: '900',
+            color: isDark ? 'var(--text-primary)' : '#06254E',
+            margin: 0,
+            letterSpacing: '-0.2px'
+          }}
+        >
+          {isAr ? 'الأرباح والمدفوعات' : 'Earnings & Payments'}
+        </h1>
 
-          <h1
-            style={{
-              fontSize: '25px',
-              fontWeight: '900',
-              color: 'var(--text-primary)',
-              margin: '0 0 6px 0',
-              letterSpacing: '-0.3px'
-            }}
-          >
-            {isAr ? 'سجل مدفوعات الطلاب واشتراكات المقررات' : 'Direct Student Payments & Course Enrollments'}
-          </h1>
-          <p style={{ fontSize: '13.5px', color: 'var(--text-secondary)', margin: 0 }}>
-            {isAr
-              ? 'متابعة الطلاب المشتركين والتحويلات المستلمة مباشرة على حساباتك (إنستاباي / فودافون كاش / بنكي).'
-              : 'Monitor student course enrollments and direct payments received to your verified receiving channels.'}
-          </p>
-        </div>
-
-        <div className="mobile-header-actions" style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+        <div className="mobile-header-actions" style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
           <button
+            type="button"
             onClick={() => navigate('/teacher/billing')}
             style={{
               display: 'inline-flex',
               alignItems: 'center',
-              gap: '8px',
-              padding: '10px 18px',
-              borderRadius: 'var(--radius-full)',
-              backgroundColor: 'var(--bg-surface)',
-              color: 'var(--primary)',
-              border: '1.5px solid var(--primary)',
-              fontSize: '13.5px',
+              gap: '6px',
+              padding: '8px 15px',
+              borderRadius: '10px',
+              backgroundColor: isDark ? 'var(--bg-surface)' : '#EAF4FC',
+              color: isDark ? 'var(--primary)' : '#0E6BA8',
+              border: `1px solid ${isDark ? 'var(--primary)' : '#C2DCF0'}`,
+              fontSize: '12.5px',
               fontWeight: '800',
               cursor: 'pointer',
-              transition: 'all 0.15s ease'
             }}
           >
-            <CreditCard size={15} />
-            <span>{isAr ? 'باقات اشتراك المعلم' : 'Teacher Plans'}</span>
+            <CreditCard size={14} />
+            <span>{isAr ? 'الباقة' : 'Plan'}</span>
           </button>
 
           <button
-            onClick={() => navigate('/teacher/settings?tab=payout')}
+            type="button"
+            onClick={() => navigate('/teacher/settings?tab=payouts')}
             style={{
               display: 'inline-flex',
               alignItems: 'center',
-              gap: '8px',
-              padding: '10px 20px',
-              borderRadius: 'var(--radius-full)',
-              backgroundColor: 'var(--primary)',
+              gap: '6px',
+              padding: '8px 16px',
+              borderRadius: '10px',
+              backgroundColor: isDark ? 'var(--primary)' : '#0E6BA8',
               color: '#FFFFFF',
               border: 'none',
-              fontSize: '13.5px',
+              fontSize: '12.5px',
               fontWeight: '800',
               cursor: 'pointer',
-              boxShadow: '0 4px 14px rgba(21, 136, 199, 0.35)',
-              transition: 'all 0.15s ease'
             }}
           >
-            <CreditCard size={15} />
-            <span>{isAr ? 'إدارة حسابات الاستلام' : 'Manage Receiving Accounts'}</span>
+            <CreditCard size={14} />
+            <span>{isAr ? 'حسابات الاستلام' : 'Payout Accounts'}</span>
           </button>
         </div>
       </div>

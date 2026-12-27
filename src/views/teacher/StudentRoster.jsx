@@ -15,14 +15,13 @@ import {
   RefreshCw,
   AlertCircle,
   Plus,
-  Award,
-  CheckCircle2,
   Lock,
   Building2,
   FileText,
   ClipboardList,
 } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
+import { useTheme } from '../../context/ThemeContext';
 import { useAuth } from '../../context/AuthContext';
 import { useSetBreadcrumbs } from '../../context/BreadcrumbContext';
 import { useGroups } from '../../context/GroupsContext';
@@ -46,8 +45,12 @@ function getLocalTodayIso() {
 export const StudentRoster = () => {
   const navigate = useNavigate();
   const { lang, isRtl } = useLanguage();
+  const { isDark } = useTheme();
   const { teacherPlanQuotas } = useAuth();
   const isAr = lang === 'ar';
+  const cardBorder = isDark ? 'var(--border-subtle)' : '#C2DCF0';
+  const headingColor = isDark ? 'var(--text-primary)' : '#06254E';
+  const brandBlue = isDark ? 'var(--primary)' : '#0E6BA8';
 
   const {
     groups,
@@ -59,7 +62,6 @@ export const StudentRoster = () => {
     getActiveGroup,
     enrolledStudents,
     pendingStudents,
-    rosterStats,
     loadingRoster,
     rosterError,
     fetchGroupRoster,
@@ -180,29 +182,6 @@ export const StudentRoster = () => {
   const isCapacityFull =
     activeGroup && effectiveMaxStudents > 0 && currentEnrolled.length >= effectiveMaxStudents;
 
-  const summaryStats = useMemo(() => {
-    const apiStats = activeId ? rosterStats?.[activeId] : null;
-    const totalEnrolled = currentEnrolled.length;
-    const avgAttendance =
-      apiStats && typeof apiStats.avgAttendanceRate === 'number'
-        ? apiStats.avgAttendanceRate
-        : totalEnrolled > 0
-          ? Math.round(currentEnrolled.reduce((acc, s) => acc + Number(s.attendanceRate ?? 0), 0) / totalEnrolled)
-          : 0;
-    const topCount = currentEnrolled.filter((s) => {
-      const st = s.status || s.academicStatus;
-      return st === 'Top 1%' || st === 'Excellence';
-    }).length;
-    const attentionCount = currentEnrolled.filter((s) => (s.status || s.academicStatus) === 'Needs Support').length;
-    return {
-      totalEnrolled,
-      pendingCount: currentPending.length,
-      avgAttendance,
-      topCount,
-      attentionCount,
-    };
-  }, [activeId, rosterStats, currentEnrolled, currentPending]);
-
   return (
     <div
       style={{
@@ -242,7 +221,7 @@ export const StudentRoster = () => {
           }}
         >
           <ArrowRight size={14} style={{ transform: isRtl ? 'none' : 'rotate(180deg)' }} />
-          <span>{isAr ? 'العودة للمجموعات والقاعات' : 'Back to Cohorts'}</span>
+          <span>{isAr ? 'المجموعات' : 'Groups'}</span>
         </button>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
@@ -382,35 +361,34 @@ export const StudentRoster = () => {
           {/* Group Header Banner */}
           <div
             style={{
-              backgroundColor: 'var(--bg-surface)',
-              borderRadius: '20px',
-              border: '1px solid var(--border-subtle)',
-              padding: isMobile ? '18px 16px' : '22px 26px',
-              marginBottom: '22px',
-              boxShadow: 'var(--shadow-xs)',
+              backgroundColor: isDark ? 'var(--bg-surface)' : '#FFFFFF',
+              borderRadius: '14px',
+              border: `1px solid ${cardBorder}`,
+              padding: isMobile ? '16px' : '18px 22px',
+              marginBottom: '16px',
               display: 'flex',
               alignItems: isMobile ? 'stretch' : 'center',
               justifyContent: 'space-between',
               flexDirection: isMobile ? 'column' : 'row',
-              gap: '16px',
+              gap: '14px',
             }}
           >
             <div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px', flexWrap: 'wrap' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '6px', flexWrap: 'wrap' }}>
                 <span
                   style={{
                     display: 'inline-flex',
                     alignItems: 'center',
-                    gap: '5px',
-                    padding: '4px 10px',
-                    borderRadius: '8px',
-                    backgroundColor: 'rgba(21, 136, 199, 0.12)',
-                    color: 'var(--primary)',
-                    fontSize: '11.5px',
+                    gap: '4px',
+                    padding: '3px 9px',
+                    borderRadius: '7px',
+                    backgroundColor: isDark ? 'rgba(21, 136, 199, 0.14)' : '#EAF4FC',
+                    color: brandBlue,
+                    fontSize: '11px',
                     fontWeight: '800',
                   }}
                 >
-                  <BookOpen size={13} />
+                  <BookOpen size={12} />
                   <span>{isAr ? activeGroup.subjectAr : activeGroup.subjectEn || activeGroup.subjectAr}</span>
                 </span>
 
@@ -419,28 +397,27 @@ export const StudentRoster = () => {
                     style={{
                       display: 'inline-flex',
                       alignItems: 'center',
-                      gap: '5px',
-                      padding: '4px 10px',
-                      borderRadius: '8px',
+                      gap: '4px',
+                      padding: '3px 9px',
+                      borderRadius: '7px',
                       backgroundColor: 'rgba(124, 58, 237, 0.12)',
                       color: '#7C3AED',
-                      border: '1px solid rgba(124, 58, 237, 0.25)',
-                      fontSize: '11.5px',
+                      fontSize: '11px',
                       fontWeight: '800',
                     }}
                   >
-                    <Building2 size={12} />
-                    <span>{isAr ? `سنتر: ${activeGroup.centerName}` : `Center: ${activeGroup.centerName}`}</span>
+                    <Building2 size={11} />
+                    <span>{activeGroup.centerName}</span>
                   </span>
                 )}
 
                 <span
                   style={{
-                    fontSize: '11.5px',
+                    fontSize: '11px',
                     fontWeight: '700',
-                    padding: '4px 10px',
-                    borderRadius: '8px',
-                    backgroundColor: 'var(--bg-subtle)',
+                    padding: '3px 8px',
+                    borderRadius: '7px',
+                    backgroundColor: isDark ? 'var(--bg-subtle)' : '#F1F7FC',
                     color: 'var(--text-secondary)',
                   }}
                 >
@@ -454,69 +431,67 @@ export const StudentRoster = () => {
                     style={{
                       display: 'inline-flex',
                       alignItems: 'center',
-                      gap: '5px',
-                      fontSize: '11.5px',
+                      gap: '4px',
+                      fontSize: '11px',
                       fontWeight: '800',
-                      padding: '4px 10px',
-                      borderRadius: '8px',
-                      backgroundColor: 'var(--bg-subtle)',
-                      border: '1px solid var(--border-subtle)',
-                      color: copiedCode ? '#10B981' : 'var(--primary)',
+                      padding: '3px 8px',
+                      borderRadius: '7px',
+                      backgroundColor: isDark ? 'var(--bg-subtle)' : '#EAF4FC',
+                      border: `1px solid ${cardBorder}`,
+                      color: copiedCode ? '#10B981' : brandBlue,
                       fontFamily: 'monospace',
                       cursor: 'pointer',
                     }}
                   >
-                    <span>{isAr ? `كود: ${activeGroup.joinCode}` : `Code: ${activeGroup.joinCode}`}</span>
-                    {copiedCode ? <Check size={12} /> : <Copy size={12} />}
+                    <span>{activeGroup.joinCode}</span>
+                    {copiedCode ? <Check size={11} /> : <Copy size={11} />}
                   </button>
                 )}
 
                 <span
                   style={{
-                    fontSize: '11.5px',
+                    fontSize: '11px',
                     fontWeight: '800',
-                    padding: '4px 10px',
-                    borderRadius: '8px',
+                    padding: '3px 8px',
+                    borderRadius: '7px',
                     backgroundColor: isCapacityFull ? 'rgba(239, 68, 68, 0.12)' : 'rgba(16, 185, 129, 0.12)',
-                    color: isCapacityFull ? '#EF4444' : '#10B981',
+                    color: isCapacityFull ? '#EF4444' : '#059669',
                   }}
                 >
-                  {currentEnrolled.length} / {effectiveMaxStudents} {isAr ? 'طالب' : 'students'}
+                  {currentEnrolled.length} / {effectiveMaxStudents}
                 </span>
               </div>
 
               <h1
                 style={{
-                  fontSize: isMobile ? '19px' : '23px',
+                  fontSize: isMobile ? '18px' : '21px',
                   fontWeight: '900',
-                  color: 'var(--text-primary)',
-                  margin: '0 0 8px 0',
+                  color: headingColor,
+                  margin: '0 0 6px 0',
                 }}
               >
-                {isAr
-                  ? `سجل طلاب: ${activeGroup.nameAr}`
-                  : `Cohort Roster: ${activeGroup.nameEn || activeGroup.nameAr}`}
+                {isAr ? activeGroup.nameAr : (activeGroup.nameEn || activeGroup.nameAr)}
               </h1>
 
               <div
                 style={{
                   display: 'flex',
                   alignItems: 'center',
-                  gap: '16px',
-                  fontSize: '12.5px',
+                  gap: '14px',
+                  fontSize: '12px',
                   color: 'var(--text-secondary)',
                   flexWrap: 'wrap',
                 }}
               >
                 {activeGroup.scheduleAr && (
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
-                    <Calendar size={14} color="var(--primary)" />
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                    <Calendar size={13} color={brandBlue} />
                     <span>{isAr ? activeGroup.scheduleAr : activeGroup.scheduleEn || activeGroup.scheduleAr}</span>
                   </div>
                 )}
                 {activeGroup.centerName && (
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
-                    <MapPin size={14} color="var(--primary)" />
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                    <MapPin size={13} color={brandBlue} />
                     <span>{activeGroup.centerName}</span>
                   </div>
                 )}
@@ -532,20 +507,19 @@ export const StudentRoster = () => {
                     display: 'inline-flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    gap: '7px',
-                    padding: '10px 16px',
-                    borderRadius: '12px',
-                    backgroundColor: 'var(--primary)',
+                    gap: '6px',
+                    padding: '9px 14px',
+                    borderRadius: '10px',
+                    backgroundColor: brandBlue,
                     color: '#FFFFFF',
                     border: 'none',
-                    fontSize: '12.5px',
+                    fontSize: '12px',
                     fontWeight: '800',
                     cursor: 'pointer',
-                    boxShadow: 'var(--shadow-primary)',
                   }}
                 >
                   <FileText size={14} />
-                  <span>{isAr ? 'إضافة واجب للمجموعة' : 'Add Homework'}</span>
+                  <span>{isAr ? 'واجب' : 'Homework'}</span>
                 </button>
                 <button
                   type="button"
@@ -554,19 +528,19 @@ export const StudentRoster = () => {
                     display: 'inline-flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    gap: '7px',
-                    padding: '10px 16px',
-                    borderRadius: '12px',
+                    gap: '6px',
+                    padding: '9px 14px',
+                    borderRadius: '10px',
                     backgroundColor: 'rgba(124, 58, 237, 0.1)',
                     color: '#7C3AED',
                     border: '1px solid rgba(124, 58, 237, 0.28)',
-                    fontSize: '12.5px',
+                    fontSize: '12px',
                     fontWeight: '800',
                     cursor: 'pointer',
                   }}
                 >
                   <ClipboardList size={14} />
-                  <span>{isAr ? 'إضافة امتحان للمجموعة' : 'Add Exam'}</span>
+                  <span>{isAr ? 'امتحان' : 'Exam'}</span>
                 </button>
               </div>
             ) : isPlanStudentLimitReached ? (
@@ -577,24 +551,20 @@ export const StudentRoster = () => {
                   display: 'inline-flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  gap: '7px',
-                  padding: '10px 18px',
-                  borderRadius: '12px',
+                  gap: '6px',
+                  padding: '9px 16px',
+                  borderRadius: '10px',
                   backgroundColor: '#FEF3C7',
                   color: '#92400E',
                   border: '1px solid #F59E0B',
-                  fontSize: '12.5px',
+                  fontSize: '12px',
                   fontWeight: '800',
                   cursor: 'pointer',
                   flexShrink: 0,
                 }}
               >
                 <Lock size={14} />
-                <span>
-                  {isAr
-                    ? `اكتمل حد الباقة (${planStudentCap} طالب) — الترقية لبلس`
-                    : `Plan Limit (${planStudentCap} students) — Upgrade to Plus`}
-                </span>
+                <span>{isAr ? `حد الباقة (${planStudentCap}) — ترقية` : `Limit (${planStudentCap}) — Upgrade`}</span>
               </button>
             ) : (
               <button
@@ -604,125 +574,22 @@ export const StudentRoster = () => {
                   display: 'inline-flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  gap: '7px',
-                  padding: '10px 18px',
-                  borderRadius: '12px',
-                  backgroundColor: 'var(--primary)',
+                  gap: '6px',
+                  padding: '9px 16px',
+                  borderRadius: '10px',
+                  backgroundColor: brandBlue,
                   color: '#FFFFFF',
                   border: 'none',
-                  fontSize: '13px',
+                  fontSize: '12.5px',
                   fontWeight: '800',
                   cursor: 'pointer',
-                  boxShadow: 'var(--shadow-primary)',
                   flexShrink: 0,
                 }}
               >
                 <UserPlus size={15} />
-                <span>{isAr ? 'دعوة / إضافة طالب' : 'Invite Student'}</span>
+                <span>{isAr ? 'إضافة طالب' : 'Add Student'}</span>
               </button>
             )}
-          </div>
-
-          {/* Cohort KPI Summary Strip */}
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: isMobile ? 'repeat(2, 1fr)' : 'repeat(4, 1fr)',
-              gap: '12px',
-              marginBottom: '20px',
-            }}
-          >
-            <div
-              onClick={() => { setActiveTab('enrolled'); setStatusFilter('all'); }}
-              style={{
-                backgroundColor: 'var(--bg-surface)',
-                border: '1px solid var(--border-subtle)',
-                borderRadius: '14px',
-                padding: '14px 16px',
-                cursor: 'pointer',
-              }}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px' }}>
-                <span style={{ fontSize: '12px', fontWeight: '700', color: 'var(--text-secondary)' }}>
-                  {isAr ? 'الطلاب المقيدون' : 'Enrolled'}
-                </span>
-                <Users size={15} color="var(--primary)" />
-              </div>
-              <div style={{ fontSize: '21px', fontWeight: '900', color: 'var(--text-primary)' }}>
-                {summaryStats.totalEnrolled}
-                <span style={{ fontSize: '12px', fontWeight: '700', color: 'var(--text-muted)', marginInlineStart: '4px' }}>
-                  / {effectiveMaxStudents}
-                </span>
-              </div>
-            </div>
-
-            <div
-              onClick={() => setActiveTab('pending')}
-              style={{
-                backgroundColor: 'var(--bg-surface)',
-                border: summaryStats.pendingCount > 0 ? '1px solid rgba(245, 158, 11, 0.35)' : '1px solid var(--border-subtle)',
-                borderRadius: '14px',
-                padding: '14px 16px',
-                cursor: 'pointer',
-              }}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px' }}>
-                <span style={{ fontSize: '12px', fontWeight: '700', color: 'var(--text-secondary)' }}>
-                  {isAr ? 'طلبات معلقة' : 'Pending'}
-                </span>
-                <Clock size={15} color={summaryStats.pendingCount > 0 ? '#D97706' : 'var(--text-muted)'} />
-              </div>
-              <div style={{ fontSize: '21px', fontWeight: '900', color: summaryStats.pendingCount > 0 ? '#D97706' : 'var(--text-primary)' }}>
-                {summaryStats.pendingCount}
-              </div>
-            </div>
-
-            <div
-              style={{
-                backgroundColor: 'var(--bg-surface)',
-                border: '1px solid var(--border-subtle)',
-                borderRadius: '14px',
-                padding: '14px 16px',
-              }}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px' }}>
-                <span style={{ fontSize: '12px', fontWeight: '700', color: 'var(--text-secondary)' }}>
-                  {isAr ? 'متوسط الحضور' : 'Avg Attendance'}
-                </span>
-                <CheckCircle2 size={15} color="#10B981" />
-              </div>
-              <div style={{ fontSize: '21px', fontWeight: '900', color: '#10B981' }}>
-                {summaryStats.totalEnrolled > 0 ? `${summaryStats.avgAttendance}%` : '—'}
-              </div>
-            </div>
-
-            <div
-              onClick={() => {
-                setActiveTab('enrolled');
-                setStatusFilter(summaryStats.attentionCount > 0 ? 'attention' : 'top');
-              }}
-              style={{
-                backgroundColor: 'var(--bg-surface)',
-                border: '1px solid var(--border-subtle)',
-                borderRadius: '14px',
-                padding: '14px 16px',
-                cursor: 'pointer',
-              }}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px' }}>
-                <span style={{ fontSize: '12px', fontWeight: '700', color: 'var(--text-secondary)' }}>
-                  {isAr ? 'المتفوقون / متابعة' : 'Top / Support'}
-                </span>
-                <Award size={15} color="#D97706" />
-              </div>
-              <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px', fontSize: '20px', fontWeight: '900' }}>
-                <span style={{ color: '#10B981' }}>{summaryStats.topCount}</span>
-                <span style={{ fontSize: '12px', color: 'var(--text-muted)', fontWeight: '700' }}>/</span>
-                <span style={{ color: summaryStats.attentionCount > 0 ? '#EF4444' : 'var(--text-muted)' }}>
-                  {summaryStats.attentionCount}
-                </span>
-              </div>
-            </div>
           </div>
 
           {/* Tabs, Status Filter & Search Bar */}
@@ -732,8 +599,8 @@ export const StudentRoster = () => {
               alignItems: 'center',
               justifyContent: 'space-between',
               flexWrap: 'wrap',
-              gap: '12px',
-              marginBottom: '18px',
+              gap: '10px',
+              marginBottom: '16px',
             }}
           >
             {/* Tabs */}
@@ -741,10 +608,10 @@ export const StudentRoster = () => {
               style={{
                 display: 'flex',
                 alignItems: 'center',
-                backgroundColor: 'var(--bg-surface)',
+                backgroundColor: isDark ? 'var(--bg-surface)' : '#EAF4FC',
                 padding: '4px',
-                borderRadius: '12px',
-                border: '1px solid var(--border-subtle)',
+                borderRadius: '11px',
+                border: `1px solid ${cardBorder}`,
                 width: isMobile ? '100%' : 'auto',
               }}
             >
@@ -756,25 +623,25 @@ export const StudentRoster = () => {
                   display: 'inline-flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  gap: '7px',
-                  padding: '8px 16px',
-                  borderRadius: '9px',
+                  gap: '6px',
+                  padding: '7px 14px',
+                  borderRadius: '8px',
                   border: 'none',
-                  backgroundColor: activeTab === 'enrolled' ? 'var(--primary)' : 'transparent',
-                  color: activeTab === 'enrolled' ? '#FFFFFF' : 'var(--text-secondary)',
+                  backgroundColor: activeTab === 'enrolled' ? (isDark ? 'var(--primary)' : '#06254E') : 'transparent',
+                  color: activeTab === 'enrolled' ? '#FFFFFF' : headingColor,
                   fontSize: '12.5px',
                   fontWeight: '800',
                   cursor: 'pointer',
                 }}
               >
-                <Users size={14} />
-                <span>{isAr ? 'الطلاب المقيدون' : 'Active Students'}</span>
+                <Users size={13} />
+                <span>{isAr ? 'الطلاب' : 'Students'}</span>
                 <span
                   style={{
                     padding: '1px 6px',
                     borderRadius: '6px',
-                    backgroundColor: activeTab === 'enrolled' ? 'rgba(255,255,255,0.25)' : 'var(--bg-subtle)',
-                    color: activeTab === 'enrolled' ? '#FFFFFF' : 'var(--primary)',
+                    backgroundColor: activeTab === 'enrolled' ? 'rgba(255,255,255,0.2)' : (isDark ? 'var(--bg-subtle)' : '#FFFFFF'),
+                    color: activeTab === 'enrolled' ? '#FFFFFF' : brandBlue,
                     fontSize: '11px',
                     fontWeight: '900',
                   }}
@@ -791,19 +658,19 @@ export const StudentRoster = () => {
                   display: 'inline-flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  gap: '7px',
-                  padding: '8px 16px',
-                  borderRadius: '9px',
+                  gap: '6px',
+                  padding: '7px 14px',
+                  borderRadius: '8px',
                   border: 'none',
-                  backgroundColor: activeTab === 'pending' ? 'var(--primary)' : 'transparent',
-                  color: activeTab === 'pending' ? '#FFFFFF' : 'var(--text-secondary)',
+                  backgroundColor: activeTab === 'pending' ? (isDark ? 'var(--primary)' : '#06254E') : 'transparent',
+                  color: activeTab === 'pending' ? '#FFFFFF' : headingColor,
                   fontSize: '12.5px',
                   fontWeight: '800',
                   cursor: 'pointer',
                 }}
               >
-                <Clock size={14} />
-                <span>{isAr ? 'طلبات الانضمام والدعوات' : 'Pending & Invites'}</span>
+                <Clock size={13} />
+                <span>{isAr ? 'الطلبات' : 'Requests'}</span>
                 <span
                   style={{
                     padding: '1px 6px',
@@ -845,9 +712,9 @@ export const StudentRoster = () => {
                   {[
                     { id: 'all', label: isAr ? 'الكل' : 'All' },
                     { id: 'present', label: isAr ? 'حاضر' : 'Present' },
-                    { id: 'absent', label: isAr ? 'غير حاضر' : 'Not Present' },
-                    { id: 'top', label: isAr ? 'المتفوقون' : 'Top' },
-                    { id: 'attention', label: isAr ? 'يحتاج متابعة' : 'Needs Support' },
+                    { id: 'absent', label: isAr ? 'غائب' : 'Absent' },
+                    { id: 'top', label: isAr ? 'متفوق' : 'Top' },
+                    { id: 'attention', label: isAr ? 'متابعة' : 'Support' },
                   ].map((f) => (
                     <button
                       key={f.id}

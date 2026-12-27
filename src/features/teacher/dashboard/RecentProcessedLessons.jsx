@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
 import { Clock, Share2, Award, ArrowRight, BookOpen, Video, Mic, Layers, Plus } from 'lucide-react';
+import { useTheme } from '../../../context/ThemeContext';
 
 export const RecentProcessedLessons = ({
   lessons = [],
@@ -8,6 +9,7 @@ export const RecentProcessedLessons = ({
   onOpenLesson,
   onOpenStudio,
 }) => {
+  const { isDark } = useTheme();
   const isAr = lang === 'ar';
 
   const sortedLessons = useMemo(() => {
@@ -18,63 +20,63 @@ export const RecentProcessedLessons = ({
     });
   }, [lessons]);
 
-  const getRelativeDateLabel = (dateStr, index) => {
-    if (index === 0) return isAr ? 'أحدث حصة' : 'Latest';
-    if (!dateStr) return isAr ? 'حديثاً' : 'Recent';
-    return dateStr;
-  };
+  const cardBorder = isDark ? 'var(--border-subtle)' : '#C2DCF0';
+  const itemBg = isDark ? 'var(--bg-subtle)' : '#F5FAFE';
 
   return (
     <div style={{
-      backgroundColor: 'var(--bg-surface-elevated)',
-      border: '1px solid var(--border-subtle)',
-      borderRadius: 'var(--radius-xl)',
-      padding: '24px',
-      boxShadow: 'var(--shadow-xs)',
+      backgroundColor: isDark ? 'var(--bg-surface-elevated)' : '#FFFFFF',
+      border: `1px solid ${cardBorder}`,
+      borderRadius: '14px',
+      padding: '18px 20px',
       display: 'flex',
       flexDirection: 'column',
-      gap: '18px',
+      gap: '14px',
     }}>
-      {/* Header */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <BookOpen size={18} color="var(--primary)" />
-          <h3 style={{ fontSize: '16.5px', fontWeight: '800', color: 'var(--text-primary)', margin: 0 }}>
-            {isAr ? 'أحدث الحصص المضافة' : 'Recent Lessons'}
+          <BookOpen size={17} color={isDark ? 'var(--primary)' : '#0E6BA8'} />
+          <h3 style={{ fontSize: '15.5px', fontWeight: '800', color: isDark ? 'var(--text-primary)' : '#06254E', margin: 0 }}>
+            {isAr ? 'أحدث الحصص' : 'Recent Lessons'}
           </h3>
         </div>
-        {sortedLessons.length > 0 && (
-          <span style={{
-            fontSize: '11.5px',
-            fontWeight: '700',
-            color: 'var(--text-muted)',
-            backgroundColor: 'var(--bg-subtle)',
-            padding: '3px 9px',
-            borderRadius: '6px',
-            border: '1px solid var(--border-subtle)',
-          }}>
-            {isAr ? 'من الأحدث للأقدم' : 'Newest First'}
-          </span>
+        {onOpenStudio && (
+          <button
+            type="button"
+            onClick={onOpenStudio}
+            style={{
+              border: `1px solid ${cardBorder}`,
+              background: isDark ? 'var(--bg-subtle)' : '#EAF4FC',
+              color: isDark ? 'var(--primary)' : '#0E6BA8',
+              fontSize: '11.5px',
+              fontWeight: '800',
+              cursor: 'pointer',
+              padding: '5px 10px',
+              borderRadius: '8px',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '4px',
+            }}
+          >
+            <Plus size={13} />
+            <span>{isAr ? 'حصة جديدة' : 'New'}</span>
+          </button>
         )}
       </div>
 
-      {/* Sorted Lessons List */}
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
         {sortedLessons.length === 0 ? (
           <div style={{
             textAlign: 'center',
-            padding: '36px 16px',
+            padding: '28px 16px',
             color: 'var(--text-muted)',
-            backgroundColor: 'var(--bg-subtle)',
-            borderRadius: 'var(--radius-lg)',
-            border: '1px dashed var(--border-subtle)',
+            backgroundColor: itemBg,
+            borderRadius: '12px',
+            border: `1px dashed ${cardBorder}`,
           }}>
-            <BookOpen size={34} style={{ margin: '0 auto 10px', opacity: 0.35, display: 'block' }} />
-            <p style={{ margin: 0, fontSize: '13.5px', fontWeight: '700', color: 'var(--text-secondary)' }}>
-              {isAr ? 'لا توجد حصص مضافة حتى الآن' : 'No lessons published yet'}
-            </p>
-            <p style={{ margin: '6px 0 14px', fontSize: '12px', color: 'var(--text-muted)' }}>
-              {isAr ? 'ابدأ بتسجيل أو رفع أول حصة من استوديو التسجيل' : 'Start by recording or uploading your first lesson from the studio'}
+            <BookOpen size={28} style={{ margin: '0 auto 8px', opacity: 0.4, display: 'block' }} />
+            <p style={{ margin: '0 0 12px', fontSize: '13px', fontWeight: '700', color: 'var(--text-secondary)' }}>
+              {isAr ? 'لا توجد حصص بعد' : 'No lessons yet'}
             </p>
             {onOpenStudio && (
               <button
@@ -83,11 +85,11 @@ export const RecentProcessedLessons = ({
                 style={{
                   display: 'inline-flex',
                   alignItems: 'center',
-                  gap: '6px',
-                  padding: '8px 16px',
+                  gap: '5px',
+                  padding: '7px 14px',
                   borderRadius: '8px',
                   border: 'none',
-                  backgroundColor: 'var(--primary)',
+                  backgroundColor: isDark ? 'var(--primary)' : '#0E6BA8',
                   color: '#FFFFFF',
                   fontSize: '12px',
                   fontWeight: '700',
@@ -95,7 +97,7 @@ export const RecentProcessedLessons = ({
                 }}
               >
                 <Plus size={14} />
-                <span>{isAr ? 'تسجيل أو رفع حصة' : 'Add First Lesson'}</span>
+                <span>{isAr ? 'أضف حصة' : 'Add Lesson'}</span>
               </button>
             )}
           </div>
@@ -104,6 +106,9 @@ export const RecentProcessedLessons = ({
             const isLatest = index === 0;
             const isVideo = les.mediaMode === 'video' || les.mediaMode === 'embed';
             const courseLabel = isAr ? les.courseTitleAr : (les.courseTitleEn || les.courseTitleAr);
+            const defaultBorder = isLatest
+              ? (isDark ? 'rgba(21, 136, 199, 0.4)' : '#8CC5E8')
+              : cardBorder;
 
             return (
               <div
@@ -118,139 +123,113 @@ export const RecentProcessedLessons = ({
                   }
                 }}
                 style={{
-                  padding: '16px',
-                  borderRadius: 'var(--radius-lg)',
-                  backgroundColor: 'var(--bg-subtle)',
-                  border: `1px solid ${isLatest ? 'rgba(0, 102, 204, 0.35)' : 'var(--border-subtle)'}`,
+                  padding: '13px 14px',
+                  borderRadius: '12px',
+                  backgroundColor: itemBg,
+                  border: `1px solid ${defaultBorder}`,
                   cursor: 'pointer',
-                  transition: 'all 0.18s ease',
-                  position: 'relative',
+                  transition: 'border-color 0.16s ease, background-color 0.16s ease',
                 }}
                 onMouseEnter={(e) => {
-                  e.currentTarget.style.borderColor = 'var(--primary)';
-                  e.currentTarget.style.backgroundColor = 'var(--bg-hover)';
-                  e.currentTarget.style.transform = 'translateY(-1px)';
+                  e.currentTarget.style.borderColor = isDark ? 'var(--primary)' : '#0E6BA8';
                 }}
                 onMouseLeave={(e) => {
-                  e.currentTarget.style.borderColor = isLatest ? 'rgba(0, 102, 204, 0.35)' : 'var(--border-subtle)';
-                  e.currentTarget.style.backgroundColor = 'var(--bg-subtle)';
-                  e.currentTarget.style.transform = 'none';
+                  e.currentTarget.style.borderColor = defaultBorder;
                 }}
               >
-                {/* Top Tag Row */}
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px', gap: '8px', flexWrap: 'wrap' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
-                    <span style={{
-                      fontSize: '10.5px',
-                      fontWeight: '800',
-                      padding: '2px 7px',
-                      borderRadius: '5px',
-                      backgroundColor: isLatest ? 'var(--primary)' : 'var(--bg-surface)',
-                      color: isLatest ? '#FFFFFF' : 'var(--text-secondary)',
-                      border: isLatest ? 'none' : '1px solid var(--border-subtle)',
-                    }}>
-                      {getRelativeDateLabel(les.recordedDate, index)}
-                    </span>
-
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px', gap: '8px' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap', minWidth: 0 }}>
+                    {isLatest && (
+                      <span style={{
+                        fontSize: '10px',
+                        fontWeight: '800',
+                        padding: '2px 7px',
+                        borderRadius: '5px',
+                        backgroundColor: isDark ? 'var(--primary)' : '#06254E',
+                        color: '#FFFFFF',
+                      }}>
+                        {isAr ? 'الأحدث' : 'Latest'}
+                      </span>
+                    )}
                     {courseLabel && (
                       <span style={{
                         fontSize: '10.5px',
                         fontWeight: '700',
                         padding: '2px 7px',
                         borderRadius: '5px',
-                        backgroundColor: 'var(--bg-surface)',
-                        color: 'var(--text-muted)',
-                        border: '1px solid var(--border-subtle)',
+                        backgroundColor: isDark ? 'var(--bg-surface)' : '#EAF4FC',
+                        color: isDark ? 'var(--text-secondary)' : '#0E6BA8',
+                        border: `1px solid ${cardBorder}`,
                       }}>
                         {courseLabel}
                       </span>
                     )}
                   </div>
 
-                  <div style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '4px',
-                    color: 'var(--primary)',
-                    fontSize: '11.5px',
-                    fontWeight: '700',
-                  }}>
-                    <span>{isAr ? 'فتح مساحة الدرس' : 'Open Workspace'}</span>
-                    <ArrowRight size={13} style={{ transform: isRtl ? 'rotate(180deg)' : 'none' }} />
-                  </div>
+                  <ArrowRight
+                    size={15}
+                    color={isDark ? 'var(--primary)' : '#0E6BA8'}
+                    style={{ flexShrink: 0, transform: isRtl ? 'rotate(180deg)' : 'none' }}
+                  />
                 </div>
 
-                {/* Title */}
                 <div style={{
-                  fontSize: '14.5px',
+                  fontSize: '14px',
                   fontWeight: '800',
-                  color: 'var(--text-primary)',
-                  marginBottom: '10px',
+                  color: isDark ? 'var(--text-primary)' : '#06254E',
+                  marginBottom: '8px',
                   lineHeight: 1.35,
                   display: 'flex',
                   alignItems: 'center',
                   gap: '7px',
                 }}>
                   {isVideo ? (
-                    <Video size={15} color="var(--primary)" style={{ flexShrink: 0 }} />
+                    <Video size={14} color={isDark ? 'var(--primary)' : '#0E6BA8'} style={{ flexShrink: 0 }} />
                   ) : (
-                    <Mic size={15} color="var(--primary)" style={{ flexShrink: 0 }} />
+                    <Mic size={14} color={isDark ? 'var(--primary)' : '#0E6BA8'} style={{ flexShrink: 0 }} />
                   )}
                   <span>{isAr ? (les.titleAr || les.title) : (les.titleEn || les.title || les.titleAr)}</span>
                 </div>
 
-                {/* Metadata Badges */}
                 <div style={{
                   display: 'flex',
                   alignItems: 'center',
                   flexWrap: 'wrap',
-                  gap: '12px',
+                  gap: '10px',
                   fontSize: '11.5px',
                   color: 'var(--text-secondary)',
-                  paddingTop: '8px',
-                  borderTop: '1px solid var(--border-subtle)',
                 }}>
                   {les.durationFormatted && (
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                      <Clock size={13} color="var(--text-muted)" />
-                      <span>{les.durationFormatted}</span>
-                    </div>
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                      <Clock size={12} color="var(--text-muted)" />
+                      {les.durationFormatted}
+                    </span>
                   )}
 
                   {les.stats?.conceptsCount > 0 && (
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                      <Share2 size={13} color="var(--primary)" />
-                      <span>{les.stats.conceptsCount} {isAr ? 'مفهوم' : 'concepts'}</span>
-                    </div>
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                      <Share2 size={12} color={isDark ? 'var(--primary)' : '#0E6BA8'} />
+                      {les.stats.conceptsCount} {isAr ? 'مفهوم' : 'concepts'}
+                    </span>
                   )}
 
                   {les.stats?.chaptersCount > 0 && (
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                      <Layers size={13} color="var(--text-muted)" />
-                      <span>{les.stats.chaptersCount} {isAr ? 'فصل' : 'chapters'}</span>
-                    </div>
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                      <Layers size={12} color="var(--text-muted)" />
+                      {les.stats.chaptersCount} {isAr ? 'فصل' : 'chapters'}
+                    </span>
                   )}
 
                   {les.stats?.completionRate != null && (
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                      <Award size={13} color="var(--success)" />
-                      <span>
-                        {les.stats.completionRate}% {isAr ? 'إكمال' : 'completion'}
-                        {les.stats.viewersCount > 0 ? ` (${les.stats.viewersCount})` : ''}
-                      </span>
-                    </div>
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                      <Award size={12} color="var(--success)" />
+                      {les.stats.completionRate}%
+                    </span>
                   )}
 
                   {les.stats?.avgQuizScore != null && (
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '4px', marginInlineStart: 'auto' }}>
-                      <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{isAr ? 'متوسط المقرر:' : 'Course Avg:'}</span>
-                      <span style={{ fontWeight: '800', color: 'var(--text-primary)' }}>{les.stats.avgQuizScore}%</span>
-                    </div>
-                  )}
-
-                  {!les.durationFormatted && !les.stats?.conceptsCount && !les.stats?.chaptersCount && les.stats?.completionRate == null && (
-                    <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
-                      {les.recordedDate || (isAr ? 'جاهزة للإدارة' : 'Ready in workspace')}
+                    <span style={{ fontWeight: '800', color: isDark ? 'var(--text-primary)' : '#06254E', marginInlineStart: 'auto' }}>
+                      {les.stats.avgQuizScore}%
                     </span>
                   )}
                 </div>

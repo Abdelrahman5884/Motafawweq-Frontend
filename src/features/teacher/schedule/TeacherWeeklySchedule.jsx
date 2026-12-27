@@ -6,7 +6,6 @@ import { useGroups } from '../../../context/GroupsContext';
 import {
   Calendar,
   Clock,
-  Building2,
   Users,
   MapPin,
   AlertCircle,
@@ -218,183 +217,59 @@ export const TeacherWeeklySchedule = ({ onOpenQr, onEditClass, onAddNewClass }) 
     return `${h12}:${m < 10 ? '0' + m : m} ${period}`;
   };
 
+  const cardBorder = isDark ? 'var(--border-subtle)' : '#C2DCF0';
+  const todayBorder = isDark ? 'var(--primary)' : '#0E6BA8';
+  const headingColor = isDark ? 'var(--text-primary)' : '#06254E';
+  const brandBlue = isDark ? 'var(--primary)' : '#0E6BA8';
+  const softHeaderBg = isDark ? 'var(--bg-subtle)' : '#E3F2FC';
+  const softTileBg = isDark ? 'var(--bg-subtle)' : '#F5FAFE';
+
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '22px' }}>
-      {/* ── TOP STATS & INDICATORS (Clutter-free, Symmetric, & Animated) ── */}
-      <div style={{
-        display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))',
-        gap: '16px'
-      }}>
-        {/* Total Sessions Card with animated counter */}
-        <div style={{
-          backgroundColor: 'var(--bg-surface-elevated)',
-          border: '1px solid var(--border-subtle)',
-          borderRadius: 'var(--radius-xl)',
-          padding: '18px 22px',
-          display: 'flex',
-          alignItems: 'center',
-          gap: '16px',
-          boxShadow: 'var(--shadow-xs)',
-          transition: 'transform 0.2s ease, box-shadow 0.2s ease',
-          cursor: 'default'
-        }}
-        onMouseEnter={(e) => {
-          e.currentTarget.style.transform = 'translateY(-3px)';
-          e.currentTarget.style.boxShadow = 'var(--shadow-md)';
-        }}
-        onMouseLeave={(e) => {
-          e.currentTarget.style.transform = 'translateY(0)';
-          e.currentTarget.style.boxShadow = 'var(--shadow-xs)';
-        }}
-        >
-          <div style={{
-            width: '46px',
-            height: '46px',
-            borderRadius: '14px',
-            backgroundColor: 'var(--primary-surface)',
-            color: 'var(--primary)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            flexShrink: 0
-          }}>
-            <Calendar size={24} />
-          </div>
-          <div style={{ flex: 1 }}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '2px' }}>
-              <span style={{ fontSize: '12px', fontWeight: '700', color: 'var(--text-muted)' }}>
-                {isAr ? 'إجمالي الحصص الأسبوعية' : 'Weekly Sessions'}
-              </span>
-              <span style={{
-                fontSize: '10px',
-                fontWeight: '900',
-                padding: '2px 8px',
-                borderRadius: '999px',
-                backgroundColor: 'rgba(21, 136, 199, 0.12)',
-                color: 'var(--primary)'
-              }}>
-                {isAr ? 'أسبوعي' : 'Active'}
-              </span>
-            </div>
-            <div style={{
-              fontSize: '24px',
-              fontWeight: '900',
-              color: 'var(--text-primary)',
-              letterSpacing: '-0.5px'
-            }}>
-              {totalWeeklySessions} <span style={{ fontSize: '13px', fontWeight: '700', color: 'var(--text-secondary)' }}>{isAr ? 'حصة أسبوعياً' : 'Sessions'}</span>
-            </div>
-          </div>
-        </div>
-
-        {/* Active Cohorts / Classes Count (Replaces partner centers & halls) */}
-        <div style={{
-          backgroundColor: 'var(--bg-surface-elevated)',
-          border: '1px solid var(--border-subtle)',
-          borderRadius: 'var(--radius-xl)',
-          padding: '18px 22px',
-          display: 'flex',
-          alignItems: 'center',
-          gap: '16px',
-          boxShadow: 'var(--shadow-xs)',
-          transition: 'transform 0.2s ease, box-shadow 0.2s ease',
-          cursor: 'default'
-        }}
-        onMouseEnter={(e) => {
-          e.currentTarget.style.transform = 'translateY(-3px)';
-          e.currentTarget.style.boxShadow = 'var(--shadow-md)';
-        }}
-        onMouseLeave={(e) => {
-          e.currentTarget.style.transform = 'translateY(0)';
-          e.currentTarget.style.boxShadow = 'var(--shadow-xs)';
-        }}
-        >
-          <div style={{
-            width: '46px',
-            height: '46px',
-            borderRadius: '14px',
-            backgroundColor: isDark ? 'rgba(16, 185, 129, 0.15)' : 'rgba(16, 185, 129, 0.1)',
-            color: '#10B981',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            flexShrink: 0
-          }}>
-            <Building2 size={24} />
-          </div>
-          <div style={{ flex: 1 }}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '2px' }}>
-              <span style={{ fontSize: '12px', fontWeight: '700', color: 'var(--text-muted)' }}>
-                {isAr ? 'المجموعات والقاعات الدراسية' : 'Cohorts & Classes'}
-              </span>
-              <span style={{
-                fontSize: '10px',
-                fontWeight: '900',
-                padding: '2px 8px',
-                borderRadius: '999px',
-                backgroundColor: 'rgba(16, 185, 129, 0.12)',
-                color: '#10B981'
-              }}>
-                {isAr ? 'معتمدة' : 'Verified'}
-              </span>
-            </div>
-            <div style={{
-              fontSize: '24px',
-              fontWeight: '900',
-              color: 'var(--text-primary)',
-              letterSpacing: '-0.5px'
-            }}>
-              {groups.length} <span style={{ fontSize: '13px', fontWeight: '700', color: 'var(--text-secondary)' }}>{isAr ? 'مجموعة دراسية' : 'Cohorts'}</span>
-            </div>
-          </div>
-        </div>
-      </div>
-
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
       {/* ── CONTROLS & FILTER BAR ── */}
       <div style={{
-        backgroundColor: 'var(--bg-surface-elevated)',
-        border: '1px solid var(--border-subtle)',
-        borderRadius: 'var(--radius-xl)',
-        padding: '14px 18px',
+        backgroundColor: isDark ? 'var(--bg-surface-elevated)' : '#FFFFFF',
+        border: `1px solid ${cardBorder}`,
+        borderRadius: '14px',
+        padding: '12px 16px',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
         flexWrap: 'wrap',
-        gap: '14px',
-        boxShadow: 'var(--shadow-xs)'
+        gap: '12px',
       }}>
         {/* Left: View Mode Toggles */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
           <div style={{
             display: 'inline-flex',
-            backgroundColor: 'var(--bg-subtle)',
+            backgroundColor: isDark ? 'var(--bg-subtle)' : '#EAF4FC',
             padding: '3px',
             borderRadius: '10px',
-            border: '1px solid var(--border-subtle)'
+            border: `1px solid ${cardBorder}`
           }}>
             <button
+              type="button"
               onClick={() => setViewMode('grid')}
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
-                gap: '6px',
-                padding: '6px 14px',
+                gap: '5px',
+                padding: '6px 12px',
                 borderRadius: '8px',
                 border: 'none',
-                backgroundColor: viewMode === 'grid' ? 'var(--primary)' : 'transparent',
-                color: viewMode === 'grid' ? '#FFFFFF' : 'var(--text-secondary)',
+                backgroundColor: viewMode === 'grid' ? (isDark ? 'var(--primary)' : '#06254E') : 'transparent',
+                color: viewMode === 'grid' ? '#FFFFFF' : headingColor,
                 fontSize: '12px',
                 fontWeight: '800',
                 cursor: 'pointer',
-                transition: 'all 0.15s ease'
               }}
             >
-              <Calendar size={14} />
-              <span>{isAr ? 'الجدول الأسبوعي' : 'Weekly'}</span>
+              <Calendar size={13} />
+              <span>{isAr ? 'أسبوعي' : 'Week'}</span>
             </button>
 
             <button
+              type="button"
               onClick={() => {
                 setViewMode('focus');
                 setSelectedDayKey(todayKey);
@@ -402,47 +277,46 @@ export const TeacherWeeklySchedule = ({ onOpenQr, onEditClass, onAddNewClass }) 
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
-                gap: '6px',
-                padding: '6px 14px',
+                gap: '5px',
+                padding: '6px 12px',
                 borderRadius: '8px',
                 border: 'none',
-                backgroundColor: viewMode === 'focus' ? 'var(--primary)' : 'transparent',
-                color: viewMode === 'focus' ? '#FFFFFF' : 'var(--text-secondary)',
+                backgroundColor: viewMode === 'focus' ? (isDark ? 'var(--primary)' : '#06254E') : 'transparent',
+                color: viewMode === 'focus' ? '#FFFFFF' : headingColor,
                 fontSize: '12px',
                 fontWeight: '800',
                 cursor: 'pointer',
-                transition: 'all 0.15s ease'
               }}
             >
-              <Flame size={14} />
+              <Flame size={13} />
               <span>{isAr ? 'اليوم' : 'Today'}</span>
             </button>
 
             <button
+              type="button"
               onClick={() => setViewMode('agenda')}
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
-                gap: '6px',
-                padding: '6px 14px',
+                gap: '5px',
+                padding: '6px 12px',
                 borderRadius: '8px',
                 border: 'none',
-                backgroundColor: viewMode === 'agenda' ? 'var(--primary)' : 'transparent',
-                color: viewMode === 'agenda' ? '#FFFFFF' : 'var(--text-secondary)',
+                backgroundColor: viewMode === 'agenda' ? (isDark ? 'var(--primary)' : '#06254E') : 'transparent',
+                color: viewMode === 'agenda' ? '#FFFFFF' : headingColor,
                 fontSize: '12px',
                 fontWeight: '800',
                 cursor: 'pointer',
-                transition: 'all 0.15s ease'
               }}
             >
-              <Clock size={14} />
-              <span>{isAr ? 'الأجندة' : 'Agenda'}</span>
+              <Clock size={13} />
+              <span>{isAr ? 'أجندة' : 'List'}</span>
             </button>
           </div>
         </div>
 
         {/* Right: Search + Center Filter + Add Note Action */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
           {/* Search Input */}
           <div
             style={{
@@ -450,23 +324,23 @@ export const TeacherWeeklySchedule = ({ onOpenQr, onEditClass, onAddNewClass }) 
               alignItems: 'center',
               gap: '6px',
               padding: '6px 10px',
-              borderRadius: '8px',
-              border: '1px solid var(--border-subtle)',
-              backgroundColor: 'var(--bg-subtle)',
-              minWidth: '190px',
+              borderRadius: '9px',
+              border: `1px solid ${cardBorder}`,
+              backgroundColor: softTileBg,
+              minWidth: '170px',
             }}
           >
             <Search size={13} color="var(--text-secondary)" />
             <input
               type="text"
-              placeholder={isAr ? 'ابحث في الحصص...' : 'Search sessions...'}
+              placeholder={isAr ? 'بحث...' : 'Search...'}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               style={{
                 border: 'none',
                 outline: 'none',
                 backgroundColor: 'transparent',
-                color: 'var(--text-primary)',
+                color: headingColor,
                 fontSize: '12px',
                 width: '100%',
                 fontFamily: 'inherit',
@@ -484,29 +358,31 @@ export const TeacherWeeklySchedule = ({ onOpenQr, onEditClass, onAddNewClass }) 
           </div>
 
           {/* Center selector */}
-          <select
-            value={selectedCenter}
-            onChange={(e) => setSelectedCenter(e.target.value)}
-            style={{
-              padding: '7px 12px',
-              borderRadius: '8px',
-              border: '1px solid var(--border-subtle)',
-              backgroundColor: 'var(--bg-subtle)',
-              color: 'var(--text-primary)',
-              fontSize: '12px',
-              fontWeight: '700',
-              outline: 'none',
-              cursor: 'pointer',
-              fontFamily: 'inherit',
-            }}
-          >
-            <option value="all">{isAr ? 'جميع السناتر والقاعات' : 'All Centers & Halls'}</option>
-            {centersList.map((c) => (
-              <option key={c} value={c}>
-                {c}
-              </option>
-            ))}
-          </select>
+          {centersList.length > 0 && (
+            <select
+              value={selectedCenter}
+              onChange={(e) => setSelectedCenter(e.target.value)}
+              style={{
+                padding: '6px 10px',
+                borderRadius: '9px',
+                border: `1px solid ${cardBorder}`,
+                backgroundColor: softTileBg,
+                color: headingColor,
+                fontSize: '12px',
+                fontWeight: '700',
+                outline: 'none',
+                cursor: 'pointer',
+                fontFamily: 'inherit',
+              }}
+            >
+              <option value="all">{isAr ? 'كل السناتر' : 'All Centers'}</option>
+              {centersList.map((c) => (
+                <option key={c} value={c}>
+                  {c}
+                </option>
+              ))}
+            </select>
+          )}
 
           {/* Add Note Button */}
           <button
@@ -519,19 +395,19 @@ export const TeacherWeeklySchedule = ({ onOpenQr, onEditClass, onAddNewClass }) 
             style={{
               display: 'inline-flex',
               alignItems: 'center',
-              gap: '6px',
-              padding: '8px 14px',
-              borderRadius: '10px',
-              backgroundColor: 'var(--bg-subtle)',
-              border: '1px solid var(--border-subtle)',
-              color: 'var(--text-primary)',
-              fontSize: '12.5px',
-              fontWeight: '700',
+              gap: '5px',
+              padding: '7px 12px',
+              borderRadius: '9px',
+              backgroundColor: isDark ? 'var(--bg-subtle)' : '#EAF4FC',
+              border: `1px solid ${cardBorder}`,
+              color: brandBlue,
+              fontSize: '12px',
+              fontWeight: '800',
               cursor: 'pointer',
             }}
           >
-            <StickyNote size={14} color="var(--primary)" />
-            <span>{isAr ? 'إضافة ملحوظة لليوم' : 'Add Day Note'}</span>
+            <StickyNote size={13} />
+            <span>{isAr ? 'ملحوظة' : 'Note'}</span>
           </button>
         </div>
       </div>
@@ -638,36 +514,32 @@ export const TeacherWeeklySchedule = ({ onOpenQr, onEditClass, onAddNewClass }) 
                 id={`schedule-col-${day.key}`}
                 key={day.key}
                 style={{
-                  backgroundColor: isToday ? 'var(--bg-surface)' : 'var(--bg-surface-elevated)',
-                  borderRadius: 'var(--radius-xl)',
+                  backgroundColor: isDark ? (isToday ? 'var(--bg-surface)' : 'var(--bg-surface-elevated)') : '#FFFFFF',
+                  borderRadius: '14px',
                   border: isToday
-                    ? '2px solid var(--primary)'
-                    : '1px solid var(--border-subtle)',
-                  boxShadow: isToday
-                    ? '0 8px 24px rgba(21, 136, 199, 0.18)'
-                    : 'var(--shadow-xs)',
+                    ? `2px solid ${todayBorder}`
+                    : `1px solid ${cardBorder}`,
                   overflow: 'hidden',
                   display: 'flex',
                   flexDirection: 'column',
                   minWidth: 0,
-                  transition: 'all 0.2s ease',
                   position: 'relative'
                 }}
               >
                 {/* Day Header */}
                 <div style={{
-                  padding: '14px 16px',
+                  padding: '12px 14px',
                   background: isToday
-                    ? 'linear-gradient(135deg, var(--primary), #0D69A0)'
-                    : 'var(--bg-subtle)',
-                  color: isToday ? '#FFFFFF' : 'var(--text-primary)',
+                    ? 'linear-gradient(135deg, #06254E, #0E6BA8)'
+                    : softHeaderBg,
+                  color: isToday ? '#FFFFFF' : headingColor,
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
-                  borderBottom: isToday ? 'none' : '1px solid var(--border-subtle)'
+                  borderBottom: isToday ? 'none' : `1px solid ${cardBorder}`
                 }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <span style={{ fontSize: '15px', fontWeight: '900', letterSpacing: '-0.2px' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '7px' }}>
+                    <span style={{ fontSize: '14.5px', fontWeight: '900' }}>
                       {isAr ? day.ar : day.en}
                     </span>
                     {isToday && (
@@ -677,13 +549,12 @@ export const TeacherWeeklySchedule = ({ onOpenQr, onEditClass, onAddNewClass }) 
                         padding: '2px 7px',
                         borderRadius: '6px',
                         backgroundColor: '#FFFFFF',
-                        color: 'var(--primary)',
+                        color: '#06254E',
                         display: 'inline-flex',
                         alignItems: 'center',
                         gap: '3px'
                       }}>
-                        <Flame size={10} />
-                        {isAr ? 'اليوم الحالي' : 'Today'}
+                        {isAr ? 'اليوم' : 'Today'}
                       </span>
                     )}
                   </div>
@@ -693,11 +564,11 @@ export const TeacherWeeklySchedule = ({ onOpenQr, onEditClass, onAddNewClass }) 
                     fontWeight: '800',
                     padding: '2px 8px',
                     borderRadius: '6px',
-                    backgroundColor: isToday ? 'rgba(255, 255, 255, 0.22)' : 'var(--bg-surface)',
-                    color: isToday ? '#FFFFFF' : 'var(--text-secondary)',
-                    border: isToday ? 'none' : '1px solid var(--border-subtle)'
+                    backgroundColor: isToday ? 'rgba(255, 255, 255, 0.2)' : (isDark ? 'var(--bg-surface)' : '#FFFFFF'),
+                    color: isToday ? '#FFFFFF' : brandBlue,
+                    border: isToday ? 'none' : `1px solid ${cardBorder}`
                   }}>
-                    {daySessions.length} {isAr ? 'حصة' : 'Classes'}
+                    {daySessions.length} {isAr ? 'حصة' : 'cls'}
                   </span>
                 </div>
 
@@ -706,22 +577,22 @@ export const TeacherWeeklySchedule = ({ onOpenQr, onEditClass, onAddNewClass }) 
                   {daySessions.length === 0 ? (
                     <div style={{
                       flex: 1,
-                      minHeight: '150px',
-                      padding: '28px 14px',
+                      minHeight: '110px',
+                      padding: '20px 12px',
                       textAlign: 'center',
                       color: 'var(--text-muted)',
                       display: 'flex',
                       flexDirection: 'column',
                       alignItems: 'center',
                       justifyContent: 'center',
-                      backgroundColor: 'var(--bg-subtle)',
-                      borderRadius: '12px',
-                      border: '1px dashed var(--border-subtle)',
-                      gap: '8px'
+                      backgroundColor: softTileBg,
+                      borderRadius: '10px',
+                      border: `1px dashed ${cardBorder}`,
+                      gap: '6px'
                     }}>
-                      <Clock size={24} style={{ opacity: 0.35 }} />
-                      <span style={{ fontSize: '12px', fontWeight: '600' }}>
-                        {isAr ? 'لا توجد حصص في هذا اليوم' : 'No classes scheduled'}
+                      <Clock size={20} style={{ opacity: 0.4, color: brandBlue }} />
+                      <span style={{ fontSize: '11.5px', fontWeight: '700' }}>
+                        {isAr ? 'لا توجد حصص' : 'No classes'}
                       </span>
                     </div>
                   ) : (
@@ -732,25 +603,14 @@ export const TeacherWeeklySchedule = ({ onOpenQr, onEditClass, onAddNewClass }) 
                           key={session.id || sIdx}
                           style={{
                             backgroundColor: isToday
-                              ? (isDark ? 'rgba(21, 136, 199, 0.08)' : '#F0F9FF')
-                              : 'var(--bg-surface)',
-                            border: `1px solid ${isToday ? 'rgba(21, 136, 199, 0.3)' : 'var(--border-subtle)'}`,
-                            borderRadius: '12px',
-                            padding: '12px',
+                              ? (isDark ? 'rgba(21, 136, 199, 0.1)' : '#EAF4FC')
+                              : softTileBg,
+                            border: `1px solid ${isToday ? (isDark ? 'rgba(21, 136, 199, 0.35)' : '#8CC5E8') : cardBorder}`,
+                            borderRadius: '11px',
+                            padding: '11px',
                             display: 'flex',
                             flexDirection: 'column',
-                            gap: '8px',
-                            transition: 'transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease'
-                          }}
-                          onMouseEnter={(e) => {
-                            e.currentTarget.style.transform = 'translateY(-2px)';
-                            e.currentTarget.style.boxShadow = 'var(--shadow-sm)';
-                            e.currentTarget.style.borderColor = 'var(--primary)';
-                          }}
-                          onMouseLeave={(e) => {
-                            e.currentTarget.style.transform = 'translateY(0)';
-                            e.currentTarget.style.boxShadow = 'none';
-                            e.currentTarget.style.borderColor = isToday ? 'rgba(21, 136, 199, 0.3)' : 'var(--border-subtle)';
+                            gap: '7px',
                           }}
                         >
                           {/* Time Badge & Hall Tag */}
@@ -761,20 +621,21 @@ export const TeacherWeeklySchedule = ({ onOpenQr, onEditClass, onAddNewClass }) 
                               gap: '4px',
                               padding: '2px 8px',
                               borderRadius: '6px',
-                              backgroundColor: 'var(--primary)',
+                              backgroundColor: brandBlue,
                               color: '#FFFFFF',
-                              fontSize: '11px',
+                              fontSize: '10.5px',
                               fontWeight: '800'
                             }}>
-                              <Clock size={11} />
+                              <Clock size={10} />
                               <span>{formatTimeTo12h(session.startTime)} - {formatTimeTo12h(session.endTime)}</span>
                             </span>
 
                             <span style={{
                               fontSize: '10.5px',
                               fontWeight: '700',
-                              color: 'var(--text-secondary)',
-                              backgroundColor: 'var(--bg-subtle)',
+                              color: headingColor,
+                              backgroundColor: isDark ? 'var(--bg-subtle)' : '#FFFFFF',
+                              border: `1px solid ${cardBorder}`,
                               padding: '2px 7px',
                               borderRadius: '5px'
                             }}>
@@ -783,7 +644,7 @@ export const TeacherWeeklySchedule = ({ onOpenQr, onEditClass, onAddNewClass }) 
                           </div>
 
                           {/* Group Title */}
-                          <div style={{ fontSize: '13px', fontWeight: '800', color: 'var(--text-primary)', lineHeight: 1.4 }}>
+                          <div style={{ fontSize: '13px', fontWeight: '800', color: headingColor, lineHeight: 1.35 }}>
                             {isAr ? group.nameAr : group.nameEn || group.nameAr}
                           </div>
 

@@ -4,7 +4,6 @@ import { useLanguage } from '../../context/LanguageContext';
 import { useSetBreadcrumbs } from '../../context/BreadcrumbContext';
 import { teacherApi } from '../../services/teacherApi';
 import { MAX_STORAGE_FILE_SIZE_BYTES } from '../../services/storageService';
-import { AiCreditMeterCard } from '../../components/billing/AiCreditMeterCard';
 import {
   Mic,
   UploadCloud,
@@ -611,27 +610,15 @@ export const RecordingStudio = () => {
 
       {/* Compact Top Command Strip */}
       <header className="rs-topbar">
-        <div style={{ minWidth: 0 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap', minWidth: 0 }}>
           <h1 className="rs-topbar-title">
-            {isAr ? 'استوديو إعداد ورفع الحصص' : 'Lesson Recording Studio'}
+            {isAr ? 'استوديو التسجيل' : 'Recording Studio'}
           </h1>
-          <div className="rs-topbar-meta rs-tabular">
-            <span>
-              {isAr
-                ? 'سجل صوتك أو ارفع فيديو وملفات PDF وصور السبورة في مكان واحد'
-                : 'Record live audio or upload video, PDF booklets, and whiteboard photos'}
+          {effectiveMaxLessons !== null && (
+            <span className={`rs-quota-pill rs-tabular${isLessonQuotaReached ? ' is-warning' : ''}`}>
+              {currentLessonsCount} / {effectiveMaxLessons} {isAr ? 'حصة' : 'lessons'}
             </span>
-            {effectiveMaxLessons !== null && (
-              <>
-                <span className="rs-dot-sep" aria-hidden="true" />
-                <span className={`rs-quota-pill${isLessonQuotaReached ? ' is-warning' : ''}`}>
-                  {isAr
-                    ? `رصيد الحصص: ${currentLessonsCount} / ${effectiveMaxLessons}`
-                    : `Quota: ${currentLessonsCount} / ${effectiveMaxLessons}`}
-                </span>
-              </>
-            )}
-          </div>
+          )}
         </div>
 
         <button
@@ -640,44 +627,19 @@ export const RecordingStudio = () => {
           onClick={() => navigate('/teacher/workspace')}
         >
           <ExternalLink size={14} />
-          <span>{isAr ? 'مكتبة الحصص' : 'Lesson Library'}</span>
+          <span>{isAr ? 'الحصص' : 'Lessons'}</span>
         </button>
       </header>
-
-      {/* Live AI Credit Meter Strip (Always visible so remaining credits are transparent) */}
-      <div style={{ marginBottom: '14px' }}>
-        {effectiveCredits ? (
-          <AiCreditMeterCard compact credits={effectiveCredits} lang={lang} isRtl={isRtl} role="teacher" />
-        ) : (
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '8px',
-              padding: '10px 14px',
-              borderRadius: '14px',
-              backgroundColor: 'var(--bg-surface)',
-              border: '1px solid var(--border-subtle)',
-              fontSize: '12.5px',
-              fontWeight: '700',
-              color: 'var(--text-secondary)',
-            }}
-          >
-            <Loader2 size={15} className="rs-spin" />
-            <span>{isAr ? 'جاري التحقق من رصيد كريدت الذكاء الاصطناعي...' : 'Checking live AI credits balance...'}</span>
-          </div>
-        )}
-      </div>
 
       {/* Free Plan Quota Banner */}
       {isLessonQuotaReached && (
         <div className="rs-banner is-warning" role="alert">
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flex: '1 1 320px' }}>
-            <Lock size={16} style={{ flexShrink: 0 }} />
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flex: '1 1 280px' }}>
+            <Lock size={15} style={{ flexShrink: 0 }} />
             <span>
               {isAr
-                ? `وصلت للحد الأقصى للباقة المجانية (${effectiveMaxLessons} حصص). اشترك في المعلم بلس (199 ج.م/شهر • 150 كريدت AI) لحصص غير محدودة، أو برو (299 ج.م/شهر • 300 كريدت AI).`
-                : `Free plan limit reached (${effectiveMaxLessons} lessons). Upgrade to Teacher Plus (199 EGP/mo • 150 AI cr) or Pro (299 EGP/mo • 300 AI cr).`}
+                ? `وصلت لحد الباقة المجانية (${effectiveMaxLessons} حصص). رقّي باقتك لحصص غير محدودة.`
+                : `Free limit reached (${effectiveMaxLessons} lessons). Upgrade for unlimited lessons.`}
             </span>
           </div>
           <button
@@ -686,7 +648,7 @@ export const RecordingStudio = () => {
             onClick={() => navigate('/teacher/billing?plan=plus')}
           >
             <Crown size={13} />
-            <span>{isAr ? 'ترقية الباقة' : 'Upgrade Plan'}</span>
+            <span>{isAr ? 'ترقية' : 'Upgrade'}</span>
           </button>
         </div>
       )}
@@ -717,17 +679,10 @@ export const RecordingStudio = () => {
           {/* Media Input Section */}
           <section className="rs-section" aria-label={isAr ? 'وسائط الحصة' : 'Lesson Media'}>
             <div className="rs-section-head">
-              <div>
-                <h2 className="rs-section-title">
-                  <Radio size={16} style={{ color: 'var(--primary)' }} />
-                  <span>{isAr ? 'تسجيل أو رفع شرح الحصة' : 'Record or Upload Lesson Media'}</span>
-                </h2>
-                <p className="rs-section-sub">
-                  {isAr
-                    ? 'اختياري إذا كنت ستنشر الحصة بملازم PDF أو صور السبورة فقط.'
-                    : 'Optional if you are publishing with PDF booklets or whiteboard photos only.'}
-                </p>
-              </div>
+              <h2 className="rs-section-title">
+                <Radio size={16} style={{ color: 'var(--primary)' }} />
+                <span>{isAr ? 'الشرح الصوتي أو الفيديو' : 'Lesson Media'}</span>
+              </h2>
             </div>
 
             {/* 3-Way Mode Switcher */}
@@ -736,21 +691,21 @@ export const RecordingStudio = () => {
                 {
                   id: 'mic',
                   icon: Mic,
-                  labelAr: 'تسجيل بالميكروفون',
-                  labelEn: 'Live Mic',
+                  labelAr: 'ميكروفون',
+                  labelEn: 'Mic',
                   hasSource: Boolean(recordedMicFile || isRecording),
                 },
                 {
                   id: 'audio',
                   icon: UploadCloud,
-                  labelAr: 'رفع ملف صوتي',
-                  labelEn: 'Upload Audio',
+                  labelAr: 'ملف صوتي',
+                  labelEn: 'Audio',
                   hasSource: Boolean(uploadedAudioFile),
                 },
                 {
                   id: 'video',
                   icon: Video,
-                  labelAr: 'فيديو / يوتيوب',
+                  labelAr: 'فيديو / رابط',
                   labelEn: 'Video / Link',
                   hasSource: Boolean(videoData),
                 },
@@ -846,20 +801,20 @@ export const RecordingStudio = () => {
           />
 
           {/* AI Output Capabilities */}
-          <section className="rs-rail-section" aria-label={isAr ? 'مخرجات الذكاء الاصطناعي' : 'AI Output Capabilities'}>
+          <section className="rs-rail-section" aria-label={isAr ? 'أدوات الذكاء' : 'AI Tools'}>
             <div
               style={{
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',
                 gap: '8px',
-                marginBottom: '6px',
+                marginBottom: '10px',
                 flexWrap: 'wrap',
               }}
             >
               <h2 className="rs-rail-title">
                 <Sparkles size={15} style={{ color: 'var(--primary)' }} />
-                <span>{isAr ? 'مخرجات الذكاء الاصطناعي' : 'AI Automation'}</span>
+                <span>{isAr ? 'أدوات الذكاء' : 'AI Tools'}</span>
               </h2>
 
               <span
@@ -880,12 +835,10 @@ export const RecordingStudio = () => {
                 }}
               >
                 {creditsLoading
-                  ? isAr
-                    ? 'جاري التحقق...'
-                    : 'Checking...'
+                  ? '...'
                   : isAr
-                    ? `متبقي لك: ${Number.isInteger(remainingCreditsValue) ? remainingCreditsValue : remainingCreditsValue.toFixed(2).replace(/\.?0+$/, '')}${totalBudgetValue > 0 ? ` / ${totalBudgetValue}` : ''} كريدت`
-                    : `Left: ${Number.isInteger(remainingCreditsValue) ? remainingCreditsValue : remainingCreditsValue.toFixed(2).replace(/\.?0+$/, '')}${totalBudgetValue > 0 ? ` / ${totalBudgetValue}` : ''} cr`}
+                    ? `${Number.isInteger(remainingCreditsValue) ? remainingCreditsValue : remainingCreditsValue.toFixed(2).replace(/\.?0+$/, '')}${totalBudgetValue > 0 ? ` / ${totalBudgetValue}` : ''} كريدت`
+                    : `${Number.isInteger(remainingCreditsValue) ? remainingCreditsValue : remainingCreditsValue.toFixed(2).replace(/\.?0+$/, '')}${totalBudgetValue > 0 ? ` / ${totalBudgetValue}` : ''} cr`}
               </span>
 
               {!isProPlan && !creditsLoading && (
@@ -896,54 +849,30 @@ export const RecordingStudio = () => {
                   onClick={() => navigate(hasAiAccess ? '/teacher/billing?topup=1' : '/teacher/billing?plan=plus')}
                 >
                   <Crown size={11} />
-                  <span>{isAr ? (hasAiAccess ? 'شحن كريدت الآن' : 'ترقية إلى Plus') : (hasAiAccess ? 'Top Up Credits' : 'Upgrade Plus')}</span>
+                  <span>{isAr ? (hasAiAccess ? 'شحن كريدت' : 'ترقية') : (hasAiAccess ? 'Top Up' : 'Upgrade')}</span>
                 </button>
               )}
             </div>
 
-            <p style={{ margin: '0 0 12px', fontSize: '12px', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
-              {creditsLoading
-                ? isAr
-                  ? 'جاري التحقق من رصيدك قبل تفعيل أدوات الذكاء الاصطناعي...'
-                  : 'Verifying your live AI credit balance...'
-                : !isProPlan
-                  ? isAr
-                    ? hasAiAccess
-                      ? 'رصيدك الحالي 0 كريدت — لا يمكن تشغيل أي أداة AI بدون كريدت. اشحن كريدت إضافي للمتابعة أو انشر الحصة بدون AI.'
-                      : 'الشرح الذكي وخريطة المفاهيم وفهرسة الفصول تعمل بالكريدت — متاحة في بلس (150 كريدت) وبرو (300 كريدت).'
-                    : hasAiAccess
-                      ? '0 AI credits remaining — AI actions are locked until you top up credits. You can still publish without AI.'
-                      : 'AI tutor notes, concept maps, and chapters use AI credits (Plus 150 cr / Pro 300 cr).'
-                  : isAr
-                    ? 'يعمل تلقائياً على الصوت والفيديو وصور السبورة وملفات PDF ويُخصم من رصيدك.'
-                    : 'Runs automatically on audio, video, PDFs, and whiteboard photos using your credit balance.'}
-            </p>
-
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', opacity: isProPlan ? 1 : 0.55 }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '7px', opacity: isProPlan ? 1 : 0.55 }}>
               {[
                 {
                   key: 'speechToText',
                   icon: FileText,
-                  titleAr: 'الشرح الذكي واستخراج النص',
-                  titleEn: 'AI Tutor & Text Extraction',
-                  descAr: 'تفريغ الصوت أو قراءة الصور وPDF وتوليد شرح منظم للطالب.',
-                  descEn: 'Transcribe audio or OCR files & generate structured tutor notes.',
+                  titleAr: 'شرح ذكي وتفريغ نصي',
+                  titleEn: 'AI Tutor & Transcript',
                 },
                 {
                   key: 'conceptGraph',
                   icon: Share2,
-                  titleAr: 'خريطة المفاهيم التفاعلية',
-                  titleEn: 'Interactive Concept Map',
-                  descAr: 'شجرة مفاهيم مترابطة لتسهيل المراجعة السريعة.',
-                  descEn: 'Hierarchical concept tree for rapid revision.',
+                  titleAr: 'خريطة مفاهيم',
+                  titleEn: 'Concept Map',
                 },
                 {
                   key: 'chapterIndexing',
                   icon: Clock,
-                  titleAr: 'فهرسة الفصول والمحاور',
-                  titleEn: 'Smart Chapter Indexing',
-                  descAr: 'تقسيم الحصة إلى فصول وعناوين للقفز السريع.',
-                  descEn: 'Automatic topic chapters & timestamps.',
+                  titleAr: 'فهرسة الفصول',
+                  titleEn: 'Chapters',
                 },
               ].map((item) => {
                 const Icon = item.icon;
@@ -957,18 +886,14 @@ export const RecordingStudio = () => {
                     disabled={!isProPlan}
                     className={`rs-ai-option${active ? ' is-active' : ''}`}
                     onClick={() => handleToggleAIFeature(item.key)}
+                    style={{ alignItems: 'center', padding: '9px 11px' }}
                   >
                     <span className="rs-check-box" aria-hidden="true">
                       {active && <Check size={12} strokeWidth={3} />}
                     </span>
-                    <Icon size={15} style={{ color: 'var(--primary)', flexShrink: 0, marginTop: '2px' }} />
-                    <span style={{ flex: 1, minWidth: 0 }}>
-                      <span style={{ display: 'block', fontSize: '12.5px', fontWeight: 800, color: 'var(--text-primary)' }}>
-                        {isAr ? item.titleAr : item.titleEn}
-                      </span>
-                      <span style={{ display: 'block', fontSize: '11.5px', color: 'var(--text-secondary)', marginTop: '2px', lineHeight: 1.45 }}>
-                        {isAr ? item.descAr : item.descEn}
-                      </span>
+                    <Icon size={15} style={{ color: 'var(--primary)', flexShrink: 0 }} />
+                    <span style={{ fontSize: '12.5px', fontWeight: 800, color: 'var(--text-primary)' }}>
+                      {isAr ? item.titleAr : item.titleEn}
                     </span>
                   </button>
                 );
@@ -982,7 +907,7 @@ export const RecordingStudio = () => {
               <div className="rs-check-row">
                 <span className="rs-check-row-start">
                   <span className={`rs-check-dot${selectedCourseId ? ' is-ready' : ''}`} />
-                  <span>{isAr ? 'المقرر الدراسي' : 'Target Course'}</span>
+                  <span>{isAr ? 'المقرر' : 'Course'}</span>
                 </span>
                 <span style={{ color: selectedCourseId ? 'var(--text-primary)' : 'var(--danger)', fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: '170px' }}>
                   {selectedCourse
@@ -998,7 +923,7 @@ export const RecordingStudio = () => {
               <div className="rs-check-row">
                 <span className="rs-check-row-start">
                   <span className={`rs-check-dot${hasAnySource ? ' is-ready' : ''}`} />
-                  <span>{isAr ? 'محتوى الحصة' : 'Lesson Content'}</span>
+                  <span>{isAr ? 'المحتوى' : 'Content'}</span>
                 </span>
                 <span style={{ color: 'var(--text-primary)', fontWeight: 700 }}>{mediaSummaryLabel}</span>
               </div>
@@ -1007,7 +932,7 @@ export const RecordingStudio = () => {
                 <div className="rs-check-row">
                   <span className="rs-check-row-start">
                     <span className="rs-check-dot is-ready" />
-                    <span>{isAr ? 'المرفقات' : 'Attachments'}</span>
+                    <span>{isAr ? 'المرفقات' : 'Files'}</span>
                   </span>
                   <span style={{ color: 'var(--primary)', fontWeight: 700 }}>
                     {lessonPdfs.length} PDF · {lessonImages.length} {isAr ? 'سبورة' : 'boards'}
@@ -1024,7 +949,7 @@ export const RecordingStudio = () => {
                 onClick={() => navigate('/teacher/billing?plan=plus')}
               >
                 <Lock size={15} />
-                <span>{isAr ? 'ترقية إلى Plus لرفع المزيد' : 'Upgrade to Plus'}</span>
+                <span>{isAr ? 'ترقية الباقة' : 'Upgrade Plan'}</span>
               </button>
             ) : (
               <button
@@ -1044,11 +969,11 @@ export const RecordingStudio = () => {
                 <span>
                   {isProAiActive && hasAnySource
                     ? isAr
-                      ? 'حفظ الحصة وبدء التحليل بالذكاء'
-                      : 'Publish & Run AI Analysis'
+                      ? 'حفظ وتحليل بالذكاء'
+                      : 'Publish & Run AI'
                     : isAr
-                      ? 'حفظ ونشر الحصة ومرفقاتها'
-                      : 'Save & Publish Lesson'}
+                      ? 'حفظ ونشر الحصة'
+                      : 'Publish Lesson'}
                 </span>
               </button>
             )}

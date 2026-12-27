@@ -284,16 +284,6 @@ export const TeacherCoursesView = () => {
     });
   }, [courses, searchQuery, statusFilter]);
 
-  const totalStudents = useMemo(
-    () => courses.reduce((sum, c) => sum + (c.studentsCount || 0), 0),
-    [courses]
-  );
-
-  const totalLessons = useMemo(
-    () => courses.reduce((sum, c) => sum + (c.lessonsCount || 0), 0),
-    [courses]
-  );
-
   const effectiveMaxCourses = meta.maxCourses !== undefined ? meta.maxCourses : (teacherPlanQuotas?.maxCourses ?? null);
   const isQuotaReached = effectiveMaxCourses !== null && courses.length >= effectiveMaxCourses;
 
@@ -410,57 +400,35 @@ export const TeacherCoursesView = () => {
         alignItems: 'center',
         justifyContent: 'space-between',
         flexWrap: 'wrap',
-        gap: '16px',
-        marginBottom: '20px',
+        gap: '12px',
+        marginBottom: '18px',
       }}>
-        <div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px', flexWrap: 'wrap' }}>
-            <span style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '6px',
-              padding: '3px 10px',
-              borderRadius: '8px',
-              backgroundColor: isDark ? 'rgba(0, 102, 204, 0.15)' : 'rgba(0, 102, 204, 0.08)',
-              color: 'var(--primary)',
-              fontSize: '11.5px',
-              fontWeight: '800',
-            }}>
-              <BookOpen size={13} />
-              <span>{isAr ? 'المقررات والمناهج' : 'Courses & Curriculum'}</span>
-            </span>
-
-            {meta.maxCourses !== null && (
-              <span style={{
-                fontSize: '11.5px',
-                fontWeight: '700',
-                padding: '3px 9px',
-                borderRadius: '8px',
-                backgroundColor: isQuotaReached ? 'rgba(245, 158, 11, 0.12)' : 'var(--bg-subtle)',
-                color: isQuotaReached ? '#D97706' : 'var(--text-secondary)',
-                border: `1px solid ${isQuotaReached ? 'rgba(245, 158, 11, 0.3)' : 'var(--border-subtle)'}`,
-              }}>
-                {isAr
-                  ? `الاستهلاك: ${courses.length} / ${meta.maxCourses} مقرر`
-                  : `Quota: ${courses.length} / ${meta.maxCourses} courses`}
-              </span>
-            )}
-          </div>
-
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
           <h1 style={{
             fontSize: '22px',
             fontWeight: '900',
-            color: 'var(--text-primary)',
+            color: isDark ? 'var(--text-primary)' : '#06254E',
             margin: 0,
             fontFamily: 'var(--font-heading), var(--font-arabic)',
           }}>
-            {isAr ? 'إدارة المقررات والمناهج والدروس' : 'Course & Curriculum Management'}
+            {isAr ? 'المقررات' : 'Courses'}
           </h1>
-          <p style={{ fontSize: '13px', color: 'var(--text-secondary)', margin: '4px 0 0' }}>
-            {isAr
-              ? 'إنشاء وتعديل المقررات، متابعة الطلاب والحصص المسجلة، والانتقال المباشر للاستوديو وخريطة الحصص'
-              : 'Create and manage courses, track enrolled students and lessons, and jump directly to Studio or Workspace'}
-          </p>
+
+          {meta.maxCourses !== null && (
+            <span style={{
+              fontSize: '11.5px',
+              fontWeight: '800',
+              padding: '3px 9px',
+              borderRadius: '8px',
+              backgroundColor: isQuotaReached
+                ? 'rgba(245, 158, 11, 0.14)'
+                : (isDark ? 'var(--bg-subtle)' : '#EAF4FC'),
+              color: isQuotaReached ? '#D97706' : (isDark ? 'var(--text-secondary)' : '#0E6BA8'),
+              border: `1px solid ${isQuotaReached ? 'rgba(245, 158, 11, 0.35)' : (isDark ? 'var(--border-subtle)' : '#C2DCF0')}`,
+            }}>
+              {courses.length} / {meta.maxCourses}
+            </span>
+          )}
         </div>
 
         <div className="responsive-full-width-mobile" style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
@@ -472,19 +440,19 @@ export const TeacherCoursesView = () => {
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
-                gap: '8px',
-                padding: '10px 18px',
+                gap: '7px',
+                padding: '9px 16px',
                 borderRadius: '10px',
                 backgroundColor: 'rgba(245, 158, 11, 0.14)',
                 color: '#B45309',
                 border: '1.5px solid rgba(245, 158, 11, 0.45)',
-                fontSize: '13px',
+                fontSize: '12.5px',
                 fontWeight: '800',
                 cursor: 'pointer',
               }}
             >
-              <Lock size={15} />
-              <span>{isAr ? 'ترقية إلى Plus لإنشاء كورسات غير محدودة' : 'Upgrade to Plus for Unlimited Courses'}</span>
+              <Lock size={14} />
+              <span>{isAr ? 'ترقية الباقة' : 'Upgrade Plan'}</span>
             </button>
           ) : (
             <button
@@ -494,23 +462,19 @@ export const TeacherCoursesView = () => {
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
-                gap: '8px',
-                padding: '10px 20px',
+                gap: '7px',
+                padding: '9px 18px',
                 borderRadius: '10px',
-                backgroundColor: 'var(--primary)',
+                backgroundColor: isDark ? 'var(--primary)' : '#0E6BA8',
                 color: '#FFFFFF',
                 fontSize: '13px',
                 fontWeight: '800',
                 border: 'none',
                 cursor: 'pointer',
-                boxShadow: 'var(--shadow-sm)',
-                transition: 'opacity 0.15s ease',
               }}
-              onMouseEnter={(e) => { e.currentTarget.style.opacity = '0.92'; }}
-              onMouseLeave={(e) => { e.currentTarget.style.opacity = '1'; }}
             >
               <Plus size={16} />
-              <span>{isAr ? 'إنشاء كورس جديد' : 'New Course'}</span>
+              <span>{isAr ? 'كورس جديد' : 'New Course'}</span>
             </button>
           )}
         </div>
@@ -520,24 +484,24 @@ export const TeacherCoursesView = () => {
       {isQuotaReached && (
         <div
           style={{
-            marginBottom: '18px',
-            padding: '14px 18px',
-            borderRadius: '14px',
-            backgroundColor: 'rgba(245, 158, 11, 0.08)',
+            marginBottom: '16px',
+            padding: '12px 16px',
+            borderRadius: '12px',
+            backgroundColor: 'rgba(245, 158, 11, 0.09)',
             border: '1px solid rgba(245, 158, 11, 0.35)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
             flexWrap: 'wrap',
-            gap: '12px',
+            gap: '10px',
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '13px', fontWeight: '800', color: '#B45309' }}>
-            <Lock size={17} style={{ flexShrink: 0 }} />
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '12.5px', fontWeight: '800', color: '#B45309' }}>
+            <Lock size={15} style={{ flexShrink: 0 }} />
             <span>
               {isAr
-                ? `لقد وصلت للحد الأقصى في الباقة المجانية (${effectiveMaxCourses} كورس فقط). اشترك في باقة المعلم بلس (199 ج.م/شهر • 150 كريدت AI) لإنشاء عدد غير محدود من الكورسات والحصص.`
-                : `You reached the Free plan limit (${effectiveMaxCourses} course max). Subscribe to Teacher Plus (199 EGP/mo • 150 AI credits) for unlimited courses and lessons.`}
+                ? `وصلت لحد الباقة المجانية (${effectiveMaxCourses} كورس). رقّي باقتك لكورسات غير محدودة.`
+                : `Free plan limit reached (${effectiveMaxCourses} course). Upgrade for unlimited courses.`}
             </span>
           </div>
           <button
@@ -546,10 +510,10 @@ export const TeacherCoursesView = () => {
             style={{
               display: 'inline-flex',
               alignItems: 'center',
-              gap: '6px',
-              padding: '8px 14px',
-              borderRadius: '10px',
-              backgroundColor: 'var(--primary)',
+              gap: '5px',
+              padding: '7px 13px',
+              borderRadius: '9px',
+              backgroundColor: isDark ? 'var(--primary)' : '#0E6BA8',
               color: '#FFFFFF',
               border: 'none',
               fontSize: '12px',
@@ -557,8 +521,8 @@ export const TeacherCoursesView = () => {
               cursor: 'pointer',
             }}
           >
-            <Sparkles size={14} />
-            <span>{isAr ? 'اشترك في باقة المعلم بلس' : 'Subscribe to Teacher Plus'}</span>
+            <Sparkles size={13} />
+            <span>{isAr ? 'ترقية' : 'Upgrade'}</span>
           </button>
         </div>
       )}
@@ -598,11 +562,11 @@ export const TeacherCoursesView = () => {
           display: 'inline-flex',
           alignItems: 'center',
           gap: '6px',
-          padding: '5px',
+          padding: '4px',
           borderRadius: '12px',
-          backgroundColor: 'var(--bg-subtle)',
-          border: '1px solid var(--border-subtle)',
-          marginBottom: '20px',
+          backgroundColor: isDark ? 'var(--bg-subtle)' : '#EAF4FC',
+          border: `1px solid ${isDark ? 'var(--border-subtle)' : '#C2DCF0'}`,
+          marginBottom: '16px',
           flexWrap: 'wrap',
         }}
       >
@@ -613,26 +577,33 @@ export const TeacherCoursesView = () => {
             display: 'inline-flex',
             alignItems: 'center',
             gap: '7px',
-            padding: '8px 16px',
+            padding: '7px 14px',
             borderRadius: '9px',
             border: 'none',
-            backgroundColor: activeView === 'courses' ? 'var(--bg-surface-elevated)' : 'transparent',
-            color: activeView === 'courses' ? 'var(--primary)' : 'var(--text-secondary)',
-            fontSize: '13px',
-            fontWeight: activeView === 'courses' ? '800' : '700',
+            backgroundColor: activeView === 'courses'
+              ? (isDark ? 'var(--bg-surface-elevated)' : '#06254E')
+              : 'transparent',
+            color: activeView === 'courses'
+              ? (isDark ? 'var(--primary)' : '#FFFFFF')
+              : (isDark ? 'var(--text-secondary)' : '#06254E'),
+            fontSize: '12.5px',
+            fontWeight: '800',
             cursor: 'pointer',
-            boxShadow: activeView === 'courses' ? 'var(--shadow-xs)' : 'none',
           }}
         >
           <BookOpen size={14} />
-          <span>{isAr ? 'المقررات والمناهج' : 'Courses & Curriculum'}</span>
+          <span>{isAr ? 'المقررات' : 'Courses'}</span>
           <span style={{
             fontSize: '11px',
             fontWeight: '800',
             padding: '1px 7px',
             borderRadius: '999px',
-            backgroundColor: activeView === 'courses' ? 'var(--primary-surface)' : 'var(--bg-surface)',
-            color: activeView === 'courses' ? 'var(--primary)' : 'var(--text-muted)',
+            backgroundColor: activeView === 'courses'
+              ? (isDark ? 'var(--primary-surface)' : 'rgba(255,255,255,0.2)')
+              : (isDark ? 'var(--bg-surface)' : '#FFFFFF'),
+            color: activeView === 'courses'
+              ? (isDark ? 'var(--primary)' : '#FFFFFF')
+              : (isDark ? 'var(--text-muted)' : '#0E6BA8'),
           }}>
             {courses.length}
           </span>
@@ -645,28 +616,30 @@ export const TeacherCoursesView = () => {
             display: 'inline-flex',
             alignItems: 'center',
             gap: '7px',
-            padding: '8px 16px',
+            padding: '7px 14px',
             borderRadius: '9px',
             border: 'none',
-            backgroundColor: activeView === 'requests' ? 'var(--bg-surface-elevated)' : 'transparent',
-            color: activeView === 'requests' ? 'var(--primary)' : 'var(--text-secondary)',
-            fontSize: '13px',
-            fontWeight: activeView === 'requests' ? '800' : '700',
+            backgroundColor: activeView === 'requests'
+              ? (isDark ? 'var(--bg-surface-elevated)' : '#06254E')
+              : 'transparent',
+            color: activeView === 'requests'
+              ? (isDark ? 'var(--primary)' : '#FFFFFF')
+              : (isDark ? 'var(--text-secondary)' : '#06254E'),
+            fontSize: '12.5px',
+            fontWeight: '800',
             cursor: 'pointer',
-            boxShadow: activeView === 'requests' ? 'var(--shadow-xs)' : 'none',
           }}
         >
           <UserCheck size={14} />
-          <span>{isAr ? 'طلبات التسجيل في المقررات' : 'Enrollment Requests'}</span>
+          <span>{isAr ? 'طلبات التسجيل' : 'Requests'}</span>
           {meta.pendingEnrollmentRequestsCount > 0 && (
             <span style={{
               fontSize: '11px',
               fontWeight: '900',
               padding: '1px 7px',
               borderRadius: '999px',
-              backgroundColor: 'rgba(245, 158, 11, 0.18)',
-              color: '#B45309',
-              border: '1px solid rgba(245, 158, 11, 0.35)',
+              backgroundColor: 'rgba(245, 158, 11, 0.2)',
+              color: activeView === 'requests' && !isDark ? '#FDE68A' : '#B45309',
             }}>
               {meta.pendingEnrollmentRequestsCount}
             </span>
@@ -692,57 +665,6 @@ export const TeacherCoursesView = () => {
         />
       ) : (
         <>
-      {/* ── COMPACT KPI STRIP ── */}
-      {!isLoading && !loadError && courses.length > 0 && (
-        <div style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))',
-          gap: '12px',
-          marginBottom: '20px',
-        }}>
-          {[
-            {
-              label: isAr ? 'إجمالي المقررات' : 'Total Courses',
-              value: courses.length.toLocaleString(),
-            },
-            {
-              label: isAr ? 'إجمالي التسجيلات بالمقررات' : 'Total Enrollments',
-              value: totalStudents.toLocaleString(),
-            },
-            {
-              label: isAr ? 'إجمالي الحصص المسجلة' : 'Total Lessons',
-              value: totalLessons.toLocaleString(),
-            },
-          ].map((stat, idx) => (
-            <div
-              key={idx}
-              style={{
-                backgroundColor: 'var(--bg-surface-elevated)',
-                border: '1px solid var(--border-subtle)',
-                borderRadius: 'var(--radius-lg)',
-                padding: '14px 18px',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                boxShadow: 'var(--shadow-xs)',
-              }}
-            >
-              <span style={{ fontSize: '12.5px', fontWeight: '700', color: 'var(--text-secondary)' }}>
-                {stat.label}
-              </span>
-              <span style={{
-                fontSize: '20px',
-                fontWeight: '900',
-                color: 'var(--text-primary)',
-                fontFamily: 'var(--font-heading)',
-              }}>
-                {stat.value}
-              </span>
-            </div>
-          ))}
-        </div>
-      )}
-
       {/* ── SEARCH & STATUS FILTER BAR ── */}
       <FilterToolbar
         lang={lang}
@@ -751,7 +673,7 @@ export const TeacherCoursesView = () => {
           setSearchQuery(val);
           setCoursePage(1);
         }}
-        searchPlaceholder={isAr ? 'بحث في أسماء الكورسات والمواد والصفوف...' : 'Search by title, subject, or grade...'}
+        searchPlaceholder={isAr ? 'بحث في المقررات...' : 'Search courses...'}
         tabs={STATUS_FILTERS.map((tab) => ({
           id: tab.id,
           label: isAr ? tab.labelAr : tab.labelEn,
@@ -839,16 +761,11 @@ export const TeacherCoursesView = () => {
           textAlign: 'center',
         }}>
           <BookOpen size={40} color="var(--text-muted)" style={{ opacity: 0.4, margin: '0 auto 12px', display: 'block' }} />
-          <h3 style={{ fontSize: '16px', fontWeight: '800', color: 'var(--text-primary)', margin: '0 0 6px' }}>
+          <h3 style={{ fontSize: '15.5px', fontWeight: '800', color: isDark ? 'var(--text-primary)' : '#06254E', margin: '0 0 14px' }}>
             {courses.length === 0
-              ? (isAr ? 'لم تقم بإنشاء أي مقرر دراسي بعد' : 'You haven’t created any courses yet')
-              : (isAr ? 'لا توجد مقررات مطابقة للبحث أو الفلتر' : 'No courses match your search or filter')}
+              ? (isAr ? 'لا توجد مقررات بعد' : 'No courses yet')
+              : (isAr ? 'لا توجد نتائج مطابقة' : 'No matching courses')}
           </h3>
-          <p style={{ fontSize: '13px', color: 'var(--text-secondary)', margin: '0 0 18px' }}>
-            {courses.length === 0
-              ? (isAr ? 'أنشئ مقررك الأول الآن لتنظيم حصصك ومجموعاتك وربط طلابك به بسهولة.' : 'Create your first course to organize lessons, study groups, and students.')
-              : (isAr ? 'جرّب تعديل كلمات البحث أو اختيار "الكل" من فلتر الحالة.' : 'Try adjusting your search keywords or resetting the status filter.')}
-          </p>
 
           {courses.length === 0 ? (
             <button
@@ -857,10 +774,10 @@ export const TeacherCoursesView = () => {
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
-                gap: '8px',
-                padding: '10px 20px',
+                gap: '7px',
+                padding: '9px 18px',
                 borderRadius: '10px',
-                backgroundColor: 'var(--primary)',
+                backgroundColor: isDark ? 'var(--primary)' : '#0E6BA8',
                 color: '#FFFFFF',
                 fontSize: '13px',
                 fontWeight: '800',
@@ -869,7 +786,7 @@ export const TeacherCoursesView = () => {
               }}
             >
               <Plus size={16} />
-              <span>{isAr ? 'إنشاء أول كورس' : 'Create First Course'}</span>
+              <span>{isAr ? 'كورس جديد' : 'New Course'}</span>
             </button>
           ) : (
             <button
@@ -879,17 +796,17 @@ export const TeacherCoursesView = () => {
                 setStatusFilter('all');
               }}
               style={{
-                padding: '8px 18px',
+                padding: '8px 16px',
                 borderRadius: '8px',
-                backgroundColor: 'var(--bg-subtle)',
-                color: 'var(--text-primary)',
+                backgroundColor: isDark ? 'var(--bg-subtle)' : '#EAF4FC',
+                color: isDark ? 'var(--text-primary)' : '#06254E',
                 fontSize: '12.5px',
                 fontWeight: '700',
-                border: '1px solid var(--border-subtle)',
+                border: `1px solid ${isDark ? 'var(--border-subtle)' : '#C2DCF0'}`,
                 cursor: 'pointer',
               }}
             >
-              {isAr ? 'إعادة ضبط الفلاتر' : 'Reset Filters'}
+              {isAr ? 'مسح الفلاتر' : 'Reset'}
             </button>
           )}
         </div>

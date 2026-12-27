@@ -81,7 +81,7 @@ export const WorkspaceSidebar = ({
               className="lw-input"
               value={searchQuery}
               onChange={(e) => onSearchChange(e.target.value)}
-              placeholder={isAr ? 'ابحث بعنوان الحصة أو المادة...' : 'Search lessons or subject...'}
+              placeholder={isAr ? 'ابحث عن حصة...' : 'Search lessons...'}
               aria-label={isAr ? 'البحث في الحصص' : 'Search lessons'}
             />
             {searchQuery && (
@@ -105,7 +105,7 @@ export const WorkspaceSidebar = ({
               onChange={(e) => onCourseFilterChange(e.target.value)}
               aria-label={isAr ? 'تصفية حسب الكورس' : 'Filter by course'}
             >
-              <option value="all">{isAr ? 'كل الكورسات والمقررات' : 'All Courses'}</option>
+              <option value="all">{isAr ? 'كل المقررات' : 'All Courses'}</option>
               {courses.map((c) => (
                 <option key={c.uuid || c.id} value={c.uuid || c.id}>
                   {c.titleAr || c.title}
@@ -136,7 +136,7 @@ export const WorkspaceSidebar = ({
 
         {/* Count Sub-header */}
         <div className="lw-rail-count">
-          <span>{isAr ? 'الحصص المتاحة' : 'Lessons'}</span>
+          <span>{isAr ? 'الحصص' : 'Lessons'}</span>
           <span className="lw-tabular">{lessons.length}</span>
         </div>
 

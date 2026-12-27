@@ -1,6 +1,7 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { useNavigate, useLocation, useSearchParams } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext';
+import { useTheme } from '../../context/ThemeContext';
 import { useAuth } from '../../context/AuthContext';
 import { useGroups } from '../../context/GroupsContext';
 import { useTeacherNotifications } from '../../hooks/useTeacherNotifications';
@@ -27,8 +28,11 @@ export const ClassManager = ({ defaultTab }) => {
   const location = useLocation();
   const [searchParams] = useSearchParams();
   const { lang, isRtl } = useLanguage();
+  const { isDark } = useTheme();
   const { teacherPlanTier, teacherPlanQuotas } = useAuth();
   const isAr = lang === 'ar';
+  const cardBorder = isDark ? 'var(--border-subtle)' : '#C2DCF0';
+  const headingColor = isDark ? 'var(--text-primary)' : '#06254E';
 
   const {
     groups,
@@ -208,59 +212,49 @@ export const ClassManager = ({ defaultTab }) => {
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          marginBottom: '22px',
+          marginBottom: '18px',
           flexWrap: 'wrap',
-          gap: '14px',
+          gap: '12px',
         }}
       >
-        <div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
           <h1
             style={{
-              fontSize: isMobile ? '20px' : '24px',
+              fontSize: isMobile ? '20px' : '22px',
               fontWeight: '900',
-              color: 'var(--text-primary)',
-              margin: '0 0 6px 0',
-              letterSpacing: '-0.3px',
+              color: headingColor,
+              margin: 0,
+              letterSpacing: '-0.2px',
             }}
           >
             {activeTab === 'schedule'
               ? isAr
-                ? 'جدول المواعيد والقاعات الأسبوعي'
-                : 'Weekly Schedule & Halls'
+                ? 'الجدول الأسبوعي'
+                : 'Schedule'
               : isAr
-                ? 'إدارة المجموعات والقاعات الدراسية'
-                : 'Study Groups'}
+                ? 'المجموعات'
+                : 'Groups'}
           </h1>
-          <p style={{ fontSize: '13.5px', color: 'var(--text-secondary)', margin: 0, lineHeight: 1.5 }}>
-            {activeTab === 'schedule'
-              ? isAr
-                ? 'تنظيم مواعيد الحصص الأسبوعية بالسناتر، متابعة جدول اليوم، وتدوين الملاحظات والتنبيهات السريعة'
-                : 'Manage weekly center sessions, focus on today’s timetable, and keep quick daily notes'
-              : isAr
-                ? 'متابعة مواعيد القاعات، أكواد انضمام الطلاب، والباركود السريع وسجلات الحضور'
-                : 'Monitor group schedules, join codes, fast QR invitations, and student rosters'}
-          </p>
-        </div>
-
-        <div className="responsive-full-width-mobile" style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
           {maxGroups !== null && (
             <span
               style={{
-                fontSize: '12px',
+                fontSize: '11.5px',
                 fontWeight: '800',
-                padding: '7px 12px',
-                borderRadius: '10px',
-                backgroundColor: isGroupQuotaReached ? 'rgba(245, 158, 11, 0.12)' : 'var(--bg-subtle)',
-                color: isGroupQuotaReached ? '#D97706' : 'var(--text-secondary)',
-                border: `1px solid ${isGroupQuotaReached ? 'rgba(245, 158, 11, 0.35)' : 'var(--border-subtle)'}`,
+                padding: '3px 9px',
+                borderRadius: '8px',
+                backgroundColor: isGroupQuotaReached
+                  ? 'rgba(245, 158, 11, 0.14)'
+                  : (isDark ? 'var(--bg-subtle)' : '#EAF4FC'),
+                color: isGroupQuotaReached ? '#D97706' : (isDark ? 'var(--text-secondary)' : '#0E6BA8'),
+                border: `1px solid ${isGroupQuotaReached ? 'rgba(245, 158, 11, 0.35)' : cardBorder}`,
               }}
             >
-              {isAr
-                ? `مجموعاتك: ${personalGroupsCount} / ${maxGroups}`
-                : `Your Groups: ${personalGroupsCount} / ${maxGroups}`}
+              {personalGroupsCount} / {maxGroups}
             </span>
           )}
+        </div>
 
+        <div className="responsive-full-width-mobile" style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
           {isGroupQuotaReached ? (
             <button
               type="button"
@@ -269,23 +263,19 @@ export const ClassManager = ({ defaultTab }) => {
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
-                gap: '8px',
-                padding: '10px 18px',
-                borderRadius: '12px',
+                gap: '7px',
+                padding: '9px 16px',
+                borderRadius: '10px',
                 backgroundColor: 'rgba(245, 158, 11, 0.14)',
                 color: '#B45309',
                 border: '1.5px solid rgba(245, 158, 11, 0.45)',
-                fontSize: '13px',
+                fontSize: '12.5px',
                 fontWeight: '800',
                 cursor: 'pointer',
               }}
             >
-              <Lock size={15} />
-              <span>
-                {isAr
-                  ? `ترقية إلى ${nextGroupsPlan.shortAr} لإضافة مجموعات`
-                  : `Upgrade to ${nextGroupsPlan.shortEn} for More Groups`}
-              </span>
+              <Lock size={14} />
+              <span>{isAr ? 'ترقية الباقة' : 'Upgrade'}</span>
             </button>
           ) : (
             <button
@@ -298,20 +288,19 @@ export const ClassManager = ({ defaultTab }) => {
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
-                gap: '8px',
-                padding: '10px 20px',
-                borderRadius: '12px',
-                backgroundColor: 'var(--primary)',
+                gap: '7px',
+                padding: '9px 18px',
+                borderRadius: '10px',
+                backgroundColor: isDark ? 'var(--primary)' : '#0E6BA8',
                 color: '#FFFFFF',
                 border: 'none',
                 fontSize: '13px',
                 fontWeight: '800',
                 cursor: 'pointer',
-                boxShadow: 'var(--shadow-primary)',
               }}
             >
               <Plus size={16} />
-              <span>{isAr ? 'إنشاء مجموعة جديدة' : 'Add New Cohort'}</span>
+              <span>{isAr ? 'مجموعة جديدة' : 'New Group'}</span>
             </button>
           )}
         </div>
@@ -325,7 +314,7 @@ export const ClassManager = ({ defaultTab }) => {
           justifyContent: 'space-between',
           flexWrap: 'wrap',
           gap: '12px',
-          marginBottom: '22px',
+          marginBottom: '18px',
         }}
       >
         <div
@@ -334,10 +323,10 @@ export const ClassManager = ({ defaultTab }) => {
             display: 'flex',
             alignItems: 'center',
             gap: '6px',
-            padding: '5px',
-            backgroundColor: 'var(--bg-subtle)',
-            borderRadius: '14px',
-            border: '1px solid var(--border-subtle)',
+            padding: '4px',
+            backgroundColor: isDark ? 'var(--bg-subtle)' : '#EAF4FC',
+            borderRadius: '12px',
+            border: `1px solid ${cardBorder}`,
             width: isMobile ? '100%' : 'fit-content',
           }}
         >
@@ -349,28 +338,35 @@ export const ClassManager = ({ defaultTab }) => {
               display: 'inline-flex',
               alignItems: 'center',
               justifyContent: 'center',
-              gap: '8px',
-              padding: '9px 16px',
-              borderRadius: '10px',
+              gap: '7px',
+              padding: '8px 14px',
+              borderRadius: '9px',
               border: 'none',
-              fontSize: '13px',
-              fontWeight: activeTab === 'groups' ? '800' : '600',
-              backgroundColor: activeTab === 'groups' ? 'var(--bg-surface)' : 'transparent',
-              color: activeTab === 'groups' ? 'var(--primary)' : 'var(--text-secondary)',
-              boxShadow: activeTab === 'groups' ? '0 2px 8px rgba(0,0,0,0.06)' : 'none',
+              fontSize: '12.5px',
+              fontWeight: '800',
+              backgroundColor: activeTab === 'groups'
+                ? (isDark ? 'var(--bg-surface)' : '#06254E')
+                : 'transparent',
+              color: activeTab === 'groups'
+                ? (isDark ? 'var(--primary)' : '#FFFFFF')
+                : (isDark ? 'var(--text-secondary)' : '#06254E'),
               cursor: 'pointer',
             }}
           >
-            <Building2 size={15} />
-            <span>{isAr ? 'المجموعات والقاعات' : 'Cohorts & Centers'}</span>
+            <Building2 size={14} />
+            <span>{isAr ? 'المجموعات' : 'Groups'}</span>
             <span
               style={{
                 fontSize: '11px',
                 fontWeight: '800',
-                padding: '2px 8px',
+                padding: '1px 7px',
                 borderRadius: '999px',
-                backgroundColor: activeTab === 'groups' ? 'rgba(21, 136, 199, 0.12)' : 'var(--border-subtle)',
-                color: activeTab === 'groups' ? 'var(--primary)' : 'var(--text-secondary)',
+                backgroundColor: activeTab === 'groups'
+                  ? (isDark ? 'rgba(21, 136, 199, 0.14)' : 'rgba(255,255,255,0.2)')
+                  : (isDark ? 'var(--border-subtle)' : '#FFFFFF'),
+                color: activeTab === 'groups'
+                  ? (isDark ? 'var(--primary)' : '#FFFFFF')
+                  : (isDark ? 'var(--text-secondary)' : '#0E6BA8'),
               }}
             >
               {groups.length}
@@ -385,36 +381,38 @@ export const ClassManager = ({ defaultTab }) => {
               display: 'inline-flex',
               alignItems: 'center',
               justifyContent: 'center',
-              gap: '8px',
-              padding: '9px 16px',
-              borderRadius: '10px',
+              gap: '7px',
+              padding: '8px 14px',
+              borderRadius: '9px',
               border: 'none',
-              fontSize: '13px',
-              fontWeight: activeTab === 'schedule' ? '800' : '600',
-              backgroundColor: activeTab === 'schedule' ? 'var(--bg-surface)' : 'transparent',
-              color: activeTab === 'schedule' ? 'var(--primary)' : 'var(--text-secondary)',
-              boxShadow: activeTab === 'schedule' ? '0 2px 8px rgba(0,0,0,0.06)' : 'none',
+              fontSize: '12.5px',
+              fontWeight: '800',
+              backgroundColor: activeTab === 'schedule'
+                ? (isDark ? 'var(--bg-surface)' : '#06254E')
+                : 'transparent',
+              color: activeTab === 'schedule'
+                ? (isDark ? 'var(--primary)' : '#FFFFFF')
+                : (isDark ? 'var(--text-secondary)' : '#06254E'),
               cursor: 'pointer',
             }}
           >
-            <Calendar size={15} />
-            <span>{isAr ? 'الجدول الأسبوعي' : 'Weekly Schedule'}</span>
+            <Calendar size={14} />
+            <span>{isAr ? 'الجدول' : 'Schedule'}</span>
             {!canUseSchedule ? (
               <span
                 style={{
-                  fontSize: '10.5px',
+                  fontSize: '10px',
                   fontWeight: '800',
-                  padding: '2px 7px',
+                  padding: '1px 6px',
                   borderRadius: '999px',
-                  backgroundColor: 'rgba(245, 158, 11, 0.14)',
+                  backgroundColor: 'rgba(245, 158, 11, 0.18)',
                   color: '#D97706',
-                  border: '1px solid rgba(245, 158, 11, 0.35)',
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: '3px',
                 }}
               >
-                <Lock size={10} />
+                <Lock size={9} />
                 <span>Plus</span>
               </span>
             ) : todaySessionsCount > 0 ? (
@@ -422,32 +420,15 @@ export const ClassManager = ({ defaultTab }) => {
                 style={{
                   fontSize: '11px',
                   fontWeight: '800',
-                  padding: '2px 8px',
+                  padding: '1px 7px',
                   borderRadius: '999px',
-                  backgroundColor: 'rgba(21, 136, 199, 0.15)',
-                  color: 'var(--primary)',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '4px',
+                  backgroundColor: activeTab === 'schedule' && !isDark ? 'rgba(255,255,255,0.2)' : 'rgba(21, 136, 199, 0.14)',
+                  color: activeTab === 'schedule' && !isDark ? '#FFFFFF' : (isDark ? 'var(--primary)' : '#0E6BA8'),
                 }}
               >
-                <span style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: 'var(--primary)' }} />
-                {isAr ? `${todaySessionsCount} اليوم` : `${todaySessionsCount} Today`}
+                {isAr ? `${todaySessionsCount} اليوم` : `${todaySessionsCount} today`}
               </span>
-            ) : (
-              <span
-                style={{
-                  fontSize: '11px',
-                  fontWeight: '700',
-                  padding: '2px 8px',
-                  borderRadius: '999px',
-                  backgroundColor: 'rgba(16, 185, 129, 0.1)',
-                  color: '#10B981',
-                }}
-              >
-                {isAr ? 'محدث' : 'Active'}
-              </span>
-            )}
+            ) : null}
           </button>
         </div>
 
@@ -623,14 +604,9 @@ export const ClassManager = ({ defaultTab }) => {
           }}
         >
           <Building2 size={38} color="var(--primary)" style={{ margin: '0 auto 12px', opacity: 0.7 }} />
-          <h3 style={{ fontSize: '17px', fontWeight: '900', color: 'var(--text-primary)', margin: '0 0 6px' }}>
-            {isAr ? 'لا توجد مجموعات حالية' : 'No cohorts available'}
+          <h3 style={{ fontSize: '16px', fontWeight: '800', color: headingColor, margin: '0 0 14px' }}>
+            {isAr ? 'لا توجد مجموعات بعد' : 'No groups yet'}
           </h3>
-          <p style={{ fontSize: '13px', margin: '0 auto 18px', maxWidth: '420px', lineHeight: 1.6 }}>
-            {isAr
-              ? 'ابدأ بإنشاء أول مجموعة دراسية وقاعة سنتر لطلابك الآن لإنشاء كود انضمام وباركود تلقائياً.'
-              : 'Create your first study group now to generate a join code and QR automatically.'}
-          </p>
           <button
             type="button"
             onClick={() => {
@@ -641,9 +617,9 @@ export const ClassManager = ({ defaultTab }) => {
               display: 'inline-flex',
               alignItems: 'center',
               gap: '6px',
-              padding: '10px 20px',
-              borderRadius: '11px',
-              backgroundColor: 'var(--primary)',
+              padding: '9px 18px',
+              borderRadius: '10px',
+              backgroundColor: isDark ? 'var(--primary)' : '#0E6BA8',
               color: '#FFFFFF',
               border: 'none',
               fontWeight: '800',
@@ -652,7 +628,7 @@ export const ClassManager = ({ defaultTab }) => {
             }}
           >
             <Plus size={15} />
-            <span>{isAr ? 'إنشاء مجموعة الآن' : 'Create Group Now'}</span>
+            <span>{isAr ? 'مجموعة جديدة' : 'New Group'}</span>
           </button>
         </div>
       ) : filteredGroups.length === 0 ? (

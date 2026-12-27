@@ -193,17 +193,10 @@ export const LessonAttachmentsManager = ({
     <section className="rs-section" aria-label={isAr ? 'مرفقات وملازم الحصة' : 'Lesson Attachments'}>
       {/* Section Header */}
       <div className="rs-section-head">
-        <div>
-          <h2 className="rs-section-title">
-            <Layers size={16} style={{ color: 'var(--primary)' }} />
-            <span>{isAr ? 'الملازم وصور السبورة' : 'PDF Booklets & Whiteboards'}</span>
-          </h2>
-          <p className="rs-section-sub">
-            {isAr
-              ? 'يمكنك نشر حصة بالصور أو ملازم PDF فقط — الذكاء الاصطناعي يقرأها ويشرحها تلقائياً.'
-              : 'You can publish using PDFs or whiteboard photos alone — AI reads and explains them automatically.'}
-          </p>
-        </div>
+        <h2 className="rs-section-title">
+          <Layers size={16} style={{ color: 'var(--primary)' }} />
+          <span>{isAr ? 'المرفقات' : 'Attachments'}</span>
+        </h2>
 
         {/* Subtabs */}
         <div className="rs-subtabs" role="tablist">
@@ -218,7 +211,7 @@ export const LessonAttachmentsManager = ({
             }}
           >
             <FileText size={13} />
-            <span>{isAr ? 'ملازم PDF' : 'PDFs'}</span>
+            <span>PDF</span>
             <span className="rs-subtab-badge rs-tabular">{pdfs.length}</span>
           </button>
 
@@ -233,7 +226,7 @@ export const LessonAttachmentsManager = ({
             }}
           >
             <ImageIcon size={13} />
-            <span>{isAr ? 'صور السبورة' : 'Whiteboards'}</span>
+            <span>{isAr ? 'السبورة' : 'Boards'}</span>
             <span className="rs-subtab-badge rs-tabular">{images.length}</span>
           </button>
         </div>
@@ -284,10 +277,10 @@ export const LessonAttachmentsManager = ({
             />
             <UploadCloud size={20} style={{ color: 'var(--primary)', margin: '0 auto 5px', display: 'block' }} />
             <div style={{ fontSize: '13px', fontWeight: 800, color: 'var(--text-primary)' }}>
-              {isAr ? 'اضغط لإرفاق ملفات PDF أو اسحبها إلى هنا' : 'Click or drag & drop PDF files'}
+              {isAr ? 'ارفع ملفات PDF' : 'Upload PDF files'}
             </div>
-            <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginTop: '2px' }}>
-              {isAr ? 'حتى 50 ميجابايت لكل ملف' : 'Up to 50 MB per PDF file'}
+            <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '2px' }}>
+              {isAr ? 'حد أقصى 50 MB' : 'Max 50 MB'}
             </div>
           </div>
 
@@ -376,10 +369,10 @@ export const LessonAttachmentsManager = ({
             />
             <ImageIcon size={20} style={{ color: 'var(--primary)', margin: '0 auto 5px', display: 'block' }} />
             <div style={{ fontSize: '13px', fontWeight: 800, color: 'var(--text-primary)' }}>
-              {isAr ? 'اضغط لإرفاق صور السبورة أو اسحبها إلى هنا' : 'Click or drop whiteboard photos'}
+              {isAr ? 'ارفع صور السبورة' : 'Upload whiteboard photos'}
             </div>
-            <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginTop: '2px' }}>
-              {isAr ? 'PNG, JPG, WEBP — يمكنك ترتيبها بالأسهم حسب تسلسل الشرح' : 'PNG, JPG, WEBP — reorder with arrows'}
+            <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '2px' }}>
+              PNG, JPG, WEBP
             </div>
           </div>
 

@@ -3,7 +3,6 @@ import { useSearchParams } from 'react-router-dom';
 import {
   AlertCircle,
   CheckCircle2,
-  Sparkles,
   Crown,
   BookOpen,
   Mic,
@@ -12,6 +11,7 @@ import {
   Lock,
 } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
+import { useTheme } from '../../context/ThemeContext';
 import { useTeacherNotifications } from '../../hooks/useTeacherNotifications';
 import { useLiveSync } from '../../hooks/useLiveSync';
 import { useSetBreadcrumbs } from '../../context/BreadcrumbContext';
@@ -28,9 +28,9 @@ import {
 import { useTeacherBilling } from '../../features/teacher/billing/useTeacherBilling';
 
 const PERIODS = [
-  { id: 'monthly', labelAr: 'شهرياً', labelEn: 'Monthly', badgeAr: null, badgeEn: null },
-  { id: 'term', labelAr: 'نصف سنة (5 شهور)', labelEn: 'Semester (5 Mo)', badgeAr: null, badgeEn: null },
-  { id: 'annual', labelAr: 'سنة دراسية (10 شهور)', labelEn: 'Full Year (10 Mo)', badgeAr: null, badgeEn: null },
+  { id: 'monthly', labelAr: 'شهري', labelEn: 'Monthly' },
+  { id: 'term', labelAr: 'نصف سنة', labelEn: '5 Mo' },
+  { id: 'annual', labelAr: 'سنة', labelEn: '10 Mo' },
 ];
 
 const DEFAULT_FREE_QUOTAS = {
@@ -43,7 +43,10 @@ const DEFAULT_FREE_QUOTAS = {
 
 export const TeacherBillingView = () => {
   const { lang, isRtl } = useLanguage();
+  const { isDark } = useTheme();
   const isAr = lang === 'ar';
+  const cardBorder = isDark ? 'var(--border-subtle)' : '#C2DCF0';
+  const headingColor = isDark ? 'var(--text-primary)' : '#06254E';
   const vm = useTeacherBilling(lang);
   const [searchParams] = useSearchParams();
   const plansGridRef = useRef(null);
@@ -89,79 +92,26 @@ export const TeacherBillingView = () => {
   const teacherBannerSubtitle = useMemo(() => {
     const liveCredits = Number(vm.aiCredits?.planCreditsTotal || activeQuotas.monthlyAiCredits || (activeTier === 'pro' ? 300 : activeTier === 'plus' ? 150 : 0));
     if (activeTier === 'pro') {
-      return isAr
-        ? `باقة المعلم برو — ${liveCredits} كريدت AI شهرياً ومجموعات غير محدودة.`
-        : `Teacher Pro — ${liveCredits} monthly AI credits & unlimited groups.`;
+      return isAr ? `${liveCredits} كريدت AI · مجموعات غير محدودة` : `${liveCredits} AI credits · Unlimited groups`;
     }
     if (activeTier === 'plus') {
-      return isAr
-        ? `باقة المعلم بلس — ${liveCredits} كريدت AI شهرياً وحتى 12 مجموعة دراسية.`
-        : `Teacher Plus — ${liveCredits} monthly AI credits & up to 12 study groups.`;
+      return isAr ? `${liveCredits} كريدت AI · حتى 12 مجموعة` : `${liveCredits} AI credits · Up to 12 groups`;
     }
-    return isAr
-      ? 'الباقة المجانية — كورس واحد و3 حصص ومجموعة واحدة بدون AI.'
-      : 'Free Plan — 1 course, 3 lessons & 1 group without AI.';
+    return isAr ? 'كورس واحد · 3 حصص · مجموعة واحدة' : '1 course · 3 lessons · 1 group';
   }, [activeTier, activeQuotas.monthlyAiCredits, vm.aiCredits?.planCreditsTotal, isAr]);
 
-  const quotaCards = useMemo(() => {
-    const formatLimit = (used, max) => {
-      if (max === null || max === undefined) {
-        return {
-          text: isAr ? `${used} / غير محدود` : `${used} / Unlimited`,
-          ratio: 0,
-          isFull: false,
-        };
-      }
-      return {
-        text: `${used} / ${max}`,
-        ratio: Math.min(100, Math.round((used / Math.max(1, max)) * 100)),
-        isFull: used >= max,
-      };
-    };
-
-    const coursesMeta = formatLimit(vm.usage.coursesCount, activeQuotas.maxCourses);
-    const lessonsMeta = formatLimit(vm.usage.lessonsCount, activeQuotas.maxLessons);
-    const groupsMeta = formatLimit(vm.usage.groupsCount, activeQuotas.maxGroups);
-    const studentsMeta = formatLimit(vm.usage.studentsCount, activeQuotas.maxStudents);
-
+  const quotaItems = useMemo(() => {
+    const fmt = (used, max) => ({
+      text: max === null || max === undefined ? `${used} / ∞` : `${used}/${max}`,
+      isFull: max !== null && max !== undefined && used >= max,
+    });
     return [
-      {
-        key: 'courses',
-        icon: BookOpen,
-        label: isAr ? 'الكورسات' : 'Courses',
-        ...coursesMeta,
-      },
-      {
-        key: 'lessons',
-        icon: Mic,
-        label: isAr ? 'الحصص المسجلة' : 'Lessons',
-        ...lessonsMeta,
-      },
-      {
-        key: 'groups',
-        icon: Building2,
-        label: isAr ? 'المجموعات الدراسية' : 'Study Groups',
-        ...groupsMeta,
-      },
-      {
-        key: 'students',
-        icon: Users,
-        label: isAr ? 'الطلاب المقيدون' : 'Enrolled Students',
-        ...studentsMeta,
-      },
-      {
-        key: 'ai',
-        icon: activeQuotas.allowsAi ? Sparkles : Lock,
-        label: isAr ? 'كريدت AI ضمن الباقة' : 'Plan AI Credits',
-        text: activeQuotas.allowsAi
-          ? `${Number(vm.aiCredits?.remainingCredits ?? activeQuotas.monthlyAiCredits ?? 0)} ${isAr ? 'كريدت متبقٍ' : 'cr left'}`
-          : isAr ? 'غير مشمول (مجاني)' : 'Not included (Free)',
-        ratio: 0,
-        isFull: !activeQuotas.allowsAi || Number(vm.aiCredits?.remainingCredits ?? 0) <= 0,
-        isAiCard: true,
-      },
+      { key: 'courses', icon: BookOpen, label: isAr ? 'المقررات' : 'Courses', ...fmt(vm.usage.coursesCount, activeQuotas.maxCourses) },
+      { key: 'lessons', icon: Mic, label: isAr ? 'الحصص' : 'Lessons', ...fmt(vm.usage.lessonsCount, activeQuotas.maxLessons) },
+      { key: 'groups', icon: Building2, label: isAr ? 'المجموعات' : 'Groups', ...fmt(vm.usage.groupsCount, activeQuotas.maxGroups) },
+      { key: 'students', icon: Users, label: isAr ? 'الطلاب' : 'Students', ...fmt(vm.usage.studentsCount, activeQuotas.maxStudents) },
     ];
-  }, [activeQuotas, isAr, vm.usage, vm.aiCredits]);
+  }, [activeQuotas, isAr, vm.usage]);
 
   return (
     <SPage maxWidth={1180}>
@@ -181,23 +131,51 @@ export const TeacherBillingView = () => {
         <div
           style={{
             display: 'flex',
-            alignItems: 'flex-start',
+            alignItems: 'center',
             justifyContent: 'space-between',
             flexWrap: 'wrap',
             gap: '12px',
-            paddingBottom: '16px',
-            borderBottom: '1px solid var(--border-subtle)',
           }}
         >
-          <div>
-            <h1 style={{ fontSize: '24px', fontWeight: '900', color: 'var(--text-primary)', margin: '0 0 6px 0', letterSpacing: '-0.3px' }}>
-              {isAr ? 'باقات واشتراكات المعلم' : 'Teacher Plans & Subscriptions'}
-            </h1>
-            <p style={{ fontSize: '13.5px', color: 'var(--text-secondary)', margin: 0, lineHeight: 1.55 }}>
-              {isAr
-                ? 'إدارة باقتك الحالية ورصيد كريدت الذكاء الاصطناعي'
-                : 'Manage your plan and AI credits'}
-            </p>
+          <h1 style={{ fontSize: '22px', fontWeight: '900', color: headingColor, margin: 0 }}>
+            {isAr ? 'الاشتراك' : 'Subscription'}
+          </h1>
+
+          {/* Duration Toggle */}
+          <div
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              backgroundColor: isDark ? 'var(--bg-subtle)' : '#EAF4FC',
+              border: `1px solid ${cardBorder}`,
+              borderRadius: '11px',
+              padding: '3px',
+              gap: '3px',
+            }}
+          >
+            {PERIODS.map((dur) => {
+              const isSelected = vm.selectedPeriod === dur.id;
+              return (
+                <button
+                  key={dur.id}
+                  type="button"
+                  onClick={() => vm.setSelectedPeriod(dur.id)}
+                  style={{
+                    padding: '6px 13px',
+                    borderRadius: '8px',
+                    border: 'none',
+                    backgroundColor: isSelected ? (isDark ? 'var(--primary)' : '#06254E') : 'transparent',
+                    color: isSelected ? '#FFFFFF' : headingColor,
+                    fontWeight: '800',
+                    fontSize: '12px',
+                    cursor: 'pointer',
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  {isAr ? dur.labelAr : dur.labelEn}
+                </button>
+              );
+            })}
           </div>
         </div>
 
@@ -376,59 +354,28 @@ export const TeacherBillingView = () => {
               isCancelling={vm.isCancelling}
             />
 
-            {/* 2. Live Quota Consumption Strip */}
-            <div
-              style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 195px), 1fr))',
-                gap: '12px',
-              }}
-            >
-              {quotaCards.map((item) => {
+            {/* 2. Compact Usage Pills */}
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+              {quotaItems.map((item) => {
                 const Icon = item.icon;
                 return (
                   <div
                     key={item.key}
                     style={{
-                      backgroundColor: 'var(--bg-surface)',
-                      border: `1px solid ${item.isFull ? 'rgba(245, 158, 11, 0.4)' : 'var(--border-subtle)'}`,
-                      borderRadius: '16px',
-                      padding: '14px 16px',
-                      display: 'flex',
-                      flexDirection: 'column',
-                      gap: '8px',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '7px',
+                      padding: '7px 12px',
+                      borderRadius: '10px',
+                      backgroundColor: isDark ? 'var(--bg-surface)' : '#F5FAFE',
+                      border: `1px solid ${item.isFull ? 'rgba(245, 158, 11, 0.45)' : cardBorder}`,
+                      fontSize: '12px',
+                      fontWeight: '800',
                     }}
                   >
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
-                      <span style={{ fontSize: '12px', fontWeight: '700', color: 'var(--text-secondary)' }}>
-                        {item.label}
-                      </span>
-                      <Icon
-                        size={15}
-                        color={item.isAiCard ? (activeQuotas.allowsAi ? 'var(--primary)' : '#D97706') : item.isFull ? '#D97706' : 'var(--primary)'}
-                      />
-                    </div>
-                    <div
-                      style={{
-                        fontSize: item.isAiCard ? '13.5px' : '16px',
-                        fontWeight: '900',
-                        color: item.isFull ? '#D97706' : 'var(--text-primary)',
-                      }}
-                    >
-                      {item.text}
-                    </div>
-                    {!item.isAiCard && item.ratio > 0 && (
-                      <div style={{ height: '5px', borderRadius: '99px', backgroundColor: 'var(--bg-subtle)', overflow: 'hidden' }}>
-                        <div
-                          style={{
-                            width: `${item.ratio}%`,
-                            height: '100%',
-                            backgroundColor: item.isFull ? '#D97706' : 'var(--primary)',
-                            borderRadius: '99px',
-                          }}
-                        />
-                      </div>
-                    )}
+                    <Icon size={13} color={item.isFull ? '#D97706' : (isDark ? 'var(--primary)' : '#0E6BA8')} />
+                    <span style={{ color: 'var(--text-secondary)' }}>{item.label}:</span>
+                    <span style={{ color: item.isFull ? '#D97706' : headingColor }}>{item.text}</span>
                   </div>
                 );
               })}
@@ -440,30 +387,30 @@ export const TeacherBillingView = () => {
                 style={{
                   backgroundColor: 'rgba(245, 158, 11, 0.08)',
                   border: '1px solid rgba(245, 158, 11, 0.35)',
-                  borderRadius: '16px',
-                  padding: '14px 18px',
+                  borderRadius: '12px',
+                  padding: '11px 16px',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
                   flexWrap: 'wrap',
-                  gap: '12px',
-                  fontSize: '13px',
+                  gap: '10px',
+                  fontSize: '12.5px',
                 }}
               >
-                <div style={{ display: 'flex', alignItems: 'center', gap: '10px', color: 'var(--text-primary)', fontWeight: '700' }}>
-                  <Lock size={17} color="#D97706" style={{ flexShrink: 0 }} />
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: headingColor, fontWeight: '700' }}>
+                  <Lock size={15} color="#D97706" style={{ flexShrink: 0 }} />
                   <span>
                     {isAr
-                      ? 'للانتقال من اشتراكك الحالي إلى باقة أخرى (أو تغيير مدة الفوترة)، يجب إلغاء اشتراكك الحالي أولاً ثم الاشتراك في الباقة الجديدة.'
-                      : 'To switch from your current active plan to another plan (or change billing period), you must cancel your current subscription first.'}
+                      ? 'لتغيير الباقة، ألغِ اشتراكك الحالي أولاً.'
+                      : 'Cancel your current plan first to switch.'}
                   </span>
                 </div>
                 <button
                   type="button"
                   onClick={() => vm.openCancelModal(null)}
                   style={{
-                    padding: '8px 14px',
-                    borderRadius: '10px',
+                    padding: '6px 12px',
+                    borderRadius: '8px',
                     backgroundColor: 'rgba(239, 68, 68, 0.1)',
                     border: '1px solid rgba(239, 68, 68, 0.35)',
                     color: '#DC2626',
@@ -473,128 +420,50 @@ export const TeacherBillingView = () => {
                     whiteSpace: 'nowrap',
                   }}
                 >
-                  {isAr ? 'إلغاء الاشتراك الحالي' : 'Cancel Current Plan'}
+                  {isAr ? 'إلغاء الاشتراك' : 'Cancel Plan'}
                 </button>
               </div>
             )}
 
-            {/* 4. Three Official Teacher Tiers (Free / Plus 120 / Pro 150) */}
-            <div>
-              <div
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  marginBottom: '18px',
-                  flexWrap: 'wrap',
-                  gap: '14px',
-                }}
-              >
-                <div>
-                  <h3 style={{ fontSize: '20px', fontWeight: '900', color: 'var(--text-primary)', margin: 0 }}>
-                    {isAr ? 'باقات المعلم' : 'Teacher Plans'}
-                  </h3>
-                </div>
+            {/* 4. Plans Grid */}
+            <div
+              ref={plansGridRef}
+              className="teacher-billing-plans-grid"
+              style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))',
+                gap: '18px',
+                alignItems: 'stretch',
+              }}
+            >
+              {vm.plans.map((plan) => {
+                const isCurrent =
+                  activeTier === plan.tier &&
+                  (plan.tier === 'free' || vm.activeSub?.billingPeriod === vm.selectedPeriod);
+                const isSwitchBlocked = (vm.mustCancelToSwitch || vm.hasPendingRequest) && !isCurrent;
 
-                {/* Duration Toggle */}
-                <div
-                  style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    backgroundColor: 'var(--bg-app)',
-                    border: '1.5px solid var(--border-subtle)',
-                    borderRadius: '99px',
-                    padding: '4px',
-                    gap: '4px',
-                    maxWidth: '100%',
-                    overflowX: 'auto',
-                  }}
-                >
-                  {PERIODS.map((dur) => {
-                    const isSelected = vm.selectedPeriod === dur.id;
-                    return (
-                      <button
-                        key={dur.id}
-                        type="button"
-                        onClick={() => vm.setSelectedPeriod(dur.id)}
-                        style={{
-                          padding: '8px 15px',
-                          borderRadius: '99px',
-                          border: 'none',
-                          backgroundColor: isSelected ? 'var(--primary)' : 'transparent',
-                          color: isSelected ? '#FFFFFF' : 'var(--text-secondary)',
-                          fontWeight: isSelected ? '900' : '700',
-                          fontSize: '12.5px',
-                          cursor: 'pointer',
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          gap: '6px',
-                          whiteSpace: 'nowrap',
-                        }}
-                      >
-                        <span>{isAr ? dur.labelAr : dur.labelEn}</span>
-                        {dur.badgeAr && (
-                          <span
-                            style={{
-                              fontSize: '10px',
-                              fontWeight: '900',
-                              padding: '1px 6px',
-                              borderRadius: '6px',
-                              backgroundColor: isSelected ? 'rgba(255, 255, 255, 0.22)' : 'rgba(21, 136, 199, 0.12)',
-                              color: isSelected ? '#FFFFFF' : 'var(--primary)',
-                            }}
-                          >
-                            {isAr ? dur.badgeAr : dur.badgeEn}
-                          </span>
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* 3 Plans Grid */}
-              <div
-                ref={plansGridRef}
-                className="teacher-billing-plans-grid"
-                style={{
-                  display: 'grid',
-                  gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 310px), 1fr))',
-                  gap: '22px',
-                  alignItems: 'stretch',
-                }}
-              >
-                {vm.plans.map((plan) => {
-                  const isCurrent =
-                    activeTier === plan.tier &&
-                    (plan.tier === 'free' || vm.activeSub?.billingPeriod === vm.selectedPeriod);
-                  const isSwitchBlocked = (vm.mustCancelToSwitch || vm.hasPendingRequest) && !isCurrent;
-
-                  return (
-                    <SubscriptionPlanCard
-                      key={plan.id || plan.tier}
-                      plan={plan}
-                      period={vm.selectedPeriod}
-                      lang={lang}
-                      isRtl={isRtl}
-                      isCurrentPlan={isCurrent}
-                      isHighlighted={Boolean(requestedPlanInfo && requestedPlanInfo.tier === plan.tier && !isCurrent)}
-                      switchBlocked={isSwitchBlocked}
-                      switchBlockedLabel={
-                        vm.hasPendingRequest
-                          ? isAr ? 'ألغِ الطلب المعلّق أولاً للتبديل' : 'Cancel pending request first'
-                          : plan.tier === 'free'
-                            ? isAr ? 'ألغِ اشتراكك للعودة للمجاني' : 'Cancel plan to return to Free'
-                            : isAr ? 'ألغِ اشتراكك الحالي أولاً للتبديل' : 'Cancel active plan first to switch'
-                      }
-                      freeActionLabel={isAr ? 'باقتك المجانية الافتراضية' : 'Default Free Tier'}
-                      onSelectPlan={vm.handleSelectPlan}
-                      showCreditsCallout
-                      onOpenTopUp={handleOpenTopUp}
-                    />
-                  );
-                })}
-              </div>
+                return (
+                  <SubscriptionPlanCard
+                    key={plan.id || plan.tier}
+                    plan={plan}
+                    period={vm.selectedPeriod}
+                    lang={lang}
+                    isRtl={isRtl}
+                    isCurrentPlan={isCurrent}
+                    isHighlighted={Boolean(requestedPlanInfo && requestedPlanInfo.tier === plan.tier && !isCurrent)}
+                    switchBlocked={isSwitchBlocked}
+                    switchBlockedLabel={
+                      vm.hasPendingRequest
+                        ? isAr ? 'ألغِ الطلب المعلّق أولاً' : 'Cancel pending request first'
+                        : isAr ? 'ألغِ اشتراكك الحالي أولاً' : 'Cancel current plan first'
+                    }
+                    freeActionLabel={isAr ? 'مجانية' : 'Free'}
+                    onSelectPlan={vm.handleSelectPlan}
+                    showCreditsCallout
+                    onOpenTopUp={handleOpenTopUp}
+                  />
+                );
+              })}
             </div>
 
             {/* 5. Official Invoices List */}

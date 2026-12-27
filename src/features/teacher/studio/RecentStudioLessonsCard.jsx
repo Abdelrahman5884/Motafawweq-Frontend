@@ -48,7 +48,7 @@ export const RecentStudioLessonsCard = ({
       <div className="rs-recent-head">
         <h2 className="rs-section-title">
           <Layers size={16} style={{ color: 'var(--primary)' }} />
-          <span>{isAr ? 'أحدث الحصص المرفوعة' : 'Recent Uploaded Lessons'}</span>
+          <span>{isAr ? 'أحدث الحصص' : 'Recent Lessons'}</span>
           {!isLoading && (
             <span className="rs-subtab-badge rs-tabular">{lessons.length}</span>
           )}
@@ -56,7 +56,7 @@ export const RecentStudioLessonsCard = ({
 
         <button type="button" className="rs-btn rs-btn-sm rs-btn-tinted" onClick={() => onOpenWorkspace('')}>
           <ExternalLink size={13} />
-          <span>{isAr ? 'فتح مكتبة الحصص الكاملة' : 'Open Full Library'}</span>
+          <span>{isAr ? 'الكل' : 'All'}</span>
         </button>
       </div>
 
@@ -76,8 +76,8 @@ export const RecentStudioLessonsCard = ({
           }}
         >
           {isAr
-            ? 'لا توجد حصص مرفوعة بعد. سجّل أو ارفع أول حصة من الاستوديو أعلاه.'
-            : 'No uploaded lessons yet. Record or upload your first lesson above.'}
+            ? 'لا توجد حصص بعد'
+            : 'No lessons yet'}
         </div>
       ) : (
         <div className="rs-recent-list">
@@ -165,7 +165,7 @@ export const RecentStudioLessonsCard = ({
                   ) : (
                     <>
                       <button type="button" className="rs-btn rs-btn-sm" onClick={() => onOpenWorkspace(lid)}>
-                        {isAr ? 'فتح في المكتبة' : 'Open'}
+                        {isAr ? 'فتح' : 'Open'}
                       </button>
                       <button
                         type="button"
