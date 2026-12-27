@@ -236,7 +236,7 @@ export const StudentSettingsView = () => {
 
       setSaveBanner({
         type: 'success',
-        text: res?.message || (isAr ? 'تم حفظ التعديلات وتحديث ملفك الشخصي بنجاح.' : 'All changes saved successfully.'),
+        text: res?.message || (isAr ? 'تم الحفظ بنجاح.' : 'Saved successfully.'),
       });
 
       if (successTimerRef.current) window.clearTimeout(successTimerRef.current);
@@ -318,11 +318,11 @@ export const StudentSettingsView = () => {
 
   const tabs = useMemo(
     () => [
-      { id: 'profile', label: isAr ? 'الملف الشخصي والبيانات' : 'Profile & Info', icon: <User size={15} /> },
-      { id: 'study', label: isAr ? 'أهداف المذاكرة والخصوصية' : 'Study Goals & Privacy', icon: <Target size={15} /> },
-      { id: 'preferences', label: isAr ? 'المظهر واللغة والمشغل' : 'Theme, Language & Player', icon: <Palette size={15} /> },
-      { id: 'notifications', label: isAr ? 'الإشعارات والتنبيهات' : 'Notifications', icon: <Bell size={15} /> },
-      { id: 'security', label: isAr ? 'الأمان وكلمة المرور' : 'Security & Sessions', icon: <Shield size={15} /> },
+      { id: 'profile', label: isAr ? 'الملف الشخصي' : 'Profile', icon: <User size={15} /> },
+      { id: 'study', label: isAr ? 'الأهداف والخصوصية' : 'Goals & Privacy', icon: <Target size={15} /> },
+      { id: 'preferences', label: isAr ? 'المظهر واللغة' : 'Appearance', icon: <Palette size={15} /> },
+      { id: 'notifications', label: isAr ? 'الإشعارات' : 'Notifications', icon: <Bell size={15} /> },
+      { id: 'security', label: isAr ? 'الأمان' : 'Security', icon: <Shield size={15} /> },
     ],
     [isAr]
   );
@@ -342,12 +342,7 @@ export const StudentSettingsView = () => {
       <div style={{ display: 'flex', flexDirection: 'column', gap: '20px', minWidth: 0, maxWidth: '100%' }}>
         {/* ── عنوان الصفحة وأزرار الحفظ ── */}
         <SPageHeader
-          title={isAr ? 'إعدادات الحساب والملف الشخصي' : 'Account & Student Settings'}
-          subtitle={
-            isAr
-              ? 'إدارة بياناتك الدراسية، أهدافك، خصوصية الدوري، المظهر، وأمان حسابك.'
-              : 'Manage your academic profile, study goals, leaderboard privacy, appearance, and security.'
-          }
+          title={isAr ? 'الإعدادات' : 'Settings'}
           action={
             activeTab !== 'security' && activeTab !== 'notifications' && (
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
@@ -371,7 +366,7 @@ export const StudentSettingsView = () => {
                 >
                   {isSaving
                     ? (isAr ? 'جاري الحفظ...' : 'Saving...')
-                    : (isAr ? 'حفظ التغييرات' : 'Save Changes')}
+                    : (isAr ? 'حفظ' : 'Save')}
                 </SButton>
               </div>
             )

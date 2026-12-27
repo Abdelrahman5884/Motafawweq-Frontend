@@ -110,9 +110,9 @@ export const ExamCatalog = ({
                 fontWeight: '800',
                 padding: '4px 11px',
                 borderRadius: '999px',
-                backgroundColor: 'rgba(5, 150, 105, 0.1)',
-                color: '#059669',
-                border: '1px solid rgba(5, 150, 105, 0.2)',
+                backgroundColor: 'var(--primary-surface)',
+                color: 'var(--primary)',
+                border: '1px solid var(--primary-light)',
               }}
             >
               {studentGradeAr}
@@ -167,18 +167,14 @@ export const ExamCatalog = ({
                   borderRadius: '10px',
                   border: 'none',
                   backgroundColor: active ? 'var(--bg-surface-elevated)' : 'transparent',
-                  color: active
-                    ? src.highlight
-                      ? '#059669'
-                      : 'var(--text-primary)'
-                    : 'var(--text-secondary)',
+                  color: active ? 'var(--text-primary)' : 'var(--text-secondary)',
                   fontWeight: active ? '800' : '600',
                   fontSize: '13px',
                   cursor: 'pointer',
                   boxShadow: active ? 'var(--shadow-xs)' : 'none',
                 }}
               >
-                {SrcIcon && <SrcIcon size={14} />}
+                {SrcIcon && <SrcIcon size={14} color={active ? 'var(--primary)' : 'currentColor'} />}
                 <span>{isAr ? src.ar : src.en}</span>
                 <span
                   style={{
@@ -186,16 +182,8 @@ export const ExamCatalog = ({
                     fontWeight: '800',
                     padding: '1px 7px',
                     borderRadius: '999px',
-                    backgroundColor: active
-                      ? src.highlight
-                        ? 'rgba(5, 150, 105, 0.14)'
-                        : 'var(--primary-surface)'
-                      : 'var(--bg-hover)',
-                    color: active
-                      ? src.highlight
-                        ? '#059669'
-                        : 'var(--primary)'
-                      : 'var(--text-muted)',
+                    backgroundColor: active ? 'var(--primary-surface)' : 'var(--bg-hover)',
+                    color: active ? 'var(--primary)' : 'var(--text-muted)',
                   }}
                 >
                   {src.count}
@@ -553,7 +541,7 @@ export const ExamCatalog = ({
                     : isGraded
                       ? '1px solid rgba(5, 150, 105, 0.35)'
                       : '1px solid var(--border-subtle)',
-                  borderTop: exam.isMinistry ? '3px solid #059669' : undefined,
+                  borderTop: exam.isMinistry ? '3px solid var(--primary)' : undefined,
                   borderRadius: '18px',
                   padding: '17px 18px',
                   display: 'flex',
@@ -602,8 +590,9 @@ export const ExamCatalog = ({
                             fontWeight: '800',
                             padding: '3px 8px',
                             borderRadius: '999px',
-                            backgroundColor: exam.isLessonExam ? 'rgba(21, 136, 199, 0.1)' : 'rgba(4, 120, 87, 0.1)',
-                            color: exam.isLessonExam ? 'var(--primary)' : '#047857',
+                            backgroundColor: 'var(--primary-surface)',
+                            color: 'var(--primary)',
+                            border: '1px solid var(--primary-light)',
                           }}
                         >
                           <Landmark size={10} />
@@ -692,8 +681,8 @@ export const ExamCatalog = ({
                         style={{
                           fontSize: '11px',
                           fontWeight: '800',
-                          color: '#7C3AED',
-                          backgroundColor: 'rgba(124, 58, 237, 0.12)',
+                          color: 'var(--primary)',
+                          backgroundColor: 'var(--primary-surface)',
                           padding: '3px 9px',
                           borderRadius: '999px',
                         }}
@@ -984,9 +973,9 @@ export const ExamCatalog = ({
                           style={{
                             padding: '11px 12px',
                             borderRadius: '12px',
-                            backgroundColor: 'rgba(4, 120, 87, 0.1)',
-                            color: '#047857',
-                            border: '1px solid rgba(5, 150, 105, 0.35)',
+                            backgroundColor: 'var(--primary-surface)',
+                            color: 'var(--primary)',
+                            border: '1px solid var(--primary-light)',
                             fontSize: '12.5px',
                             fontWeight: '800',
                             cursor: 'pointer',
@@ -1087,7 +1076,7 @@ export const ExamCatalog = ({
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '14px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: pendingExam.isMinistry ? '#059669' : 'var(--primary)' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--primary)' }}>
                 {pendingExam.isMinistry ? <Landmark size={19} /> : <AlertCircle size={20} />}
                 <span style={{ fontSize: '12.5px', fontWeight: '800' }}>
                   {pendingExam.isMinistry

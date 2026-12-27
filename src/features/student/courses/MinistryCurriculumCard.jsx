@@ -50,9 +50,7 @@ export const MinistryCurriculumCard = ({
       <div
         style={{
           height: '4px',
-          background: hasPlayableLessons
-            ? 'linear-gradient(90deg, #059669 0%, #1588C7 100%)'
-            : 'linear-gradient(90deg, #059669 0%, #10B981 100%)',
+          background: 'linear-gradient(90deg, var(--brand-dark) 0%, var(--primary) 60%, var(--accent-cyan) 100%)',
         }}
       />
 
@@ -64,11 +62,9 @@ export const MinistryCurriculumCard = ({
               width: '40px',
               height: '40px',
               borderRadius: '12px',
-              background: hasPlayableLessons
-                ? 'linear-gradient(135deg, rgba(5, 150, 105, 0.14) 0%, rgba(21, 136, 199, 0.14) 100%)'
-                : 'rgba(5, 150, 105, 0.1)',
-              border: '1px solid rgba(5, 150, 105, 0.22)',
-              color: '#059669',
+              backgroundColor: 'var(--primary-surface)',
+              border: '1px solid var(--primary-light)',
+              color: 'var(--primary)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -104,9 +100,9 @@ export const MinistryCurriculumCard = ({
                     fontWeight: '800',
                     padding: '2px 8px',
                     borderRadius: '999px',
-                    backgroundColor: 'rgba(21, 136, 199, 0.1)',
+                    backgroundColor: 'var(--primary-surface)',
                     color: 'var(--primary)',
-                    border: '1px solid rgba(21, 136, 199, 0.2)',
+                    border: '1px solid var(--primary-light)',
                     flexShrink: 0,
                   }}
                 >
@@ -130,7 +126,7 @@ export const MinistryCurriculumCard = ({
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: '3px',
-                  color: '#059669',
+                  color: 'var(--primary)',
                   fontWeight: '700',
                 }}
               >
@@ -180,8 +176,8 @@ export const MinistryCurriculumCard = ({
                 style={{
                   padding: '7px 8px',
                   borderRadius: '10px',
-                  backgroundColor: 'rgba(21, 136, 199, 0.08)',
-                  border: '1px solid rgba(21, 136, 199, 0.16)',
+                  backgroundColor: 'var(--primary-surface)',
+                  border: '1px solid var(--primary-light)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -201,18 +197,18 @@ export const MinistryCurriculumCard = ({
                 style={{
                   padding: '7px 8px',
                   borderRadius: '10px',
-                  backgroundColor: 'rgba(124, 58, 237, 0.08)',
-                  border: '1px solid rgba(124, 58, 237, 0.16)',
+                  backgroundColor: 'var(--bg-subtle)',
+                  border: '1px solid var(--border-subtle)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
                   gap: '5px',
                   fontSize: '11.5px',
                   fontWeight: '800',
-                  color: '#7C3AED',
+                  color: 'var(--text-primary)',
                 }}
               >
-                <Network size={12} />
+                <Network size={12} color="var(--primary)" />
                 <span>
                   {item.mindmapsCount || item.lessonExamsCount || lessonsTotal}{' '}
                   {isAr ? 'خريطة' : 'maps'}
@@ -235,7 +231,7 @@ export const MinistryCurriculumCard = ({
                 color: 'var(--text-secondary)',
               }}
             >
-              <ClipboardCheck size={12} color="#059669" />
+              <ClipboardCheck size={12} color="var(--primary)" />
               <span>
                 {item.chaptersCount} {isAr ? 'فصل' : 'chapters'}
               </span>
@@ -280,7 +276,7 @@ export const MinistryCurriculumCard = ({
                   ? `التقدم (${item.completedUnitsCount || 0}/${item.unitsCount || 0})`
                   : `Progress (${item.completedUnitsCount || 0}/${item.unitsCount || 0})`}
             </span>
-            <strong style={{ color: progress >= 100 ? '#059669' : 'var(--primary)', flexShrink: 0 }}>
+            <strong style={{ color: progress >= 100 ? 'var(--success)' : 'var(--primary)', flexShrink: 0 }}>
               {progress}%
             </strong>
           </div>
@@ -299,7 +295,7 @@ export const MinistryCurriculumCard = ({
                 width: `${progress}%`,
                 height: '100%',
                 borderRadius: '99px',
-                backgroundColor: progress >= 100 ? '#059669' : 'var(--primary)',
+                backgroundColor: progress >= 100 ? 'var(--success)' : 'var(--primary)',
                 transition: 'width 0.35s ease',
               }}
             />
@@ -313,7 +309,7 @@ export const MinistryCurriculumCard = ({
                 gap: '4px',
                 fontSize: '11px',
                 fontWeight: '800',
-                color: '#059669',
+                color: 'var(--primary)',
                 marginTop: '6px',
               }}
             >
@@ -341,9 +337,9 @@ export const MinistryCurriculumCard = ({
                   gap: '4px',
                   padding: '4px 9px',
                   borderRadius: '8px',
-                  backgroundColor: 'rgba(5, 150, 105, 0.08)',
-                  border: '1px solid rgba(5, 150, 105, 0.2)',
-                  color: '#047857',
+                  backgroundColor: 'var(--primary-surface)',
+                  border: '1px solid var(--primary-light)',
+                  color: 'var(--primary)',
                   fontSize: '11px',
                   fontWeight: '800',
                   textDecoration: 'none',
@@ -367,17 +363,17 @@ export const MinistryCurriculumCard = ({
                   gap: '4px',
                   padding: '4px 9px',
                   borderRadius: '8px',
-                  backgroundColor: 'rgba(217, 119, 6, 0.09)',
-                  border: '1px solid rgba(217, 119, 6, 0.24)',
-                  color: '#B45309',
+                  backgroundColor: 'var(--bg-subtle)',
+                  border: '1px solid var(--border-subtle)',
+                  color: 'var(--text-primary)',
                   fontSize: '11px',
                   fontWeight: '800',
                   textDecoration: 'none',
                 }}
               >
-                <BookMarked size={11} />
+                <BookMarked size={11} color="var(--primary)" />
                 <span>{book.publisherAr || (isAr ? 'كتاب خارجي' : 'External Book')}</span>
-                <ExternalLink size={10} />
+                <ExternalLink size={10} color="var(--text-muted)" />
               </a>
             ))}
           </div>
@@ -415,7 +411,7 @@ export const MinistryCurriculumCard = ({
                 alignItems: 'center',
                 justifyContent: 'center',
                 gap: '6px',
-                boxShadow: '0 2px 8px rgba(21, 136, 199, 0.22)',
+                boxShadow: 'var(--shadow-sm)',
               }}
             >
               <Play size={13} fill="currentColor" />
@@ -464,7 +460,7 @@ export const MinistryCurriculumCard = ({
               alignItems: 'center',
               justifyContent: 'center',
               gap: '6px',
-              boxShadow: '0 2px 8px rgba(21, 136, 199, 0.22)',
+              boxShadow: 'var(--shadow-sm)',
             }}
           >
             <BookOpen size={13} />
@@ -479,9 +475,9 @@ export const MinistryCurriculumCard = ({
             style={{
               padding: '9px 11px',
               borderRadius: '10px',
-              backgroundColor: 'rgba(5, 150, 105, 0.1)',
-              border: '1px solid rgba(5, 150, 105, 0.28)',
-              color: '#059669',
+              backgroundColor: 'var(--primary-surface)',
+              border: '1px solid var(--primary-light)',
+              color: 'var(--primary)',
               fontSize: '12px',
               fontWeight: '800',
               cursor: 'pointer',

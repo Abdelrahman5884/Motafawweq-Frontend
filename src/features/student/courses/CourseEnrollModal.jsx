@@ -271,7 +271,7 @@ export const CourseEnrollModal = ({
                 padding: '10px 12px',
                 borderRadius: '11px',
                 backgroundColor: 'var(--primary-surface)',
-                border: '1px solid rgba(21, 136, 199, 0.22)',
+                border: '1px solid var(--primary-light)',
                 color: 'var(--primary)',
                 fontSize: '12px',
                 fontWeight: '700',
@@ -385,8 +385,8 @@ export const CourseEnrollModal = ({
           {basePrice > 0 && matchedAccount && (
             <div
               style={{
-                backgroundColor: 'rgba(21, 136, 199, 0.07)',
-                border: '1px solid rgba(21, 136, 199, 0.25)',
+                backgroundColor: 'var(--primary-surface)',
+                border: '1px solid var(--primary-light)',
                 borderRadius: '12px',
                 padding: '12px 14px',
                 display: 'flex',
@@ -423,9 +423,9 @@ export const CourseEnrollModal = ({
                   gap: '5px',
                   padding: '6px 11px',
                   borderRadius: '8px',
-                  border: '1px solid rgba(21, 136, 199, 0.3)',
+                  border: '1px solid var(--primary-light)',
                   backgroundColor: 'var(--bg-surface)',
-                  color: copiedAccId === matchedAccount.id ? '#059669' : 'var(--primary)',
+                  color: copiedAccId === matchedAccount.id ? 'var(--success)' : 'var(--primary)',
                   fontSize: '11.5px',
                   fontWeight: '800',
                   cursor: 'pointer',
@@ -509,8 +509,8 @@ export const CourseEnrollModal = ({
                       padding: '8px 14px',
                       borderRadius: '10px',
                       border: '1px solid rgba(220, 38, 38, 0.3)',
-                      backgroundColor: 'rgba(220, 38, 38, 0.08)',
-                      color: '#DC2626',
+                      backgroundColor: 'var(--error-light)',
+                      color: 'var(--danger)',
                       fontSize: '12px',
                       fontWeight: '800',
                       cursor: 'pointer',
@@ -546,12 +546,12 @@ export const CourseEnrollModal = ({
                 )}
               </div>
               {couponError && (
-                <div style={{ fontSize: '11.5px', color: '#DC2626', fontWeight: '700', marginTop: '5px' }}>
+                <div style={{ fontSize: '11.5px', color: 'var(--danger)', fontWeight: '700', marginTop: '5px' }}>
                   {couponError}
                 </div>
               )}
               {appliedCoupon && (
-                <div style={{ fontSize: '11.5px', color: '#059669', fontWeight: '800', marginTop: '5px' }}>
+                <div style={{ fontSize: '11.5px', color: 'var(--success)', fontWeight: '800', marginTop: '5px' }}>
                   {isAr
                     ? `تم تطبيق خصم ${appliedCoupon.discountPercent}% (−${discountEgp} ج.م)`
                     : `${appliedCoupon.discountPercent}% discount applied (−${discountEgp} EGP)`}
@@ -621,7 +621,7 @@ export const CourseEnrollModal = ({
               </strong>
             </div>
             {discountEgp > 0 && (
-              <div style={{ display: 'flex', justifyContent: 'space-between', color: '#059669', fontWeight: '700' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--success)', fontWeight: '700' }}>
                 <span>{isAr ? 'الخصم' : 'Discount'}</span>
                 <span>
                   −{discountEgp} {isAr ? 'ج.م' : 'EGP'}
@@ -656,9 +656,9 @@ export const CourseEnrollModal = ({
                 gap: '8px',
                 padding: '10px 12px',
                 borderRadius: '10px',
-                backgroundColor: 'rgba(220, 38, 38, 0.1)',
+                backgroundColor: 'var(--error-light)',
                 border: '1px solid rgba(220, 38, 38, 0.35)',
-                color: '#DC2626',
+                color: 'var(--danger)',
                 fontSize: '12px',
                 fontWeight: '700',
               }}

@@ -29,7 +29,7 @@ export const TeacherCourseCard = ({
       style={{
         backgroundColor: 'var(--bg-surface-elevated)',
         border: isEnrolled
-          ? '1px solid rgba(21, 136, 199, 0.3)'
+          ? '1px solid var(--primary-light)'
           : '1px solid var(--border-subtle)',
         borderRadius: '20px',
         overflow: 'hidden',
@@ -41,7 +41,7 @@ export const TeacherCourseCard = ({
       }}
     >
       {course.coverUrl ? (
-        <div style={{ height: '132px', backgroundColor: '#06254E', overflow: 'hidden', position: 'relative' }}>
+        <div style={{ height: '132px', backgroundColor: 'var(--brand-dark)', overflow: 'hidden', position: 'relative' }}>
           <img
             src={course.coverUrl}
             alt={title}
@@ -52,12 +52,12 @@ export const TeacherCourseCard = ({
       ) : (
         <div
           style={{
-            height: '6px',
+            height: '5px',
             background: isEnrolled
-              ? 'linear-gradient(90deg, #059669 0%, #1588C7 100%)'
+              ? 'linear-gradient(90deg, var(--primary) 0%, var(--accent-cyan) 100%)'
               : isPending
-                ? 'linear-gradient(90deg, #D97706 0%, #F59E0B 100%)'
-                : 'linear-gradient(90deg, #06254E 0%, #1588C7 100%)',
+                ? 'var(--warning)'
+                : 'linear-gradient(90deg, var(--brand-dark) 0%, var(--primary) 100%)',
           }}
         />
       )}
@@ -107,8 +107,8 @@ export const TeacherCourseCard = ({
                 style={{
                   fontSize: '11px',
                   fontWeight: '800',
-                  color: '#059669',
-                  backgroundColor: 'rgba(16, 185, 129, 0.12)',
+                  color: 'var(--success)',
+                  backgroundColor: 'var(--success-light)',
                   padding: '3px 9px',
                   borderRadius: '999px',
                   display: 'inline-flex',
@@ -125,8 +125,8 @@ export const TeacherCourseCard = ({
                 style={{
                   fontSize: '11px',
                   fontWeight: '800',
-                  color: '#D97706',
-                  backgroundColor: 'rgba(245, 158, 11, 0.14)',
+                  color: 'var(--warning)',
+                  backgroundColor: 'var(--warning-light)',
                   padding: '3px 9px',
                   borderRadius: '999px',
                   flexShrink: 0,
@@ -139,11 +139,8 @@ export const TeacherCourseCard = ({
                 style={{
                   fontSize: '11.5px',
                   fontWeight: '800',
-                  color: course.priceEgp > 0 ? 'var(--primary)' : '#059669',
-                  backgroundColor:
-                    course.priceEgp > 0
-                      ? 'var(--primary-surface)'
-                      : 'rgba(16, 185, 129, 0.1)',
+                  color: 'var(--primary)',
+                  backgroundColor: 'var(--primary-surface)',
                   padding: '3px 9px',
                   borderRadius: '999px',
                   flexShrink: 0,
@@ -262,7 +259,7 @@ export const TeacherCourseCard = ({
                     ? `أتممت ${course.completedLessons} من ${course.lessonsCount} حصة`
                     : `${course.completedLessons} / ${course.lessonsCount} lessons done`}
                 </span>
-                <strong style={{ color: course.progressPercent === 100 ? '#059669' : 'var(--primary)' }}>
+                <strong style={{ color: course.progressPercent === 100 ? 'var(--success)' : 'var(--primary)' }}>
                   {course.progressPercent}%
                 </strong>
               </div>
@@ -280,7 +277,7 @@ export const TeacherCourseCard = ({
                     width: `${course.progressPercent}%`,
                     height: '100%',
                     borderRadius: '6px',
-                    backgroundColor: course.progressPercent === 100 ? '#059669' : 'var(--primary)',
+                    backgroundColor: course.progressPercent === 100 ? 'var(--success)' : 'var(--primary)',
                     transition: 'width 0.4s ease',
                   }}
                 />
@@ -342,7 +339,7 @@ export const TeacherCourseCard = ({
                 alignItems: 'center',
                 justifyContent: 'center',
                 gap: '6px',
-                boxShadow: '0 2px 8px rgba(21, 136, 199, 0.25)',
+                boxShadow: 'var(--shadow-sm)',
               }}
             >
               <Play size={14} fill="#FFFFFF" />
@@ -363,9 +360,9 @@ export const TeacherCourseCard = ({
                   flex: 1,
                   padding: '10px 12px',
                   borderRadius: '12px',
-                  backgroundColor: 'rgba(245, 158, 11, 0.12)',
-                  color: '#D97706',
-                  border: '1px solid rgba(245, 158, 11, 0.3)',
+                  backgroundColor: 'var(--warning-light)',
+                  color: 'var(--warning)',
+                  border: '1px solid var(--border-subtle)',
                   fontSize: '12px',
                   fontWeight: '800',
                   display: 'flex',

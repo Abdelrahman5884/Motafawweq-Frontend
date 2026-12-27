@@ -179,11 +179,11 @@ export const StudentCoursesView = () => {
               left: '50%',
               transform: 'translateX(-50%)',
               maxWidth: 'min(92vw, 500px)',
-              backgroundColor: toast.type === 'warning' ? '#B45309' : '#059669',
+              backgroundColor: toast.type === 'warning' ? 'var(--warning)' : 'var(--primary)',
               color: '#FFFFFF',
               padding: '12px 20px',
               borderRadius: '12px',
-              boxShadow: '0 12px 32px rgba(4, 25, 53, 0.3)',
+              boxShadow: 'var(--shadow-lg)',
               zIndex: 99999,
               display: 'flex',
               alignItems: 'center',
@@ -231,9 +231,9 @@ export const StudentCoursesView = () => {
                     fontWeight: '800',
                     padding: '4px 11px',
                     borderRadius: '999px',
-                    backgroundColor: 'rgba(5, 150, 105, 0.1)',
-                    color: '#059669',
-                    border: '1px solid rgba(5, 150, 105, 0.2)',
+                    backgroundColor: 'var(--primary-surface)',
+                    color: 'var(--primary)',
+                    border: '1px solid var(--primary-light)',
                   }}
                 >
                   {studentGradeAr}
@@ -327,9 +327,9 @@ export const StudentCoursesView = () => {
               gap: '12px',
               padding: '12px 16px',
               borderRadius: '14px',
-              backgroundColor: 'rgba(220, 38, 38, 0.08)',
+              backgroundColor: 'var(--error-light)',
               border: '1px solid rgba(220, 38, 38, 0.3)',
-              color: '#DC2626',
+              color: 'var(--danger)',
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
@@ -347,7 +347,7 @@ export const StudentCoursesView = () => {
                 borderRadius: '8px',
                 border: '1px solid rgba(220, 38, 38, 0.35)',
                 backgroundColor: 'var(--bg-surface)',
-                color: '#DC2626',
+                color: 'var(--danger)',
                 fontSize: '12px',
                 fontWeight: '800',
                 cursor: 'pointer',
@@ -400,18 +400,14 @@ export const StudentCoursesView = () => {
                     borderRadius: '10px',
                     border: 'none',
                     backgroundColor: isActive ? 'var(--bg-surface-elevated)' : 'transparent',
-                    color: isActive
-                      ? tab.highlight
-                        ? '#059669'
-                        : 'var(--text-primary)'
-                      : 'var(--text-secondary)',
+                    color: isActive ? 'var(--text-primary)' : 'var(--text-secondary)',
                     fontWeight: isActive ? '800' : '600',
                     fontSize: '13px',
                     cursor: 'pointer',
                     boxShadow: isActive ? 'var(--shadow-xs)' : 'none',
                   }}
                 >
-                  {tab.highlight && <Landmark size={14} />}
+                  {tab.highlight && <Landmark size={14} color={isActive ? 'var(--primary)' : 'currentColor'} />}
                   <span>{isAr ? tab.ar : tab.en}</span>
                   <span
                     style={{
@@ -419,16 +415,8 @@ export const StudentCoursesView = () => {
                       fontWeight: '800',
                       padding: '1px 7px',
                       borderRadius: '999px',
-                      backgroundColor: isActive
-                        ? tab.highlight
-                          ? 'rgba(5, 150, 105, 0.14)'
-                          : 'var(--primary-surface)'
-                        : 'var(--bg-hover)',
-                      color: isActive
-                        ? tab.highlight
-                          ? '#059669'
-                          : 'var(--primary)'
-                        : 'var(--text-muted)',
+                      backgroundColor: isActive ? 'var(--primary-surface)' : 'var(--bg-hover)',
+                      color: isActive ? 'var(--primary)' : 'var(--text-muted)',
                     }}
                   >
                     {tab.count}
@@ -648,7 +636,7 @@ export const StudentCoursesView = () => {
                 >
                   <div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                      <Landmark size={18} color="#059669" />
+                      <Landmark size={18} color="var(--primary)" />
                       <h2 style={{ margin: 0, fontSize: '15.5px', fontWeight: '900', color: 'var(--text-primary)' }}>
                         {isAr ? 'مقررات وزارة التربية والتعليم' : 'Ministry Official Curricula'}
                       </h2>
@@ -672,8 +660,9 @@ export const StudentCoursesView = () => {
                             fontWeight: '800',
                             padding: '3px 10px',
                             borderRadius: '999px',
-                            backgroundColor: 'rgba(5, 150, 105, 0.1)',
-                            color: '#059669',
+                            backgroundColor: 'var(--primary-surface)',
+                            color: 'var(--primary)',
+                            border: '1px solid var(--primary-light)',
                           }}
                         >
                           {studentGradeAr}

@@ -191,8 +191,9 @@ export const CurriculumDetailModal = ({
               gap: '6px',
               fontSize: '11.5px',
               fontWeight: '800',
-              color: '#059669',
-              backgroundColor: 'rgba(5, 150, 105, 0.1)',
+              color: 'var(--primary)',
+              backgroundColor: 'var(--primary-surface)',
+              border: '1px solid var(--primary-light)',
               padding: '4px 10px',
               borderRadius: '999px',
             }}
@@ -208,8 +209,9 @@ export const CurriculumDetailModal = ({
                 gap: '5px',
                 fontSize: '11.5px',
                 fontWeight: '800',
-                color: 'var(--primary)',
-                backgroundColor: 'rgba(21, 136, 199, 0.1)',
+                color: 'var(--text-primary)',
+                backgroundColor: 'var(--bg-subtle)',
+                border: '1px solid var(--border-subtle)',
                 padding: '4px 10px',
                 borderRadius: '999px',
               }}
@@ -242,14 +244,14 @@ export const CurriculumDetailModal = ({
               overflow: 'hidden',
               border: '1.5px solid var(--primary)',
               backgroundColor: 'var(--bg-surface)',
-              boxShadow: '0 10px 30px rgba(21, 136, 199, 0.14)',
+              boxShadow: 'var(--shadow-md)',
             }}
           >
             {/* Lesson Workspace Top Bar */}
             <div
               style={{
                 padding: '12px 16px',
-                background: 'linear-gradient(135deg, #06254E 0%, #0E4D8A 100%)',
+                background: 'linear-gradient(135deg, var(--brand-dark) 0%, var(--primary) 100%)',
                 color: '#FFFFFF',
                 display: 'flex',
                 justifyContent: 'space-between',
@@ -261,7 +263,7 @@ export const CurriculumDetailModal = ({
               <div style={{ minWidth: 0, flex: '1 1 260px' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
                   <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '14px', fontWeight: '900' }}>
-                    <Video size={16} color="#5CB6DB" />
+                    <Video size={16} color="var(--accent-cyan)" />
                     {activeLesson.titleAr}
                   </span>
                   {activeLesson.branchAr && (
@@ -415,9 +417,9 @@ export const CurriculumDetailModal = ({
                       gap: '6px',
                       padding: '7px 13px',
                       borderRadius: '10px',
-                      border: lessonTab === 'mindmap' ? '1.5px solid #7C3AED' : '1px solid rgba(124, 58, 237, 0.3)',
-                      backgroundColor: lessonTab === 'mindmap' ? '#7C3AED' : 'rgba(124, 58, 237, 0.08)',
-                      color: lessonTab === 'mindmap' ? '#FFFFFF' : '#7C3AED',
+                      border: lessonTab === 'mindmap' ? '1.5px solid var(--primary)' : '1px solid var(--border-subtle)',
+                      backgroundColor: lessonTab === 'mindmap' ? 'var(--primary)' : 'var(--bg-surface)',
+                      color: lessonTab === 'mindmap' ? '#FFFFFF' : 'var(--text-primary)',
                       fontSize: '12px',
                       fontWeight: '800',
                       cursor: 'pointer',
@@ -440,12 +442,12 @@ export const CurriculumDetailModal = ({
                     padding: '8px 15px',
                     borderRadius: '10px',
                     border: 'none',
-                    background: 'linear-gradient(135deg, #059669 0%, #047857 100%)',
+                    background: 'linear-gradient(135deg, var(--brand-dark) 0%, var(--primary) 100%)',
                     color: '#FFFFFF',
                     fontSize: '12.5px',
                     fontWeight: '900',
                     cursor: 'pointer',
-                    boxShadow: '0 3px 12px rgba(5, 150, 105, 0.3)',
+                    boxShadow: 'var(--shadow-sm)',
                   }}
                 >
                   <ClipboardCheck size={15} />
@@ -578,14 +580,14 @@ export const CurriculumDetailModal = ({
                 ? `تقدمك في وحدات المنهج (${item.completedUnitsCount || 0} من ${units.length})`
                 : `Curriculum Progress (${item.completedUnitsCount || 0} of ${units.length})`}
             </span>
-            <span style={{ color: progress >= 100 ? '#059669' : 'var(--primary)' }}>{progress}%</span>
+            <span style={{ color: progress >= 100 ? 'var(--success)' : 'var(--primary)' }}>{progress}%</span>
           </div>
           <div style={{ height: '7px', borderRadius: '99px', backgroundColor: 'var(--bg-surface)', overflow: 'hidden' }}>
             <div
               style={{
                 width: `${progress}%`,
                 height: '100%',
-                backgroundColor: progress >= 100 ? '#059669' : 'var(--primary)',
+                backgroundColor: progress >= 100 ? 'var(--success)' : 'var(--primary)',
                 borderRadius: '99px',
                 transition: 'width 0.3s ease',
               }}
@@ -617,9 +619,9 @@ export const CurriculumDetailModal = ({
                   style={{
                     padding: '13px 14px',
                     borderRadius: '14px',
-                    backgroundColor: unit.isCompleted ? 'rgba(5, 150, 105, 0.07)' : 'var(--bg-subtle)',
+                    backgroundColor: unit.isCompleted ? 'var(--success-light)' : 'var(--bg-subtle)',
                     border: unit.isCompleted
-                      ? '1.5px solid rgba(5, 150, 105, 0.4)'
+                      ? '1.5px solid var(--success)'
                       : '1px solid var(--border-subtle)',
                     display: 'flex',
                     flexDirection: 'column',
@@ -651,7 +653,7 @@ export const CurriculumDetailModal = ({
                         height: '22px',
                         borderRadius: '6px',
                         marginTop: '1px',
-                        backgroundColor: unit.isCompleted ? '#059669' : 'var(--bg-surface)',
+                        backgroundColor: unit.isCompleted ? 'var(--success)' : 'var(--bg-surface)',
                         border: unit.isCompleted ? 'none' : '1.5px solid var(--border-medium)',
                         color: '#FFFFFF',
                         display: 'flex',
@@ -717,7 +719,7 @@ export const CurriculumDetailModal = ({
                               padding: '10px',
                               borderRadius: '12px',
                               border: isSelected ? '1.5px solid var(--primary)' : '1px solid var(--border-subtle)',
-                              backgroundColor: isSelected ? 'rgba(21, 136, 199, 0.06)' : 'var(--bg-surface)',
+                              backgroundColor: isSelected ? 'var(--primary-surface)' : 'var(--bg-surface)',
                               transition: 'border-color 0.15s ease',
                             }}
                           >
@@ -818,9 +820,9 @@ export const CurriculumDetailModal = ({
                                       gap: '4px',
                                       padding: '4px 8px',
                                       borderRadius: '7px',
-                                      border: '1px solid rgba(124, 58, 237, 0.25)',
-                                      backgroundColor: 'rgba(124, 58, 237, 0.08)',
-                                      color: '#7C3AED',
+                                      border: '1px solid var(--primary-light)',
+                                      backgroundColor: 'var(--primary-surface)',
+                                      color: 'var(--primary)',
                                       fontSize: '11px',
                                       fontWeight: '800',
                                       cursor: 'pointer',
@@ -841,9 +843,9 @@ export const CurriculumDetailModal = ({
                                       gap: '4px',
                                       padding: '4px 8px',
                                       borderRadius: '7px',
-                                      border: '1px solid rgba(5, 150, 105, 0.3)',
-                                      backgroundColor: les.examPassed ? '#059669' : 'rgba(5, 150, 105, 0.1)',
-                                      color: les.examPassed ? '#FFFFFF' : '#059669',
+                                      border: les.examPassed ? '1px solid var(--success)' : '1px solid var(--primary-light)',
+                                      backgroundColor: les.examPassed ? 'var(--success)' : 'var(--primary-surface)',
+                                      color: les.examPassed ? '#FFFFFF' : 'var(--primary)',
                                       fontSize: '11px',
                                       fontWeight: '800',
                                       cursor: 'pointer',
@@ -902,7 +904,7 @@ export const CurriculumDetailModal = ({
                                 href={res.url}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', color: '#059669', fontWeight: '700', textDecoration: 'none' }}
+                                style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', color: 'var(--primary)', fontWeight: '700', textDecoration: 'none' }}
                               >
                                 <span>{isAr ? 'فتح' : 'Open'}</span>
                                 <ExternalLink size={12} />
@@ -930,16 +932,16 @@ export const CurriculumDetailModal = ({
             style={{
               padding: '12px 14px',
               borderRadius: '14px',
-              backgroundColor: 'rgba(217, 119, 6, 0.06)',
-              border: '1px solid rgba(217, 119, 6, 0.2)',
+              backgroundColor: 'var(--bg-subtle)',
+              border: '1px solid var(--border-subtle)',
               marginBottom: '14px',
               display: 'flex',
               flexDirection: 'column',
               gap: '8px',
             }}
           >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', fontWeight: '900', color: '#B45309' }}>
-              <BookMarked size={14} />
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', fontWeight: '900', color: 'var(--text-primary)' }}>
+              <BookMarked size={14} color="var(--primary)" />
               <span>{isAr ? 'الكتب الخارجية والمذكرات المرفقة للمادة' : 'External Companion Books & Booklets'}</span>
             </div>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '7px' }}>
@@ -956,16 +958,16 @@ export const CurriculumDetailModal = ({
                     padding: '6px 11px',
                     borderRadius: '9px',
                     backgroundColor: 'var(--bg-surface)',
-                    border: '1px solid rgba(217, 119, 6, 0.28)',
+                    border: '1px solid var(--border-subtle)',
                     color: 'var(--text-primary)',
                     fontSize: '12px',
                     fontWeight: '800',
                     textDecoration: 'none',
                   }}
                 >
-                  <BookMarked size={12} color="#B45309" />
+                  <BookMarked size={12} color="var(--primary)" />
                   <span>{isAr ? book.titleAr : book.titleEn || book.titleAr}</span>
-                  <ExternalLink size={11} color="#B45309" />
+                  <ExternalLink size={11} color="var(--text-muted)" />
                 </a>
               ))}
             </div>
@@ -984,9 +986,9 @@ export const CurriculumDetailModal = ({
                 gap: '6px',
                 padding: '9px 14px',
                 borderRadius: '10px',
-                backgroundColor: 'rgba(5, 150, 105, 0.08)',
-                border: '1px solid rgba(5, 150, 105, 0.25)',
-                color: '#047857',
+                backgroundColor: 'var(--primary-surface)',
+                border: '1px solid var(--primary-light)',
+                color: 'var(--primary)',
                 fontWeight: '800',
                 fontSize: '12.5px',
                 textDecoration: 'none',
@@ -1035,7 +1037,7 @@ export const CurriculumDetailModal = ({
                   fontWeight: '800',
                   fontSize: '13px',
                   cursor: 'pointer',
-                  boxShadow: '0 2px 10px rgba(21, 136, 199, 0.25)',
+                  boxShadow: 'var(--shadow-sm)',
                 }}
               >
                 <Play size={14} fill="currentColor" />
@@ -1053,13 +1055,13 @@ export const CurriculumDetailModal = ({
                   gap: '6px',
                   padding: '9px 18px',
                   borderRadius: '10px',
-                  backgroundColor: '#059669',
+                  backgroundColor: 'var(--brand-dark)',
                   color: '#FFFFFF',
-                  border: 'none',
+                  border: '1px solid var(--primary-light)',
                   fontWeight: '800',
                   fontSize: '13px',
                   cursor: 'pointer',
-                  boxShadow: '0 2px 10px rgba(5, 150, 105, 0.28)',
+                  boxShadow: 'var(--shadow-sm)',
                 }}
               >
                 <ClipboardCheck size={15} />

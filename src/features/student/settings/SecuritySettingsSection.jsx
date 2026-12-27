@@ -356,36 +356,38 @@ export const SecuritySettingsSection = ({ lang, role = 'student' }) => {
                 </button>
               </div>
 
-              {/* متطلبات قوة كلمة المرور المطابقة للباك إند */}
-              <div
-                style={{
-                  marginTop: '10px',
-                  display: 'grid',
-                  gridTemplateColumns: 'repeat(auto-fit, minmax(195px, 1fr))',
-                  gap: '6px 12px',
-                  padding: '10px 12px',
-                  borderRadius: 'var(--radius-md)',
-                  backgroundColor: 'var(--bg-subtle)',
-                  border: '1px solid var(--border-subtle)',
-                }}
-              >
-                {ruleItems.map((item) => (
-                  <div
-                    key={item.labelEn}
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '6px',
-                      fontSize: '11.5px',
-                      fontWeight: item.ok ? '700' : '500',
-                      color: item.ok ? 'var(--success)' : 'var(--text-secondary)',
-                    }}
-                  >
-                    <CheckCircle size={13} style={{ opacity: item.ok ? 1 : 0.35, flexShrink: 0 }} />
-                    <span>{isAr ? item.labelAr : item.labelEn}</span>
-                  </div>
-                ))}
-              </div>
+              {/* متطلبات قوة كلمة المرور تظهر عند البدء بالكتابة */}
+              {newPass.length > 0 && (
+                <div
+                  style={{
+                    marginTop: '10px',
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(auto-fit, minmax(195px, 1fr))',
+                    gap: '6px 12px',
+                    padding: '10px 12px',
+                    borderRadius: 'var(--radius-md)',
+                    backgroundColor: 'var(--bg-subtle)',
+                    border: '1px solid var(--border-subtle)',
+                  }}
+                >
+                  {ruleItems.map((item) => (
+                    <div
+                      key={item.labelEn}
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '6px',
+                        fontSize: '11.5px',
+                        fontWeight: item.ok ? '700' : '500',
+                        color: item.ok ? 'var(--success)' : 'var(--text-secondary)',
+                      }}
+                    >
+                      <CheckCircle size={13} style={{ opacity: item.ok ? 1 : 0.35, flexShrink: 0 }} />
+                      <span>{isAr ? item.labelAr : item.labelEn}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
 
               {newPass && !checks.different && (
                 <div style={{ display: 'flex', alignItems: 'center', gap: '4px', marginTop: '6px', color: 'var(--danger, #DC2626)', fontSize: '11.5px', fontWeight: '600' }}>
@@ -461,10 +463,10 @@ export const SecuritySettingsSection = ({ lang, role = 'student' }) => {
         </SSection>
       </SCard>
 
-      {/* ── 2. الأجهزة النشطة وجلسات الدخول ── */}
+      {/* ── 2. الأجهزة النشطة ── */}
       <SCard padding={24} style={{ border: '1px solid var(--border-subtle)', boxShadow: 'var(--shadow-xs)' }}>
         <SSection
-          title={isAr ? 'الأجهزة النشطة وجلسات الدخول' : 'Active Devices & Sessions'}
+          title={isAr ? 'الأجهزة النشطة' : 'Active Devices'}
           style={{ marginBottom: 0 }}
         >
           {sessionsFeedback && (
@@ -661,20 +663,12 @@ export const SecuritySettingsSection = ({ lang, role = 'student' }) => {
             </div>
             <div>
               <h3 style={{ margin: 0, fontSize: '15px', fontWeight: '800', color: 'var(--danger, #DC2626)' }}>
-                {isAr ? 'حذف الحساب نهائياً' : 'Delete Account Permanently'}
+                {isAr ? 'حذف الحساب' : 'Delete Account'}
               </h3>
-              <p style={{ margin: '4px 0 0', fontSize: '12.5px', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
+              <p style={{ margin: '4px 0 0', fontSize: '12.5px', color: 'var(--text-secondary)' }}>
                 {role === 'center'
-                  ? (isAr
-                    ? 'سيتم حذف حساب السنتر وجميع بياناته وإلغاء جميع جلسات الدخول بشكل نهائي، ولا يمكن التراجع عن هذا الإجراء.'
-                    : 'Your center account and all active sessions will be permanently removed. This action cannot be undone.')
-                  : role === 'teacher'
-                    ? (isAr
-                      ? 'سيتم حذف حسابك وجميع بياناتك وإلغاء جميع جلسات الدخول بشكل نهائي، ولا يمكن التراجع عن هذا الإجراء.'
-                      : 'Your teacher account and all active sessions will be permanently removed. This action cannot be undone.')
-                    : (isAr
-                      ? 'سيتم حذف حسابك وجميع بياناتك الدراسية وإلغاء جميع جلسات الدخول بشكل نهائي، ولا يمكن التراجع عن هذا الإجراء.'
-                      : 'Your account, study progress, and all active sessions will be permanently removed. This action cannot be undone.')}
+                  ? (isAr ? 'حذف حساب السنتر نهائياً ولا يمكن التراجع.' : 'Permanently delete your center account. Cannot be undone.')
+                  : (isAr ? 'حذف الحساب نهائياً ولا يمكن التراجع.' : 'Permanently delete your account. Cannot be undone.')}
               </p>
             </div>
           </div>
@@ -730,10 +724,10 @@ export const SecuritySettingsSection = ({ lang, role = 'student' }) => {
               </h3>
             </div>
 
-            <p style={{ fontSize: '13px', color: 'var(--text-secondary)', lineHeight: 1.6, margin: '0 0 16px' }}>
+            <p style={{ fontSize: '13px', color: 'var(--text-secondary)', lineHeight: 1.5, margin: '0 0 16px' }}>
               {isAr
-                ? 'أدخل كلمة المرور الحالية لتأكيد حذف حسابك بشكل نهائي. لن تتمكن من استعادة الحساب بعد هذه الخطوة.'
-                : 'Enter your current password to permanently delete your account. This cannot be undone.'}
+                ? 'أدخل كلمة المرور الحالية لتأكيد الحذف النهائي.'
+                : 'Enter your current password to confirm deletion.'}
             </p>
 
             <div style={{ position: 'relative', marginBottom: '10px' }}>

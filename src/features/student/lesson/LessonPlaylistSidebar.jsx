@@ -102,10 +102,10 @@ export const LessonPlaylistSidebar = ({
                       padding: '8px 12px 5px',
                       fontSize: '11px',
                       fontWeight: '900',
-                      color: '#059669',
-                      backgroundColor: 'rgba(5, 150, 105, 0.07)',
+                      color: 'var(--primary)',
+                      backgroundColor: 'var(--primary-surface)',
                       borderTop: i > 0 ? '1px solid var(--border-subtle)' : 'none',
-                      borderBottom: '1px solid rgba(5, 150, 105, 0.16)',
+                      borderBottom: '1px solid var(--border-subtle)',
                       lineHeight: 1.4,
                     }}
                   >

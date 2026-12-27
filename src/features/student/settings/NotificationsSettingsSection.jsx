@@ -119,13 +119,8 @@ export const NotificationsSettingsSection = ({ lang = 'ar' }) => {
                   fontFamily: 'var(--font-arabic)',
                 }}
               >
-                {isAr ? 'صوت التنبيهات والإشعارات' : 'Notification Alert Sound'}
+                {isAr ? 'صوت الإشعارات' : 'Alert Sound'}
               </h3>
-              <p style={{ margin: '2px 0 0', fontSize: '12.5px', color: 'var(--text-secondary)' }}>
-                {isAr
-                  ? 'تشغيل نغمة هادئة عند وصول إشعار جديد ونغمة مميزة للتنبيهات العاجلة.'
-                  : 'Play a soft chime when new notifications arrive and a distinct alert for urgent notices.'}
-              </p>
             </div>
           </div>
 
@@ -136,7 +131,7 @@ export const NotificationsSettingsSection = ({ lang = 'ar' }) => {
               icon={<Play size={13} />}
               onClick={() => playTestSound('normal')}
             >
-              {isAr ? 'تجربة الصوت' : 'Test Chime'}
+              {isAr ? 'تجربة' : 'Test'}
             </SButton>
 
             <button
@@ -202,13 +197,8 @@ export const NotificationsSettingsSection = ({ lang = 'ar' }) => {
                 fontFamily: 'var(--font-arabic)',
               }}
             >
-              {isAr ? 'تخصيص تنبيهات الطالب' : 'Customize Student Notifications'}
+              {isAr ? 'أنواع الإشعارات' : 'Notification Types'}
             </h3>
-            <p style={{ margin: '2px 0 0', fontSize: '12.5px', color: 'var(--text-secondary)' }}>
-              {isAr
-                ? 'اختر الأقسام التي ترغب باستلام إشعاراتها، ويتم حفظ تفضيلاتك تلقائياً.'
-                : 'Choose which notification sections you want to receive. Changes save automatically.'}
-            </p>
           </div>
         </div>
 
@@ -227,13 +217,13 @@ export const NotificationsSettingsSection = ({ lang = 'ar' }) => {
                   alignItems: 'center',
                   justifyContent: 'space-between',
                   gap: '14px',
-                  padding: '13px 15px',
+                  padding: '12px 15px',
                   borderRadius: '12px',
                   border: '1px solid var(--border-subtle)',
                   backgroundColor: 'var(--bg-subtle)',
                 }}
               >
-                <div style={{ display: 'flex', alignItems: 'flex-start', gap: '12px', minWidth: 0 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 }}>
                   <div
                     style={{
                       width: '36px',
@@ -272,8 +262,8 @@ export const NotificationsSettingsSection = ({ lang = 'ar' }) => {
                             fontWeight: '700',
                             padding: '1px 7px',
                             borderRadius: '999px',
-                            backgroundColor: 'rgba(220, 38, 38, 0.12)',
-                            color: '#DC2626',
+                            backgroundColor: 'var(--error-light)',
+                            color: 'var(--danger)',
                           }}
                         >
                           <Lock size={10} />
@@ -281,16 +271,6 @@ export const NotificationsSettingsSection = ({ lang = 'ar' }) => {
                         </span>
                       )}
                     </div>
-                    <p
-                      style={{
-                        margin: '3px 0 0',
-                        fontSize: '12px',
-                        color: 'var(--text-secondary)',
-                        lineHeight: 1.45,
-                      }}
-                    >
-                      {isAr ? cat.descAr : cat.descEn}
-                    </p>
                   </div>
                 </div>
 

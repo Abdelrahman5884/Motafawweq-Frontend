@@ -211,7 +211,7 @@ export const ProfileSettingsSection = ({
             </div>
 
             <div style={{ flex: 1, minWidth: 'min(100%, 220px)' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginBottom: '6px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginBottom: '12px' }}>
                 <span style={{ fontSize: '16px', fontWeight: '800', color: 'var(--text-primary)' }}>
                   {displayName}
                 </span>
@@ -219,12 +219,6 @@ export const ProfileSettingsSection = ({
                   {formData.gradeAr}
                 </SBadge>
               </div>
-
-              <p style={{ fontSize: '12.5px', color: 'var(--text-secondary)', margin: '0 0 14px 0', lineHeight: 1.55 }}>
-                {isAr
-                  ? 'يمكنك رفع صورة شخصية (JPG أو PNG أو WEBP بحد أقصى 5 ميجابايت). عند عدم وضع صورة، يظهر أول حرفين من اسمك تلقائياً في المنصة ولوحة الدوري.'
-                  : 'Upload a personal photo (JPG, PNG, or WEBP up to 5MB). Without a photo, your first two initials are displayed automatically.'}
-              </p>
 
               <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
                 <input
@@ -242,8 +236,8 @@ export const ProfileSettingsSection = ({
                   disabled={isUploadingAvatar || isDeletingAvatar}
                 >
                   {hasAvatar
-                    ? (isAr ? 'تغيير الصورة' : 'Change Picture')
-                    : (isAr ? 'رفع صورة من جهازك' : 'Upload Picture')}
+                    ? (isAr ? 'تغيير الصورة' : 'Change')
+                    : (isAr ? 'رفع صورة' : 'Upload')}
                 </SButton>
 
                 {hasAvatar && (
@@ -256,7 +250,7 @@ export const ProfileSettingsSection = ({
                   >
                     {isDeletingAvatar
                       ? (isAr ? 'جاري الحذف...' : 'Removing...')
-                      : (isAr ? 'حذف الصورة' : 'Remove Picture')}
+                      : (isAr ? 'حذف' : 'Remove')}
                   </SButton>
                 )}
               </div>
@@ -314,18 +308,11 @@ export const ProfileSettingsSection = ({
                 <KeyRound size={20} />
               </div>
               <div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginBottom: '4px' }}>
-                  <span style={{ fontSize: '14px', fontWeight: '700', color: 'var(--text-primary)' }}>
-                    {isAr ? 'كود الطالب الخاص بك (لربط حساب ولي الأمر)' : 'Your Student Code (Parent Link)'}
-                  </span>
-                  <SBadge variant="primary" size="xs">
-                    {isAr ? 'كود رسمي' : 'Official Code'}
-                  </SBadge>
+                <div style={{ fontSize: '14px', fontWeight: '700', color: 'var(--text-primary)', marginBottom: '2px' }}>
+                  {isAr ? 'كود الطالب' : 'Student Code'}
                 </div>
                 <p style={{ fontSize: '12px', color: 'var(--text-secondary)', margin: 0 }}>
-                  {isAr
-                    ? 'شارك هذا الكود مع ولي أمرك لاستخدامه عند إنشاء حساب ولي الأمر على المنصة ومتابعة مستواك.'
-                    : 'Share this code with your parent to link their Parent Account to your progress.'}
+                  {isAr ? 'لربط حساب ولي الأمر' : 'For linking a parent account'}
                 </p>
               </div>
             </div>
@@ -353,8 +340,8 @@ export const ProfileSettingsSection = ({
                 onClick={handleCopyStudentCode}
               >
                 {copiedCode
-                  ? (isAr ? 'تم النسخ!' : 'Copied!')
-                  : (isAr ? 'نسخ الكود' : 'Copy Code')}
+                  ? (isAr ? 'تم النسخ' : 'Copied')
+                  : (isAr ? 'نسخ' : 'Copy')}
               </SButton>
             </div>
           </div>
@@ -364,7 +351,7 @@ export const ProfileSettingsSection = ({
       {/* ── 3. البيانات الشخصية والتواصل ── */}
       <SCard padding={24} style={{ border: '1px solid var(--border-subtle)', boxShadow: 'var(--shadow-xs)' }}>
         <SSection
-          title={isAr ? 'البيانات الشخصية ومعلومات التواصل' : 'Personal & Contact Details'}
+          title={isAr ? 'البيانات الشخصية' : 'Personal Info'}
           style={{ marginBottom: 0 }}
         >
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 250px), 1fr))', gap: '16px' }}>
@@ -380,31 +367,25 @@ export const ProfileSettingsSection = ({
                 value={formData.name}
                 onChange={handleChange}
                 maxLength={120}
-                placeholder={isAr ? 'مثال: عمر طارق القاضي' : 'e.g. Omar Tarek El-Kady'}
+                placeholder={isAr ? 'الاسم بالكامل' : 'Full Name'}
                 style={{
                   ...inputBaseStyle,
                   borderColor: fieldErrors.name ? 'var(--danger, #DC2626)' : 'var(--border-medium)',
                 }}
               />
-              {fieldErrors.name ? (
-                <span style={fieldErrorStyle}>{fieldErrors.name}</span>
-              ) : (
-                <span style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '4px', display: 'block' }}>
-                  {isAr ? 'يُستخدم في الشهادات المعتمدة، بطاقة السنتر، ولوحة الدوري.' : 'Used on official certificates, center pass, and leaderboards.'}
-                </span>
-              )}
+              {fieldErrors.name && <span style={fieldErrorStyle}>{fieldErrors.name}</span>}
             </div>
 
             {/* البريد الإلكتروني (للقراءة فقط) */}
             <div>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
                 <label htmlFor="student-email" style={{ ...labelStyle, marginBottom: 0 }}>
-                  {isAr ? 'البريد الإلكتروني للحساب' : 'Account Email'}
+                  {isAr ? 'البريد الإلكتروني' : 'Email'}
                 </label>
                 <SBadge variant={formData.emailVerified ? 'success' : 'warning'} size="xs">
                   {formData.emailVerified
-                    ? (isAr ? 'مؤكّد ✓' : 'Verified ✓')
-                    : (isAr ? 'بانتظار التأكيد' : 'Unverified')}
+                    ? (isAr ? 'مؤكّد' : 'Verified')
+                    : (isAr ? 'غير مؤكّد' : 'Unverified')}
                 </SBadge>
               </div>
               <div style={{ position: 'relative' }}>
@@ -435,15 +416,12 @@ export const ProfileSettingsSection = ({
                   }}
                 />
               </div>
-              <span style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '4px', display: 'block' }}>
-                {isAr ? 'يُستخدم لتسجيل الدخول واستعادة كلمة المرور (للقراءة فقط).' : 'Used for login and password recovery (read-only).'}
-              </span>
             </div>
 
             {/* رقم هاتف الطالب */}
             <div>
               <label htmlFor="student-phone" style={labelStyle}>
-                {isAr ? 'رقم هاتف الطالب' : 'Student Phone Number'}
+                {isAr ? 'رقم الهاتف' : 'Phone'}
               </label>
               <input
                 id="student-phone"
@@ -465,7 +443,7 @@ export const ProfileSettingsSection = ({
             {/* رقم هاتف ولي الأمر */}
             <div>
               <label htmlFor="student-parent-phone" style={labelStyle}>
-                {isAr ? 'رقم هاتف ولي الأمر' : 'Parent / Guardian Phone'}
+                {isAr ? 'هاتف ولي الأمر' : 'Parent Phone'}
               </label>
               <input
                 id="student-parent-phone"
@@ -490,14 +468,14 @@ export const ProfileSettingsSection = ({
       {/* ── 4. المرحلة الدراسية والبيانات الأكاديمية ── */}
       <SCard padding={24} style={{ border: '1px solid var(--border-subtle)', boxShadow: 'var(--shadow-xs)' }}>
         <SSection
-          title={isAr ? 'المرحلة الدراسية والبيانات الأكاديمية' : 'Academic Stage & School Info'}
+          title={isAr ? 'البيانات الدراسية' : 'Academic Info'}
           style={{ marginBottom: 0 }}
         >
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 250px), 1fr))', gap: '16px' }}>
             {/* المرحلة والصف الدراسي */}
             <div>
               <label htmlFor="student-grade" style={labelStyle}>
-                {isAr ? 'المرحلة والصف الدراسي *' : 'Educational Stage & Grade *'}
+                {isAr ? 'الصف الدراسي *' : 'Grade *'}
               </label>
               <select
                 id="student-grade"
@@ -521,7 +499,7 @@ export const ProfileSettingsSection = ({
             {/* الشعبة والتخصص */}
             <div>
               <label htmlFor="student-track" style={labelStyle}>
-                {isAr ? 'الشعبة / النظام التعليمي *' : 'Track / Stream *'}
+                {isAr ? 'الشعبة *' : 'Track *'}
               </label>
               <select
                 id="student-track"
@@ -550,7 +528,7 @@ export const ProfileSettingsSection = ({
                 onChange={handleChange}
                 style={{ ...inputBaseStyle, cursor: 'pointer' }}
               >
-                <option value="">{isAr ? '— اختر المحافظة —' : '— Select Governorate —'}</option>
+                <option value="">{isAr ? 'اختر المحافظة' : 'Select Governorate'}</option>
                 {EGYPT_GOVERNORATES.map((gov) => (
                   <option key={gov} value={gov}>{gov}</option>
                 ))}
@@ -560,7 +538,7 @@ export const ProfileSettingsSection = ({
             {/* اسم المدرسة */}
             <div>
               <label htmlFor="student-school" style={labelStyle}>
-                {isAr ? 'اسم المدرسة' : 'School Name'}
+                {isAr ? 'المدرسة' : 'School'}
               </label>
               <input
                 id="student-school"
@@ -569,7 +547,7 @@ export const ProfileSettingsSection = ({
                 value={formData.schoolName}
                 onChange={handleChange}
                 maxLength={150}
-                placeholder={isAr ? 'مثال: مدرسة السعيدية الثانوية' : 'e.g. El-Saidia Secondary School'}
+                placeholder={isAr ? 'اسم المدرسة' : 'School name'}
                 style={inputBaseStyle}
               />
             </div>
@@ -577,7 +555,7 @@ export const ProfileSettingsSection = ({
             {/* السنتر التعليمي */}
             <div style={{ gridColumn: '1 / -1' }}>
               <label htmlFor="student-center" style={labelStyle}>
-                {isAr ? 'السنتر التعليمي (اختياري)' : 'Educational Center (Optional)'}
+                {isAr ? 'السنتر (اختياري)' : 'Center (Optional)'}
               </label>
               <input
                 id="student-center"
@@ -586,14 +564,9 @@ export const ProfileSettingsSection = ({
                 value={formData.centerName}
                 onChange={handleChange}
                 maxLength={150}
-                placeholder={isAr ? 'مثال: سنتر الرواد — الدقي (أو أونلاين فقط)' : 'e.g. Al-Rowad Center — Dokki (or Online only)'}
+                placeholder={isAr ? 'اسم السنتر أو أونلاين' : 'Center name or Online'}
                 style={inputBaseStyle}
               />
-              <span style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '4px', display: 'block' }}>
-                {isAr
-                  ? 'يظهر كبيان افتراضي على بطاقة حضور السنتر الذكية في حال لم تكن مسجلاً في مجموعة حضورية.'
-                  : 'Shown as default center on your Smart Attendance Pass when not enrolled in an offline cohort.'}
-              </span>
             </div>
           </div>
         </SSection>
