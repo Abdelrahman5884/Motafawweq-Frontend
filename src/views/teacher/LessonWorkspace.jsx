@@ -9,7 +9,6 @@ import {
   Share2,
   Clock,
   BookOpen,
-  Calendar,
   X,
   Plus,
   Loader2,
@@ -27,8 +26,6 @@ import {
   ChevronLeft,
   ChevronRight,
   Users,
-  FileText,
-  Image as ImageIcon,
 } from 'lucide-react';
 import { TeacherSubscriptionGate } from '../../components/teacher/TeacherSubscriptionGate';
 import { hasTeacherFeatureAccess } from '../../constants/teacherPlanFeatures';
@@ -41,8 +38,6 @@ import {
   DeleteLessonModal,
   mapLesson,
   extractMediaDurationSeconds,
-  lessonHasMedia,
-  lessonHasAttachments,
   lessonHasAiSource,
   countConceptNodes,
 } from '../../features/teacher/workspace';
@@ -102,7 +97,6 @@ export const LessonWorkspace = () => {
   // Sidebar Filters
   const [lessonSearch, setLessonSearch] = useState('');
   const [courseFilter, setCourseFilter] = useState(requestedCourseId || 'all');
-  const [mediaFilter, setMediaFilter] = useState('all');
 
   // Active inner section: 'media' | 'transcript' | 'graph'
   const [activeSection, setActiveSection] = useState(() =>
@@ -308,9 +302,6 @@ export const LessonWorkspace = () => {
     const q = lessonSearch.trim().toLowerCase();
     return lessonsList.filter((l) => {
       if (courseFilter !== 'all' && String(l.courseId) !== String(courseFilter)) return false;
-      if (mediaFilter === 'video' && !(lessonHasMedia(l) && l.mediaType === 'video')) return false;
-      if (mediaFilter === 'audio' && !(lessonHasMedia(l) && l.mediaType === 'audio')) return false;
-      if (mediaFilter === 'files' && !lessonHasAttachments(l)) return false;
       if (!q) return true;
       return (
         (l.titleAr || '').toLowerCase().includes(q) ||
@@ -319,7 +310,7 @@ export const LessonWorkspace = () => {
         (l.courseTitleAr || '').toLowerCase().includes(q)
       );
     });
-  }, [lessonsList, lessonSearch, courseFilter, mediaFilter]);
+  }, [lessonsList, lessonSearch, courseFilter]);
 
   const currentLesson = useMemo(() => {
     if (!lessonsList.length) return null;
@@ -1067,8 +1058,6 @@ export const LessonWorkspace = () => {
             onSearchChange={setLessonSearch}
             courseFilter={courseFilter}
             onCourseFilterChange={setCourseFilter}
-            mediaFilter={mediaFilter}
-            onMediaFilterChange={setMediaFilter}
             lang={lang}
             isMobileOpen={isMobileRailOpen}
             onCloseMobile={() => setIsMobileRailOpen(false)}
@@ -1084,10 +1073,10 @@ export const LessonWorkspace = () => {
               {/* Focused Lesson Header */}
               <div className="lw-stage-header">
                 <div className="lw-stage-title-row">
-                  <div style={{ minWidth: 0, flex: '1 1 320px' }}>
+                  <div style={{ minWidth: 0, flex: '1 1 280px' }}>
                     <h2 className="lw-stage-title">{currentLesson.titleAr}</h2>
 
-                    {/* Clean dot-separated metadata */}
+                    {/* Essential metadata only */}
                     <div className="lw-stage-meta lw-tabular">
                       {(currentLesson.courseTitleAr || currentLesson.subjectAr) && (
                         <span className="lw-stage-meta-item lw-stage-meta-accent">
@@ -1115,28 +1104,6 @@ export const LessonWorkspace = () => {
                           </span>
                         </>
                       )}
-
-                      {currentLessonAttachmentsCount > 0 && (
-                        <>
-                          <span className="lw-dot-sep" aria-hidden="true" />
-                          <span className="lw-stage-meta-item">
-                            {currentLesson.lessonImages?.length > 0 ? <ImageIcon size={13} /> : <FileText size={13} />}
-                            <span>
-                              {currentLessonAttachmentsCount} {isAr ? 'مرفق' : 'files'}
-                            </span>
-                          </span>
-                        </>
-                      )}
-
-                      {currentLesson.date && (
-                        <>
-                          <span className="lw-dot-sep" aria-hidden="true" />
-                          <span className="lw-stage-meta-item">
-                            <Calendar size={13} />
-                            <span>{currentLesson.date}</span>
-                          </span>
-                        </>
-                      )}
                     </div>
                   </div>
 
@@ -1153,11 +1120,11 @@ export const LessonWorkspace = () => {
                             ? creditsExhaustedToast
                             : !currentLessonHasAiSource
                               ? isAr
-                                ? 'ارفع فيديو أو صوت أو صور سبورة أو ملف PDF أولاً'
-                                : 'Upload video, audio, whiteboard photos, or PDF first'
+                                ? 'أضف صوت أو فيديو أو ملفات أولاً'
+                                : 'Add media or files first'
                               : isAr
-                                ? 'استخراج النص + الشرح الذكي + الفصول + خريطة المفاهيم بضغطة واحدة'
-                                : 'Run full AI analysis: extract text, explanation, chapters & concept map'
+                                ? 'توليد الشرح والفصول والخريطة'
+                                : 'Generate explanation, chapters & map'
                         }
                       >
                         {isFullAiBusy ? <Loader2 size={15} className="lw-spin" /> : <Sparkles size={15} />}
@@ -1212,9 +1179,9 @@ export const LessonWorkspace = () => {
                         <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>
                           {activeJobForRibbon.status === 'failed'
                             ? activeJobForRibbon.error ||
-                              (isAr ? 'فشل التحليل الذكي، يمكنك المحاولة مجدداً.' : 'AI processing failed.')
+                              (isAr ? 'فشل التحليل، أعد المحاولة.' : 'AI processing failed.')
                             : activeJobForRibbon.stageLabelAr ||
-                              (isAr ? 'جاري تحليل الحصة بالذكاء الاصطناعي...' : 'Analyzing lesson with AI...')}
+                              (isAr ? 'جاري التحليل...' : 'Analyzing...')}
                         </span>
                       </span>
 
@@ -1226,7 +1193,7 @@ export const LessonWorkspace = () => {
                           onClick={() => handleStartFullAiPipeline(currentLesson.id)}
                         >
                           <RefreshCw size={12} />
-                          <span>{isAr ? 'إعادة المحاولة' : 'Retry'}</span>
+                          <span>{isAr ? 'إعادة' : 'Retry'}</span>
                         </button>
                       ) : (
                         <span className="lw-tabular" style={{ flexShrink: 0 }}>
@@ -1259,7 +1226,7 @@ export const LessonWorkspace = () => {
                     },
                     {
                       id: 'transcript',
-                      label: isAr ? 'الشرح والنص' : 'AI Tutor',
+                      label: isAr ? 'الشرح' : 'Explanation',
                       icon: Sparkles,
                       badge:
                         currentLesson.aiExplanation?.sections?.length ||
@@ -1303,71 +1270,69 @@ export const LessonWorkspace = () => {
                 </div>
               </div>
 
-              {/* Active Tab Body */}
-              <div className="lw-stage-body">
-                {activeSection === 'media' && (
-                  <WorkspaceMediaTab
-                    key={currentLesson.id}
+              {/* Active Tab Body (each tab renders its own .lw-stage-body without nested double padding) */}
+              {activeSection === 'media' && (
+                <WorkspaceMediaTab
+                  key={currentLesson.id}
+                  lesson={currentLesson}
+                  audioRef={audioRef}
+                  videoRef={videoRef}
+                  lang={lang}
+                  canUseLessonAi={canUseLessonAi}
+                  onJumpToTimestamp={handleJumpToTimestamp}
+                  onGetCurrentTime={getCurrentPlayerTime}
+                  onSyncChapters={handleSyncChapters}
+                  onGenerateAiChapters={handleGenerateAiChapters}
+                  isStartingChaptersAi={startingChaptersLessonId === currentLesson.id}
+                  onReorderWhiteboards={handleReorderWhiteboards}
+                  onDeleteAttachment={handleDeleteAttachment}
+                  onOpenLightbox={(img, idx) => {
+                    const imgs = currentLesson.lessonImages || [];
+                    const resolvedIndex =
+                      typeof idx === 'number'
+                        ? idx
+                        : Math.max(0, imgs.findIndex((item) => item.id === img?.id || item.url === img?.url));
+                    setLightboxState({
+                      images: imgs.length > 0 ? imgs : img ? [img] : [],
+                      index: resolvedIndex,
+                    });
+                  }}
+                  onPreviewPdf={setPreviewPdf}
+                  onOpenEditModal={handleOpenEditModal}
+                />
+              )}
+
+              {activeSection === 'transcript' && (
+                <TeacherSubscriptionGate feature="ai_transcript" inline>
+                  <WorkspaceTranscriptTab
+                    key={`${currentLesson.id}-${Boolean(currentLesson.aiExplanation)}`}
                     lesson={currentLesson}
-                    audioRef={audioRef}
-                    videoRef={videoRef}
                     lang={lang}
-                    canUseLessonAi={canUseLessonAi}
                     onJumpToTimestamp={handleJumpToTimestamp}
                     onGetCurrentTime={getCurrentPlayerTime}
-                    onSyncChapters={handleSyncChapters}
-                    onGenerateAiChapters={handleGenerateAiChapters}
-                    isStartingChaptersAi={startingChaptersLessonId === currentLesson.id}
-                    onReorderWhiteboards={handleReorderWhiteboards}
-                    onDeleteAttachment={handleDeleteAttachment}
-                    onOpenLightbox={(img, idx) => {
-                      const imgs = currentLesson.lessonImages || [];
-                      const resolvedIndex =
-                        typeof idx === 'number'
-                          ? idx
-                          : Math.max(0, imgs.findIndex((item) => item.id === img?.id || item.url === img?.url));
-                      setLightboxState({
-                        images: imgs.length > 0 ? imgs : img ? [img] : [],
-                        index: resolvedIndex,
-                      });
-                    }}
-                    onPreviewPdf={setPreviewPdf}
-                    onOpenEditModal={handleOpenEditModal}
+                    onSyncTranscript={handleSyncTranscript}
+                    onStartAiTranscription={handleStartAiTranscription}
+                    onGenerateExplanation={handleGenerateAiExplanation}
+                    isStartingAi={startingSttLessonId === currentLesson.id}
+                    isGeneratingExplanation={startingExplanationLessonId === currentLesson.id}
                   />
-                )}
+                </TeacherSubscriptionGate>
+              )}
 
-                {activeSection === 'transcript' && (
-                  <TeacherSubscriptionGate feature="ai_transcript" inline>
-                    <WorkspaceTranscriptTab
-                      key={`${currentLesson.id}-${Boolean(currentLesson.aiExplanation)}`}
-                      lesson={currentLesson}
-                      lang={lang}
-                      onJumpToTimestamp={handleJumpToTimestamp}
-                      onGetCurrentTime={getCurrentPlayerTime}
-                      onSyncTranscript={handleSyncTranscript}
-                      onStartAiTranscription={handleStartAiTranscription}
-                      onGenerateExplanation={handleGenerateAiExplanation}
-                      isStartingAi={startingSttLessonId === currentLesson.id}
-                      isGeneratingExplanation={startingExplanationLessonId === currentLesson.id}
-                    />
-                  </TeacherSubscriptionGate>
-                )}
-
-                {activeSection === 'graph' && (
-                  <TeacherSubscriptionGate feature="ai_mindmap" inline>
-                    <WorkspaceMindMapTab
-                      key={currentLesson.id}
-                      lesson={currentLesson}
-                      lang={lang}
-                      isRtl={isRtl}
-                      onJumpToTimestamp={handleJumpToTimestamp}
-                      onSaveConceptGraph={handleSaveConceptGraph}
-                      onGenerateAiConceptGraph={handleGenerateAiConceptGraph}
-                      isStartingAi={startingMindMapLessonId === currentLesson.id}
-                    />
-                  </TeacherSubscriptionGate>
-                )}
-              </div>
+              {activeSection === 'graph' && (
+                <TeacherSubscriptionGate feature="ai_mindmap" inline>
+                  <WorkspaceMindMapTab
+                    key={currentLesson.id}
+                    lesson={currentLesson}
+                    lang={lang}
+                    isRtl={isRtl}
+                    onJumpToTimestamp={handleJumpToTimestamp}
+                    onSaveConceptGraph={handleSaveConceptGraph}
+                    onGenerateAiConceptGraph={handleGenerateAiConceptGraph}
+                    isStartingAi={startingMindMapLessonId === currentLesson.id}
+                  />
+                </TeacherSubscriptionGate>
+              )}
             </main>
           )}
         </div>

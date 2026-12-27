@@ -6,7 +6,6 @@ import {
   Mic,
   Trash2,
   Clock,
-  Layers,
   Image as ImageIcon,
   FileText,
 } from 'lucide-react';
@@ -20,8 +19,6 @@ export const WorkspaceSidebar = ({
   onSearchChange,
   courseFilter,
   onCourseFilterChange,
-  mediaFilter,
-  onMediaFilterChange,
   lang,
   isMobileOpen = false,
   onCloseMobile,
@@ -51,20 +48,20 @@ export const WorkspaceSidebar = ({
 
       <aside
         className={`lw-rail${isMobileOpen ? ' is-mobile-open' : ''}`}
-        aria-label={isAr ? 'قائمة الحصص' : 'Lessons library'}
+        aria-label={isAr ? 'قائمة الحصص' : 'Lessons'}
       >
         {/* Rail Header */}
         <div className="lw-rail-header">
           {isMobileOpen && (
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '2px' }}>
               <span style={{ fontSize: '14px', fontWeight: 800, color: 'var(--text-primary)' }}>
-                {isAr ? 'مكتبة الحصص' : 'Lessons Library'}
+                {isAr ? 'الحصص' : 'Lessons'}
               </span>
               <button
                 type="button"
                 className="lw-btn lw-btn-icon-sm lw-btn-ghost"
                 onClick={onCloseMobile}
-                aria-label={isAr ? 'إغلاق القائمة' : 'Close library'}
+                aria-label={isAr ? 'إغلاق' : 'Close'}
               >
                 <X size={16} />
               </button>
@@ -89,21 +86,21 @@ export const WorkspaceSidebar = ({
                 type="button"
                 className="lw-rail-search-clear"
                 onClick={() => onSearchChange('')}
-                aria-label={isAr ? 'مسح البحث' : 'Clear search'}
+                aria-label={isAr ? 'مسح' : 'Clear'}
               >
                 <X size={13} />
               </button>
             )}
           </div>
 
-          {/* Course Filter */}
-          {courses.length > 0 && (
+          {/* Course Filter (only when teacher has > 1 course) */}
+          {courses.length > 1 && (
             <select
               className="lw-select"
-              style={{ height: '33px', fontSize: '12.5px' }}
+              style={{ height: '32px', fontSize: '12px' }}
               value={courseFilter}
               onChange={(e) => onCourseFilterChange(e.target.value)}
-              aria-label={isAr ? 'تصفية حسب الكورس' : 'Filter by course'}
+              aria-label={isAr ? 'المقرر' : 'Course'}
             >
               <option value="all">{isAr ? 'كل المقررات' : 'All Courses'}</option>
               {courses.map((c) => (
@@ -113,46 +110,17 @@ export const WorkspaceSidebar = ({
               ))}
             </select>
           )}
-
-          {/* Segmented Media Filter */}
-          <div className="lw-segmented" role="group" aria-label={isAr ? 'تصفية النوع' : 'Filter type'}>
-            {[
-              { key: 'all', labelAr: 'الكل', labelEn: 'All' },
-              { key: 'video', labelAr: 'فيديو', labelEn: 'Video' },
-              { key: 'audio', labelAr: 'صوت', labelEn: 'Audio' },
-              { key: 'files', labelAr: 'مرفقات', labelEn: 'Files' },
-            ].map((pill) => (
-              <button
-                key={pill.key}
-                type="button"
-                onClick={() => onMediaFilterChange(pill.key)}
-                className={`lw-segmented-btn${mediaFilter === pill.key ? ' is-active' : ''}`}
-              >
-                {isAr ? pill.labelAr : pill.labelEn}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Count Sub-header */}
-        <div className="lw-rail-count">
-          <span>{isAr ? 'الحصص' : 'Lessons'}</span>
-          <span className="lw-tabular">{lessons.length}</span>
         </div>
 
         {/* Lessons List */}
         <div className="lw-rail-list" role="listbox" aria-label={isAr ? 'الحصص' : 'Lessons'}>
           {lessons.length === 0 ? (
-            <div style={{ padding: '32px 12px', textAlign: 'center', fontSize: '12.5px', color: 'var(--text-muted)' }}>
-              {isAr ? 'لا توجد حصص مطابقة للتصفية الحالية.' : 'No lessons match the current filter.'}
+            <div style={{ padding: '28px 12px', textAlign: 'center', fontSize: '12.5px', color: 'var(--text-muted)' }}>
+              {isAr ? 'لا توجد حصص' : 'No lessons'}
             </div>
           ) : (
             lessons.map((lesson) => {
               const isSelected = selectedLessonId === lesson.id;
-              const attachmentsCount = (lesson.lessonPdfs?.length || 0) + (lesson.lessonImages?.length || 0);
-              const hasExp = Boolean(lesson.aiExplanation?.sections?.length);
-              const hasChap = (lesson.chapters?.length || 0) > 0;
-              const hasMap = Boolean(lesson.notebookMindMap);
 
               return (
                 <div
@@ -187,54 +155,26 @@ export const WorkspaceSidebar = ({
                         e.stopPropagation();
                         onRequestDelete(lesson);
                       }}
-                      title={isAr ? 'حذف الحصة' : 'Delete lesson'}
+                      title={isAr ? 'حذف' : 'Delete'}
                       aria-label={isAr ? 'حذف الحصة' : 'Delete lesson'}
                     >
                       <Trash2 size={13} />
                     </button>
                   </div>
 
-                  {(lesson.subjectAr || lesson.courseTitleAr) && (
-                    <div className="lw-lesson-row-sub">
-                      {lesson.subjectAr && <span>{lesson.subjectAr}</span>}
-                      {lesson.subjectAr && lesson.courseTitleAr && <span className="lw-dot-sep" />}
-                      {lesson.courseTitleAr && (
-                        <span style={{ color: 'var(--primary)', fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                          {lesson.courseTitleAr}
+                  {(lesson.courseTitleAr || lesson.durationSeconds > 0) && (
+                    <div className="lw-lesson-row-foot">
+                      <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                        {lesson.courseTitleAr || lesson.subjectAr || ''}
+                      </span>
+                      {lesson.durationSeconds > 0 && (
+                        <span className="lw-tabular" style={{ display: 'inline-flex', alignItems: 'center', gap: '3px', flexShrink: 0 }}>
+                          <Clock size={10} />
+                          {lesson.durationFormatted}
                         </span>
                       )}
                     </div>
                   )}
-
-                  <div className="lw-lesson-row-foot">
-                    <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
-                      {lesson.durationSeconds > 0 && (
-                        <span className="lw-tabular" style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                          <Clock size={11} />
-                          {lesson.durationFormatted}
-                        </span>
-                      )}
-                      {attachmentsCount > 0 && (
-                        <span className="lw-tabular" style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', color: 'var(--text-secondary)', fontWeight: 700 }}>
-                          <Layers size={11} />
-                          {attachmentsCount}
-                        </span>
-                      )}
-                    </div>
-
-                    <div
-                      className="lw-ai-dots"
-                      title={
-                        isAr
-                          ? `الذكاء الاصطناعي: ${hasExp ? 'شرح جاهز' : 'بدون شرح'} · ${hasChap ? 'فصول جاهزة' : 'بدون فصول'} · ${hasMap ? 'خريطة جاهزة' : 'بدون خريطة'}`
-                          : `AI: Explanation ${hasExp ? 'ready' : 'pending'}, Chapters ${hasChap ? 'ready' : 'pending'}, Mind Map ${hasMap ? 'ready' : 'pending'}`
-                      }
-                    >
-                      <span className={`lw-ai-dot${hasExp ? ' is-ready' : ''}`} />
-                      <span className={`lw-ai-dot${hasChap ? ' is-ready' : ''}`} />
-                      <span className={`lw-ai-dot${hasMap ? ' is-ready' : ''}`} />
-                    </div>
-                  </div>
                 </div>
               );
             })

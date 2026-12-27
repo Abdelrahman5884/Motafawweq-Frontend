@@ -84,8 +84,8 @@ export const EditLessonModal = ({
             borderBottom: '1px solid var(--border-subtle)',
           }}
         >
-          <h3 style={{ margin: 0, fontSize: '17px', fontWeight: '800', color: 'var(--text-primary)' }}>
-            {isAr ? 'تعديل بيانات وملفات الحصة' : 'Edit Lesson & Materials'}
+          <h3 style={{ margin: 0, fontSize: '16px', fontWeight: '800', color: 'var(--text-primary)' }}>
+            {isAr ? 'تعديل الحصة' : 'Edit Lesson'}
           </h3>
           <button
             type="button"
@@ -100,7 +100,7 @@ export const EditLessonModal = ({
         {/* Title */}
         <div>
           <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: 'var(--text-secondary)', marginBottom: '6px' }}>
-            {isAr ? 'عنوان الحصة' : 'Lesson Title'}
+            {isAr ? 'العنوان' : 'Title'}
           </label>
           <input
             type="text"
@@ -126,7 +126,7 @@ export const EditLessonModal = ({
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '12px' }}>
           <div>
             <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: 'var(--text-secondary)', marginBottom: '6px' }}>
-              {isAr ? 'المقرر الدراسي' : 'Course'}
+              {isAr ? 'المقرر' : 'Course'}
             </label>
             <select
               value={editForm.courseId}
@@ -142,7 +142,7 @@ export const EditLessonModal = ({
                 fontFamily: 'inherit',
               }}
             >
-              <option value="">{isAr ? '-- بدون ربط بمقرر --' : '-- None --'}</option>
+              <option value="">{isAr ? 'بدون مقرر' : 'None'}</option>
               {coursesList.map((c) => (
                 <option key={c.uuid || c.id} value={c.uuid || c.id}>
                   {c.titleAr || c.title}
@@ -153,7 +153,7 @@ export const EditLessonModal = ({
 
           <div>
             <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: 'var(--text-secondary)', marginBottom: '6px' }}>
-              {isAr ? 'المجموعة والقاعة' : 'Group'}
+              {isAr ? 'المجموعة' : 'Group'}
             </label>
             <select
               value={editForm.classGroup}
@@ -169,7 +169,7 @@ export const EditLessonModal = ({
                 fontFamily: 'inherit',
               }}
             >
-              <option value="">{isAr ? '-- جميع المجموعات --' : '-- All Groups --'}</option>
+              <option value="">{isAr ? 'كل المجموعات' : 'All Groups'}</option>
               {groupsList.map((g) => (
                 <option key={g.uuid || g.id || g.code} value={g.code || g.uuid || g.id}>
                   {g.nameAr || g.name || g.code}
@@ -182,10 +182,10 @@ export const EditLessonModal = ({
         {/* Description */}
         <div>
           <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: 'var(--text-secondary)', marginBottom: '6px' }}>
-            {isAr ? 'وصف الحصة' : 'Description'}
+            {isAr ? 'ملاحظات' : 'Notes'}
           </label>
           <textarea
-            rows={3}
+            rows={2}
             value={editForm.descriptionAr}
             onChange={(e) => onChangeForm({ descriptionAr: e.target.value })}
             style={{
@@ -206,7 +206,7 @@ export const EditLessonModal = ({
         {/* Media File Replacement */}
         <div>
           <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: 'var(--text-secondary)', marginBottom: '6px' }}>
-            {isAr ? 'استبدال أو رفع ملف صوت/فيديو جديد (حتى 50 م.ب — اختياري)' : 'Replace Audio/Video File (up to 50 MB — optional)'}
+            {isAr ? 'ملف صوت أو فيديو' : 'Audio / Video File'}
           </label>
           <input
             type="file"
@@ -228,14 +228,14 @@ export const EditLessonModal = ({
         {/* Embed URL */}
         <div>
           <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: 'var(--text-secondary)', marginBottom: '6px' }}>
-            {isAr ? 'رابط فيديو خارجي (YouTube / Shorts / Vimeo — اختياري)' : 'External Video URL (YouTube / Vimeo — optional)'}
+            {isAr ? 'رابط فيديو' : 'Video URL'}
           </label>
           <input
             type="url"
             dir="ltr"
             value={editForm.embedUrl}
             onChange={(e) => onChangeForm({ embedUrl: e.target.value })}
-            placeholder="https://www.youtube.com/watch?v=... / https://vimeo.com/..."
+            placeholder="https://youtube.com/..."
             style={{
               width: '100%',
               padding: '9px 12px',
@@ -253,7 +253,7 @@ export const EditLessonModal = ({
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '12px' }}>
           <div>
             <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: 'var(--text-secondary)', marginBottom: '6px' }}>
-              {isAr ? 'إضافة ملفات PDF جديدة' : 'Add New PDFs'}
+              {isAr ? 'ملفات PDF' : 'PDF Files'}
             </label>
             <input
               type="file"
@@ -275,7 +275,7 @@ export const EditLessonModal = ({
 
           <div>
             <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: 'var(--text-secondary)', marginBottom: '6px' }}>
-              {isAr ? 'إضافة صور سبورة جديدة' : 'Add New Whiteboard Images'}
+              {isAr ? 'صور السبورة' : 'Whiteboards'}
             </label>
             <input
               type="file"

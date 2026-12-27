@@ -14,7 +14,6 @@ import {
   Save,
   X,
   Clock,
-  Cloud,
   Loader2,
   AlertCircle,
   Sparkles,
@@ -22,7 +21,6 @@ import {
   Upload,
 } from 'lucide-react';
 import {
-  formatBytesLabel,
   formatSecondsToTimestamp,
   parseTimestampToSeconds,
   getEmbedIframeSrc,
@@ -157,11 +155,11 @@ export const WorkspaceMediaTab = ({
 
   const renderChaptersSection = (compactPanel = false) => (
     <div className={compactPanel ? 'lw-chapters-panel' : ''}>
-      <div className="lw-section-head" style={{ marginBottom: compactPanel ? '4px' : '12px' }}>
-        <h3 className="lw-section-title" style={{ fontSize: compactPanel ? '13.5px' : '15px' }}>
+      <div className="lw-section-head" style={{ marginBottom: compactPanel ? '4px' : '10px' }}>
+        <h3 className="lw-section-title" style={{ fontSize: compactPanel ? '13.5px' : '14.5px' }}>
           <Clock size={15} color="var(--primary)" />
-          <span>{isAr ? 'فصول ومحاور الحصة' : 'Lesson Chapters'}</span>
-          <span className="lw-tab-badge lw-tabular">{chapters.length}</span>
+          <span>{isAr ? 'الفصول' : 'Chapters'}</span>
+          {chapters.length > 0 && <span className="lw-tab-badge lw-tabular">{chapters.length}</span>}
         </h3>
 
         {!editingChapters ? (
@@ -177,15 +175,11 @@ export const WorkspaceMediaTab = ({
                 <span>
                   {isChaptersAiActive
                     ? isAr
-                      ? 'جاري الفهرسة...'
-                      : 'Indexing...'
-                    : chapters.length > 0
-                      ? isAr
-                        ? 'إعادة فهرسة AI'
-                        : 'Re-index AI'
-                      : isAr
-                        ? 'فهرسة بالـ AI'
-                        : 'Index with AI'}
+                      ? 'جاري...'
+                      : 'Working...'
+                    : isAr
+                      ? 'فهرسة AI'
+                      : 'AI Index'}
                 </span>
               </button>
             )}
@@ -313,10 +307,8 @@ export const WorkspaceMediaTab = ({
           ))}
         </div>
       ) : (
-        <div style={{ fontSize: '12.5px', color: 'var(--text-muted)', lineHeight: 1.6, padding: compactPanel ? '8px 4px' : '0' }}>
-          {isAr
-            ? 'لا توجد فصول مضافة بعد. استخدم «فهرسة بالـ AI» لاستخراج المحاور تلقائياً أو أضفها يدوياً.'
-            : 'No chapters yet. Use "Index with AI" or add chapters manually.'}
+        <div style={{ fontSize: '12px', color: 'var(--text-muted)', padding: compactPanel ? '6px 2px' : '0' }}>
+          {isAr ? 'لا توجد فصول بعد' : 'No chapters yet'}
         </div>
       )}
     </div>
@@ -326,34 +318,28 @@ export const WorkspaceMediaTab = ({
     <div>
       <div className="lw-section-head">
         <h3 className="lw-section-title">
-          <ImageIcon size={16} color="var(--primary)" />
-          <span>{isAr ? 'الملازم وصور السبورة' : 'PDFs & Whiteboard Notes'}</span>
-          <span className="lw-tab-badge lw-tabular">{pdfs.length + images.length}</span>
+          <ImageIcon size={15} color="var(--primary)" />
+          <span>{isAr ? 'المرفقات' : 'Files'}</span>
+          {pdfs.length + images.length > 0 && (
+            <span className="lw-tab-badge lw-tabular">{pdfs.length + images.length}</span>
+          )}
         </h3>
 
-        {!hasAnyPlayer && onOpenEditModal && (
+        {onOpenEditModal && (
           <button
             type="button"
             className="lw-btn lw-btn-sm"
             onClick={onOpenEditModal}
           >
-            <Upload size={13} />
-            <span>{isAr ? 'إضافة صوت / فيديو / ملفات' : 'Add Audio, Video or Files'}</span>
+            <Plus size={13} />
+            <span>{isAr ? 'إضافة ملفات' : 'Add Files'}</span>
           </button>
         )}
       </div>
 
       {!hasAnyAttachment ? (
-        <div className="lw-empty-box" style={{ padding: '28px 20px' }}>
-          <div style={{ fontSize: '13px', fontWeight: 700, color: 'var(--text-secondary)' }}>
-            {isAr ? 'لا توجد ملازم PDF أو صور سبورة مرفقة بهذه الحصة.' : 'No PDFs or whiteboard photos attached yet.'}
-          </div>
-          {onOpenEditModal && (
-            <button type="button" className="lw-btn lw-btn-sm lw-btn-tinted" onClick={onOpenEditModal}>
-              <Plus size={13} />
-              <span>{isAr ? 'إرفاق ملازم أو صور سبورة' : 'Attach Files or Whiteboards'}</span>
-            </button>
-          )}
+        <div style={{ fontSize: '12.5px', color: 'var(--text-muted)', padding: '4px 0' }}>
+          {isAr ? 'لا توجد ملازم أو صور سبورة' : 'No PDFs or whiteboard images'}
         </div>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
@@ -557,17 +543,12 @@ export const WorkspaceMediaTab = ({
             <Upload size={20} />
           </div>
           <div style={{ fontSize: '15px', fontWeight: 800, color: 'var(--text-primary)' }}>
-            {isAr ? 'أضف محتوى الحصة للبدء' : 'Add Lesson Media or Materials'}
+            {isAr ? 'لا يوجد محتوى بعد' : 'No content yet'}
           </div>
-          <p style={{ margin: 0, maxWidth: '48ch', fontSize: '13px', color: 'var(--text-secondary)', lineHeight: 1.6 }}>
-            {isAr
-              ? 'ارفع تسجيلاً صوتياً أو فيديو أو صور السبورة أو ملزمة PDF لتفعيل الشرح الذكي والفصول وخريطة المفاهيم.'
-              : 'Upload audio, video, whiteboard photos, or PDF handouts to unlock AI tutoring, chapters, and concept maps.'}
-          </p>
           {onOpenEditModal && (
-            <button type="button" className="lw-btn lw-btn-primary" style={{ marginTop: '6px' }} onClick={onOpenEditModal}>
+            <button type="button" className="lw-btn lw-btn-primary" style={{ marginTop: '4px' }} onClick={onOpenEditModal}>
               <Edit3 size={14} />
-              <span>{isAr ? 'رفع وسائط أو مرفقات الحصة' : 'Upload Lesson Content'}</span>
+              <span>{isAr ? 'إضافة محتوى' : 'Add Content'}</span>
             </button>
           )}
         </div>
@@ -584,45 +565,20 @@ export const WorkspaceMediaTab = ({
           <div className="lw-section-head">
             <h3 className="lw-section-title">
               {useEmbed || lesson.mediaType === 'video' ? (
-                <Video size={16} color="var(--primary)" />
+                <Video size={15} color="var(--primary)" />
               ) : (
-                <Mic size={16} color="var(--primary)" />
+                <Mic size={15} color="var(--primary)" />
               )}
               <span>
                 {useEmbed || lesson.mediaType === 'video'
                   ? isAr
-                    ? 'فيديو الحصة'
-                    : 'Lesson Video'
+                    ? 'الفيديو'
+                    : 'Video'
                   : isAr
-                    ? 'التسجيل الصوتي'
-                    : 'Audio Recording'}
+                    ? 'الصوت'
+                    : 'Audio'}
               </span>
-              {['b2', 'r2', 'supabase', 's3'].includes(lesson.mediaDisk) && !useEmbed && (
-                <span
-                  style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '4px',
-                    fontSize: '11px',
-                    fontWeight: 700,
-                    padding: '2px 8px',
-                    borderRadius: '999px',
-                    backgroundColor: 'var(--success-light)',
-                    color: 'var(--color-success)',
-                  }}
-                >
-                  <Cloud size={11} />
-                  <span>{isAr ? 'سحابي' : 'Cloud'}</span>
-                </span>
-              )}
             </h3>
-
-            {lesson.mediaOriginalName && !useEmbed && (
-              <span className="lw-tabular" style={{ fontSize: '11.5px', color: 'var(--text-muted)' }}>
-                {lesson.mediaOriginalName}
-                {lesson.mediaSizeBytes ? ` (${formatBytesLabel(lesson.mediaSizeBytes)})` : ''}
-              </span>
-            )}
           </div>
 
           {useEmbed ? (

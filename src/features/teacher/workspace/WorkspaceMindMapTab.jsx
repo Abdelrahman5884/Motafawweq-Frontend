@@ -265,82 +265,66 @@ export const WorkspaceMindMapTab = ({
 
   return (
     <div className="lw-stage-body">
-      {/* Toolbar */}
-      <div className="lw-ai-toolbar">
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <Share2 size={16} color="var(--primary)" />
-          <h3 className="lw-section-title" style={{ margin: 0 }}>
-            {isAr ? 'خريطة المفاهيم التفاعلية' : 'Interactive Concept Map'}
-          </h3>
-          {nodesTotal > 0 && (
-            <span className="lw-tab-badge lw-tabular">
-              {nodesTotal} {isAr ? 'مفهوم' : 'nodes'}
+      {/* Toolbar (only shown when map exists or editing, so empty state has 1 single CTA) */}
+      {(lesson.notebookMindMap || isEditing) && (
+        <div className="lw-ai-toolbar">
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <Share2 size={15} color="var(--primary)" />
+            <span className="lw-section-title" style={{ margin: 0 }}>
+              {isAr ? 'خريطة المفاهيم' : 'Concept Map'}
             </span>
-          )}
-        </div>
+            {nodesTotal > 0 && (
+              <span className="lw-tab-badge lw-tabular">
+                {nodesTotal} {isAr ? 'مفهوم' : 'nodes'}
+              </span>
+            )}
+          </div>
 
-        {!isEditing ? (
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-            {canGenerateWithAi && (
+          {!isEditing ? (
+            <div style={{ display: 'flex', alignItems: 'center', gap: '7px', flexWrap: 'wrap' }}>
+              {canGenerateWithAi && (
+                <button
+                  type="button"
+                  className="lw-btn lw-btn-sm lw-btn-tinted"
+                  disabled={isAiRunning}
+                  onClick={handleGenerateAi}
+                >
+                  {isAiRunning ? <Loader2 size={13} className="lw-spin" /> : <Sparkles size={13} />}
+                  <span>
+                    {isAiRunning ? `${aiProgress}%` : isAr ? 'تحديث AI' : 'Refresh AI'}
+                  </span>
+                </button>
+              )}
+
+              <button type="button" className="lw-btn lw-btn-sm" onClick={openEditor}>
+                <Edit3 size={13} />
+                <span>{isAr ? 'تعديل' : 'Edit'}</span>
+              </button>
+            </div>
+          ) : (
+            <div style={{ display: 'flex', alignItems: 'center', gap: '7px' }}>
               <button
                 type="button"
                 className="lw-btn lw-btn-sm lw-btn-primary"
-                disabled={isAiRunning}
-                onClick={handleGenerateAi}
+                disabled={saving}
+                onClick={handleSave}
               >
-                {isAiRunning ? <Loader2 size={13} className="lw-spin" /> : <Sparkles size={13} />}
-                <span>
-                  {isAiRunning
-                    ? isAr
-                      ? `جاري البناء (${aiProgress}%)`
-                      : `Generating (${aiProgress}%)`
-                    : lesson.notebookMindMap
-                      ? isAr
-                        ? 'إعادة التوليد بالـ AI'
-                        : 'Regenerate with AI'
-                      : isAr
-                        ? 'توليد بالـ AI'
-                        : 'Generate with AI'}
-                </span>
+                {saving ? <Loader2 size={13} className="lw-spin" /> : <Save size={13} />}
+                <span>{isAr ? 'حفظ' : 'Save'}</span>
               </button>
-            )}
-
-            <button type="button" className="lw-btn lw-btn-sm" onClick={openEditor}>
-              <Edit3 size={13} />
-              <span>
-                {lesson.notebookMindMap
-                  ? isAr
-                    ? 'تعديل الهيكل'
-                    : 'Edit Tree'
-                  : isAr
-                    ? 'بناء يدوي'
-                    : 'Build Manually'}
-              </span>
-            </button>
-          </div>
-        ) : (
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <button
-              type="button"
-              className="lw-btn lw-btn-sm lw-btn-primary"
-              disabled={saving}
-              onClick={handleSave}
-            >
-              {saving ? <Loader2 size={13} className="lw-spin" /> : <Save size={13} />}
-              <span>{isAr ? 'حفظ الخريطة' : 'Save Map'}</span>
-            </button>
-            <button
-              type="button"
-              className="lw-btn lw-btn-icon-sm lw-btn-ghost"
-              disabled={saving}
-              onClick={() => setIsEditing(false)}
-              aria-label={isAr ? 'إلغاء' : 'Cancel'}
-            >
-              <X size={15} />
-            </button>
-          </div>
-        )}
-      </div>
+              <button
+                type="button"
+                className="lw-btn lw-btn-icon-sm lw-btn-ghost"
+                disabled={saving}
+                onClick={() => setIsEditing(false)}
+                aria-label={isAr ? 'إلغاء' : 'Cancel'}
+              >
+                <X size={15} />
+              </button>
+            </div>
+          )}
+        </div>
+      )}
 
       {error && (
         <div className="lw-alert">
@@ -376,25 +360,25 @@ export const WorkspaceMindMapTab = ({
             <Share2 size={20} />
           </div>
           <div style={{ fontSize: '15px', fontWeight: 800, color: 'var(--text-primary)' }}>
-            {isAr ? 'لا توجد خريطة مفاهيم بعد' : 'No Concept Map Yet'}
+            {isAr ? 'لا توجد خريطة بعد' : 'No map yet'}
           </div>
-          <p style={{ margin: 0, maxWidth: '50ch', fontSize: '13px', color: 'var(--text-secondary)', lineHeight: 1.6 }}>
-            {isAr
-              ? 'ولّد شجرة مفاهيم تفاعلية متفرعة تلقائياً من الحصة والمرفقات بالذكاء الاصطناعي، أو ابنِها يدوياً.'
-              : 'Automatically build an interactive hierarchical concept tree from your lesson or attachments, or construct it manually.'}
-          </p>
-          {canGenerateWithAi && (
-            <button
-              type="button"
-              className="lw-btn lw-btn-primary"
-              style={{ marginTop: '6px' }}
-              disabled={isAiRunning}
-              onClick={handleGenerateAi}
-            >
-              {isAiRunning ? <Loader2 size={14} className="lw-spin" /> : <Sparkles size={14} />}
-              <span>{isAr ? 'توليد خريطة المفاهيم الآن' : 'Generate Concept Map Now'}</span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', justifyContent: 'center', marginTop: '4px' }}>
+            {canGenerateWithAi && (
+              <button
+                type="button"
+                className="lw-btn lw-btn-primary"
+                disabled={isAiRunning}
+                onClick={handleGenerateAi}
+              >
+                {isAiRunning ? <Loader2 size={14} className="lw-spin" /> : <Sparkles size={14} />}
+                <span>{isAiRunning ? `${aiProgress}%` : isAr ? 'توليد الخريطة' : 'Generate Map'}</span>
+              </button>
+            )}
+            <button type="button" className="lw-btn" onClick={openEditor}>
+              <Edit3 size={14} />
+              <span>{isAr ? 'بناء يدوي' : 'Build Manually'}</span>
             </button>
-          )}
+          </div>
         </div>
       ) : (
         <NotebookMindMapCanvas

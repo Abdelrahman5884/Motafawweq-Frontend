@@ -12,24 +12,24 @@ import { buildSlidesFromExplanation } from './markdownSlideParser';
 const EXPLANATION_MODES = [
   {
     id: 'ar',
-    labelAr: 'عربي بالكامل',
-    labelEn: 'Pure Arabic',
-    hintAr: 'كل الشرح والمصطلحات باللغة العربية فقط بدون إنجليزي',
-    hintEn: '100% Arabic explanation & terms only',
+    labelAr: 'عربي',
+    labelEn: 'Arabic',
+    hintAr: 'شرح بالعربية فقط',
+    hintEn: 'Arabic only',
   },
   {
     id: 'mix',
-    labelAr: 'ميكس (كما بالمصدر)',
-    labelEn: 'Mixed (Source)',
-    hintAr: 'نفس خليط اللغات من المصدر بالضبط بدون ترجمة الإنجليزي',
-    hintEn: 'Preserves exact source language mix verbatim',
+    labelAr: 'ميكس',
+    labelEn: 'Mix',
+    hintAr: 'بنفس لغة الحصة',
+    hintEn: 'Same as source',
   },
   {
     id: 'en',
-    labelAr: 'English بالكامل',
-    labelEn: 'Pure English',
-    hintAr: 'كل الشرح والمصطلحات باللغة الإنجليزية فقط',
-    hintEn: '100% English explanation & terms only',
+    labelAr: 'English',
+    labelEn: 'English',
+    hintAr: 'شرح بالإنجليزية فقط',
+    hintEn: 'English only',
   },
 ];
 
@@ -286,29 +286,15 @@ export const LectureExplanationPanel = ({
         </div>
         <h4
           style={{
-            margin: '0 0 6px 0',
+            margin: '0 0 14px 0',
             fontSize: '15px',
             fontWeight: '800',
             color: 'var(--text-primary)',
             fontFamily: 'var(--font-arabic)',
           }}
         >
-          {uiIsAr ? 'الشرح الذكي للحصة لم يُولَّد بعد' : 'AI Tutor Explanation Not Generated Yet'}
+          {uiIsAr ? 'لا يوجد شرح بعد' : 'No explanation yet'}
         </h4>
-        <p
-          style={{
-            margin: '0 auto 14px auto',
-            maxWidth: '480px',
-            fontSize: '13px',
-            lineHeight: 1.65,
-            color: 'var(--text-secondary)',
-            fontFamily: 'var(--font-arabic)',
-          }}
-        >
-          {uiIsAr
-            ? 'اختر لغة الشرح المطلوبة (عربي بالكامل، ميكس كما بالمصدر بدون ترجمة الإنجليزي، أو إنجليزي بالكامل) وسيقوم محرك متفوق بشرح الحصة شريحة تلو الأخرى.'
-            : 'Choose your preferred explanation mode (Pure Arabic, Authentic Source Mix, or Pure English) and Motafawweq AI will build an interactive slide deck for the lesson.'}
-        </p>
 
         {onGenerateExplanation && (
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '12px' }}>
@@ -323,9 +309,9 @@ export const LectureExplanationPanel = ({
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
-                gap: '8px',
-                padding: '10px 20px',
-                borderRadius: '12px',
+                gap: '7px',
+                padding: '9px 18px',
+                borderRadius: '10px',
                 border: 'none',
                 backgroundColor: 'var(--primary)',
                 color: 'var(--text-inverse)',
@@ -340,11 +326,11 @@ export const LectureExplanationPanel = ({
               <span>
                 {isGenerating
                   ? uiIsAr
-                    ? 'جاري تجهيز شرائح الشرح...'
-                    : 'Generating Slide Deck...'
+                    ? 'جاري التوليد...'
+                    : 'Generating...'
                   : uiIsAr
-                    ? 'توليد شرائح الشرح الذكي'
-                    : 'Generate AI Slide Deck'}
+                    ? 'توليد الشرح'
+                    : 'Generate'}
               </span>
             </button>
           </div>
@@ -370,10 +356,10 @@ export const LectureExplanationPanel = ({
           <span>
             {isGenerating
               ? uiIsAr
-                ? 'تحديث...'
-                : 'Refreshing...'
+                ? 'جاري...'
+                : 'Working...'
               : uiIsAr
-                ? 'تحديث الشرح'
+                ? 'تحديث'
                 : 'Refresh'}
           </span>
         </button>
