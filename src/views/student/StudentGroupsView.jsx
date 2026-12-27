@@ -127,23 +127,6 @@ export const StudentGroupsView = ({ defaultTab }) => {
     [studentGroups]
   );
 
-  const enrolledCount = useMemo(
-    () => studentGroups.filter((g) => g.isEnrolled).length,
-    [studentGroups]
-  );
-  const pendingCount = useMemo(
-    () => studentGroups.filter((g) => g.isPending).length,
-    [studentGroups]
-  );
-  const avgAttendanceRate = useMemo(() => {
-    const enrolledWithSessions = studentGroups.filter(
-      (g) => g.isEnrolled && Number(g.totalSessions ?? 0) > 0 && g.attendanceRate !== null && g.attendanceRate !== undefined
-    );
-    if (enrolledWithSessions.length === 0) return null;
-    const sum = enrolledWithSessions.reduce((acc, g) => acc + Number(g.attendanceRate), 0);
-    return Math.round(sum / enrolledWithSessions.length);
-  }, [studentGroups]);
-
   const filteredGroups = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return studentGroups.filter((g) => {
@@ -352,12 +335,12 @@ export const StudentGroupsView = ({ defaultTab }) => {
               transition: 'all 0.15s ease'
             }}
           >
-            <Building2 size={16} />
-            <span>{isAr ? 'المجموعات والقاعات المسجل بها' : 'Enrolled Cohorts'}</span>
+            <Building2 size={15} />
+            <span>{isAr ? 'المجموعات' : 'Groups'}</span>
             <span style={{
               fontSize: '11px',
               fontWeight: '800',
-              padding: '2px 8px',
+              padding: '1px 7px',
               borderRadius: '999px',
               backgroundColor: activeTab === 'groups' ? 'rgba(21, 136, 199, 0.12)' : 'var(--border-subtle)',
               color: activeTab === 'groups' ? 'var(--primary)' : 'var(--text-secondary)'
@@ -375,11 +358,11 @@ export const StudentGroupsView = ({ defaultTab }) => {
             style={{
               display: 'inline-flex',
               alignItems: 'center',
-              gap: '8px',
-              padding: '9px 18px',
+              gap: '7px',
+              padding: '8px 16px',
               borderRadius: '10px',
               border: 'none',
-              fontSize: '13.5px',
+              fontSize: '13px',
               fontWeight: activeTab === 'schedule' ? '800' : '600',
               backgroundColor: activeTab === 'schedule' ? 'var(--bg-surface)' : 'transparent',
               color: activeTab === 'schedule' ? 'var(--primary)' : 'var(--text-secondary)',
@@ -388,33 +371,18 @@ export const StudentGroupsView = ({ defaultTab }) => {
               transition: 'all 0.15s ease'
             }}
           >
-            <Calendar size={16} />
-            <span>{isAr ? 'جدول المواعيد والمذاكرة الأسبوعي' : 'Weekly Schedule'}</span>
-            {todaySessionsCount > 0 ? (
+            <Calendar size={15} />
+            <span>{isAr ? 'الجدول' : 'Schedule'}</span>
+            {todaySessionsCount > 0 && (
               <span style={{
                 fontSize: '11px',
                 fontWeight: '800',
-                padding: '2px 8px',
+                padding: '1px 7px',
                 borderRadius: '999px',
                 backgroundColor: 'rgba(21, 136, 199, 0.15)',
                 color: 'var(--primary)',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '4px'
               }}>
-                <span style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: 'var(--primary)' }} />
-                {isAr ? `${todaySessionsCount} اليوم` : `${todaySessionsCount} Today`}
-              </span>
-            ) : (
-              <span style={{
-                fontSize: '11px',
-                fontWeight: '700',
-                padding: '2px 8px',
-                borderRadius: '999px',
-                backgroundColor: 'rgba(16, 185, 129, 0.1)',
-                color: '#10B981'
-              }}>
-                {isAr ? 'محدث' : 'Active'}
+                {todaySessionsCount}
               </span>
             )}
           </button>
@@ -427,23 +395,19 @@ export const StudentGroupsView = ({ defaultTab }) => {
           style={{
             display: 'inline-flex',
             alignItems: 'center',
-            gap: '8px',
-            padding: '10px 18px',
-            borderRadius: '12px',
+            gap: '7px',
+            padding: '9px 15px',
+            borderRadius: '11px',
             border: 'none',
-            background: 'linear-gradient(135deg, #06254E 0%, #1588C7 100%)',
+            backgroundColor: 'var(--primary)',
             color: '#FFFFFF',
-            fontSize: '13px',
+            fontSize: '12.5px',
             fontWeight: '800',
             cursor: 'pointer',
-            boxShadow: '0 6px 18px rgba(21, 136, 199, 0.28)',
-            transition: 'transform 0.15s ease, box-shadow 0.15s ease'
           }}
-          onMouseEnter={(e) => { e.currentTarget.style.transform = 'translateY(-1px)'; }}
-          onMouseLeave={(e) => { e.currentTarget.style.transform = 'none'; }}
         >
-          <CreditCard size={16} />
-          <span>{isAr ? 'بطاقة حضور السنتر الذكية (QR & طباعة)' : 'Smart Center Pass (QR & Print)'}</span>
+          <CreditCard size={15} />
+          <span>{isAr ? 'بطاقة الحضور' : 'Attendance Pass'}</span>
         </button>
       </div>
 
@@ -496,192 +460,55 @@ export const StudentGroupsView = ({ defaultTab }) => {
 
       {/* Tab Body */}
       {activeTab === 'schedule' ? (
-        <StudentWeeklySchedule
-          onSwitchToGroups={() => {
-            setActiveTab('groups');
-            navigate('/student/groups', { replace: true });
-          }}
-        />
+        <StudentWeeklySchedule />
       ) : (
         <>
-          {/* Quick Summary KPI Strip */}
-          <div style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 210px), 1fr))',
-            gap: '12px',
-            marginBottom: '22px'
-          }}>
-            {[
-              {
-                label: isAr ? 'المجموعات المفعّلة' : 'Active Cohorts',
-                value: enrolledCount,
-                color: '#1588C7',
-                bg: 'rgba(21, 136, 199, 0.12)',
-                icon: UserCheck
-              },
-              {
-                label: teacherInvitations.length > 0
-                  ? (isAr ? 'دعوات وطلبات معلقة' : 'Invites & Pending')
-                  : (isAr ? 'طلبات قيد المراجعة' : 'Pending Approval'),
-                value: pendingCount,
-                color: '#F59E0B',
-                bg: 'rgba(245, 158, 11, 0.12)',
-                icon: Clock
-              },
-              {
-                label: isAr ? 'مواعيد وحصص اليوم' : "Today's Sessions",
-                value: todaySessionsCount,
-                color: '#6366F1',
-                bg: 'rgba(99, 102, 241, 0.12)',
-                icon: Calendar
-              },
-              {
-                label: isAr ? 'متوسط نسبة الحضور' : 'Attendance Rate',
-                value: avgAttendanceRate !== null ? `${avgAttendanceRate}%` : '—',
-                color: '#10B981',
-                bg: 'rgba(16, 185, 129, 0.12)',
-                icon: CheckCircle2
-              }
-            ].map((stat, idx) => {
-              const IconComp = stat.icon;
-              return (
-                <div
-                  key={idx}
-                  style={{
-                    backgroundColor: 'var(--bg-surface)',
-                    border: '1px solid var(--border-subtle)',
-                    borderRadius: '14px',
-                    padding: '14px 16px',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '12px',
-                    boxShadow: 'var(--shadow-xs)'
-                  }}
-                >
-                  <div style={{
-                    width: '38px',
-                    height: '38px',
-                    borderRadius: '10px',
-                    backgroundColor: stat.bg,
-                    color: stat.color,
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    flexShrink: 0
-                  }}>
-                    <IconComp size={18} />
-                  </div>
-                  <div>
-                    <div style={{ fontSize: '20px', fontWeight: '900', color: 'var(--text-primary)', lineHeight: 1.1 }}>
-                      {stat.value}
-                    </div>
-                    <div style={{ fontSize: '11.5px', fontWeight: '600', color: 'var(--text-secondary)', marginTop: '2px' }}>
-                      {stat.label}
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-
           {/* Incoming Teacher Invitations Banner */}
           {teacherInvitations.length > 0 && (
             <div style={{
-              background: 'linear-gradient(135deg, rgba(21, 136, 199, 0.08) 0%, rgba(16, 185, 129, 0.07) 100%)',
-              borderRadius: '18px',
-              border: '1.5px solid rgba(21, 136, 199, 0.32)',
-              padding: '20px 22px',
-              marginBottom: '22px',
-              boxShadow: 'var(--shadow-xs)'
+              backgroundColor: 'var(--primary-surface)',
+              borderRadius: '14px',
+              border: '1px solid rgba(21, 136, 199, 0.28)',
+              padding: '14px 16px',
+              marginBottom: '16px',
             }}>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '10px', marginBottom: '14px' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                  <div style={{
-                    width: '38px',
-                    height: '38px',
-                    borderRadius: '11px',
-                    backgroundColor: 'rgba(21, 136, 199, 0.14)',
-                    color: 'var(--primary)',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    flexShrink: 0
-                  }}>
-                    <Mail size={19} />
-                  </div>
-                  <div>
-                    <h2 style={{ fontSize: '15.5px', fontWeight: '900', color: 'var(--text-primary)', margin: 0 }}>
-                      {isAr
-                        ? `دعوات انضمام جديدة من معلميك (${teacherInvitations.length})`
-                        : `New Group Invitations from Teachers (${teacherInvitations.length})`}
-                    </h2>
-                    <p style={{ fontSize: '12px', color: 'var(--text-secondary)', margin: '2px 0 0 0' }}>
-                      {isAr
-                        ? 'اقبل الدعوة للانضمام الفوري للمجموعة وإصدار بطاقة الحضور الخاصة بك تلقائياً.'
-                        : 'Accept an invitation to join the group immediately and generate your attendance pass.'}
-                    </p>
-                  </div>
-                </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '10px' }}>
+                <Mail size={16} color="var(--primary)" />
+                <h2 style={{ fontSize: '14px', fontWeight: '900', color: 'var(--text-primary)', margin: 0 }}>
+                  {isAr ? `دعوات انضمام (${teacherInvitations.length})` : `Invitations (${teacherInvitations.length})`}
+                </h2>
               </div>
 
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                 {teacherInvitations.map((inv) => {
                   const isBusy = respondingInv?.id === inv.enrollmentId;
                   const busyAction = isBusy ? respondingInv.action : null;
-                  const priceLabel = Number(inv.priceEgp || 0) > 0
-                    ? `${inv.priceEgp} ${isAr ? 'ج.م / شهرياً' : 'EGP / mo'}`
-                    : (isAr ? 'مجانية' : 'Free');
 
                   return (
                     <div
                       key={inv.enrollmentId || inv.id}
                       style={{
                         backgroundColor: 'var(--bg-surface)',
-                        borderRadius: '14px',
+                        borderRadius: '12px',
                         border: '1px solid var(--border-subtle)',
-                        padding: '14px 16px',
+                        padding: '12px 14px',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'space-between',
                         flexWrap: 'wrap',
-                        gap: '12px'
+                        gap: '10px'
                       }}
                     >
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', minWidth: 0, flex: '1 1 260px' }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                          <span style={{ fontSize: '14.5px', fontWeight: '900', color: 'var(--text-primary)' }}>
-                            {isAr ? inv.nameAr : (inv.nameEn || inv.nameAr)}
-                          </span>
-                          {inv.subjectAr && (
-                            <span style={{
-                              padding: '2px 8px',
-                              borderRadius: '6px',
-                              backgroundColor: 'var(--primary-surface)',
-                              color: 'var(--primary)',
-                              fontSize: '11px',
-                              fontWeight: '800'
-                            }}>
-                              {isAr ? inv.subjectAr : (inv.subjectEn || inv.subjectAr)}
-                            </span>
-                          )}
+                      <div style={{ minWidth: 0, flex: '1 1 220px' }}>
+                        <div style={{ fontSize: '14px', fontWeight: '800', color: 'var(--text-primary)' }}>
+                          {isAr ? inv.nameAr : (inv.nameEn || inv.nameAr)}
                         </div>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap', fontSize: '12px', color: 'var(--text-secondary)' }}>
-                          {(inv.teacherNameAr || inv.teacherName) && (
-                            <span style={{ fontWeight: '700', color: 'var(--text-primary)' }}>
-                              {isAr ? `المعلم: ${inv.teacherNameAr || inv.teacherName}` : `Teacher: ${inv.teacherNameEn || inv.teacherName}`}
-                            </span>
-                          )}
-                          {(inv.scheduleAr || inv.scheduleEn) && (
-                            <span>• {isAr ? inv.scheduleAr : (inv.scheduleEn || inv.scheduleAr)}</span>
-                          )}
-                          {inv.centerName && (
-                            <span>• {inv.centerName}{inv.hallName ? ` (${inv.hallName})` : ''}</span>
-                          )}
-                          <span>• {priceLabel}</span>
+                        <div style={{ fontSize: '12px', color: 'var(--text-secondary)', marginTop: '2px' }}>
+                          {[inv.teacherNameAr || inv.teacherName, inv.subjectAr, inv.centerName].filter(Boolean).join(' • ')}
                         </div>
                       </div>
 
-                      <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                      <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
                         <button
                           type="button"
                           disabled={Boolean(respondingInv)}
@@ -689,21 +516,20 @@ export const StudentGroupsView = ({ defaultTab }) => {
                           style={{
                             display: 'inline-flex',
                             alignItems: 'center',
-                            gap: '6px',
-                            padding: '8px 16px',
-                            borderRadius: '10px',
+                            gap: '5px',
+                            padding: '7px 14px',
+                            borderRadius: '9px',
                             border: 'none',
                             backgroundColor: '#10B981',
                             color: '#FFFFFF',
-                            fontSize: '12.5px',
+                            fontSize: '12px',
                             fontWeight: '800',
                             cursor: respondingInv ? 'wait' : 'pointer',
                             opacity: respondingInv && !isBusy ? 0.65 : 1,
-                            boxShadow: '0 4px 12px rgba(16, 185, 129, 0.25)'
                           }}
                         >
-                          {busyAction === 'accept' ? <Loader2 size={14} className="animate-spin" /> : <Check size={14} />}
-                          <span>{isAr ? 'قبول الدعوة والانضمام' : 'Accept & Join'}</span>
+                          {busyAction === 'accept' ? <Loader2 size={13} className="animate-spin" /> : <Check size={13} />}
+                          <span>{isAr ? 'قبول' : 'Accept'}</span>
                         </button>
 
                         <button
@@ -713,20 +539,20 @@ export const StudentGroupsView = ({ defaultTab }) => {
                           style={{
                             display: 'inline-flex',
                             alignItems: 'center',
-                            gap: '5px',
-                            padding: '8px 14px',
-                            borderRadius: '10px',
+                            gap: '4px',
+                            padding: '7px 12px',
+                            borderRadius: '9px',
                             border: '1px solid rgba(239, 68, 68, 0.3)',
-                            backgroundColor: 'rgba(239, 68, 68, 0.08)',
+                            backgroundColor: 'transparent',
                             color: '#EF4444',
-                            fontSize: '12.5px',
+                            fontSize: '12px',
                             fontWeight: '800',
                             cursor: respondingInv ? 'wait' : 'pointer',
                             opacity: respondingInv && !isBusy ? 0.65 : 1
                           }}
                         >
-                          {busyAction === 'decline' ? <Loader2 size={14} className="animate-spin" /> : <X size={14} />}
-                          <span>{isAr ? 'رفض الدعوة' : 'Decline'}</span>
+                          {busyAction === 'decline' ? <Loader2 size={13} className="animate-spin" /> : <X size={13} />}
+                          <span>{isAr ? 'رفض' : 'Decline'}</span>
                         </button>
                       </div>
                     </div>
@@ -736,56 +562,45 @@ export const StudentGroupsView = ({ defaultTab }) => {
             </div>
           )}
 
-          {/* Join Group Input Card */}
+          {/* Compact Join Bar + Status Filter */}
           <div style={{
-            backgroundColor: 'var(--bg-surface)',
-            borderRadius: '18px',
-            border: '1px solid var(--border-subtle)',
-            padding: '20px 24px',
-            marginBottom: '26px',
-            boxShadow: 'var(--shadow-xs)'
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            flexWrap: 'wrap',
+            gap: '10px',
+            marginBottom: '18px'
           }}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px', marginBottom: '10px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <Building2 size={18} color="var(--primary)" />
-                <h2 style={{ fontSize: '15px', fontWeight: '800', color: 'var(--text-primary)', margin: 0 }}>
-                  {isAr ? 'الانضمام إلى مجموعة دراسية بكود أو رابط باركود' : 'Join a Study Group via Code or QR Link'}
-                </h2>
-              </div>
-              <span style={{ fontSize: '11.5px', color: 'var(--text-muted)', fontWeight: '600' }}>
-                {isAr ? 'يدعم إدخال الكود مباشرة أو لصق رابط QR المجموعة' : 'Supports raw group code or full QR link'}
-              </span>
-            </div>
-
             <form
               onSubmit={handleJoinSubmit}
               style={{
                 display: 'flex',
-                gap: '10px',
-                flexWrap: 'wrap',
+                gap: '8px',
+                flex: '1 1 280px',
+                maxWidth: '460px',
                 alignItems: 'stretch'
               }}
             >
               <input
                 type="text"
                 dir="ltr"
-                placeholder={isAr ? 'أدخل كود المجموعة (مثال: GRP-7492 أو BIO-DK-2026)...' : 'Enter group code (e.g. GRP-7492)...'}
+                placeholder={isAr ? 'كود المجموعة...' : 'Group code...'}
                 value={inputCode}
                 onChange={(e) => {
                   setInputCode(e.target.value);
                   setJoinResult(null);
                 }}
                 style={{
-                  flex: '1 1 260px',
-                  padding: '11px 14px',
+                  flex: 1,
+                  minWidth: 0,
+                  padding: '9px 12px',
                   borderRadius: '10px',
                   border: '1px solid var(--border-subtle)',
-                  backgroundColor: 'var(--bg-subtle)',
+                  backgroundColor: 'var(--bg-surface)',
                   color: 'var(--text-primary)',
-                  fontSize: '13.5px',
+                  fontSize: '13px',
                   fontWeight: '700',
                   fontFamily: 'monospace',
-                  letterSpacing: '0.8px',
                   outline: 'none'
                 }}
               />
@@ -796,106 +611,54 @@ export const StudentGroupsView = ({ defaultTab }) => {
                 style={{
                   display: 'inline-flex',
                   alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: '6px',
-                  padding: '11px 22px',
+                  gap: '5px',
+                  padding: '9px 16px',
                   borderRadius: '10px',
                   border: 'none',
                   backgroundColor: (!inputCode.trim() || isJoining) ? 'var(--text-muted)' : 'var(--primary)',
                   color: '#FFFFFF',
-                  fontSize: '13px',
+                  fontSize: '12.5px',
                   fontWeight: '800',
                   cursor: (!inputCode.trim() || isJoining) ? 'not-allowed' : 'pointer',
                   opacity: (!inputCode.trim() || isJoining) ? 0.65 : 1,
-                  boxShadow: inputCode.trim() && !isJoining ? '0 4px 12px var(--primary-glow)' : 'none'
+                  whiteSpace: 'nowrap'
                 }}
               >
-                <Plus size={15} />
-                <span>{isJoining ? (isAr ? 'جاري الإرسال...' : 'Submitting...') : (isAr ? 'انضمام للمجموعة' : 'Join Cohort')}</span>
+                <Plus size={14} />
+                <span>{isJoining ? '...' : (isAr ? 'انضمام' : 'Join')}</span>
               </button>
             </form>
 
-            {/* Join Result Feedback */}
-            {joinResult && (
-              <div style={{
-                marginTop: '12px',
-                padding: '10px 14px',
-                borderRadius: '10px',
-                backgroundColor: joinResult.success ? 'rgba(16, 185, 129, 0.1)' : 'rgba(239, 68, 68, 0.1)',
-                border: `1px solid ${joinResult.success ? 'rgba(16, 185, 129, 0.3)' : 'rgba(239, 68, 68, 0.3)'}`,
-                color: joinResult.success ? '#10B981' : '#EF4444',
-                fontSize: '12.5px',
-                fontWeight: '700',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                gap: '8px'
-              }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  {joinResult.success ? <CheckCircle2 size={16} /> : <AlertCircle size={16} />}
-                  <span>
-                    {joinResult.success
-                      ? (joinResult.message || (isAr ? 'تم إرسال طلب الانضمام بنجاح! بانتظار موافقة المعلم.' : 'Join request sent successfully!'))
-                      : (joinResult.error || joinResult.message)}
-                  </span>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setJoinResult(null)}
-                  style={{ background: 'none', border: 'none', color: 'inherit', cursor: 'pointer', padding: '2px' }}
-                >
-                  <X size={14} />
-                </button>
-              </div>
-            )}
-          </div>
-
-          {/* Section Title + Search & Status Filter */}
-          <div style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            flexWrap: 'wrap',
-            gap: '12px',
-            marginBottom: '16px'
-          }}>
-            <h2 style={{
-              fontSize: '17px',
-              fontWeight: '900',
-              color: 'var(--text-primary)',
-              margin: 0
-            }}>
-              {isAr ? 'المجموعات التي تدرس بها حالياً' : 'Your Enrolled Cohorts'}
-            </h2>
-
             {studentGroups.length > 0 && (
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                <div style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '6px',
-                  backgroundColor: 'var(--bg-surface)',
-                  border: '1px solid var(--border-subtle)',
-                  borderRadius: '10px',
-                  padding: '6px 10px'
-                }}>
-                  <Search size={14} color="var(--text-muted)" />
-                  <input
-                    type="text"
-                    placeholder={isAr ? 'بحث باسم المجموعة أو الكود...' : 'Search by name or code...'}
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    style={{
-                      border: 'none',
-                      background: 'transparent',
-                      color: 'var(--text-primary)',
-                      fontSize: '12px',
-                      outline: 'none',
-                      width: '165px',
-                      fontFamily: 'inherit'
-                    }}
-                  />
-                </div>
+                {studentGroups.length > 4 && (
+                  <div style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                    backgroundColor: 'var(--bg-surface)',
+                    border: '1px solid var(--border-subtle)',
+                    borderRadius: '10px',
+                    padding: '6px 10px'
+                  }}>
+                    <Search size={13} color="var(--text-muted)" />
+                    <input
+                      type="text"
+                      placeholder={isAr ? 'بحث...' : 'Search...'}
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      style={{
+                        border: 'none',
+                        background: 'transparent',
+                        color: 'var(--text-primary)',
+                        fontSize: '12px',
+                        outline: 'none',
+                        width: '130px',
+                        fontFamily: 'inherit'
+                      }}
+                    />
+                  </div>
+                )}
 
                 <div style={{
                   display: 'inline-flex',
@@ -935,6 +698,39 @@ export const StudentGroupsView = ({ defaultTab }) => {
             )}
           </div>
 
+          {joinResult && (
+            <div style={{
+              marginBottom: '16px',
+              padding: '10px 14px',
+              borderRadius: '10px',
+              backgroundColor: joinResult.success ? 'rgba(16, 185, 129, 0.1)' : 'rgba(239, 68, 68, 0.1)',
+              border: `1px solid ${joinResult.success ? 'rgba(16, 185, 129, 0.3)' : 'rgba(239, 68, 68, 0.3)'}`,
+              color: joinResult.success ? '#10B981' : '#EF4444',
+              fontSize: '12.5px',
+              fontWeight: '700',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: '8px'
+            }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                {joinResult.success ? <CheckCircle2 size={15} /> : <AlertCircle size={15} />}
+                <span>
+                  {joinResult.success
+                    ? (joinResult.message || (isAr ? 'تم إرسال طلب الانضمام.' : 'Join request sent.'))
+                    : (joinResult.error || joinResult.message)}
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setJoinResult(null)}
+                style={{ background: 'none', border: 'none', color: 'inherit', cursor: 'pointer', padding: '2px' }}
+              >
+                <X size={14} />
+              </button>
+            </div>
+          )}
+
           {/* Groups Grid / Skeleton / Empty States */}
           {loadingGroups ? (
             <div style={{
@@ -965,13 +761,11 @@ export const StudentGroupsView = ({ defaultTab }) => {
               color: 'var(--text-secondary)'
             }}>
               <Building2 size={38} color="var(--primary)" style={{ margin: '0 auto 10px', opacity: 0.65 }} />
-              <h3 style={{ fontSize: '15.5px', fontWeight: '800', color: 'var(--text-primary)', margin: '0 0 6px' }}>
-                {isAr ? 'لم تنضم إلى أي مجموعة سنتر بعد' : 'Not joined to any cohort yet'}
+              <h3 style={{ fontSize: '15px', fontWeight: '800', color: 'var(--text-primary)', margin: '0 0 4px' }}>
+                {isAr ? 'لا توجد مجموعات بعد' : 'No groups yet'}
               </h3>
               <p style={{ fontSize: '12.5px', margin: 0 }}>
-                {isAr
-                  ? 'احصل على كود المجموعة من معلمك أو امسح باركود المجموعة للانضمام فوراً'
-                  : 'Enter your teacher group code above to request enrollment'}
+                {isAr ? 'أدخل كود المجموعة بالأعلى للانضمام.' : 'Enter a group code above to join.'}
               </p>
             </div>
           ) : filteredGroups.length === 0 ? (
@@ -1044,10 +838,10 @@ export const StudentGroupsView = ({ defaultTab }) => {
                           {g.isEnrolled ? <UserCheck size={12} /> : g.isTeacherInvite ? <Mail size={12} /> : <Clock size={12} />}
                           <span>
                             {g.isEnrolled
-                              ? (isAr ? 'مقيد ومعتمد في المجموعة' : 'Active Enrolled')
+                              ? (isAr ? 'مقيد' : 'Active')
                               : g.isTeacherInvite
-                              ? (isAr ? 'دعوة من المعلم — بانتظار قبولك' : 'Teacher Invite — Awaiting Your Reply')
-                              : (isAr ? 'طلب انضمام بانتظار موافقة المعلم' : 'Pending Teacher Approval')}
+                              ? (isAr ? 'دعوة' : 'Invited')
+                              : (isAr ? 'انتظار' : 'Pending')}
                           </span>
                         </span>
 
@@ -1157,38 +951,21 @@ export const StudentGroupsView = ({ defaultTab }) => {
                           <span>{isAr ? g.subjectAr : (g.subjectEn || g.subjectAr)}</span>
                         </span>
 
-                        {g.isEnrolled && (
-                          Number(g.totalSessions ?? 0) > 0 && g.attendanceRate !== null && g.attendanceRate !== undefined ? (
-                            <span style={{
-                              display: 'inline-flex',
-                              alignItems: 'center',
-                              gap: '4px',
-                              padding: '3px 9px',
-                              borderRadius: '6px',
-                              backgroundColor: 'rgba(16, 185, 129, 0.1)',
-                              color: '#10B981',
-                              fontSize: '11px',
-                              fontWeight: '800'
-                            }}>
-                              <CheckCircle2 size={11} />
-                              <span>{isAr ? `حضور ${g.attendanceRate}%` : `${g.attendanceRate}% Att.`}</span>
-                            </span>
-                          ) : (
-                            <span style={{
-                              display: 'inline-flex',
-                              alignItems: 'center',
-                              gap: '4px',
-                              padding: '3px 9px',
-                              borderRadius: '6px',
-                              backgroundColor: 'var(--bg-subtle)',
-                              color: 'var(--text-muted)',
-                              fontSize: '11px',
-                              fontWeight: '700'
-                            }}>
-                              <Clock size={11} />
-                              <span>{isAr ? 'لا توجد حصص مسجلة بعد' : 'No sessions yet'}</span>
-                            </span>
-                          )
+                        {g.isEnrolled && Number(g.totalSessions ?? 0) > 0 && g.attendanceRate !== null && g.attendanceRate !== undefined && (
+                          <span style={{
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: '4px',
+                            padding: '3px 9px',
+                            borderRadius: '6px',
+                            backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                            color: '#10B981',
+                            fontSize: '11px',
+                            fontWeight: '800'
+                          }}>
+                            <CheckCircle2 size={11} />
+                            <span>{isAr ? `حضور ${g.attendanceRate}%` : `${g.attendanceRate}%`}</span>
+                          </span>
                         )}
                       </div>
 
@@ -1240,7 +1017,7 @@ export const StudentGroupsView = ({ defaultTab }) => {
                           }}>
                             <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', fontWeight: '700', color: 'var(--text-secondary)' }}>
                               <KeyRound size={12} color="var(--primary)" />
-                              {isAr ? 'كود التحقق الشخصي (للمعلم):' : 'Personal Check-In Code:'}
+                              {isAr ? 'كودك:' : 'Code:'}
                             </span>
                             <button
                               type="button"
@@ -1278,14 +1055,11 @@ export const StudentGroupsView = ({ defaultTab }) => {
                       gap: '8px'
                     }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                        <span style={{ fontSize: '11.5px', color: 'var(--text-secondary)', fontWeight: '600' }}>
-                          {isAr ? 'كود المجموعة:' : 'Group Code:'}
-                        </span>
                         <button
                           type="button"
                           onClick={() => handleCopyGroupCode(g)}
                           disabled={!g.joinCode}
-                          title={isAr ? 'اضغط لنسخ كود المجموعة' : 'Click to copy group code'}
+                          title={isAr ? 'نسخ كود المجموعة' : 'Copy code'}
                           style={{
                             display: 'inline-flex',
                             alignItems: 'center',

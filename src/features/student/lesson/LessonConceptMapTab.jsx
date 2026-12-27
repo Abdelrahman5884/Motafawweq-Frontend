@@ -1,6 +1,5 @@
 import React, { useMemo } from 'react';
 import {
-  Brain,
   Layers,
   Network,
   Play,
@@ -87,44 +86,25 @@ export const LessonConceptMapTab = ({
 
   return (
     <div className="lv-roadmap-tab" ref={kmRef}>
-      <div className="lv-km__header">
-        <div className="lv-km__header-left">
-          <div className="lv-km__header-icon">
-            <Brain size={20} />
-          </div>
-          <div className="lv-km__header-text">
-            <h2 className="lv-km__title">
-              {isAr
-                ? 'خريطة المفاهيم الشجرية ومحطات الشرح'
-                : 'Interactive Concept Map & Chapters'}
-            </h2>
-            <p className="lv-km__sub">
-              {courseInfo.subjectAr ? `${courseInfo.subjectAr} • ` : ''}
-              {lesson.titleAr}
-            </p>
-          </div>
-        </div>
+      <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '12px' }}>
+        <div className="lv-roadmap-toggle-group">
+          <button
+            type="button"
+            className={`lv-roadmap-toggle-btn ${roadmapViewMode === 'graph' ? 'active' : ''}`}
+            onClick={() => setRoadmapViewMode('graph')}
+          >
+            <Network size={13} />
+            <span>{isAr ? 'خريطة' : 'Map'}</span>
+          </button>
 
-        <div className="lv-km__header-actions">
-          <div className="lv-roadmap-toggle-group">
-            <button
-              type="button"
-              className={`lv-roadmap-toggle-btn ${roadmapViewMode === 'graph' ? 'active' : ''}`}
-              onClick={() => setRoadmapViewMode('graph')}
-            >
-              <Network size={13} />
-              <span>{isAr ? 'خريطة المفاهيم' : 'Mind Map'}</span>
-            </button>
-
-            <button
-              type="button"
-              className={`lv-roadmap-toggle-btn ${roadmapViewMode === 'cards' ? 'active' : ''}`}
-              onClick={() => setRoadmapViewMode('cards')}
-            >
-              <Layers size={13} />
-              <span>{isAr ? 'محطات الشرح' : 'Chapters View'}</span>
-            </button>
-          </div>
+          <button
+            type="button"
+            className={`lv-roadmap-toggle-btn ${roadmapViewMode === 'cards' ? 'active' : ''}`}
+            onClick={() => setRoadmapViewMode('cards')}
+          >
+            <Layers size={13} />
+            <span>{isAr ? 'محطات' : 'Chapters'}</span>
+          </button>
         </div>
       </div>
 
@@ -133,22 +113,18 @@ export const LessonConceptMapTab = ({
         (!effectiveMindMap ? (
           <div
             style={{
-              padding: '32px 16px',
+              padding: '28px 16px',
               textAlign: 'center',
               color: 'var(--text-secondary)',
               backgroundColor: 'var(--bg-subtle)',
               borderRadius: '14px',
               border: '1px dashed var(--border-subtle)',
-              fontSize: '13.5px',
+              fontSize: '13px',
               fontWeight: '700',
             }}
           >
-            <Network size={28} color="var(--primary)" style={{ opacity: 0.6, marginBottom: '8px' }} />
-            <div>
-              {isAr
-                ? 'لم يتم إضافة خريطة مفاهيم لهذه الحصة بعد.'
-                : 'No interactive concept map available for this lesson yet.'}
-            </div>
+            <Network size={24} color="var(--primary)" style={{ opacity: 0.6, marginBottom: '6px' }} />
+            <div>{isAr ? 'لا توجد خريطة بعد.' : 'No map yet.'}</div>
           </div>
         ) : (
           <div style={{ borderRadius: '16px', overflow: 'hidden' }}>
@@ -172,22 +148,18 @@ export const LessonConceptMapTab = ({
         (!lesson.chapters || lesson.chapters.length === 0 ? (
           <div
             style={{
-              padding: '32px 16px',
+              padding: '28px 16px',
               textAlign: 'center',
               color: 'var(--text-secondary)',
               backgroundColor: 'var(--bg-subtle)',
               borderRadius: '14px',
               border: '1px dashed var(--border-subtle)',
-              fontSize: '13.5px',
+              fontSize: '13px',
               fontWeight: '700',
             }}
           >
-            <Layers size={28} color="var(--primary)" style={{ opacity: 0.6, marginBottom: '8px' }} />
-            <div>
-              {isAr
-                ? 'لا توجد محطات أو فصول زمنية مضافة لهذه الحصة حالياً.'
-                : 'No chapter timestamps added for this lesson yet.'}
-            </div>
+            <Layers size={24} color="var(--primary)" style={{ opacity: 0.6, marginBottom: '6px' }} />
+            <div>{isAr ? 'لا توجد محطات بعد.' : 'No chapters yet.'}</div>
           </div>
         ) : (
           <>
@@ -195,12 +167,7 @@ export const LessonConceptMapTab = ({
               <div className="lv-km__progress-bar">
                 <div className="lv-km__progress-fill" style={{ width: `${progress}%` }} />
               </div>
-              <span className="lv-km__progress-text">
-                {progress}%{' '}
-                {isAr
-                  ? 'مكتمل من التقدم الزمني لهذه الحصة'
-                  : 'completed of lesson timeline'}
-              </span>
+              <span className="lv-km__progress-text">{progress}%</span>
             </div>
 
             <div className="lv-km__grid">

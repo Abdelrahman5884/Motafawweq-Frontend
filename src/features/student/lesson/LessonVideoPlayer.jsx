@@ -168,7 +168,7 @@ export const LessonVideoPlayer = ({
             </div>
 
             <p className="lv-player__audio-label">
-              {lang === 'ar' ? 'تسجيل الحصة الصوتي عالي النقاء' : 'HD Master Audio'}
+              {lang === 'ar' ? 'صوت الحصة' : 'Audio'}
             </p>
             <h3 className="lv-player__audio-title">{lesson.titleAr}</h3>
             <p className="lv-player__audio-sub">
@@ -205,9 +205,7 @@ export const LessonVideoPlayer = ({
 
             <div className="lv-player__audio-footer">
               <span className="lv-player__data-badge">
-                {lang === 'ar'
-                  ? 'وضع الاستماع الصوتي • يوفر استهلاك الإنترنت'
-                  : 'Audio Mode • Data Saver'}
+                {lang === 'ar' ? 'وضع الصوت' : 'Audio Mode'}
               </span>
               <button
                 type="button"
@@ -428,9 +426,7 @@ export const LessonVideoPlayer = ({
                 {lesson.titleAr || (lang === 'ar' ? 'الحصة التعليمية' : 'Lesson')}
               </div>
               <div className="lv-player__empty-sub">
-                {lang === 'ar'
-                  ? 'لم يقم المعلم بإضافة فيديو أو رابط شرح لهذه الحصة بعد.'
-                  : 'No video or embed link uploaded for this lesson yet.'}
+                {lang === 'ar' ? 'لا يوجد فيديو لهذه الحصة.' : 'No video available.'}
               </div>
             </div>
           )}

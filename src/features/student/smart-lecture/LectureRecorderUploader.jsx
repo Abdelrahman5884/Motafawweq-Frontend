@@ -65,7 +65,6 @@ export const LectureRecorderUploader = ({
   currentStageIndex = 0,
   overallProgress = null,
   selectedOutputs = ['graph', 'transcript', 'topics', 'quiz'],
-  hasGenerated = false,
   lectureTitle = '',
   errorMessage = '',
   onTitleChange,
@@ -148,10 +147,10 @@ export const LectureRecorderUploader = ({
   };
 
   const modes = [
-    { id: 'file', labelAr: 'ملفات وصور وفيديو', labelEn: 'Files, Images & Video', icon: UploadCloud },
-    { id: 'mic', labelAr: 'تسجيل مباشر', labelEn: 'Live Mic', icon: Mic },
-    { id: 'url', labelAr: 'رابط فيديو', labelEn: 'Video URL', icon: Link2 },
-    { id: 'lesson', labelAr: 'من حصصي', labelEn: 'My Lessons', icon: BookOpen },
+    { id: 'file', labelAr: 'ملفات', labelEn: 'Files', icon: UploadCloud },
+    { id: 'mic', labelAr: 'تسجيل', labelEn: 'Mic', icon: Mic },
+    { id: 'url', labelAr: 'رابط', labelEn: 'URL', icon: Link2 },
+    { id: 'lesson', labelAr: 'حصصي', labelEn: 'Lessons', icon: BookOpen },
   ];
 
   const totalSourcesCount =
@@ -164,75 +163,48 @@ export const LectureRecorderUploader = ({
     <div style={{
       backgroundColor: 'var(--bg-surface)',
       border: '1px solid var(--border-subtle)',
-      borderRadius: '20px',
-      padding: '20px',
-      marginBottom: '20px',
+      borderRadius: '18px',
+      padding: '18px',
+      marginBottom: '18px',
       boxShadow: 'var(--shadow-sm)',
     }}>
-      {/* Card Header + 4 Source Tabs */}
+      {/* 4 Compact Source Tabs */}
       <div style={{
         display: 'flex',
         alignItems: 'center',
-        justifyContent: 'space-between',
-        marginBottom: '14px',
+        gap: '6px',
         flexWrap: 'wrap',
-        gap: '10px',
+        marginBottom: '14px',
       }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <span style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            width: '28px',
-            height: '28px',
-            borderRadius: '9px',
-            backgroundColor: 'var(--primary-light)',
-            color: 'var(--primary)',
-          }}>
-            <Sparkles size={15} />
-          </span>
-          <h2 style={{
-            fontSize: '15px',
-            fontWeight: '800',
-            color: 'var(--text-primary)',
-            margin: 0,
-            fontFamily: 'var(--font-arabic)',
-          }}>
-            {isRtl ? 'مصادر المحاضرة (فيديو + صور + ملفات معاً)' : 'Lecture Sources (Combine Video + Images + Docs)'}
-          </h2>
-        </div>
-
-        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
-          {modes.map((m) => {
-            const Icon = m.icon;
-            const active = inputMode === m.id;
-            return (
-              <button
-                key={m.id}
-                type="button"
-                disabled={isBusy || isRecording}
-                onClick={() => onInputModeChange && onInputModeChange(m.id)}
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '6px',
-                  padding: '6px 12px',
-                  borderRadius: '10px',
-                  border: active ? '1px solid var(--primary)' : '1px solid var(--border-subtle)',
-                  backgroundColor: active ? 'var(--primary)' : 'var(--bg-subtle)',
-                  color: active ? '#FFFFFF' : 'var(--text-secondary)',
-                  fontSize: '12px',
-                  fontWeight: '700',
-                  cursor: isBusy || isRecording ? 'not-allowed' : 'pointer',
-                  fontFamily: 'var(--font-arabic)',
-                }}
-              >
-                <Icon size={14} />
-                <span>{isRtl ? m.labelAr : m.labelEn}</span>
-              </button>
-            );
-          })}
-        </div>
+        {modes.map((m) => {
+          const Icon = m.icon;
+          const active = inputMode === m.id;
+          return (
+            <button
+              key={m.id}
+              type="button"
+              disabled={isBusy || isRecording}
+              onClick={() => onInputModeChange && onInputModeChange(m.id)}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '6px',
+                padding: '7px 14px',
+                borderRadius: '10px',
+                border: active ? '1px solid var(--primary)' : '1px solid var(--border-subtle)',
+                backgroundColor: active ? 'var(--primary)' : 'var(--bg-subtle)',
+                color: active ? '#FFFFFF' : 'var(--text-secondary)',
+                fontSize: '12.5px',
+                fontWeight: '800',
+                cursor: isBusy || isRecording ? 'not-allowed' : 'pointer',
+                fontFamily: 'var(--font-arabic)',
+              }}
+            >
+              <Icon size={14} />
+              <span>{isRtl ? m.labelAr : m.labelEn}</span>
+            </button>
+          );
+        })}
       </div>
 
       {/* Inline Error Banner */}
@@ -333,18 +305,12 @@ export const LectureRecorderUploader = ({
 
           <div style={{ fontSize: '14px', fontWeight: '700', color: 'var(--text-primary)', marginBottom: '4px' }}>
             {attachedFiles.length > 0
-              ? isRtl
-                ? 'اضغط أو اسحب هنا لإضافة المزيد من الصور أو الملفات (حتى 10 ملفات معاً)'
-                : 'Click or drop here to add MORE images or files (up to 10 combined)'
-              : isRtl
-                ? 'اسحب وأفلت فيديو أو صوت أو صور سبورة أو PDF هنا (يمكنك اختيار أكثر من ملف معاً)'
-                : 'Drop video, audio, whiteboard photos, or PDF/Word files here (multi-file supported)'}
+              ? isRtl ? 'إضافة ملفات أخرى' : 'Add more files'
+              : isRtl ? 'اضغط أو اسحب الملفات هنا' : 'Click or drop files here'}
           </div>
 
-          <div style={{ fontSize: '12px', color: 'var(--text-secondary)', lineHeight: 1.45 }}>
-            {isRtl
-              ? 'يدعم دمج: فيديو (MP4) + صور سبورة ومذكرات (JPG/PNG/WEBP) + صوت (MP3/WAV) + مستندات (PDF/Word/PowerPoint/TXT)'
-              : 'Combine: Video (MP4) + Photos (JPG/PNG/WEBP) + Audio (MP3/WAV) + Documents (PDF/DOCX/PPTX/TXT)'}
+          <div style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>
+            {isRtl ? 'فيديو • صوت • صور • PDF' : 'Video • Audio • Images • PDF'}
           </div>
         </div>
       )}
@@ -399,7 +365,7 @@ export const LectureRecorderUploader = ({
             color: 'var(--text-primary)',
             marginBottom: '8px',
           }}>
-            {isRtl ? 'رابط محاضرة يوتيوب أو فيميو (HTTPS)' : 'YouTube or Vimeo Lecture URL (HTTPS)'}
+            {isRtl ? 'رابط الفيديو' : 'Video URL'}
           </label>
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px', backgroundColor: 'var(--bg-surface)', border: '1px solid var(--border-subtle)', borderRadius: '12px', padding: '10px 14px' }}>
             <Link2 size={16} color="var(--primary)" style={{ flexShrink: 0 }} />
@@ -421,11 +387,6 @@ export const LectureRecorderUploader = ({
               }}
             />
           </div>
-          <div style={{ fontSize: '11.5px', color: 'var(--text-secondary)', marginTop: '8px' }}>
-            {isRtl
-              ? 'يمكنك أيضاً إرفاق صور سبورة أو ملف ملخص مع رابط الفيديو بالأسفل ليحلّلهم الذكاء الاصطناعي معاً.'
-              : 'You can also attach whiteboard photos or a summary PDF below to analyze everything together.'}
-          </div>
         </div>
       )}
 
@@ -434,7 +395,7 @@ export const LectureRecorderUploader = ({
         <div style={{
           border: '1px solid var(--border-subtle)',
           borderRadius: '16px',
-          padding: '18px',
+          padding: '16px',
           backgroundColor: 'var(--bg-subtle)',
         }}>
           <label style={{
@@ -444,13 +405,11 @@ export const LectureRecorderUploader = ({
             color: 'var(--text-primary)',
             marginBottom: '8px',
           }}>
-            {isRtl ? 'اختر حصة من مقرراتك الدراسية (ويمكنك إضافة صورك وملاحظاتك عليها بالأسفل)' : 'Select an enrolled lesson (you can also attach photos/files below)'}
+            {isRtl ? 'اختر حصة' : 'Select Lesson'}
           </label>
           {accessibleLessons.length === 0 ? (
-            <div style={{ fontSize: '12.5px', color: 'var(--text-secondary)', padding: '6px 0' }}>
-              {isRtl
-                ? 'لا توجد حصص متاحة في مقرراتك حالياً. يمكنك رفع ملفات وصور أو تسجيل صوتي.'
-                : 'No accessible course lessons yet. Upload files/images or record live audio.'}
+            <div style={{ fontSize: '12.5px', color: 'var(--text-secondary)', padding: '4px 0' }}>
+              {isRtl ? 'لا توجد حصص متاحة.' : 'No lessons available.'}
             </div>
           ) : (
             <select
@@ -509,8 +468,8 @@ export const LectureRecorderUploader = ({
               cursor: 'pointer',
             }}
           >
-            <ImageIcon size={15} />
-            <span>{isRtl ? '+ إرفاق صور (سبورة / كتاب) أو ملفات إضافية مع هذا المصدر' : '+ Attach Whiteboard Photos or Extra Files'}</span>
+            <ImageIcon size={14} />
+            <span>{isRtl ? '+ إرفاق صور أو ملفات' : '+ Attach Files'}</span>
           </button>
         </div>
       )}
@@ -706,111 +665,72 @@ export const LectureRecorderUploader = ({
         className="mobile-stack-grid"
         style={{
           display: 'grid',
-          gridTemplateColumns: 'minmax(0, 1fr) minmax(190px, 240px)',
-          gap: '12px',
-          marginTop: '14px',
-          marginBottom: '14px',
+          gridTemplateColumns: 'minmax(0, 1fr) minmax(150px, 190px)',
+          gap: '10px',
+          marginTop: '12px',
         }}
       >
         <div style={{
           backgroundColor: 'var(--bg-main)',
           border: '1px solid var(--border-subtle)',
-          borderRadius: '14px',
-          padding: '10px 14px',
+          borderRadius: '12px',
+          padding: '9px 12px',
           display: 'flex',
           alignItems: 'center',
-          gap: '12px',
+          gap: '9px',
         }}>
-          <div style={{
-            width: '32px',
-            height: '32px',
-            borderRadius: '8px',
-            backgroundColor: 'var(--primary-light)',
-            color: 'var(--primary)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            flexShrink: 0,
-          }}>
-            <PenLine size={16} />
-          </div>
-          <div style={{ flex: 1, minWidth: 0 }}>
-            <label style={{
-              display: 'block',
-              fontSize: '11px',
-              color: 'var(--text-secondary)',
-              fontWeight: '600',
-              marginBottom: '2px',
-            }}>
-              {isRtl ? 'اسم المحاضرة أو الحصة' : 'Lecture / Lesson Title'}
-            </label>
-            <input
-              type="text"
-              value={lectureTitle}
-              onChange={(e) => onTitleChange && onTitleChange(e.target.value)}
-              placeholder={isRtl ? 'اكتب اسماً مخصصاً للمحاضرة...' : 'Enter custom lecture name...'}
-              disabled={isBusy}
-              style={{
-                border: 'none',
-                background: 'transparent',
-                outline: 'none',
-                color: 'var(--text-primary)',
-                fontSize: '13px',
-                fontWeight: '700',
-                width: '100%',
-                fontFamily: 'inherit',
-              }}
-            />
-          </div>
+          <PenLine size={15} color="var(--text-muted)" style={{ flexShrink: 0 }} />
+          <input
+            type="text"
+            aria-label={isRtl ? 'اسم المحاضرة' : 'Lecture Title'}
+            value={lectureTitle}
+            onChange={(e) => onTitleChange && onTitleChange(e.target.value)}
+            placeholder={isRtl ? 'اسم المحاضرة (اختياري)' : 'Lecture title (optional)'}
+            disabled={isBusy}
+            style={{
+              border: 'none',
+              background: 'transparent',
+              outline: 'none',
+              color: 'var(--text-primary)',
+              fontSize: '13px',
+              fontWeight: '700',
+              width: '100%',
+              fontFamily: 'inherit',
+            }}
+          />
         </div>
 
         <div style={{
           backgroundColor: 'var(--bg-main)',
           border: '1px solid var(--border-subtle)',
-          borderRadius: '14px',
-          padding: '10px 12px',
+          borderRadius: '12px',
+          padding: '9px 12px',
           display: 'flex',
           alignItems: 'center',
-          gap: '10px',
+          gap: '8px',
         }}>
-          <Globe size={16} color="var(--primary)" style={{ flexShrink: 0 }} />
-          <div style={{ flex: 1, minWidth: 0 }}>
-            <label style={{
-              display: 'block',
-              fontSize: '11px',
-              color: 'var(--text-secondary)',
-              fontWeight: '600',
-              marginBottom: '2px',
-            }}>
-              {isRtl ? 'لغة الشرح الذكي' : 'Explanation Language'}
-            </label>
-            <select
-              value={language}
-              disabled={isBusy}
-              onChange={(e) => onLanguageChange && onLanguageChange(e.target.value)}
-              style={{
-                border: 'none',
-                background: 'transparent',
-                outline: 'none',
-                color: 'var(--text-primary)',
-                fontSize: '12.5px',
-                fontWeight: '700',
-                width: '100%',
-                fontFamily: 'inherit',
-                cursor: 'pointer',
-              }}
-            >
-              <option value="mix">
-                {isRtl ? 'ميكس — كما في المصدر (لا يترجم الإنجليزي)' : 'Mixed — Match Source Language (Recommended)'}
-              </option>
-              <option value="ar">
-                {isRtl ? 'عربي بالكامل (كل الشرح بالعربية فقط)' : 'Pure Arabic (100% Arabic Only)'}
-              </option>
-              <option value="en">
-                {isRtl ? 'إنجليزي بالكامل (All English)' : 'Pure English (100% English Only)'}
-              </option>
-            </select>
-          </div>
+          <Globe size={15} color="var(--primary)" style={{ flexShrink: 0 }} />
+          <select
+            aria-label={isRtl ? 'لغة الشرح' : 'Language'}
+            value={language}
+            disabled={isBusy}
+            onChange={(e) => onLanguageChange && onLanguageChange(e.target.value)}
+            style={{
+              border: 'none',
+              background: 'transparent',
+              outline: 'none',
+              color: 'var(--text-primary)',
+              fontSize: '12.5px',
+              fontWeight: '700',
+              width: '100%',
+              fontFamily: 'inherit',
+              cursor: 'pointer',
+            }}
+          >
+            <option value="mix">{isRtl ? 'ميكس' : 'Mixed'}</option>
+            <option value="ar">{isRtl ? 'عربي' : 'Arabic'}</option>
+            <option value="en">{isRtl ? 'إنجليزي' : 'English'}</option>
+          </select>
         </div>
       </div>
 
@@ -827,33 +747,22 @@ export const LectureRecorderUploader = ({
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
-        marginTop: '18px',
-        paddingTop: '16px',
+        marginTop: '14px',
+        paddingTop: '14px',
         borderTop: '1px solid var(--border-subtle)',
         flexWrap: 'wrap',
-        gap: '12px',
+        gap: '10px',
       }}>
         <div style={{ fontSize: '12px', color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: '7px' }}>
-          {totalSourcesCount > 0 ? (
+          {totalSourcesCount > 0 && (
             <>
               <span style={{ display: 'inline-block', width: '7px', height: '7px', borderRadius: '50%', backgroundColor: 'var(--success)' }} />
-              <span>
-                {isRtl
-                  ? `جاهز للتحليل بالذكاء الاصطناعي (${totalSourcesCount} مصدر مضاف)`
-                  : `Ready for AI analysis (${totalSourcesCount} source${totalSourcesCount > 1 ? 's' : ''} attached)`}
-              </span>
+              <span>{isRtl ? `${totalSourcesCount} مصدر جاهز` : `${totalSourcesCount} ready`}</span>
             </>
-          ) : (
-            <span style={{ color: 'var(--text-muted)' }}>
-              {isRtl
-                ? 'أضف فيديو أو صور أو ملفات أو تسجيل صوتي أو رابط — ويمكنك دمجهم معاً!'
-                : 'Add video, images, docs, mic recording, or URL — you can combine them!'}
-            </span>
           )}
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
-          {/* Live Remaining Credits Pill right next to Generate Button */}
           {(() => {
             const rem = Number(aiCredits?.remainingCredits ?? 0);
             const total = Number(aiCredits?.totalBudget ?? aiCredits?.planCreditsTotal ?? 0);
@@ -866,8 +775,8 @@ export const LectureRecorderUploader = ({
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: '5px',
-                  padding: '6px 11px',
-                  borderRadius: '10px',
+                  padding: '6px 10px',
+                  borderRadius: '9px',
                   fontSize: '12px',
                   fontWeight: '800',
                   backgroundColor: creditsLoading
@@ -884,24 +793,15 @@ export const LectureRecorderUploader = ({
                       : isWarn
                         ? '#B45309'
                         : 'var(--primary)',
-                  border: `1px solid ${
-                    isCreditsExhausted
-                      ? 'rgba(220, 38, 38, 0.3)'
-                      : isWarn
-                        ? 'rgba(245, 158, 11, 0.35)'
-                        : 'rgba(21, 136, 199, 0.24)'
-                  }`,
                 }}
               >
                 <Zap size={13} />
                 <span>
                   {creditsLoading
-                    ? isRtl ? 'جاري فحص الكريدت...' : 'Checking credits...'
-                    : isCreditsExhausted
-                      ? isRtl ? 'متبقي لك: 0 كريدت' : 'Remaining: 0 credits'
-                      : isRtl
-                        ? `متبقي لك: ${remText}${total > 0 ? ` / ${totalText}` : ''} كريدت`
-                        : `Remaining: ${remText}${total > 0 ? ` / ${totalText}` : ''} cr`}
+                    ? '...'
+                    : isRtl
+                      ? `${remText}${total > 0 ? `/${totalText}` : ''} كريدت`
+                      : `${remText}${total > 0 ? `/${totalText}` : ''} cr`}
                 </span>
               </span>
             );
@@ -915,8 +815,8 @@ export const LectureRecorderUploader = ({
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: '7px',
-                padding: '10px 20px',
-                borderRadius: '12px',
+                padding: '9px 18px',
+                borderRadius: '11px',
                 backgroundColor: '#DC2626',
                 color: '#FFFFFF',
                 border: 'none',
@@ -926,8 +826,8 @@ export const LectureRecorderUploader = ({
                 fontFamily: 'var(--font-arabic)',
               }}
             >
-              <Lock size={15} />
-              <span>{isRtl ? 'رصيدك 0 كريدت — اشحن الآن للمتابعة' : '0 Credits Left — Top Up to Continue'}</span>
+              <Lock size={14} />
+              <span>{isRtl ? 'اشحن الرصيد' : 'Top Up'}</span>
             </button>
           ) : (
             <button
@@ -937,27 +837,24 @@ export const LectureRecorderUploader = ({
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
-                gap: '8px',
-                padding: '10px 22px',
-                borderRadius: '12px',
+                gap: '7px',
+                padding: '9px 20px',
+                borderRadius: '11px',
                 backgroundColor: isCreditsExhausted || creditsLoading ? 'var(--border-medium)' : 'var(--primary)',
                 color: '#FFFFFF',
                 border: 'none',
-                fontSize: '13.5px',
-                fontWeight: '700',
+                fontSize: '13px',
+                fontWeight: '800',
                 cursor: isBusy || isRecording || creditsLoading || isCreditsExhausted ? 'not-allowed' : 'pointer',
                 opacity: isBusy || isRecording || creditsLoading || isCreditsExhausted ? 0.7 : 1,
-                boxShadow: isCreditsExhausted ? 'none' : '0 4px 14px rgba(21, 136, 199, 0.28)',
                 fontFamily: 'var(--font-arabic)',
               }}
             >
-              <Sparkles size={16} />
+              <Sparkles size={15} />
               <span>
                 {isBusy
-                  ? isRtl ? 'جاري التوليد والمعالجة الذكية...' : 'Generating...'
-                  : hasGenerated
-                    ? isRtl ? 'تحويل محاضرة جديدة بالخيارات الحالية' : 'Generate New with Options'
-                    : isRtl ? 'توليد المحتوى بالذكاء الاصطناعي' : 'Generate with AI'}
+                  ? isRtl ? 'جاري التحويل...' : 'Converting...'
+                  : isRtl ? 'تحويل الآن' : 'Convert'}
               </span>
             </button>
           )}

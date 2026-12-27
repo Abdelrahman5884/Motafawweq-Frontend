@@ -6,7 +6,6 @@ import { useSetBreadcrumbs } from '../../context/BreadcrumbContext';
 import { studentApi } from '../../services/studentApi';
 import { NotebookMindMapCanvas } from '../../components/knowledge-map/NotebookMindMapCanvas';
 import { QuizAttemptReviewModal } from '../../components/student/QuizAttemptReviewModal';
-import { AiCreditMeterCard } from '../../components/billing/AiCreditMeterCard';
 import {
   Sparkles,
   Brain,
@@ -828,31 +827,6 @@ export const StudentSmartLectureView = () => {
 
   return (
     <div className="smart-lecture-container">
-      <div style={{ marginBottom: '16px' }}>
-        {creditsLoading && !effectiveCredits ? (
-          <div
-            style={{
-              padding: '12px 16px',
-              borderRadius: '14px',
-              backgroundColor: 'var(--bg-surface)',
-              border: '1px solid var(--border-subtle)',
-              fontSize: '12.5px',
-              fontWeight: '700',
-              color: 'var(--text-secondary)',
-            }}
-          >
-            {isAr ? 'جاري تحميل رصيد كريدت الذكاء الاصطناعي المتبقي لك...' : 'Loading your remaining AI credits...'}
-          </div>
-        ) : (
-          <AiCreditMeterCard
-            compact
-            credits={effectiveCredits || { remainingCredits: 0, totalBudget: 0, usedThisCycle: 0, usagePercent: 100, isExhausted: true }}
-            lang={lang}
-            isRtl={isRtl}
-            role="student"
-          />
-        )}
-      </div>
       {/* Header: Dedicated Lecture Viewer Header vs New Lecture Studio Header */}
       {isViewingSavedLecture ? (
         <div
@@ -1046,221 +1020,136 @@ export const StudentSmartLectureView = () => {
         </div>
       ) : (
         <div className="smart-lecture-header">
-          <div>
-            <h1
-              style={{
-                fontSize: '20px',
-                fontWeight: '900',
-                color: 'var(--text-primary)',
-                margin: 0,
-                lineHeight: 1.3,
-                fontFamily: 'var(--font-arabic)',
-              }}
-            >
-              {isAr ? 'تحويل محاضرة' : 'Convert Lecture'}
-            </h1>
-            <p
-              style={{
-                fontSize: '13px',
-                color: 'var(--text-secondary)',
-                margin: '4px 0 0 0',
-                fontFamily: 'var(--font-arabic)',
-                lineHeight: 1.4,
-              }}
-            >
-              {isAr
-                ? 'ارفع ملفاً أو تسجيلاً لتحويله إلى شرح وكويز.'
-                : 'Upload a file or recording to generate notes and a quiz.'}
-            </p>
-          </div>
+          <h1
+            style={{
+              fontSize: '20px',
+              fontWeight: '900',
+              color: 'var(--text-primary)',
+              margin: 0,
+              lineHeight: 1.3,
+              fontFamily: 'var(--font-arabic)',
+            }}
+          >
+            {isAr ? 'تحويل محاضرة' : 'Convert Lecture'}
+          </h1>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-            <button
-              type="button"
-              onClick={() => navigate('/student/converted-lectures')}
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '8px',
-                padding: '9px 16px',
-                borderRadius: '12px',
-                backgroundColor: 'var(--bg-surface)',
-                border: '1px solid var(--border-subtle)',
-                color: 'var(--text-primary)',
-                fontSize: '13px',
-                fontWeight: '800',
-                cursor: 'pointer',
-                fontFamily: 'var(--font-arabic)',
-              }}
-            >
-              <FolderCheck size={16} color="var(--primary)" />
-              <span>{isAr ? 'مكتبة محاضراتي' : 'My Lectures'}</span>
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={() => navigate('/student/converted-lectures')}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '7px',
+              padding: '8px 14px',
+              borderRadius: '11px',
+              backgroundColor: 'var(--bg-surface)',
+              border: '1px solid var(--border-subtle)',
+              color: 'var(--text-primary)',
+              fontSize: '12.5px',
+              fontWeight: '800',
+              cursor: 'pointer',
+              fontFamily: 'var(--font-arabic)',
+            }}
+          >
+            <FolderCheck size={15} color="var(--primary)" />
+            <span>{isAr ? 'محاضراتي' : 'My Lectures'}</span>
+          </button>
         </div>
       )}
 
-      {/* Step 1: Personal AI Course / Subject Selector (Create a course first or pick an existing one) */}
+      {/* Course Selector — Compact Single Row */}
       {!isViewingSavedLecture && (
         <div
           style={{
             backgroundColor: 'var(--bg-surface)',
             border: '1px solid var(--border-subtle)',
-            borderRadius: '18px',
-            padding: '16px 18px',
-            marginBottom: '16px',
-            boxShadow: 'var(--shadow-xs)',
+            borderRadius: '14px',
+            padding: '12px 14px',
+            marginBottom: '14px',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '8px',
+            flexWrap: 'wrap',
           }}
         >
-          <div
+          <span
             style={{
-              display: 'flex',
+              display: 'inline-flex',
               alignItems: 'center',
-              justifyContent: 'space-between',
-              flexWrap: 'wrap',
-              gap: '10px',
-              marginBottom: '12px',
+              gap: '6px',
+              fontSize: '12.5px',
+              fontWeight: '800',
+              color: 'var(--text-secondary)',
+              marginInlineEnd: '4px',
             }}
           >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <Folder size={17} color="var(--primary)" />
-              <div>
-                <div style={{ fontSize: '13.5px', fontWeight: '900', color: 'var(--text-primary)' }}>
-                  {isAr ? 'اختر المقرر / المادة' : 'Select Course / Subject'}{' '}
-                  <span style={{ color: '#EF4444' }}>*</span>
-                </div>
-                <div style={{ fontSize: '11.5px', color: 'var(--text-secondary)' }}>
-                  {isAr
-                    ? 'يجب اختيار مقرر أو إنشاء مقرر جديد أولاً قبل تحويل المحاضرة وحفظها.'
-                    : 'You must select or create a course before converting and saving a lecture.'}
-                </div>
-              </div>
-            </div>
+            <Folder size={15} color="var(--primary)" />
+            <span>{isAr ? 'المقرر' : 'Course'}</span>
+            <span style={{ color: '#EF4444' }}>*</span>
+          </span>
 
-            <button
-              type="button"
-              onClick={() => setCourseModalOpen(true)}
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '6px',
-                padding: '7px 14px',
-                borderRadius: '10px',
-                border: '1px solid var(--primary)',
-                backgroundColor: 'var(--primary-surface)',
-                color: 'var(--primary)',
-                fontSize: '12.5px',
-                fontWeight: '800',
-                cursor: 'pointer',
-                fontFamily: 'inherit',
-                whiteSpace: 'nowrap',
-              }}
-            >
-              <FolderPlus size={14} />
-              <span>{isAr ? 'إنشاء مقرر جديد' : 'New Course'}</span>
-            </button>
-          </div>
-
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-            {aiCourses.length === 0 ? (
-              <div
+          {aiCourses.map((course) => {
+            const active = selectedAiCourseId === course.id;
+            const accent = course.color || '#0284C7';
+            return (
+              <button
+                key={course.id}
+                type="button"
+                onClick={() => {
+                  setSelectedAiCourseId(course.id);
+                  setErrorMessage('');
+                }}
                 style={{
-                  width: '100%',
-                  padding: '10px 14px',
-                  borderRadius: '11px',
-                  backgroundColor: 'rgba(245, 158, 11, 0.1)',
-                  border: '1px dashed rgba(245, 158, 11, 0.45)',
-                  color: 'var(--text-primary)',
-                  fontSize: '12.5px',
-                  fontWeight: '700',
-                  display: 'flex',
+                  display: 'inline-flex',
                   alignItems: 'center',
-                  justifyContent: 'space-between',
-                  flexWrap: 'wrap',
-                  gap: '10px',
+                  gap: '6px',
+                  padding: '6px 12px',
+                  borderRadius: '9px',
+                  border: `1.5px solid ${active ? accent : 'var(--border-subtle)'}`,
+                  backgroundColor: active ? `${accent}18` : 'var(--bg-subtle)',
+                  color: active ? accent : 'var(--text-primary)',
+                  fontSize: '12.5px',
+                  fontWeight: '800',
+                  cursor: 'pointer',
+                  fontFamily: 'inherit',
                 }}
               >
-                <span>
-                  {isAr
-                    ? 'لا توجد مقررات بعد — أنشئ مقررك الأول الآن لتتمكن من تحويل المحاضرات بداخله.'
-                    : 'No courses yet — create your first course to start converting lectures inside it.'}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setCourseModalOpen(true)}
+                <span
                   style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '5px',
-                    padding: '6px 12px',
-                    borderRadius: '8px',
-                    border: 'none',
-                    backgroundColor: 'var(--primary)',
-                    color: '#FFFFFF',
-                    fontSize: '12px',
-                    fontWeight: '800',
-                    cursor: 'pointer',
-                    fontFamily: 'inherit',
+                    width: '7px',
+                    height: '7px',
+                    borderRadius: '999px',
+                    backgroundColor: accent,
+                    flexShrink: 0,
                   }}
-                >
-                  <FolderPlus size={13} />
-                  <span>{isAr ? 'إنشاء أول مقرر' : 'Create First Course'}</span>
-                </button>
-              </div>
-            ) : (
-              aiCourses.map((course) => {
-                const active = selectedAiCourseId === course.id;
-                const accent = course.color || '#0284C7';
-                return (
-                  <button
-                    key={course.id}
-                    type="button"
-                    onClick={() => {
-                      setSelectedAiCourseId(course.id);
-                      setErrorMessage('');
-                    }}
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '7px',
-                      padding: '7px 13px',
-                      borderRadius: '10px',
-                      border: `1.5px solid ${active ? accent : 'var(--border-subtle)'}`,
-                      backgroundColor: active ? `${accent}18` : 'var(--bg-subtle)',
-                      color: active ? accent : 'var(--text-primary)',
-                      fontSize: '12.5px',
-                      fontWeight: '800',
-                      cursor: 'pointer',
-                      fontFamily: 'inherit',
-                    }}
-                  >
-                    <span
-                      style={{
-                        width: '8px',
-                        height: '8px',
-                        borderRadius: '999px',
-                        backgroundColor: accent,
-                        flexShrink: 0,
-                      }}
-                    />
-                    <span>{course.titleAr}</span>
-                    <span
-                      style={{
-                        fontSize: '11px',
-                        fontWeight: '800',
-                        padding: '1px 6px',
-                        borderRadius: '999px',
-                        backgroundColor: active ? `${accent}24` : 'var(--bg-surface)',
-                        color: active ? accent : 'var(--text-muted)',
-                      }}
-                    >
-                      {course.lecturesCount ?? 0}
-                    </span>
-                  </button>
-                );
-              })
-            )}
-          </div>
+                />
+                <span>{course.titleAr}</span>
+              </button>
+            );
+          })}
+
+          <button
+            type="button"
+            onClick={() => setCourseModalOpen(true)}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '5px',
+              padding: '6px 12px',
+              borderRadius: '9px',
+              border: '1px dashed var(--primary)',
+              backgroundColor: 'var(--primary-surface)',
+              color: 'var(--primary)',
+              fontSize: '12px',
+              fontWeight: '800',
+              cursor: 'pointer',
+              fontFamily: 'inherit',
+              whiteSpace: 'nowrap',
+            }}
+          >
+            <FolderPlus size={13} />
+            <span>{aiCourses.length === 0 ? (isAr ? 'إنشاء مقرر أولاً' : 'Create Course') : (isAr ? 'مقرر جديد' : 'New')}</span>
+          </button>
         </div>
       )}
 
@@ -1711,58 +1600,6 @@ export const StudentSmartLectureView = () => {
                 />
               </div>
             )}
-          </div>
-        </div>
-      ) : !isViewingSavedLecture ? (
-        <div
-          style={{
-            backgroundColor: 'var(--bg-surface)',
-            border: '1px dashed var(--border-subtle)',
-            borderRadius: '20px',
-            padding: '36px 20px',
-            textAlign: 'center',
-            boxShadow: 'var(--shadow-xs)',
-          }}
-        >
-          <div
-            style={{
-              width: '46px',
-              height: '46px',
-              borderRadius: '14px',
-              backgroundColor: 'var(--primary-light)',
-              color: 'var(--primary)',
-              display: 'inline-flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              marginBottom: '10px',
-            }}
-          >
-            <Brain size={22} />
-          </div>
-          <div
-            style={{
-              fontSize: '14.5px',
-              fontWeight: '700',
-              color: 'var(--text-primary)',
-              marginBottom: '4px',
-              fontFamily: 'var(--font-arabic)',
-            }}
-          >
-            {isAr ? 'اختر ملفات المحاضرة وابدأ التحويل' : 'Select Lecture Files to Get Started'}
-          </div>
-          <div
-            style={{
-              fontSize: '12.5px',
-              color: 'var(--text-secondary)',
-              maxWidth: '520px',
-              margin: '0 auto',
-              lineHeight: 1.5,
-              fontFamily: 'var(--font-arabic)',
-            }}
-          >
-            {isAr
-              ? 'ارفع الفيديو أو التسجيل الصوتي وأضف صور السبورة وملفاتك الدراسية لتنظيمها في خريطة مفاهيم وشرح مكتوب وكويز تدريبي.'
-              : 'Upload video, audio, whiteboard photos, and study notes to organize everything into one concept map, summary, and quiz.'}
           </div>
         </div>
       ) : null}

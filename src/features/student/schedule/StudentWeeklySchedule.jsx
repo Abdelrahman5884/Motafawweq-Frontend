@@ -3,7 +3,6 @@ import { useLanguage } from '../../../context/LanguageContext';
 import { useTheme } from '../../../context/ThemeContext';
 import { useGroups } from '../../../context/GroupsContext';
 import { useAuth } from '../../../context/AuthContext';
-import { copyTextToClipboard } from '../../../utils';
 import {
   Calendar,
   Clock,
@@ -15,18 +14,12 @@ import {
   Plus,
   Trash2,
   Pencil,
-  Flame,
-  Search,
   Check,
-  GraduationCap,
   AlertCircle,
   StickyNote,
   Target,
   Printer,
   RefreshCw,
-  X,
-  Copy,
-  Maximize2,
 } from 'lucide-react';
 import {
   DAYS_CONFIG,
@@ -36,10 +29,6 @@ import {
   getColorPreset,
   parseTimeToMinutes,
   formatTimeTo12h,
-  formatDurationLabel,
-  formatStudyHoursValue,
-  formatSlotsCount,
-  formatArabicSessionsUnit,
   findScheduleConflict,
 } from './scheduleUtils';
 import { StudySessionModal } from './StudySessionModal';
@@ -56,7 +45,7 @@ const EMPTY_TIMETABLE = () => ({
   friday: [],
 });
 
-export const StudentWeeklySchedule = ({ onSwitchToGroups }) => {
+export const StudentWeeklySchedule = () => {
   const { lang } = useLanguage();
   const { isDark } = useTheme();
   const { currentUser } = useAuth();
@@ -87,8 +76,6 @@ export const StudentWeeklySchedule = ({ onSwitchToGroups }) => {
   const [selectedDayKey, setSelectedDayKey] = useState(todayKey);
   const [viewMode, setViewMode] = useState('grid'); // 'grid' | 'focus'
   const [filterType, setFilterType] = useState('all'); // 'all' | 'center' | 'study'
-  const [searchQuery, setSearchQuery] = useState('');
-  const [copiedCodeId, setCopiedCodeId] = useState('');
   const [busyIds, setBusyIds] = useState(() => new Set());
 
   // Add / Edit Study Session Modal State
@@ -211,35 +198,18 @@ export const StudentWeeklySchedule = ({ onSwitchToGroups }) => {
     return map;
   }, [enrolledGroups, studentStudySessions, isAr]);
 
-  // 2. Filtered timetable for display (applies filterType & searchQuery)
+  // 2. Filtered timetable for display
   const filteredTimetableByDay = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
     const map = EMPTY_TIMETABLE();
-
     Object.keys(map).forEach((dayKey) => {
-      map[dayKey] = (allTimetableByDay[dayKey] || []).filter((item) => {
-        if (filterType !== 'all' && item.type !== filterType) return false;
-        if (!q) return true;
-        const haystack = [
-          item.title,
-          item.subject,
-          item.centerName,
-          item.hall,
-          item.teacherName,
-          item.notes,
-          item.joinCode,
-        ]
-          .filter(Boolean)
-          .join(' ')
-          .toLowerCase();
-        return haystack.includes(q);
-      });
+      map[dayKey] = (allTimetableByDay[dayKey] || []).filter(
+        (item) => filterType === 'all' || item.type === filterType
+      );
     });
-
     return map;
-  }, [allTimetableByDay, filterType, searchQuery]);
+  }, [allTimetableByDay, filterType]);
 
-  // Weekly KPI statistics (always derived from confirmed unfiltered schedule)
+  // Weekly KPI statistics (used for print summary)
   const stats = useMemo(() => {
     let totalCenterSessions = 0;
     enrolledGroups.forEach((g) => {
@@ -269,11 +239,6 @@ export const StudentWeeklySchedule = ({ onSwitchToGroups }) => {
     };
   }, [enrolledGroups, studentStudySessions]);
 
-  const studyHoursDisplay = useMemo(
-    () => formatStudyHoursValue(stats.totalStudyMinutes, isAr),
-    [stats.totalStudyMinutes, isAr]
-  );
-
   const availableSubjects = useMemo(() => {
     const enrolledSubjs = enrolledGroups
       .map((g) => (g.subjectAr || '').trim())
@@ -302,15 +267,6 @@ export const StudentWeeklySchedule = ({ onSwitchToGroups }) => {
     ]
   );
 
-  const hasActiveFilters = filterType !== 'all' || searchQuery.trim().length > 0;
-  const totalFilteredCount = useMemo(
-    () =>
-      Object.values(filteredTimetableByDay).reduce(
-        (sum, arr) => sum + arr.length,
-        0
-      ),
-    [filteredTimetableByDay]
-  );
   const totalUnfilteredCount = stats.totalCenterSessions + stats.totalStudySessions;
 
   const markBusy = useCallback((id, busy) => {
@@ -517,15 +473,6 @@ export const StudentWeeklySchedule = ({ onSwitchToGroups }) => {
     }
   };
 
-  const handleCopyCode = async (itemId, code) => {
-    if (!code) return;
-    const ok = await copyTextToClipboard(code);
-    if (ok) {
-      setCopiedCodeId(itemId);
-      window.setTimeout(() => setCopiedCodeId(''), 1800);
-    }
-  };
-
   const handlePrintSchedule = () => {
     printStudentWeeklySchedule({
       studentName: studentNameAr,
@@ -594,298 +541,16 @@ export const StudentWeeklySchedule = ({ onSwitchToGroups }) => {
         </div>
       )}
 
-      {/* ── TOP STATS BAR ── */}
+      {/* ── COMPACT CONTROLS BAR ── */}
       <div
         style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 230px), 1fr))',
-          gap: '14px',
-        }}
-      >
-        {/* 1. Center Classes Stat */}
-        <div
-          style={{
-            backgroundColor: 'var(--bg-surface-elevated)',
-            border: '1px solid var(--border-subtle)',
-            borderRadius: 'var(--radius-xl)',
-            padding: '16px 18px',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '14px',
-            boxShadow: 'var(--shadow-xs)',
-            minWidth: 0,
-          }}
-        >
-          <div
-            style={{
-              width: '44px',
-              height: '44px',
-              borderRadius: '12px',
-              backgroundColor: 'var(--primary-surface)',
-              color: 'var(--primary)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              flexShrink: 0,
-            }}
-          >
-            <Building2 size={22} />
-          </div>
-          <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '6px', marginBottom: '2px' }}>
-              <span style={{ fontSize: '11.5px', fontWeight: '700', color: 'var(--text-muted)' }}>
-                {isAr ? 'حصص السناتر الأسبوعية' : 'Weekly Center Classes'}
-              </span>
-              <span
-                style={{
-                  fontSize: '9.5px',
-                  fontWeight: '900',
-                  padding: '2px 7px',
-                  borderRadius: '999px',
-                  backgroundColor: 'rgba(21, 136, 199, 0.12)',
-                  color: 'var(--primary)',
-                  flexShrink: 0,
-                }}
-              >
-                {isAr ? 'مؤكدة' : 'Confirmed'}
-              </span>
-            </div>
-            <div style={{ fontSize: '21px', fontWeight: '900', color: 'var(--text-primary)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
-              <span>
-                {stats.totalCenterSessions}{' '}
-                <span style={{ fontSize: '12px', fontWeight: '700', color: 'var(--text-secondary)' }}>
-                  {formatArabicSessionsUnit(stats.totalCenterSessions, 'حصة', 'حصتان', 'حصص', isAr, 'Class', 'Classes')}
-                </span>
-              </span>
-              {onSwitchToGroups && (
-                <button
-                  type="button"
-                  onClick={onSwitchToGroups}
-                  style={{
-                    border: 'none',
-                    background: 'var(--primary-surface)',
-                    color: 'var(--primary)',
-                    fontSize: '11px',
-                    fontWeight: '800',
-                    padding: '4px 9px',
-                    borderRadius: '7px',
-                    cursor: 'pointer',
-                    whiteSpace: 'nowrap',
-                  }}
-                >
-                  {isAr ? 'المجموعات ←' : 'Groups →'}
-                </button>
-              )}
-            </div>
-          </div>
-        </div>
-
-        {/* 2. Self-Study Sessions Stat */}
-        <div
-          style={{
-            backgroundColor: 'var(--bg-surface-elevated)',
-            border: '1px solid var(--border-subtle)',
-            borderRadius: 'var(--radius-xl)',
-            padding: '16px 18px',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '14px',
-            boxShadow: 'var(--shadow-xs)',
-            minWidth: 0,
-          }}
-        >
-          <div
-            style={{
-              width: '44px',
-              height: '44px',
-              borderRadius: '12px',
-              backgroundColor: 'rgba(124, 58, 237, 0.12)',
-              color: '#7C3AED',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              flexShrink: 0,
-            }}
-          >
-            <BookOpen size={22} />
-          </div>
-          <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '6px', marginBottom: '2px' }}>
-              <span style={{ fontSize: '11.5px', fontWeight: '700', color: 'var(--text-muted)' }}>
-                {isAr ? 'جلسات المذاكرة الخاصة' : 'Self-Study Sessions'}
-              </span>
-              <span
-                style={{
-                  fontSize: '9.5px',
-                  fontWeight: '900',
-                  padding: '2px 7px',
-                  borderRadius: '999px',
-                  backgroundColor: 'rgba(124, 58, 237, 0.12)',
-                  color: '#7C3AED',
-                  flexShrink: 0,
-                }}
-              >
-                {isAr ? 'مخططة' : 'Planned'}
-              </span>
-            </div>
-            <div style={{ fontSize: '21px', fontWeight: '900', color: 'var(--text-primary)' }}>
-              {stats.totalStudySessions}{' '}
-              <span style={{ fontSize: '12px', fontWeight: '700', color: 'var(--text-secondary)' }}>
-                {formatArabicSessionsUnit(stats.totalStudySessions, 'جلسة', 'جلستان', 'جلسات', isAr, 'Session', 'Sessions')}
-              </span>
-            </div>
-          </div>
-        </div>
-
-        {/* 3. Target Study Hours Stat */}
-        <div
-          style={{
-            backgroundColor: 'var(--bg-surface-elevated)',
-            border: '1px solid var(--border-subtle)',
-            borderRadius: 'var(--radius-xl)',
-            padding: '16px 18px',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '14px',
-            boxShadow: 'var(--shadow-xs)',
-            minWidth: 0,
-          }}
-        >
-          <div
-            style={{
-              width: '44px',
-              height: '44px',
-              borderRadius: '12px',
-              backgroundColor: 'rgba(5, 150, 105, 0.12)',
-              color: '#059669',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              flexShrink: 0,
-            }}
-          >
-            <Clock size={22} />
-          </div>
-          <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '6px', marginBottom: '2px' }}>
-              <span style={{ fontSize: '11.5px', fontWeight: '700', color: 'var(--text-muted)' }}>
-                {isAr ? 'ساعات المذاكرة المستهدفة' : 'Target Study Time'}
-              </span>
-              <span
-                style={{
-                  fontSize: '9.5px',
-                  fontWeight: '900',
-                  padding: '2px 7px',
-                  borderRadius: '999px',
-                  backgroundColor: 'rgba(5, 150, 105, 0.12)',
-                  color: '#059669',
-                  flexShrink: 0,
-                }}
-              >
-                {isAr ? 'أسبوعياً' : 'Weekly'}
-              </span>
-            </div>
-            <div style={{ fontSize: '21px', fontWeight: '900', color: 'var(--text-primary)' }}>
-              {studyHoursDisplay.value}{' '}
-              <span style={{ fontSize: '12px', fontWeight: '700', color: 'var(--text-secondary)' }}>
-                {studyHoursDisplay.unit}
-              </span>
-            </div>
-          </div>
-        </div>
-
-        {/* 4. Weekly Completion Rate Stat */}
-        <div
-          style={{
-            backgroundColor: 'var(--bg-surface-elevated)',
-            border: '1px solid var(--border-subtle)',
-            borderRadius: 'var(--radius-xl)',
-            padding: '16px 18px',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '14px',
-            boxShadow: 'var(--shadow-xs)',
-            minWidth: 0,
-          }}
-        >
-          <div
-            style={{
-              width: '44px',
-              height: '44px',
-              borderRadius: '12px',
-              backgroundColor: isDark ? 'rgba(245, 158, 11, 0.16)' : 'rgba(245, 158, 11, 0.12)',
-              color: '#F59E0B',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              flexShrink: 0,
-            }}
-          >
-            <Flame size={22} />
-          </div>
-          <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '6px', marginBottom: '2px' }}>
-              <span style={{ fontSize: '11.5px', fontWeight: '700', color: 'var(--text-muted)' }}>
-                {isAr ? 'نسبة الإنجاز الأسبوعي' : 'Weekly Completion'}
-              </span>
-              <span
-                style={{
-                  fontSize: '9.5px',
-                  fontWeight: '900',
-                  padding: '2px 7px',
-                  borderRadius: '999px',
-                  backgroundColor: 'rgba(245, 158, 11, 0.14)',
-                  color: '#D97706',
-                  flexShrink: 0,
-                }}
-              >
-                {stats.completedStudySessions}/{stats.totalStudySessions}
-              </span>
-            </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-              <span style={{ fontSize: '21px', fontWeight: '900', color: 'var(--text-primary)' }}>
-                {stats.completionRate}%
-              </span>
-              <div
-                style={{
-                  flex: 1,
-                  height: '6px',
-                  borderRadius: '999px',
-                  backgroundColor: 'var(--bg-subtle)',
-                  overflow: 'hidden',
-                }}
-              >
-                <div
-                  style={{
-                    width: `${stats.completionRate}%`,
-                    height: '100%',
-                    borderRadius: '999px',
-                    backgroundColor: stats.completionRate === 100 && stats.totalStudySessions > 0 ? '#059669' : '#F59E0B',
-                    transition: 'width 0.3s ease',
-                  }}
-                />
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* ── CONTROLS & FILTER BAR ── */}
-      <div
-        style={{
-          backgroundColor: 'var(--bg-surface-elevated)',
-          border: '1px solid var(--border-subtle)',
-          borderRadius: 'var(--radius-xl)',
-          padding: '12px 16px',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
           flexWrap: 'wrap',
-          gap: '12px',
-          boxShadow: 'var(--shadow-xs)',
+          gap: '10px',
         }}
       >
-        {/* View Mode + Filter Pills */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
           {/* View Mode Switcher */}
           <div
@@ -915,7 +580,7 @@ export const StudentWeeklySchedule = ({ onSwitchToGroups }) => {
               }}
             >
               <Calendar size={13} />
-              <span>{isAr ? 'الجدول الأسبوعي' : '7-Day Grid'}</span>
+              <span>{isAr ? 'الأسبوع' : 'Week'}</span>
             </button>
 
             <button
@@ -939,7 +604,7 @@ export const StudentWeeklySchedule = ({ onSwitchToGroups }) => {
               }}
             >
               <Target size={13} />
-              <span>{isAr ? 'عرض اليوم' : 'Day Focus'}</span>
+              <span>{isAr ? 'اليوم' : 'Day'}</span>
             </button>
           </div>
 
@@ -955,8 +620,8 @@ export const StudentWeeklySchedule = ({ onSwitchToGroups }) => {
           >
             {[
               { id: 'all', ar: 'الكل', en: 'All' },
-              { id: 'center', ar: 'حصص السنتر', en: 'Center' },
-              { id: 'study', ar: 'المذاكرة الخاصة', en: 'Self-Study' },
+              { id: 'center', ar: 'سنتر', en: 'Center' },
+              { id: 'study', ar: 'مذاكرة', en: 'Study' },
             ].map((pill) => (
               <button
                 key={pill.id}
@@ -969,9 +634,8 @@ export const StudentWeeklySchedule = ({ onSwitchToGroups }) => {
                   backgroundColor: filterType === pill.id ? 'var(--bg-surface)' : 'transparent',
                   color: filterType === pill.id ? 'var(--primary)' : 'var(--text-secondary)',
                   fontWeight: filterType === pill.id ? '800' : '600',
-                  fontSize: '11.5px',
+                  fontSize: '12px',
                   cursor: 'pointer',
-                  boxShadow: filterType === pill.id ? '0 1px 3px rgba(0,0,0,0.06)' : 'none',
                 }}
               >
                 {isAr ? pill.ar : pill.en}
@@ -980,74 +644,29 @@ export const StudentWeeklySchedule = ({ onSwitchToGroups }) => {
           </div>
         </div>
 
-        {/* Search + Print + Add Study Session */}
+        {/* Print + Add Study Session */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              backgroundColor: 'var(--bg-subtle)',
-              borderRadius: '9px',
-              border: '1px solid var(--border-subtle)',
-              padding: '6px 10px',
-              gap: '6px',
-            }}
-          >
-            <Search size={14} color="var(--text-muted)" />
-            <input
-              type="text"
-              placeholder={isAr ? 'بحث في المادة أو الموضوع...' : 'Search subject or topic...'}
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              style={{
-                border: 'none',
-                background: 'transparent',
-                color: 'var(--text-primary)',
-                fontSize: '12px',
-                outline: 'none',
-                width: '155px',
-                fontFamily: 'inherit',
-              }}
-            />
-            {searchQuery && (
-              <button
-                type="button"
-                onClick={() => setSearchQuery('')}
-                aria-label={isAr ? 'مسح البحث' : 'Clear search'}
-                style={{
-                  border: 'none',
-                  background: 'none',
-                  color: 'var(--text-muted)',
-                  cursor: 'pointer',
-                  padding: 0,
-                  display: 'inline-flex',
-                }}
-              >
-                <X size={13} />
-              </button>
-            )}
-          </div>
-
           <button
             type="button"
             onClick={handlePrintSchedule}
-            title={isAr ? 'طباعة الجدول الأسبوعي (A4 أفقي)' : 'Print Weekly Schedule'}
+            title={isAr ? 'طباعة' : 'Print'}
+            aria-label={isAr ? 'طباعة' : 'Print'}
             style={{
               display: 'inline-flex',
               alignItems: 'center',
-              gap: '6px',
-              padding: '8px 12px',
+              gap: '5px',
+              padding: '8px 11px',
               borderRadius: '10px',
               border: '1px solid var(--border-subtle)',
-              backgroundColor: 'var(--bg-subtle)',
-              color: 'var(--text-primary)',
+              backgroundColor: 'var(--bg-surface)',
+              color: 'var(--text-secondary)',
               fontSize: '12px',
-              fontWeight: '800',
+              fontWeight: '700',
               cursor: 'pointer',
             }}
           >
-            <Printer size={14} color="var(--primary)" />
-            <span>{isAr ? 'طباعة الجدول' : 'Print'}</span>
+            <Printer size={14} />
+            <span>{isAr ? 'طباعة' : 'Print'}</span>
           </button>
 
           <button
@@ -1056,8 +675,8 @@ export const StudentWeeklySchedule = ({ onSwitchToGroups }) => {
             style={{
               display: 'inline-flex',
               alignItems: 'center',
-              gap: '6px',
-              padding: '8px 15px',
+              gap: '5px',
+              padding: '8px 14px',
               borderRadius: '10px',
               backgroundColor: 'var(--primary)',
               color: '#FFFFFF',
@@ -1065,59 +684,13 @@ export const StudentWeeklySchedule = ({ onSwitchToGroups }) => {
               fontSize: '12.5px',
               fontWeight: '800',
               cursor: 'pointer',
-              boxShadow: 'var(--shadow-primary)',
             }}
           >
             <Plus size={15} />
-            <span>{isAr ? 'إضافة جلسة مذاكرة' : 'Add Study Session'}</span>
+            <span>{isAr ? 'إضافة جلسة' : 'Add Session'}</span>
           </button>
         </div>
       </div>
-
-      {/* ── NO RESULTS BANNER WHEN FILTERING ── */}
-      {!isInitialLoading && hasActiveFilters && totalFilteredCount === 0 && totalUnfilteredCount > 0 && (
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            flexWrap: 'wrap',
-            gap: '10px',
-            padding: '12px 16px',
-            borderRadius: '12px',
-            backgroundColor: 'var(--bg-subtle)',
-            border: '1px dashed var(--border-subtle)',
-            fontSize: '12.5px',
-            color: 'var(--text-secondary)',
-            fontWeight: '700',
-          }}
-        >
-          <span>
-            {isAr
-              ? 'لا توجد مواعيد مطابقة لخيارات البحث أو الفلتر الحالية.'
-              : 'No schedule slots match your current search or filter.'}
-          </span>
-          <button
-            type="button"
-            onClick={() => {
-              setFilterType('all');
-              setSearchQuery('');
-            }}
-            style={{
-              padding: '5px 12px',
-              borderRadius: '8px',
-              border: '1px solid var(--border-subtle)',
-              backgroundColor: 'var(--bg-surface)',
-              color: 'var(--primary)',
-              fontSize: '12px',
-              fontWeight: '800',
-              cursor: 'pointer',
-            }}
-          >
-            {isAr ? 'إعادة ضبط الفلاتر' : 'Reset Filters'}
-          </button>
-        </div>
-      )}
 
       {/* ── INITIAL LOADING SKELETON ── */}
       {isInitialLoading && (
@@ -1335,17 +908,18 @@ export const StudentWeeklySchedule = ({ onSwitchToGroups }) => {
                     )}
                   </div>
 
-                  <span
-                    style={{
-                      fontSize: '10px',
-                      fontWeight: '800',
-                      color: items.length > 0 ? 'var(--primary)' : 'var(--text-muted)',
-                      whiteSpace: 'nowrap',
-                      flexShrink: 0,
-                    }}
-                  >
-                    {formatSlotsCount(items.length, isAr)}
-                  </span>
+                  {items.length > 0 && (
+                    <span
+                      style={{
+                        fontSize: '11px',
+                        fontWeight: '800',
+                        color: 'var(--primary)',
+                        flexShrink: 0,
+                      }}
+                    >
+                      {items.length}
+                    </span>
+                  )}
                 </button>
 
                 {/* Day Items List */}
@@ -1363,25 +937,17 @@ export const StudentWeeklySchedule = ({ onSwitchToGroups }) => {
                     <div
                       style={{
                         flex: 1,
-                        minHeight: '132px',
-                        padding: '20px 8px',
+                        minHeight: '96px',
+                        padding: '16px 8px',
                         textAlign: 'center',
                         color: 'var(--text-muted)',
-                        fontSize: '11px',
+                        fontSize: '11.5px',
                         display: 'flex',
-                        flexDirection: 'column',
                         alignItems: 'center',
                         justifyContent: 'center',
-                        backgroundColor: 'var(--bg-subtle)',
-                        borderRadius: '10px',
-                        border: '1px dashed var(--border-subtle)',
-                        gap: '6px',
                       }}
                     >
-                      <Calendar size={18} style={{ opacity: 0.35 }} />
-                      <span style={{ fontWeight: '700' }}>
-                        {isAr ? 'لا توجد مواعيد' : 'Free day'}
-                      </span>
+                      <span>{isAr ? 'فاضي' : 'Free'}</span>
                     </div>
                   ) : (
                     items.map((item) => {
@@ -1404,9 +970,9 @@ export const StudentWeeklySchedule = ({ onSwitchToGroups }) => {
                             ? preset.darkBg
                             : preset.lightBg;
                       const cardBorder = isCenter
-                        ? 'rgba(21, 136, 199, 0.32)'
+                        ? 'rgba(21, 136, 199, 0.28)'
                         : item.isCompleted
-                          ? 'rgba(5, 150, 105, 0.35)'
+                          ? 'rgba(5, 150, 105, 0.32)'
                           : preset.border;
                       const isBusy = busyIds.has(item.id);
 
@@ -1422,141 +988,21 @@ export const StudentWeeklySchedule = ({ onSwitchToGroups }) => {
                             overflow: 'hidden',
                             backgroundColor: cardBg,
                             border: `1px solid ${cardBorder}`,
-                            borderInlineStart: `3.5px solid ${accentColor}`,
                             borderRadius: '10px',
-                            padding: '9px',
+                            padding: '8px 9px',
                             display: 'flex',
                             flexDirection: 'column',
-                            gap: '5px',
+                            gap: '3px',
                             cursor: 'pointer',
                             opacity: isBusy ? 0.65 : 1,
                           }}
                         >
-                          {/* Badge & Time */}
-                          <div
-                            style={{
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'space-between',
-                              gap: '6px',
-                              minWidth: 0,
-                            }}
-                          >
-                            <span
-                              style={{
-                                fontSize: '9.5px',
-                                fontWeight: '900',
-                                padding: '2px 6px',
-                                borderRadius: '5px',
-                                backgroundColor: accentColor,
-                                color: '#FFFFFF',
-                                whiteSpace: 'nowrap',
-                                flexShrink: 0,
-                              }}
-                            >
-                              {isCenter
-                                ? isAr
-                                  ? 'سنتر'
-                                  : 'Center'
-                                : isAr
-                                  ? 'مذاكرة'
-                                  : 'Study'}
+                          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '6px' }}>
+                            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', fontSize: '10.5px', fontWeight: '800', color: accentColor }}>
+                              <span style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: accentColor, flexShrink: 0 }} />
+                              <span>{formatTimeTo12h(item.startTime, isAr)}</span>
                             </span>
-
-                            <span
-                              style={{
-                                fontSize: '10px',
-                                fontWeight: '800',
-                                color: 'var(--text-secondary)',
-                                whiteSpace: 'nowrap',
-                                overflow: 'hidden',
-                                textOverflow: 'ellipsis',
-                              }}
-                            >
-                              {formatTimeTo12h(item.startTime, isAr)}
-                            </span>
-                          </div>
-
-                          {/* Title & Subject — strict wrap & clamp so long text NEVER overflows */}
-                          <div style={{ minWidth: 0, overflow: 'hidden' }}>
-                            <div
-                              title={item.title}
-                              style={{
-                                fontSize: '11.5px',
-                                fontWeight: '800',
-                                color: 'var(--text-primary)',
-                                lineHeight: 1.4,
-                                textDecoration: item.isCompleted ? 'line-through' : 'none',
-                                opacity: item.isCompleted ? 0.72 : 1,
-                                overflowWrap: 'anywhere',
-                                wordBreak: 'break-word',
-                                display: '-webkit-box',
-                                WebkitLineClamp: 2,
-                                WebkitBoxOrient: 'vertical',
-                                overflow: 'hidden',
-                              }}
-                            >
-                              {item.title}
-                            </div>
-                            <div
-                              title={item.subject}
-                              style={{
-                                fontSize: '10px',
-                                fontWeight: '600',
-                                color: 'var(--text-muted)',
-                                marginTop: '2px',
-                                whiteSpace: 'nowrap',
-                                overflow: 'hidden',
-                                textOverflow: 'ellipsis',
-                              }}
-                            >
-                              {item.subject}
-                            </div>
-                          </div>
-
-                          {/* Center Hall Pill */}
-                          {isCenter && (
-                            <div
-                              style={{
-                                fontSize: '10px',
-                                color: 'var(--text-secondary)',
-                                display: 'flex',
-                                alignItems: 'center',
-                                gap: '4px',
-                                backgroundColor: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.035)',
-                                padding: '3px 6px',
-                                borderRadius: '6px',
-                                minWidth: 0,
-                              }}
-                            >
-                              <MapPin size={11} color="var(--primary)" style={{ flexShrink: 0 }} />
-                              <span
-                                title={item.hall}
-                                style={{
-                                  whiteSpace: 'nowrap',
-                                  overflow: 'hidden',
-                                  textOverflow: 'ellipsis',
-                                  minWidth: 0,
-                                }}
-                              >
-                                {item.hall}
-                              </span>
-                            </div>
-                          )}
-
-                          {/* Study Card Actions (Complete + Edit + Delete) */}
-                          {!isCenter && (
-                            <div
-                              style={{
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'space-between',
-                                gap: '4px',
-                                paddingTop: '5px',
-                                marginTop: '2px',
-                                borderTop: '1px dashed var(--border-subtle)',
-                              }}
-                            >
+                            {!isCenter && (
                               <button
                                 type="button"
                                 disabled={isBusy}
@@ -1564,182 +1010,82 @@ export const StudentWeeklySchedule = ({ onSwitchToGroups }) => {
                                   e.stopPropagation();
                                   handleToggleStudy(item.id);
                                 }}
+                                aria-label={isAr ? 'إنجاز' : 'Complete'}
                                 style={{
                                   background: 'none',
                                   border: 'none',
-                                  cursor: isBusy ? 'wait' : 'pointer',
-                                  display: 'inline-flex',
-                                  alignItems: 'center',
-                                  gap: '4px',
-                                  fontSize: '10px',
-                                  fontWeight: '800',
                                   padding: 0,
-                                  color: item.isCompleted ? '#059669' : 'var(--text-secondary)',
+                                  cursor: isBusy ? 'wait' : 'pointer',
+                                  color: item.isCompleted ? '#059669' : 'var(--text-muted)',
+                                  display: 'inline-flex',
                                 }}
                               >
-                                {item.isCompleted ? <CheckCircle2 size={13} /> : <Circle size={13} />}
-                                <span>
-                                  {item.isCompleted
-                                    ? isAr
-                                      ? 'مكتملة'
-                                      : 'Done'
-                                    : isAr
-                                      ? 'إنجاز'
-                                      : 'Done'}
-                                </span>
+                                {item.isCompleted ? <CheckCircle2 size={14} /> : <Circle size={14} />}
                               </button>
+                            )}
+                          </div>
 
-                              <div style={{ display: 'inline-flex', alignItems: 'center', gap: '2px' }}>
-                                <button
-                                  type="button"
-                                  disabled={isBusy}
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    openEditStudyModal(item, day.key);
-                                  }}
-                                  style={{
-                                    background: 'none',
-                                    border: 'none',
-                                    color: 'var(--text-muted)',
-                                    cursor: 'pointer',
-                                    padding: '3px',
-                                    borderRadius: '5px',
-                                    display: 'inline-flex',
-                                  }}
-                                  title={isAr ? 'تعديل الجلسة' : 'Edit session'}
-                                  aria-label={isAr ? 'تعديل الجلسة' : 'Edit session'}
-                                >
-                                  <Pencil size={11.5} />
-                                </button>
-                                <button
-                                  type="button"
-                                  disabled={isBusy}
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    handleDeleteStudy(item.id);
-                                  }}
-                                  style={{
-                                    background: 'none',
-                                    border: 'none',
-                                    color: 'var(--text-muted)',
-                                    cursor: isBusy ? 'wait' : 'pointer',
-                                    padding: '3px',
-                                    borderRadius: '5px',
-                                    display: 'inline-flex',
-                                  }}
-                                  title={isAr ? 'حذف الجلسة' : 'Delete session'}
-                                  aria-label={isAr ? 'حذف الجلسة' : 'Delete session'}
-                                >
-                                  <Trash2 size={11.5} />
-                                </button>
-                              </div>
-                            </div>
-                          )}
+                          <div
+                            title={item.title}
+                            style={{
+                              fontSize: '12px',
+                              fontWeight: '800',
+                              color: 'var(--text-primary)',
+                              lineHeight: 1.35,
+                              textDecoration: item.isCompleted ? 'line-through' : 'none',
+                              opacity: item.isCompleted ? 0.65 : 1,
+                              whiteSpace: 'nowrap',
+                              overflow: 'hidden',
+                              textOverflow: 'ellipsis',
+                            }}
+                          >
+                            {item.title}
+                          </div>
+
+                          <div
+                            style={{
+                              fontSize: '10.5px',
+                              fontWeight: '600',
+                              color: 'var(--text-secondary)',
+                              whiteSpace: 'nowrap',
+                              overflow: 'hidden',
+                              textOverflow: 'ellipsis',
+                            }}
+                          >
+                            {isCenter ? (item.hall || item.subject) : item.subject}
+                          </div>
                         </div>
                       );
                     })
                   )}
 
-                  {/* Daily Notes Quick Preview (Click opens Day Focus) */}
-                  {dayNotes.length > 0 && (
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        openDayFocus(day.key);
-                      }}
-                      style={{
-                        width: '100%',
-                        minWidth: 0,
-                        textAlign: 'inherit',
-                        backgroundColor: 'var(--bg-subtle)',
-                        borderRadius: '8px',
-                        padding: '6px 8px',
-                        marginTop: 'auto',
-                        border: '1px dashed var(--border-subtle)',
-                        display: 'flex',
-                        flexDirection: 'column',
-                        gap: '3px',
-                        cursor: 'pointer',
-                      }}
-                    >
-                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
-                        <span style={{ fontSize: '9.5px', fontWeight: '800', color: 'var(--text-muted)', display: 'inline-flex', alignItems: 'center', gap: '3px' }}>
-                          <StickyNote size={10} color="var(--primary)" />
-                          {isAr ? 'ملاحظات' : 'Notes'}
-                        </span>
-                        <span style={{ fontSize: '9.5px', fontWeight: '900', color: 'var(--primary)' }}>
-                          {dayNotes.length}
-                        </span>
-                      </div>
-                      <div
-                        title={dayNotes[0].text}
-                        style={{
-                          width: '100%',
-                          fontSize: '10.5px',
-                          color: 'var(--text-secondary)',
-                          whiteSpace: 'nowrap',
-                          overflow: 'hidden',
-                          textOverflow: 'ellipsis',
-                        }}
-                      >
-                        {dayNotes[0].text}
-                      </div>
-                    </button>
-                  )}
-
-                  {/* Column Footer Quick Actions */}
-                  <div style={{ display: 'flex', gap: '5px', marginTop: dayNotes.length > 0 ? '2px' : 'auto' }}>
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        openCreateStudyModal(day.key);
-                      }}
-                      style={{
-                        flex: 1,
-                        padding: '6px 4px',
-                        borderRadius: '7px',
-                        border: '1px dashed var(--border-subtle)',
-                        backgroundColor: 'transparent',
-                        color: 'var(--text-muted)',
-                        fontSize: '10.5px',
-                        fontWeight: '700',
-                        cursor: 'pointer',
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        gap: '3px',
-                        whiteSpace: 'nowrap',
-                      }}
-                    >
-                      <Plus size={11} />
-                      <span>{isAr ? 'مذاكرة' : 'Study'}</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        openCreateNoteModal(day.key);
-                      }}
-                      title={isAr ? `إضافة ملحوظة ليوم ${day.ar}` : `Add note for ${day.en}`}
-                      aria-label={isAr ? `إضافة ملحوظة ليوم ${day.ar}` : `Add note for ${day.en}`}
-                      style={{
-                        padding: '6px 8px',
-                        borderRadius: '7px',
-                        border: '1px dashed var(--border-subtle)',
-                        backgroundColor: 'transparent',
-                        color: 'var(--text-muted)',
-                        cursor: 'pointer',
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                      }}
-                    >
-                      <StickyNote size={11.5} />
-                    </button>
-                  </div>
+                  {/* Minimal Footer Add Button */}
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      openCreateStudyModal(day.key);
+                    }}
+                    style={{
+                      width: '100%',
+                      marginTop: 'auto',
+                      padding: '5px',
+                      borderRadius: '7px',
+                      border: '1px dashed var(--border-subtle)',
+                      backgroundColor: 'transparent',
+                      color: 'var(--text-muted)',
+                      fontSize: '11px',
+                      fontWeight: '700',
+                      cursor: 'pointer',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      gap: '3px',
+                    }}
+                  >
+                    <Plus size={12} />
+                    <span>{dayNotes.length > 0 ? `${isAr ? 'ملاحظات' : 'Notes'} (${dayNotes.length})` : (isAr ? 'إضافة' : 'Add')}</span>
+                  </button>
                 </div>
               </div>
             );
@@ -1774,50 +1120,24 @@ export const StudentWeeklySchedule = ({ onSwitchToGroups }) => {
               paddingBottom: '16px',
             }}
           >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 }}>
-              <div
-                style={{
-                  width: '44px',
-                  height: '44px',
-                  borderRadius: '12px',
-                  backgroundColor: 'var(--primary)',
-                  color: '#FFFFFF',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  flexShrink: 0,
-                }}
-              >
-                <Calendar size={20} />
-              </div>
-              <div style={{ minWidth: 0 }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                  <h2 style={{ fontSize: '19px', fontWeight: '900', color: 'var(--text-primary)', margin: 0 }}>
-                    {isAr
-                      ? `جدول ومذاكرة يوم ${selectedDayMeta.ar}`
-                      : `${selectedDayMeta.en} Schedule`}
-                  </h2>
-                  {selectedDayKey === todayKey && (
-                    <span
-                      style={{
-                        fontSize: '10.5px',
-                        fontWeight: '900',
-                        padding: '2px 8px',
-                        borderRadius: '999px',
-                        backgroundColor: 'var(--primary)',
-                        color: '#FFFFFF',
-                      }}
-                    >
-                      {isAr ? 'اليوم النشط' : 'TODAY'}
-                    </span>
-                  )}
-                </div>
-                <p style={{ fontSize: '12.5px', color: 'var(--text-secondary)', margin: '3px 0 0' }}>
-                  {isAr
-                    ? 'عرض موسّع لحصص السنتر وجلسات المذاكرة الشخصية والمهام اليومية'
-                    : 'Detailed timeline of confirmed center classes, self-study goals, and daily notes'}
-                </p>
-              </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0 }}>
+              <h2 style={{ fontSize: '18px', fontWeight: '900', color: 'var(--text-primary)', margin: 0 }}>
+                {isAr ? selectedDayMeta.ar : selectedDayMeta.en}
+              </h2>
+              {selectedDayKey === todayKey && (
+                <span
+                  style={{
+                    fontSize: '10.5px',
+                    fontWeight: '900',
+                    padding: '2px 8px',
+                    borderRadius: '999px',
+                    backgroundColor: 'var(--primary)',
+                    color: '#FFFFFF',
+                  }}
+                >
+                  {isAr ? 'اليوم' : 'Today'}
+                </span>
+              )}
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
@@ -1827,8 +1147,8 @@ export const StudentWeeklySchedule = ({ onSwitchToGroups }) => {
                 style={{
                   display: 'inline-flex',
                   alignItems: 'center',
-                  gap: '6px',
-                  padding: '8px 13px',
+                  gap: '5px',
+                  padding: '7px 12px',
                   borderRadius: '9px',
                   border: '1px solid var(--border-subtle)',
                   backgroundColor: 'var(--bg-subtle)',
@@ -1839,7 +1159,7 @@ export const StudentWeeklySchedule = ({ onSwitchToGroups }) => {
                 }}
               >
                 <StickyNote size={13} color="var(--primary)" />
-                <span>{isAr ? 'إضافة ملحوظة' : 'Add Note'}</span>
+                <span>{isAr ? 'ملحوظة' : 'Note'}</span>
               </button>
 
               <button
@@ -1848,8 +1168,8 @@ export const StudentWeeklySchedule = ({ onSwitchToGroups }) => {
                 style={{
                   display: 'inline-flex',
                   alignItems: 'center',
-                  gap: '6px',
-                  padding: '8px 14px',
+                  gap: '5px',
+                  padding: '7px 13px',
                   borderRadius: '9px',
                   backgroundColor: 'var(--primary)',
                   color: '#FFFFFF',
@@ -1860,7 +1180,7 @@ export const StudentWeeklySchedule = ({ onSwitchToGroups }) => {
                 }}
               >
                 <Plus size={14} />
-                <span>{isAr ? 'جلسة مذاكرة جديدة' : 'Add Study Session'}</span>
+                <span>{isAr ? 'إضافة جلسة' : 'Add Session'}</span>
               </button>
 
               <button
@@ -1870,7 +1190,7 @@ export const StudentWeeklySchedule = ({ onSwitchToGroups }) => {
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: '5px',
-                  padding: '8px 11px',
+                  padding: '7px 11px',
                   borderRadius: '9px',
                   border: '1px solid var(--border-subtle)',
                   backgroundColor: 'transparent',
@@ -1879,10 +1199,8 @@ export const StudentWeeklySchedule = ({ onSwitchToGroups }) => {
                   fontWeight: '700',
                   cursor: 'pointer',
                 }}
-                title={isAr ? 'العودة للجدول الأسبوعي الكامل' : 'Back to 7-day grid'}
               >
-                <Maximize2 size={13} />
-                <span>{isAr ? 'كل الأسبوع' : 'Full Week'}</span>
+                <span>{isAr ? 'الأسبوع' : 'Week'}</span>
               </button>
             </div>
           </div>
@@ -1891,22 +1209,16 @@ export const StudentWeeklySchedule = ({ onSwitchToGroups }) => {
           {focusItems.length === 0 ? (
             <div
               style={{
-                padding: '44px 20px',
+                padding: '32px 20px',
                 textAlign: 'center',
                 backgroundColor: 'var(--bg-subtle)',
                 borderRadius: '14px',
                 color: 'var(--text-muted)',
               }}
             >
-              <Calendar size={34} color="var(--primary)" style={{ margin: '0 auto 8px', opacity: 0.5 }} />
-              <h4 style={{ fontSize: '15px', fontWeight: '800', color: 'var(--text-primary)', margin: '0 0 4px' }}>
-                {isAr ? 'لا توجد حصص أو جلسات مذاكرة في هذا اليوم' : 'No sessions scheduled for this day'}
-              </h4>
-              <p style={{ fontSize: '12.5px', margin: '0 0 14px' }}>
-                {isAr
-                  ? 'استغل اليوم في الراحة أو أضف جلسة مذاكرة منظمة لمراجعة دروسك'
-                  : 'Use this day to rest or add a planned study session'}
-              </p>
+              <div style={{ fontSize: '14px', fontWeight: '800', color: 'var(--text-primary)', marginBottom: '12px' }}>
+                {isAr ? 'لا توجد مواعيد اليوم.' : 'No sessions today.'}
+              </div>
               <button
                 type="button"
                 onClick={() => openCreateStudyModal(selectedDayKey)}
@@ -1914,7 +1226,7 @@ export const StudentWeeklySchedule = ({ onSwitchToGroups }) => {
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: '6px',
-                  padding: '8px 16px',
+                  padding: '8px 15px',
                   borderRadius: '10px',
                   border: 'none',
                   backgroundColor: 'var(--primary)',
@@ -1925,11 +1237,11 @@ export const StudentWeeklySchedule = ({ onSwitchToGroups }) => {
                 }}
               >
                 <Plus size={14} />
-                <span>{isAr ? 'إضافة جلسة مذاكرة لهذا اليوم' : 'Add Study Session'}</span>
+                <span>{isAr ? 'إضافة جلسة' : 'Add Session'}</span>
               </button>
             </div>
           ) : (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
               {focusItems.map((item) => {
                 const isCenter = item.type === 'center';
                 const preset = getColorPreset(item.color);
@@ -1945,28 +1257,24 @@ export const StudentWeeklySchedule = ({ onSwitchToGroups }) => {
                     key={item.id}
                     style={{
                       backgroundColor: 'var(--bg-surface)',
-                      border: `1px solid ${isCenter ? 'rgba(21, 136, 199, 0.35)' : item.isCompleted ? 'rgba(5, 150, 105, 0.4)' : preset.border}`,
-                      borderInlineStart: `4.5px solid ${accentColor}`,
-                      borderRadius: '14px',
-                      padding: '16px 18px',
-                      boxShadow: 'var(--shadow-xs)',
+                      border: `1px solid ${isCenter ? 'rgba(21, 136, 199, 0.28)' : item.isCompleted ? 'rgba(5, 150, 105, 0.35)' : preset.border}`,
+                      borderRadius: '12px',
+                      padding: '14px 16px',
                       display: 'flex',
-                      alignItems: 'flex-start',
+                      alignItems: 'center',
                       justifyContent: 'space-between',
                       flexWrap: 'wrap',
-                      gap: '14px',
+                      gap: '12px',
                       minWidth: 0,
-                      overflow: 'hidden',
                       opacity: isBusy ? 0.65 : 1,
                     }}
                   >
-                    {/* Left Info Block (strict minWidth: 0 & flex: 1 so long titles wrap cleanly) */}
-                    <div style={{ display: 'flex', alignItems: 'flex-start', gap: '14px', flex: '1 1 260px', minWidth: 0 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flex: '1 1 240px', minWidth: 0 }}>
                       <div
                         style={{
-                          width: '44px',
-                          height: '44px',
-                          borderRadius: '12px',
+                          width: '38px',
+                          height: '38px',
+                          borderRadius: '10px',
                           backgroundColor: `${accentColor}1A`,
                           color: accentColor,
                           display: 'flex',
@@ -1975,66 +1283,18 @@ export const StudentWeeklySchedule = ({ onSwitchToGroups }) => {
                           flexShrink: 0,
                         }}
                       >
-                        {isCenter ? <Building2 size={22} /> : <BookOpen size={22} />}
+                        {isCenter ? <Building2 size={18} /> : <BookOpen size={18} />}
                       </div>
 
                       <div style={{ flex: 1, minWidth: 0 }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginBottom: '4px' }}>
-                          <span
-                            style={{
-                              fontSize: '10px',
-                              fontWeight: '900',
-                              padding: '2px 8px',
-                              borderRadius: '999px',
-                              backgroundColor: accentColor,
-                              color: '#FFFFFF',
-                            }}
-                          >
-                            {isCenter
-                              ? isAr
-                                ? 'حصة سنتر معتمدة'
-                                : 'Center Class'
-                              : isAr
-                                ? 'جلسة مذاكرة خاصة'
-                                : 'Self-Study'}
-                          </span>
-                          <span
-                            style={{
-                              fontSize: '12px',
-                              fontWeight: '800',
-                              color: 'var(--text-muted)',
-                              overflowWrap: 'anywhere',
-                            }}
-                          >
-                            {item.subject}
-                          </span>
-                          {item.durationMinutes > 0 && (
-                            <span
-                              style={{
-                                fontSize: '10.5px',
-                                fontWeight: '800',
-                                color: 'var(--text-secondary)',
-                                backgroundColor: 'var(--bg-subtle)',
-                                padding: '2px 7px',
-                                borderRadius: '6px',
-                              }}
-                            >
-                              {formatDurationLabel(item.durationMinutes, isAr)}
-                            </span>
-                          )}
-                        </div>
-
                         <h3
                           style={{
-                            fontSize: '15.5px',
-                            fontWeight: '900',
+                            fontSize: '14.5px',
+                            fontWeight: '800',
                             color: 'var(--text-primary)',
                             margin: 0,
-                            lineHeight: 1.45,
                             textDecoration: item.isCompleted ? 'line-through' : 'none',
-                            opacity: item.isCompleted ? 0.72 : 1,
-                            overflowWrap: 'anywhere',
-                            wordBreak: 'break-word',
+                            opacity: item.isCompleted ? 0.68 : 1,
                           }}
                         >
                           {item.title}
@@ -2044,191 +1304,120 @@ export const StudentWeeklySchedule = ({ onSwitchToGroups }) => {
                           style={{
                             display: 'flex',
                             alignItems: 'center',
-                            gap: '12px',
-                            marginTop: '7px',
+                            gap: '10px',
+                            marginTop: '4px',
                             fontSize: '12px',
                             color: 'var(--text-secondary)',
                             flexWrap: 'wrap',
                           }}
                         >
                           <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontWeight: '700' }}>
-                            <Clock size={13} color="var(--primary)" />
+                            <Clock size={12} color="var(--primary)" />
                             {formatTimeTo12h(item.startTime, isAr)} - {formatTimeTo12h(item.endTime, isAr)}
                           </span>
-
-                          {isCenter ? (
+                          <span>•</span>
+                          <span>{item.subject}</span>
+                          {isCenter && item.hall && (
                             <>
-                              {item.centerName && (
-                                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                                  <Building2 size={13} color="var(--primary)" />
-                                  {item.centerName}
-                                </span>
-                              )}
-                              {item.hall && (
-                                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                                  <MapPin size={13} color="var(--primary)" />
-                                  {item.hall}
-                                </span>
-                              )}
-                              {item.teacherName && (
-                                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                                  <GraduationCap size={13} />
-                                  {item.teacherName}
-                                </span>
-                              )}
-                            </>
-                          ) : (
-                            item.notes && (
-                              <span
-                                style={{
-                                  color: 'var(--text-muted)',
-                                  overflowWrap: 'anywhere',
-                                  wordBreak: 'break-word',
-                                }}
-                              >
-                                {item.notes}
+                              <span>•</span>
+                              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '3px' }}>
+                                <MapPin size={12} color="var(--primary)" />
+                                {item.hall}
                               </span>
-                            )
+                            </>
                           )}
                         </div>
                       </div>
                     </div>
 
-                    {/* Right Actions */}
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
-                      {!isCenter ? (
-                        <>
-                          <button
-                            type="button"
-                            disabled={isBusy}
-                            onClick={() => handleToggleStudy(item.id)}
-                            style={{
-                              display: 'inline-flex',
-                              alignItems: 'center',
-                              gap: '6px',
-                              padding: '8px 13px',
-                              borderRadius: '9px',
-                              border: 'none',
-                              backgroundColor: item.isCompleted ? '#059669' : 'var(--bg-subtle)',
-                              color: item.isCompleted ? '#FFFFFF' : 'var(--text-primary)',
-                              fontSize: '12px',
-                              fontWeight: '800',
-                              cursor: isBusy ? 'wait' : 'pointer',
-                            }}
-                          >
-                            <Check size={14} />
-                            <span>
-                              {item.isCompleted
-                                ? isAr
-                                  ? 'مكتملة'
-                                  : 'Completed'
-                                : isAr
-                                  ? 'تحديد كمكتملة'
-                                  : 'Mark Done'}
-                            </span>
-                          </button>
-
-                          <button
-                            type="button"
-                            disabled={isBusy}
-                            onClick={() => openEditStudyModal(item, selectedDayKey)}
-                            style={{
-                              padding: '8px',
-                              borderRadius: '9px',
-                              border: '1px solid var(--border-subtle)',
-                              backgroundColor: 'transparent',
-                              color: 'var(--text-secondary)',
-                              cursor: 'pointer',
-                              display: 'inline-flex',
-                            }}
-                            title={isAr ? 'تعديل الجلسة' : 'Edit session'}
-                            aria-label={isAr ? 'تعديل الجلسة' : 'Edit session'}
-                          >
-                            <Pencil size={14} />
-                          </button>
-
-                          <button
-                            type="button"
-                            disabled={isBusy}
-                            onClick={() => handleDeleteStudy(item.id)}
-                            style={{
-                              padding: '8px',
-                              borderRadius: '9px',
-                              border: '1px solid var(--border-subtle)',
-                              backgroundColor: 'transparent',
-                              color: '#DC2626',
-                              cursor: isBusy ? 'wait' : 'pointer',
-                              display: 'inline-flex',
-                            }}
-                            title={isAr ? 'حذف الجلسة' : 'Delete session'}
-                            aria-label={isAr ? 'حذف الجلسة' : 'Delete session'}
-                          >
-                            <Trash2 size={14} />
-                          </button>
-                        </>
-                      ) : item.joinCode ? (
+                    {!isCenter && (
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0 }}>
                         <button
                           type="button"
-                          onClick={() => handleCopyCode(item.id, item.joinCode)}
-                          title={isAr ? 'نسخ كود المجموعة' : 'Copy group code'}
-                          dir="ltr"
+                          disabled={isBusy}
+                          onClick={() => handleToggleStudy(item.id)}
                           style={{
                             display: 'inline-flex',
                             alignItems: 'center',
-                            gap: '6px',
-                            fontSize: '11.5px',
+                            gap: '5px',
+                            padding: '7px 12px',
+                            borderRadius: '9px',
+                            border: 'none',
+                            backgroundColor: item.isCompleted ? '#059669' : 'var(--bg-subtle)',
+                            color: item.isCompleted ? '#FFFFFF' : 'var(--text-primary)',
+                            fontSize: '12px',
                             fontWeight: '800',
-                            fontFamily: 'monospace',
-                            color: copiedCodeId === item.id ? '#059669' : 'var(--primary)',
-                            backgroundColor:
-                              copiedCodeId === item.id
-                                ? 'rgba(5, 150, 105, 0.12)'
-                                : 'var(--primary-surface)',
-                            border: '1px solid transparent',
-                            padding: '6px 11px',
-                            borderRadius: '8px',
-                            cursor: 'pointer',
+                            cursor: isBusy ? 'wait' : 'pointer',
                           }}
                         >
-                          {copiedCodeId === item.id ? <Check size={13} /> : <Copy size={13} />}
-                          <span>{item.joinCode}</span>
+                          <Check size={13} />
+                          <span>{item.isCompleted ? (isAr ? 'مكتملة' : 'Done') : (isAr ? 'تم' : 'Done')}</span>
                         </button>
-                      ) : null}
-                    </div>
+
+                        <button
+                          type="button"
+                          disabled={isBusy}
+                          onClick={() => openEditStudyModal(item, selectedDayKey)}
+                          style={{
+                            padding: '7px',
+                            borderRadius: '8px',
+                            border: '1px solid var(--border-subtle)',
+                            backgroundColor: 'transparent',
+                            color: 'var(--text-secondary)',
+                            cursor: 'pointer',
+                            display: 'inline-flex',
+                          }}
+                          title={isAr ? 'تعديل' : 'Edit'}
+                          aria-label={isAr ? 'تعديل' : 'Edit'}
+                        >
+                          <Pencil size={13} />
+                        </button>
+
+                        <button
+                          type="button"
+                          disabled={isBusy}
+                          onClick={() => handleDeleteStudy(item.id)}
+                          style={{
+                            padding: '7px',
+                            borderRadius: '8px',
+                            border: '1px solid var(--border-subtle)',
+                            backgroundColor: 'transparent',
+                            color: '#DC2626',
+                            cursor: isBusy ? 'wait' : 'pointer',
+                            display: 'inline-flex',
+                          }}
+                          title={isAr ? 'حذف' : 'Delete'}
+                          aria-label={isAr ? 'حذف' : 'Delete'}
+                        >
+                          <Trash2 size={13} />
+                        </button>
+                      </div>
+                    )}
                   </div>
                 );
               })}
             </div>
           )}
 
-          {/* Daily Notes & Reminders Section */}
+          {/* Daily Notes Section */}
           <div
             style={{
               backgroundColor: 'var(--bg-subtle)',
               borderRadius: '14px',
-              padding: '16px',
+              padding: '14px',
               border: '1px solid var(--border-subtle)',
               minWidth: 0,
             }}
           >
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px', gap: '8px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <StickyNote size={16} color="var(--primary)" />
-                <h4 style={{ fontSize: '14px', fontWeight: '800', color: 'var(--text-primary)', margin: 0 }}>
-                  {isAr ? 'قائمة المهام والملاحظات اليومية' : 'Daily Tasks & Reminders'}
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: focusNotes.length > 0 ? '10px' : '0', gap: '8px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '7px' }}>
+                <StickyNote size={15} color="var(--primary)" />
+                <h4 style={{ fontSize: '13.5px', fontWeight: '800', color: 'var(--text-primary)', margin: 0 }}>
+                  {isAr ? 'ملاحظات اليوم' : 'Day Notes'}
                 </h4>
                 {focusNotes.length > 0 && (
-                  <span
-                    style={{
-                      fontSize: '11px',
-                      fontWeight: '800',
-                      padding: '1px 7px',
-                      borderRadius: '999px',
-                      backgroundColor: 'var(--primary-surface)',
-                      color: 'var(--primary)',
-                    }}
-                  >
-                    {focusNotes.length}
+                  <span style={{ fontSize: '11px', fontWeight: '800', color: 'var(--primary)' }}>
+                    ({focusNotes.length})
                   </span>
                 )}
               </div>
@@ -2249,15 +1438,11 @@ export const StudentWeeklySchedule = ({ onSwitchToGroups }) => {
                 }}
               >
                 <Plus size={13} />
-                <span>{isAr ? 'إضافة ملحوظة' : 'Add Note'}</span>
+                <span>{isAr ? 'إضافة' : 'Add'}</span>
               </button>
             </div>
 
-            {focusNotes.length === 0 ? (
-              <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: 0 }}>
-                {isAr ? 'لا توجد مهام أو ملاحظات مسجلة لهذا اليوم.' : 'No notes added for this day.'}
-              </p>
-            ) : (
+            {focusNotes.length > 0 && (
               <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                 {focusNotes.map((note) => {
                   const prMeta = NOTE_PRIORITIES[note.priority] || NOTE_PRIORITIES.medium;

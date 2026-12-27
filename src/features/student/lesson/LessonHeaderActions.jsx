@@ -73,23 +73,7 @@ export const LessonHeaderActions = ({
                 </div>
               </>
             )}
-
-            {courseInfo?.subjectAr && (
-              <>
-                <span className="lv-info__dot">•</span>
-                <span className="lv-info__badge">{courseInfo.subjectAr}</span>
-              </>
-            )}
           </div>
-
-          {lesson?.descAr && (
-            <p
-              className="lv-info__desc"
-              style={{ overflowWrap: 'anywhere', wordBreak: 'break-word' }}
-            >
-              {lesson.descAr}
-            </p>
-          )}
         </div>
 
         {/* Action Buttons */}
@@ -107,8 +91,8 @@ export const LessonHeaderActions = ({
                     ? `الامتحان (${Math.round(lesson.examBestPercentage)}%)`
                     : `Exam (${Math.round(lesson.examBestPercentage)}%)`
                   : isAr
-                    ? `الامتحان (${lesson.examQuestionsCount || 30})`
-                    : `Exam (${lesson.examQuestionsCount || 30})`}
+                    ? 'الامتحان'
+                    : 'Exam'}
               </span>
             </button>
           )}
@@ -124,23 +108,21 @@ export const LessonHeaderActions = ({
                   ? 'إلغاء الإتمام'
                   : 'Undo Complete'
                 : isAr
-                  ? 'إتمام الحصة'
+                  ? 'إتمام'
                   : 'Complete'
             }
           >
             <CheckCircle2 size={16} />
             <span>
               {isTogglingComplete
-                ? isAr
-                  ? 'جاري الحفظ...'
-                  : 'Saving...'
+                ? '...'
                 : isCompleted
                   ? isAr
                     ? 'مكتملة'
                     : 'Done'
                   : isAr
-                    ? 'إتمام الحصة'
-                    : 'Complete'}
+                    ? 'إتمام'
+                    : 'Done'}
             </span>
           </button>
 
@@ -152,7 +134,7 @@ export const LessonHeaderActions = ({
               title={isAr ? 'ملخص PDF' : 'Summary PDF'}
             >
               <Download size={15} />
-              <span>{isAr ? 'ملخص PDF' : 'Summary PDF'}</span>
+              <span>{isAr ? 'PDF' : 'PDF'}</span>
             </button>
           )}
 
@@ -176,11 +158,12 @@ export const LessonHeaderActions = ({
             <button
               type="button"
               className="lv-info__step-btn"
+              title={isAr ? prevLesson.titleAr : (prevLesson.titleEn || prevLesson.titleAr)}
               onClick={() => onSelectLesson(prevLesson)}
             >
               {isAr ? <ChevronRight size={15} /> : <ChevronLeft size={15} />}
               <span className="lv-info__step-label">
-                {isAr ? `السابق: ${prevLesson.titleAr}` : `Prev: ${prevLesson.titleEn || prevLesson.titleAr}`}
+                {isAr ? 'السابق' : 'Previous'}
               </span>
             </button>
           ) : (
@@ -191,10 +174,11 @@ export const LessonHeaderActions = ({
             <button
               type="button"
               className="lv-info__step-btn is-next"
+              title={isAr ? nextLesson.titleAr : (nextLesson.titleEn || nextLesson.titleAr)}
               onClick={() => onSelectLesson(nextLesson)}
             >
               <span className="lv-info__step-label">
-                {isAr ? `التالي: ${nextLesson.titleAr}` : `Next: ${nextLesson.titleEn || nextLesson.titleAr}`}
+                {isAr ? 'التالي' : 'Next'}
               </span>
               {isAr ? <ChevronLeft size={15} /> : <ChevronRight size={15} />}
             </button>
