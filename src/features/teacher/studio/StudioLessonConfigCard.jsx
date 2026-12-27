@@ -1,5 +1,5 @@
 import React from 'react';
-import { BookOpen, Users, Type, AlignRight, GraduationCap, Plus } from 'lucide-react';
+import { BookOpen, Users, Type, AlignRight, GraduationCap, Plus, AlertCircle } from 'lucide-react';
 
 export const StudioLessonConfigCard = ({
   title,
@@ -14,6 +14,8 @@ export const StudioLessonConfigCard = ({
   setSelectedCourseId,
   subject = '',
   grade = '',
+  errorField = null,
+  errorMessage = '',
   lang,
   onCreateCourse,
 }) => {
@@ -55,7 +57,8 @@ export const StudioLessonConfigCard = ({
           <input
             id="rs-lesson-title"
             type="text"
-            className="rs-input"
+            className={`rs-input${errorField === 'title' ? ' is-field-error' : ''}`}
+            aria-invalid={errorField === 'title'}
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder={
@@ -64,6 +67,12 @@ export const StudioLessonConfigCard = ({
                 : 'e.g., Chapter 1'
             }
           />
+          {errorField === 'title' && errorMessage && (
+            <div className="rs-field-error-text" role="alert">
+              <AlertCircle size={12} />
+              <span>{errorMessage}</span>
+            </div>
+          )}
         </div>
 
         {/* Target Course */}
@@ -89,7 +98,8 @@ export const StudioLessonConfigCard = ({
           <select
             id="rs-lesson-course"
             required
-            className={`rs-select${!selectedCourseId ? ' is-required-empty' : ''}`}
+            aria-invalid={errorField === 'course'}
+            className={`rs-select${!selectedCourseId ? ' is-required-empty' : ''}${errorField === 'course' ? ' is-field-error' : ''}`}
             value={selectedCourseId || ''}
             onChange={(e) => setSelectedCourseId && setSelectedCourseId(e.target.value)}
           >
@@ -111,6 +121,12 @@ export const StudioLessonConfigCard = ({
               );
             })}
           </select>
+          {errorField === 'course' && errorMessage && (
+            <div className="rs-field-error-text" role="alert">
+              <AlertCircle size={12} />
+              <span>{errorMessage}</span>
+            </div>
+          )}
         </div>
 
         {/* Target Group / Hall */}

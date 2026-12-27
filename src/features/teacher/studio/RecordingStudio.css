@@ -983,3 +983,43 @@
     font-size: 32px;
   }
 }
+
+/* ── Field Error Highlight & Dock Error Jump Button ─────────────────────────── */
+.rs-input.is-field-error,
+.rs-select.is-field-error {
+  border-color: var(--danger) !important;
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.16);
+}
+
+.rs-field-error-text {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 5px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--danger);
+}
+
+.rs-dock-error {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 11px;
+  border-radius: 9px;
+  border: 1px solid rgba(220, 38, 38, 0.35);
+  background-color: rgba(220, 38, 38, 0.08);
+  color: var(--danger);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  text-align: start;
+  cursor: pointer;
+  line-height: 1.45;
+  transition: background-color 150ms ease;
+}
+
+.rs-dock-error:hover {
+  background-color: rgba(220, 38, 38, 0.14);
+}

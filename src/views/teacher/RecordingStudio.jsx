@@ -154,9 +154,57 @@ export const RecordingStudio = () => {
   const [uploadStatusText, setUploadStatusText] = useState('');
   const [uploadProgress, setUploadProgress] = useState(0);
   const [studioError, setStudioError] = useState('');
+  const [errorTarget, setErrorTarget] = useState(null); // null | 'banner' | 'course' | 'title' | 'media' | 'quota'
   const [toastMessage, setToastMessage] = useState('');
   const toastTimerRef = useRef(null);
   const draftLessonUuidRef = useRef(null);
+  const errorBannerRef = useRef(null);
+  const quotaBannerRef = useRef(null);
+  const mediaSectionRef = useRef(null);
+
+  const scrollToProblem = useCallback((target = 'banner') => {
+    window.requestAnimationFrame(() => {
+      let el = null;
+      if (target === 'course') {
+        el = document.getElementById('rs-lesson-course');
+      } else if (target === 'title') {
+        el = document.getElementById('rs-lesson-title');
+      } else if (target === 'media') {
+        el = mediaSectionRef.current;
+      } else if (target === 'quota') {
+        el = quotaBannerRef.current || errorBannerRef.current;
+      }
+      if (!el) {
+        el = errorBannerRef.current;
+      }
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        if (typeof el.focus === 'function' && (target === 'course' || target === 'title')) {
+          window.setTimeout(() => {
+            try {
+              el.focus({ preventScroll: true });
+            } catch {
+              el.focus();
+            }
+          }, 260);
+        }
+      }
+    });
+  }, []);
+
+  const reportStudioError = useCallback(
+    (message, target = 'banner') => {
+      setStudioError(message);
+      setErrorTarget(target);
+      scrollToProblem(target);
+    },
+    [scrollToProblem]
+  );
+
+  const clearStudioError = useCallback(() => {
+    setStudioError('');
+    setErrorTarget(null);
+  }, []);
 
   const showToast = useCallback((msg) => {
     if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
@@ -341,41 +389,45 @@ export const RecordingStudio = () => {
     defaultTitle,
   }) => {
     if (isSubmitting) return;
-    setStudioError('');
+    clearStudioError();
 
     if (isLessonQuotaReached && !draftLessonUuidRef.current) {
-      setStudioError(
+      reportStudioError(
         isAr
-          ? `وصلت للحد الأقصى للباقة المجانية (${effectiveMaxLessons} حصص). اشترك في باقة المعلم بلس (199 ج.م/شهر • 150 كريدت AI) لرفع حصص غير محدودة.`
-          : `You reached the Free plan lesson limit (${effectiveMaxLessons} lessons). Subscribe to Teacher Plus for unlimited lessons.`
+          ? `وصلت لحد الباقة المجانية (${effectiveMaxLessons} حصص). رقّي باقتك لرفع المزيد.`
+          : `Free plan limit reached (${effectiveMaxLessons} lessons). Upgrade to upload more.`,
+        'quota'
       );
       return;
     }
 
     if (!selectedCourseId) {
-      setStudioError(
+      reportStudioError(
         isAr
-          ? 'يرجى اختيار مقرر دراسي أولاً قبل نشر الحصة.'
-          : 'Please select a target course before publishing the lesson.'
+          ? 'اختر المقرر الدراسي أولاً قبل نشر الحصة.'
+          : 'Please select a course before publishing.',
+        'course'
       );
       return;
     }
 
     const resolvedTitle = title.trim() || defaultTitle;
     if (resolvedTitle.length < 3) {
-      setStudioError(
+      reportStudioError(
         isAr
-          ? 'يرجى إدخال عنوان الحصة (3 أحرف على الأقل).'
-          : 'Please enter a lesson title (at least 3 characters).'
+          ? 'أدخل عنوان الحصة (3 أحرف على الأقل).'
+          : 'Please enter a lesson title (at least 3 characters).',
+        'title'
       );
       return;
     }
 
     if (mediaFile && mediaFile.size > MAX_STORAGE_FILE_SIZE_BYTES) {
-      setStudioError(
+      reportStudioError(
         isAr
-          ? 'حجم ملف الوسائط يتجاوز 50 ميجابايت (الحد الأقصى للتخزين السحابي).'
-          : 'Media file exceeds the 50 MB cloud upload limit.'
+          ? 'حجم الملف يتجاوز 50 ميجابايت.'
+          : 'Media file exceeds the 50 MB limit.',
+        'media'
       );
       return;
     }
@@ -481,9 +533,10 @@ export const RecordingStudio = () => {
       draftLessonUuidRef.current = null;
       finalLessonUuid = lessonUuid;
     } catch (err) {
-      setStudioError(
+      reportStudioError(
         err?.message ||
-          (isAr ? 'حدث خطأ أثناء رفع وحفظ الحصة. يرجى المحاولة مرة أخرى.' : 'Failed to upload lesson. Please try again.')
+          (isAr ? 'حدث خطأ أثناء رفع وحفظ الحصة. يرجى المحاولة مرة أخرى.' : 'Failed to upload lesson. Please try again.'),
+        'banner'
       );
     } finally {
       setIsSubmitting(false);
@@ -504,12 +557,13 @@ export const RecordingStudio = () => {
   };
 
   const handleFinalSubmitAll = async () => {
-    setStudioError('');
+    clearStudioError();
     if (isRecording) {
-      setStudioError(
+      reportStudioError(
         isAr
-          ? 'يرجى إيقاف التسجيل الصوتي أولاً قبل حفظ ونشر الحصة.'
-          : 'Please stop the live microphone recording before publishing.'
+          ? 'أوقف التسجيل الصوتي أولاً قبل النشر.'
+          : 'Please stop recording before publishing.',
+        'media'
       );
       return;
     }
@@ -554,13 +608,13 @@ export const RecordingStudio = () => {
   };
 
   const handleDeleteRecentLesson = async (lessonId) => {
-    setStudioError('');
+    clearStudioError();
     try {
       await teacherApi.studio.deleteLesson(lessonId);
       setRecentLessons((prev) => prev.filter((l) => (l.id || l.uuid) !== lessonId));
       showToast(isAr ? 'تم حذف الحصة بنجاح.' : 'Lesson deleted successfully.');
     } catch (err) {
-      setStudioError(err?.message || (isAr ? 'تعذر حذف الحصة.' : 'Failed to delete lesson.'));
+      reportStudioError(err?.message || (isAr ? 'تعذر حذف الحصة.' : 'Failed to delete lesson.'), 'banner');
     }
   };
 
@@ -633,7 +687,7 @@ export const RecordingStudio = () => {
 
       {/* Free Plan Quota Banner */}
       {isLessonQuotaReached && (
-        <div className="rs-banner is-warning" role="alert">
+        <div ref={quotaBannerRef} className="rs-banner is-warning" role="alert">
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flex: '1 1 280px' }}>
             <Lock size={15} style={{ flexShrink: 0 }} />
             <span>
@@ -655,7 +709,7 @@ export const RecordingStudio = () => {
 
       {/* Global Inline Error Banner */}
       {studioError && (
-        <div className="rs-banner is-error" role="alert">
+        <div ref={errorBannerRef} className="rs-banner is-error" role="alert">
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flex: 1 }}>
             <AlertCircle size={16} style={{ flexShrink: 0 }} />
             <span>{studioError}</span>
@@ -663,7 +717,7 @@ export const RecordingStudio = () => {
           <button
             type="button"
             className="rs-btn rs-btn-icon-sm rs-btn-ghost"
-            onClick={() => setStudioError('')}
+            onClick={clearStudioError}
             aria-label={isAr ? 'إغلاق التنبيه' : 'Dismiss error'}
             style={{ color: 'var(--danger)' }}
           >
@@ -677,7 +731,7 @@ export const RecordingStudio = () => {
         {/* Primary Creation Canvas: Media Capture + Attachments */}
         <div className="rs-canvas">
           {/* Media Input Section */}
-          <section className="rs-section" aria-label={isAr ? 'وسائط الحصة' : 'Lesson Media'}>
+          <section ref={mediaSectionRef} className="rs-section" aria-label={isAr ? 'وسائط الحصة' : 'Lesson Media'}>
             <div className="rs-section-head">
               <h2 className="rs-section-title">
                 <Radio size={16} style={{ color: 'var(--primary)' }} />
@@ -785,7 +839,10 @@ export const RecordingStudio = () => {
         <aside className="rs-rail" aria-label={isAr ? 'إعدادات الحصة والنشر' : 'Lesson settings and publish'}>
           <StudioLessonConfigCard
             title={title}
-            setTitle={setTitle}
+            setTitle={(val) => {
+              setTitle(val);
+              if (errorTarget === 'title') clearStudioError();
+            }}
             description={description}
             setDescription={setDescription}
             classGroup={classGroup}
@@ -793,9 +850,14 @@ export const RecordingStudio = () => {
             groups={availableGroups}
             courses={availableCourses}
             selectedCourseId={selectedCourseId}
-            setSelectedCourseId={setSelectedCourseId}
+            setSelectedCourseId={(val) => {
+              setSelectedCourseId(val);
+              if (errorTarget === 'course') clearStudioError();
+            }}
             subject={effectiveSubject}
             grade={effectiveGrade}
+            errorField={errorTarget === 'course' || errorTarget === 'title' ? errorTarget : null}
+            errorMessage={errorTarget === 'course' || errorTarget === 'title' ? studioError : ''}
             lang={lang}
             onCreateCourse={() => navigate('/teacher/courses')}
           />
@@ -903,6 +965,17 @@ export const RecordingStudio = () => {
 
           {/* Single Authoritative Publish Dock */}
           <div className="rs-publish-dock">
+            {studioError && (
+              <button
+                type="button"
+                className="rs-dock-error"
+                onClick={() => scrollToProblem(errorTarget || 'banner')}
+              >
+                <AlertCircle size={14} style={{ flexShrink: 0 }} />
+                <span>{studioError}</span>
+              </button>
+            )}
+
             <div className="rs-checklist rs-tabular">
               <div className="rs-check-row">
                 <span className="rs-check-row-start">
