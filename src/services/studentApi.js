@@ -303,6 +303,7 @@ export const studentApi = {
       }),
     cancel: () => apiPost('/student/billing/cancel', {}),
     credits: () => apiGet('/student/billing/credits'),
+    getCredits: () => apiGet('/student/billing/credits'),
     purchaseCredits: (data) =>
       apiRequest('/student/billing/credits/purchase', {
         method: 'POST',
