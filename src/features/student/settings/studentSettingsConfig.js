@@ -157,10 +157,13 @@ export function buildFormStateFromProfile(profile = {}, fallbackUser = {}) {
   const hasProfileAvatar = Object.prototype.hasOwnProperty.call(profile, 'avatar');
   const avatar = hasProfileAvatar ? (profile.avatar || null) : (fallbackUser?.avatar || null);
 
+  const hasProfileEmail = Object.prototype.hasOwnProperty.call(profile, 'email');
+  const resolvedEmail = hasProfileEmail ? String(profile.email ?? '') : String(fallbackUser?.email ?? '');
+
   return {
     name: String(profile.name ?? fallbackUser?.nameAr ?? fallbackUser?.name ?? ''),
-    email: String(profile.email ?? fallbackUser?.email ?? ''),
-    emailVerified: Boolean(profile.emailVerified ?? fallbackUser?.email_verified ?? true),
+    email: resolvedEmail,
+    emailVerified: Boolean(resolvedEmail.trim() && (profile.emailVerified ?? fallbackUser?.email_verified ?? false)),
     phone: String(profile.phone ?? fallbackUser?.phone ?? ''),
     parentPhone: String(profile.parentPhone ?? ''),
     studentCode: String(profile.studentCode ?? fallbackUser?.student_code ?? fallbackUser?.studentCode ?? ''),
@@ -184,6 +187,7 @@ export function buildFormStateFromProfile(profile = {}, fallbackUser = {}) {
 
 const TRACKED_EDITABLE_KEYS = [
   'name',
+  'email',
   'phone',
   'parentPhone',
   'gradeAr',

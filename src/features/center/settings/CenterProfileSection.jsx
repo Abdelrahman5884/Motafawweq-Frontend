@@ -78,6 +78,7 @@ export const CenterProfileSection = ({
 
   const centerNameError = fieldErrors.centerNameAr || fieldErrors.name_ar;
   const managerNameError = fieldErrors.managerName || fieldErrors.manager_name;
+  const emailError = fieldErrors.email;
   const phoneError = fieldErrors.phone;
 
   const handleFileChange = (e) => {
@@ -401,36 +402,44 @@ export const CenterProfileSection = ({
               {managerNameError && <span style={fieldErrorStyle}>{managerNameError}</span>}
             </div>
 
-            {/* البريد الإلكتروني للحساب (للقراءة فقط) */}
+            {/* البريد الإلكتروني للحساب (قابل للإضافة أو التعديل) */}
             <div>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
                 <label htmlFor="center-email" style={{ ...labelStyle, marginBottom: 0 }}>
                   {isAr ? 'البريد الإلكتروني للحساب' : 'Account Email'}
                 </label>
-                <SBadge variant={formData.emailVerified ? 'success' : 'warning'} size="xs">
-                  {formData.emailVerified
-                    ? isAr
-                      ? 'مؤكّد ✓'
-                      : 'Verified ✓'
-                    : isAr
-                      ? 'بانتظار التأكيد'
-                      : 'Unverified'}
-                </SBadge>
+                {String(formData.email || '').trim() ? (
+                  <SBadge variant={formData.emailVerified ? 'success' : 'warning'} size="xs">
+                    {formData.emailVerified
+                      ? isAr
+                        ? 'مؤكّد ✓'
+                        : 'Verified ✓'
+                      : isAr
+                        ? 'بانتظار التأكيد'
+                        : 'Unverified'}
+                  </SBadge>
+                ) : (
+                  <span style={{ fontSize: '11.5px', fontWeight: '600', color: 'var(--text-muted)' }}>
+                    {isAr ? 'غير مضاف (اختياري)' : 'Not added (Optional)'}
+                  </span>
+                )}
               </div>
               <div style={{ position: 'relative' }}>
                 <input
                   id="center-email"
                   type="email"
+                  name="email"
                   value={formData.email}
-                  readOnly
-                  disabled
+                  onChange={handleChange}
+                  maxLength={255}
+                  placeholder="name@gmail.com"
                   dir="ltr"
                   style={{
                     ...inputBaseStyle,
-                    backgroundColor: 'var(--bg-subtle)',
-                    color: 'var(--text-secondary)',
-                    cursor: 'not-allowed',
-                    paddingInlineEnd: '36px',
+                    borderColor: emailError ? 'var(--danger, #DC2626)' : 'var(--border-medium)',
+                    ...(isRtl
+                      ? { paddingRight: '38px', paddingLeft: '14px', textAlign: 'right' }
+                      : { paddingLeft: '38px', paddingRight: '14px', textAlign: 'left' }),
                   }}
                 />
                 <Mail
@@ -440,20 +449,12 @@ export const CenterProfileSection = ({
                     position: 'absolute',
                     top: '50%',
                     transform: 'translateY(-50%)',
-                    insetInlineEnd: '12px',
+                    [isRtl ? 'right' : 'left']: '12px',
                     pointerEvents: 'none',
                   }}
                 />
               </div>
-              <span style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '4px', display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-                <span>{isAr ? 'للقراءة فقط' : 'Read-only'}</span>
-                <InfoTooltip
-                  size={12}
-                  text={isAr
-                    ? 'يُستخدم لتسجيل الدخول واستعادة كلمة المرور (للقراءة فقط).'
-                    : 'Used for sign-in and password recovery (read-only).'}
-                />
-              </span>
+              {emailError && <span style={fieldErrorStyle}>{emailError}</span>}
             </div>
 
             {/* رقم الهاتف */}

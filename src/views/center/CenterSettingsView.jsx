@@ -108,6 +108,7 @@ export const CenterSettingsView = () => {
           centerNameEn: mapped.centerNameEn,
           center_name_ar: mapped.centerNameAr,
           center_name_en: mapped.centerNameEn,
+          email: mapped.email,
           phone: mapped.phone,
           avatar: mapped.avatar,
           email_verified: mapped.emailVerified,
@@ -185,12 +186,31 @@ export const CenterSettingsView = () => {
     }
 
     const trimmedManagerName = String(formData.managerName || '').trim();
+    const trimmedEmail = String(formData.email || '').trim().toLowerCase();
+    const trimmedPhone = String(formData.phone || '').trim();
     if (trimmedManagerName && trimmedManagerName.length < 2) {
       setFieldErrors({
         managerName: isAr
           ? 'يرجى إدخال اسم مدير السنتر (حرفين على الأقل).'
           : 'Manager name must be at least 2 characters.',
       });
+      setActiveTab('profile');
+      return;
+    }
+
+    if (trimmedEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+      setFieldErrors({
+        email: isAr ? 'صيغة البريد الإلكتروني غير صحيحة.' : 'Please enter a valid email address.',
+      });
+      setActiveTab('profile');
+      return;
+    }
+
+    if (!trimmedEmail && !trimmedPhone) {
+      const contactErr = isAr
+        ? 'يجب الاحتفاظ برقم الهاتف أو البريد الإلكتروني على الأقل لحسابك.'
+        : 'You must keep at least a phone number or an email address on your account.';
+      setFieldErrors({ email: contactErr, phone: contactErr });
       setActiveTab('profile');
       return;
     }
@@ -204,7 +224,8 @@ export const CenterSettingsView = () => {
         name_ar: trimmedCenterNameAr,
         name_en: String(formData.centerNameEn || '').trim() || trimmedCenterNameAr,
         ...(trimmedManagerName ? { manager_name: trimmedManagerName } : {}),
-        phone: String(formData.phone || '').trim() || null,
+        email: trimmedEmail || null,
+        phone: trimmedPhone || null,
         working_hours: String(formData.workingHours || '').trim() || null,
         address_ar: String(formData.addressAr || '').trim() || null,
       });

@@ -104,6 +104,7 @@ export const TeacherSettingsView = () => {
           name: mapped.nameAr || mapped.nameEn,
           nameAr: mapped.nameAr,
           nameEn: mapped.nameEn,
+          email: mapped.email,
           phone: mapped.phone,
           avatar: mapped.avatar,
           subject: mapped.subjectAr,
@@ -233,12 +234,31 @@ export const TeacherSettingsView = () => {
     if (!dirty || isSaving) return;
 
     const trimmedNameAr = String(formData.nameAr || '').trim();
+    const trimmedEmail = String(formData.email || '').trim().toLowerCase();
+    const trimmedPhone = String(formData.phone || '').trim();
     if (trimmedNameAr.length < 3) {
       setFieldErrors({
         nameAr: isAr
           ? 'يرجى إدخال الاسم باللغة العربية (3 أحرف على الأقل).'
           : 'Arabic full name must be at least 3 characters.',
       });
+      setActiveTab('profile');
+      return;
+    }
+
+    if (trimmedEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+      setFieldErrors({
+        email: isAr ? 'صيغة البريد الإلكتروني غير صحيحة.' : 'Please enter a valid email address.',
+      });
+      setActiveTab('profile');
+      return;
+    }
+
+    if (!trimmedEmail && !trimmedPhone) {
+      const contactErr = isAr
+        ? 'يجب الاحتفاظ برقم الهاتف أو البريد الإلكتروني على الأقل لحسابك.'
+        : 'You must keep at least a phone number or an email address on your account.';
+      setFieldErrors({ email: contactErr, phone: contactErr });
       setActiveTab('profile');
       return;
     }
@@ -253,7 +273,8 @@ export const TeacherSettingsView = () => {
         name_en: String(formData.nameEn || '').trim() || null,
         title_ar: String(formData.titleAr || '').trim() || null,
         subject_ar: String(formData.subjectAr || '').trim() || null,
-        phone: String(formData.phone || '').trim() || null,
+        email: trimmedEmail || null,
+        phone: trimmedPhone || null,
         bio_ar: String(formData.bioAr || '').trim() || null,
         stages_taught: formData.stagesTaught,
       });

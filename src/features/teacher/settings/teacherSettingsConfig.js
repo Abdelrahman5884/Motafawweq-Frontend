@@ -109,13 +109,16 @@ export function buildTeacherFormState(settings = {}, fallbackUser = null) {
   const s = settings || {};
   const u = fallbackUser || {};
 
+  const hasSettingsEmail = Object.prototype.hasOwnProperty.call(s, 'email');
+  const resolvedEmail = hasSettingsEmail ? String(s.email ?? '') : String(u.email ?? '');
+
   return {
     nameAr: String(s.nameAr ?? s.name_ar ?? u.name ?? u.nameAr ?? ''),
     nameEn: String(s.nameEn ?? s.name_en ?? ''),
     titleAr: String(s.titleAr ?? s.title_ar ?? ''),
     subjectAr: String(s.subjectAr ?? s.subject_ar ?? u.subject ?? ''),
-    email: String(s.email ?? u.email ?? ''),
-    emailVerified: Boolean(s.emailVerified ?? u.email_verified ?? false),
+    email: resolvedEmail,
+    emailVerified: Boolean(resolvedEmail.trim() && (s.emailVerified ?? u.email_verified ?? false)),
     phone: String(s.phone ?? u.phone ?? ''),
     bioAr: String(s.bioAr ?? s.bio_ar ?? ''),
     avatar: s.avatar ?? u.avatar ?? null,
@@ -129,7 +132,7 @@ export function buildTeacherFormState(settings = {}, fallbackUser = null) {
 export function isTeacherFormDirty(current, snapshot) {
   if (!current || !snapshot) return false;
 
-  const scalarKeys = ['nameAr', 'nameEn', 'titleAr', 'subjectAr', 'phone', 'bioAr'];
+  const scalarKeys = ['nameAr', 'nameEn', 'titleAr', 'subjectAr', 'email', 'phone', 'bioAr'];
   for (const key of scalarKeys) {
     if (String(current[key] ?? '').trim() !== String(snapshot[key] ?? '').trim()) {
       return true;

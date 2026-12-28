@@ -376,32 +376,40 @@ export const ProfileSettingsSection = ({
               {fieldErrors.name && <span style={fieldErrorStyle}>{fieldErrors.name}</span>}
             </div>
 
-            {/* البريد الإلكتروني (للقراءة فقط) */}
+            {/* البريد الإلكتروني (قابل للإضافة أو التعديل) */}
             <div>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
                 <label htmlFor="student-email" style={{ ...labelStyle, marginBottom: 0 }}>
                   {isAr ? 'البريد الإلكتروني' : 'Email'}
                 </label>
-                <SBadge variant={formData.emailVerified ? 'success' : 'warning'} size="xs">
-                  {formData.emailVerified
-                    ? (isAr ? 'مؤكّد' : 'Verified')
-                    : (isAr ? 'غير مؤكّد' : 'Unverified')}
-                </SBadge>
+                {String(formData.email || '').trim() ? (
+                  <SBadge variant={formData.emailVerified ? 'success' : 'warning'} size="xs">
+                    {formData.emailVerified
+                      ? (isAr ? 'مؤكّد' : 'Verified')
+                      : (isAr ? 'غير مؤكّد' : 'Unverified')}
+                  </SBadge>
+                ) : (
+                  <span style={{ fontSize: '11.5px', fontWeight: '600', color: 'var(--text-muted)' }}>
+                    {isAr ? 'غير مضاف (اختياري)' : 'Not added (Optional)'}
+                  </span>
+                )}
               </div>
               <div style={{ position: 'relative' }}>
                 <input
                   id="student-email"
                   type="email"
+                  name="email"
                   value={formData.email}
-                  readOnly
-                  disabled
+                  onChange={handleChange}
+                  maxLength={255}
+                  placeholder="name@gmail.com"
                   dir="ltr"
                   style={{
                     ...inputBaseStyle,
-                    backgroundColor: 'var(--bg-subtle)',
-                    color: 'var(--text-secondary)',
-                    cursor: 'not-allowed',
-                    paddingInlineEnd: '36px',
+                    borderColor: fieldErrors.email ? 'var(--danger, #DC2626)' : 'var(--border-medium)',
+                    ...(isRtl
+                      ? { paddingRight: '38px', paddingLeft: '14px', textAlign: 'right' }
+                      : { paddingLeft: '38px', paddingRight: '14px', textAlign: 'left' }),
                   }}
                 />
                 <Mail
@@ -411,11 +419,12 @@ export const ProfileSettingsSection = ({
                     position: 'absolute',
                     top: '50%',
                     transform: 'translateY(-50%)',
-                    insetInlineEnd: '12px',
+                    [isRtl ? 'right' : 'left']: '12px',
                     pointerEvents: 'none',
                   }}
                 />
               </div>
+              {fieldErrors.email && <span style={fieldErrorStyle}>{fieldErrors.email}</span>}
             </div>
 
             {/* رقم هاتف الطالب */}

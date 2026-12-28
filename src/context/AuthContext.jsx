@@ -118,7 +118,9 @@ function buildFrontendUser(apiUser, extras = {}) {
     centerNameAr: apiUser?.center_name_ar || extras.centerNameAr || extras.center || '',
     centerNameEn: apiUser?.center_name_en || apiUser?.center_name_ar || extras.centerNameEn || extras.center || '',
     center: apiUser?.center_name_ar || extras.center || baseRole.center || '',
-    email: apiUser?.email || extras.email || baseRole.email,
+    email: apiUser && Object.prototype.hasOwnProperty.call(apiUser, 'email')
+      ? (apiUser.email || '')
+      : (extras.email ?? baseRole.email),
     phone: apiUser && Object.prototype.hasOwnProperty.call(apiUser, 'phone')
       ? (apiUser.phone || '')
       : (extras.phone ?? baseRole.phone),

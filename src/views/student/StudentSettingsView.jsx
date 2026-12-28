@@ -106,6 +106,7 @@ export const StudentSettingsView = () => {
         syncUserProfile({
           name: mapped.name,
           nameAr: mapped.name,
+          email: mapped.email,
           phone: mapped.phone,
           avatar: mapped.avatar,
           grade: mapped.gradeAr,
@@ -194,10 +195,29 @@ export const StudentSettingsView = () => {
     if (!dirty || isSaving) return;
 
     const trimmedName = String(formData.name || '').trim();
+    const trimmedEmail = String(formData.email || '').trim().toLowerCase();
+    const trimmedPhone = String(formData.phone || '').trim();
     if (trimmedName.length < 2) {
       setFieldErrors({
         name: isAr ? 'يرجى إدخال اسم لا يقل عن حرفين.' : 'Please enter a name of at least 2 characters.',
       });
+      setActiveTab('profile');
+      return;
+    }
+
+    if (trimmedEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+      setFieldErrors({
+        email: isAr ? 'صيغة البريد الإلكتروني غير صحيحة.' : 'Please enter a valid email address.',
+      });
+      setActiveTab('profile');
+      return;
+    }
+
+    if (!trimmedEmail && !trimmedPhone) {
+      const contactErr = isAr
+        ? 'يجب الاحتفاظ برقم الهاتف أو البريد الإلكتروني على الأقل لحسابك.'
+        : 'You must keep at least a phone number or an email address on your account.';
+      setFieldErrors({ email: contactErr, phone: contactErr });
       setActiveTab('profile');
       return;
     }
@@ -209,7 +229,8 @@ export const StudentSettingsView = () => {
     try {
       const res = await studentApi.profile.update({
         name: trimmedName,
-        phone: String(formData.phone || '').trim() || null,
+        email: trimmedEmail || null,
+        phone: trimmedPhone || null,
         parent_phone: String(formData.parentPhone || '').trim() || null,
         stage: getStageForGrade(formData.gradeAr),
         grade_ar: formData.gradeAr,

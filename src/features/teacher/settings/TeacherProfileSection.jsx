@@ -68,6 +68,7 @@ export const TeacherProfileSection = ({
   const planMeta = TEACHER_PLANS[teacherPlanTier] || TEACHER_PLANS.free;
 
   const nameArError = fieldErrors.nameAr || fieldErrors.name_ar;
+  const emailError = fieldErrors.email;
   const phoneError = fieldErrors.phone || fieldErrors.whatsapp_phone;
   const bioError = fieldErrors.bioAr || fieldErrors.bio_ar;
 
@@ -391,32 +392,40 @@ export const TeacherProfileSection = ({
               />
             </div>
 
-            {/* البريد الإلكتروني (للقراءة فقط لحماية تسجيل الدخول والتوثيق) */}
+            {/* البريد الإلكتروني للحساب (قابل للإضافة أو التعديل) */}
             <div>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
                 <label htmlFor="teacher-email" style={{ ...labelStyle, marginBottom: 0 }}>
                   {isAr ? 'البريد الإلكتروني للحساب' : 'Account Email'}
                 </label>
-                <SBadge variant={formData.emailVerified ? 'success' : 'warning'} size="xs">
-                  {formData.emailVerified
-                    ? (isAr ? 'مؤكّد ✓' : 'Verified ✓')
-                    : (isAr ? 'بانتظار التأكيد' : 'Unverified')}
-                </SBadge>
+                {String(formData.email || '').trim() ? (
+                  <SBadge variant={formData.emailVerified ? 'success' : 'warning'} size="xs">
+                    {formData.emailVerified
+                      ? (isAr ? 'مؤكّد ✓' : 'Verified ✓')
+                      : (isAr ? 'بانتظار التأكيد' : 'Unverified')}
+                  </SBadge>
+                ) : (
+                  <span style={{ fontSize: '11.5px', fontWeight: '600', color: 'var(--text-muted)' }}>
+                    {isAr ? 'غير مضاف (اختياري)' : 'Not added (Optional)'}
+                  </span>
+                )}
               </div>
               <div style={{ position: 'relative' }}>
                 <input
                   id="teacher-email"
                   type="email"
+                  name="email"
                   value={formData.email}
-                  readOnly
-                  disabled
+                  onChange={handleChange}
+                  maxLength={255}
+                  placeholder="name@gmail.com"
                   dir="ltr"
                   style={{
                     ...inputBaseStyle,
-                    backgroundColor: 'var(--bg-subtle)',
-                    color: 'var(--text-secondary)',
-                    cursor: 'not-allowed',
-                    paddingInlineEnd: '36px',
+                    borderColor: emailError ? 'var(--danger, #DC2626)' : 'var(--border-medium)',
+                    ...(isRtl
+                      ? { paddingRight: '38px', paddingLeft: '14px', textAlign: 'right' }
+                      : { paddingLeft: '38px', paddingRight: '14px', textAlign: 'left' }),
                   }}
                 />
                 <Mail
@@ -426,14 +435,12 @@ export const TeacherProfileSection = ({
                     position: 'absolute',
                     top: '50%',
                     transform: 'translateY(-50%)',
-                    insetInlineEnd: '12px',
+                    [isRtl ? 'right' : 'left']: '12px',
                     pointerEvents: 'none',
                   }}
                 />
               </div>
-              <span style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '4px', display: 'block' }}>
-                {isAr ? 'يُستخدم لتسجيل الدخول واستعادة كلمة المرور (للقراءة فقط).' : 'Used for sign-in and password recovery (read-only).'}
-              </span>
+              {emailError && <span style={fieldErrorStyle}>{emailError}</span>}
             </div>
 
             {/* رقم الهاتف / واتساب */}

@@ -22,12 +22,15 @@ export function buildCenterFormState(settings = {}, fallbackUser = null) {
   const s = settings || {};
   const u = fallbackUser || {};
 
+  const hasSettingsEmail = Object.prototype.hasOwnProperty.call(s, 'email');
+  const resolvedEmail = hasSettingsEmail ? String(s.email ?? '') : String(u.email ?? '');
+
   return {
     centerNameAr: String(s.centerNameAr ?? s.nameAr ?? u.centerNameAr ?? u.center_name_ar ?? ''),
     centerNameEn: String(s.centerNameEn ?? s.nameEn ?? u.centerNameEn ?? u.center_name_en ?? ''),
     managerName: String(s.managerName ?? u.name ?? u.nameAr ?? ''),
-    email: String(s.email ?? u.email ?? ''),
-    emailVerified: Boolean(s.emailVerified ?? u.email_verified ?? false),
+    email: resolvedEmail,
+    emailVerified: Boolean(resolvedEmail.trim() && (s.emailVerified ?? u.email_verified ?? false)),
     phone: String(s.phone ?? s.centerPhone ?? u.phone ?? ''),
     workingHours: String(s.workingHours ?? s.workingHoursAr ?? '08:00 ص - 10:00 م'),
     addressAr: String(s.addressAr ?? s.centerAddress ?? ''),
@@ -46,6 +49,7 @@ export function isCenterFormDirty(current, snapshot) {
     'centerNameAr',
     'centerNameEn',
     'managerName',
+    'email',
     'phone',
     'workingHours',
     'addressAr',

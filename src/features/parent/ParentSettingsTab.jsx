@@ -209,8 +209,8 @@ export const ParentSettingsTab = ({
               </label>
               <input
                 type="email"
-                required
                 dir="ltr"
+                placeholder="name@gmail.com"
                 value={parentEmail}
                 onChange={(e) => setParentEmail(e.target.value)}
                 style={inputStyle}
