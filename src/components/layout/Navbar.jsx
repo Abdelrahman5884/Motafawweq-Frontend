@@ -34,10 +34,9 @@ export const Navbar = ({ mobileSidebarOpen, setMobileSidebarOpen, isFullPage, ha
     isAuthenticated, 
     isVerifiedAdmin,
     logout, 
-    setSearchModalOpen,
-    switchRole
+    setSearchModalOpen
   } = useAuth();
-  const { lang, setLang, t, isRtl } = useLanguage();
+  const { lang, setLang, t } = useLanguage();
   const { theme, isDark, toggleTheme } = useTheme();
 
   const currentPath = location.pathname;
@@ -271,8 +270,8 @@ export const Navbar = ({ mobileSidebarOpen, setMobileSidebarOpen, isFullPage, ha
 
         {/* ── RIGHT / END AREA: Global Controls & Actions ── */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0 }}>
-          {/* Quick Portal Switcher (Hidden on Admin Console; never exposes Admin role switch) */}
-          {currentPath.startsWith('/admin') ? (
+          {/* Verified SuperAdmin indicator on Admin Console */}
+          {currentPath.startsWith('/admin') && (
             <div
               className="desktop-only"
               style={{
@@ -291,34 +290,7 @@ export const Navbar = ({ mobileSidebarOpen, setMobileSidebarOpen, isFullPage, ha
               <ShieldCheck size={14} />
               <span>{lang === 'ar' ? 'جلسة مشرف موثّقة' : 'Verified SuperAdmin'}</span>
             </div>
-          ) : isPublicPage && !isAuthenticated ? (
-            <div className="desktop-only" style={{ display: 'flex', alignItems: 'center' }}>
-              <select
-                aria-label={lang === 'ar' ? 'اختر البوابة' : 'Select portal'}
-                value={currentPath.startsWith('/center') ? 'center' : (currentPath.startsWith('/teacher') ? 'teacher' : (currentPath.startsWith('/student') ? 'student' : (currentPath.startsWith('/parent') ? 'parent' : (currentRole === 'admin' ? 'student' : currentRole))))}
-                onChange={(e) => {
-                  switchRole(e.target.value);
-                }}
-                style={{
-                  padding: '5px 10px',
-                  borderRadius: 'var(--radius-md)',
-                  border: '1.5px solid var(--border-medium)',
-                  backgroundColor: 'var(--bg-surface)',
-                  color: 'var(--primary)',
-                  fontSize: '12px',
-                  fontWeight: '800',
-                  cursor: 'pointer',
-                  outline: 'none',
-                  fontFamily: isRtl ? 'var(--font-arabic)' : 'var(--font-heading)'
-                }}
-              >
-                <option value="student">{lang === 'ar' ? 'بوابة الطالب' : 'Student Portal'}</option>
-                <option value="teacher">{lang === 'ar' ? 'بوابة المعلم' : 'Teacher Portal'}</option>
-                <option value="parent">{lang === 'ar' ? 'بوابة ولي الأمر' : 'Parent Portal'}</option>
-                <option value="center">{lang === 'ar' ? 'بوابة إدارة السنتر' : 'Center Portal'}</option>
-              </select>
-            </div>
-          ) : null}
+          )}
 
           {/* Global Cmd+K Search Bar Button (Desktop) */}
           <button
@@ -560,41 +532,6 @@ export const Navbar = ({ mobileSidebarOpen, setMobileSidebarOpen, isFullPage, ha
       {/* Mobile Drawer Dropdown Menu */}
       {mobileMenuOpen && (
         <div className="mobile-menu-drawer animate-fade-in">
-          {/* Mobile Portal Switcher (only on public marketing pages when signed out) */}
-          {isPublicPage && !isAuthenticated && (
-          <div style={{ padding: '4px 0 10px', borderBottom: '1px solid var(--border-subtle)', marginBottom: '8px' }}>
-            <label style={{ fontSize: '11.5px', fontWeight: '800', color: 'var(--text-secondary)', display: 'block', marginBottom: '6px' }}>
-              {lang === 'ar' ? 'التبديل الفوري بين البوابات:' : 'Switch Active Portal:'}
-            </label>
-            <select
-              aria-label={lang === 'ar' ? 'التبديل الفوري بين البوابات' : 'Switch Active Portal'}
-              value={currentPath.startsWith('/center') ? 'center' : (currentPath.startsWith('/teacher') ? 'teacher' : (currentPath.startsWith('/student') ? 'student' : currentRole))}
-              onChange={(e) => {
-                switchRole(e.target.value);
-                setMobileMenuOpen(false);
-              }}
-              style={{
-                width: '100%',
-                padding: '9px 12px',
-                borderRadius: 'var(--radius-md)',
-                border: '1.5px solid var(--border-medium)',
-                backgroundColor: 'var(--bg-surface)',
-                color: 'var(--primary)',
-                fontSize: '13px',
-                fontWeight: '800',
-                cursor: 'pointer',
-                outline: 'none',
-                fontFamily: isRtl ? 'var(--font-arabic)' : 'var(--font-heading)'
-              }}
-            >
-              <option value="center">{lang === 'ar' ? 'بوابة إدارة السنتر' : 'Center Portal'}</option>
-              <option value="teacher">{lang === 'ar' ? 'بوابة المعلم' : 'Teacher Portal'}</option>
-              <option value="student">{lang === 'ar' ? 'بوابة الطالب' : 'Student Portal'}</option>
-              <option value="parent">{lang === 'ar' ? 'بوابة ولي الأمر' : 'Parent Portal'}</option>
-            </select>
-          </div>
-          )}
-
           {/* Navigation Links */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
             {navLinks.map((link, idx) => {
