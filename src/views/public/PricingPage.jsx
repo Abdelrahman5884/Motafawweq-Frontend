@@ -1,18 +1,15 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 import {
   Check,
-  Sparkles,
   ArrowRight,
   ArrowLeft,
   Building2,
   GraduationCap,
   Users,
-  Crown,
   Clock,
   Gift,
-  Percent,
 } from 'lucide-react';
 import { CENTER_SUBSCRIPTION_PLANS } from '../../data/centerData';
 import { TEACHER_SUBSCRIPTION_PLANS } from '../../data/teacherData';
@@ -21,11 +18,13 @@ import { publicPlatformApi } from '../../services/adminApi';
 export const PricingPage = () => {
   const { navigate, switchRole } = useAuth();
   const { lang, isRtl } = useLanguage();
-  const [selectedRole, setSelectedRole] = useState('center'); // 'center' | 'teacher' | 'student'
+  const isAr = lang === 'ar';
+
+  const [selectedRole, setSelectedRole] = useState('student'); // 'student' | 'teacher' | 'center'
   const [billingCycle, setBillingCycle] = useState('monthly'); // 'monthly' | 'yearly'
   const [livePlans, setLivePlans] = useState([]);
 
-  React.useEffect(() => {
+  useEffect(() => {
     let active = true;
     const fetchPlans = async () => {
       try {
@@ -46,137 +45,121 @@ export const PricingPage = () => {
     };
   }, []);
 
-  // Unused legacy multiplier removed; pricing is strictly monthly/multi-month without uncalculated discounts
   const ActionArrow = isRtl ? ArrowLeft : ArrowRight;
 
-  // Student specific plans (Free 0 / Plus 75 (150 AI cr) / Pro 149 (300 AI cr))
   const studentPlans = [
     {
       id: 'student-free',
-      nameAr: 'طالب مجاني',
-      nameEn: 'Student Free',
+      nameAr: 'مجاني',
+      nameEn: 'Free',
       tier: 'free',
-      taglineAr: 'الحصص والدوريات والأوسمة والشهادات المعتمدة مجاناً — 0 كريدت AI',
-      taglineEn: 'Lessons, Honors Leagues, badges & QR certificates — 100% free (0 AI credits)',
+      taglineAr: 'كل أساسيات المذاكرة والحصص مجاناً',
+      taglineEn: 'All core study tools and lessons for free',
       price: 0,
-      monthlyAiCredits: 0,
-      periodAr: 'دائماً مجاناً',
+      periodAr: 'مجاناً دائماً',
       periodEn: 'Forever Free',
-      color: '#047857',
       popular: false,
-      usersLimitAr: '0 كريدت AI • شاملة الدوريات والشهادات',
-      usersLimitEn: '0 AI credits • Leagues & Certificates included',
       featuresAr: [
-        'الوصول للحصص المسجلة، الواجبات، والجدول الأسبوعي وسجل الحضور',
-        'المنافسة الكاملة في دوري المعلمين ودوري أبطال الجمهورية ونظام النقاط',
-        'لوحة إنجازاتي الكاملة: التحديات الأسبوعية وشارات التميز وخريطة الالتزام',
-        'شهادات إتمام وتفوق رسمية موثّقة برقم تسلسلي وكود QR',
-        '0 كريدت ذكاء اصطناعي (اشترك في بلس أو برو لتفعيل أدوات AI)'
+        'الوصول للحصص والواجبات والجدول الأسبوعي',
+        'دوري المتفوّقين ولوحة الشرف والأوسمة',
+        'شهادات إتمام وتفوق موثّقة',
+        'بدون أدوات التحويل والتلخيص التلقائي',
       ],
       featuresEn: [
-        'Access recorded lessons, homework, weekly schedule & attendance',
-        'Full access to Course Leagues, Republic League & official rankings',
-        'Achievements hub: weekly challenges, badges & study activity heatmap',
-        'Verified certificates with serial ID and QR verification',
-        '0 AI credits (upgrade to Plus or Pro to unlock AI tools)'
+        'Access recorded lessons, homework & weekly schedule',
+        'Course leagues, rankings & achievement badges',
+        'Verified completion certificates',
+        'Does not include smart lecture tools',
       ],
       role: 'student',
-      ctaAr: 'ابدأ كطالب مجاناً',
-      ctaEn: 'Start Free as Student'
+      ctaAr: 'ابدأ مجاناً',
+      ctaEn: 'Start Free',
     },
     {
       id: 'student-plus',
-      nameAr: 'طالب بلس (Student Plus)',
-      nameEn: 'Student Plus',
+      nameAr: 'بلس',
+      nameEn: 'Plus',
       tier: 'plus',
-      taglineAr: '150 كريدت ذكاء اصطناعي شهرياً + كامل مزايا الباقة المجانية',
-      taglineEn: '150 monthly AI credits + everything in Student Free',
+      taglineAr: 'أدوات المذاكرة والتلخيص السريع (150 وحدة شهرياً)',
+      taglineEn: 'Smart summaries & quizzes (150 monthly credits)',
       price: 75,
-      monthlyAiCredits: 150,
-      periodAr: 'جنيه مصري / شهرياً',
-      periodEn: 'EGP / month',
-      color: '#0284C7',
+      periodAr: 'ج.م / شهرياً',
+      periodEn: 'EGP / mo',
       popular: true,
-      usersLimitAr: '150 كريدت AI شهرياً (1 كريدت = دقيقة صوت)',
-      usersLimitEn: '150 AI credits / mo (1 cr = 1 audio min)',
       featuresAr: [
-        '150 كريدت ذكاء اصطناعي شهرياً (دقيقة صوت = 1 كريدت • 100 كلمة = 0.13 كريدت)',
-        'تحويل المحاضرات الذكي بالـ AI (صوت وفيديو وPDF إلى ملخصات وخرائط مفاهيم)',
-        'توليد كويزات البابل شيت الفورية من المحاضرات مع شرح كل إجابة',
-        'مركز تقوية نقاط الضعف الذكي وخطة المراجعة الشخصية',
-        'إمكانية شراء كريدت إضافي (150 كريدت بـ 69 ج.م أو 600 كريدت بـ 249 ج.م)'
+        'كل مزايا الباقة المجانية',
+        '150 وحدة شهرياً لتحويل المحاضرات وملخصات الدروس',
+        'توليد اختبارات بابل شيت فورية مع الشرح',
+        'خطة مراجعة وتحديد نقاط الضعف',
       ],
       featuresEn: [
-        '150 monthly AI credits (1 audio min = 1 cr • 100 words = 0.13 cr)',
-        'AI Smart Lecture Converter (Audio, Video & PDF to summaries & mind maps)',
-        'Instant Bubble-Sheet quizzes generated from lectures with explanations',
-        'AI Weak Areas Diagnostics & personalized revision planner',
-        'Extra credit packs anytime (150 for 69 EGP or 600 for 249 EGP)'
+        'Everything in Free',
+        '150 monthly credits for lecture conversion & summaries',
+        'Instant bubble-sheet practice quizzes with explanations',
+        'Weak-area diagnostics & revision planner',
       ],
       role: 'student',
-      ctaAr: 'اشترك في طالب بلس (75 ج.م)',
-      ctaEn: 'Upgrade to Student Plus (75 EGP)'
+      ctaAr: 'اشترك في بلس',
+      ctaEn: 'Choose Plus',
     },
     {
       id: 'student-pro',
-      nameAr: 'طالب برو (Student Pro)',
-      nameEn: 'Student Pro',
+      nameAr: 'برو',
+      nameEn: 'Pro',
       tier: 'pro',
-      taglineAr: '300 كريدت ذكاء اصطناعي شهرياً (ضعف بلس) + كامل أدوات التفوق',
-      taglineEn: '300 monthly AI credits (2x Plus) + complete AI study suite',
+      taglineAr: 'سعة مضاعفة للمذاكرة المكثفة (300 وحدة شهرياً)',
+      taglineEn: 'Double capacity for heavy study (300 monthly credits)',
       price: 149,
-      monthlyAiCredits: 300,
-      periodAr: 'جنيه مصري / شهرياً',
-      periodEn: 'EGP / month',
-      color: 'var(--primary, #0E6BA8)',
+      periodAr: 'ج.م / شهرياً',
+      periodEn: 'EGP / mo',
       popular: false,
-      usersLimitAr: '300 كريدت AI شهرياً • أولوية المعالجة',
-      usersLimitEn: '300 AI credits / mo • Priority processing',
       featuresAr: [
-        '300 كريدت ذكاء اصطناعي شهرياً (حتى 5 ساعات صوت كاملة شهرياً)',
-        'كل مزايا باقة طالب بلس والباقة المجانية بلا حدود',
-        'تحويل المحاضرات، الملخصات، الكويزات الفورية وخرائط المفاهيم التفاعلية',
-        'مركز تقوية نقاط الضعف بالـ AI وبنك الأخطاء التفاعلي',
-        'أولوية في المعالجة والدعم السريع + شحن كريدت إضافي في أي وقت'
+        'كل مزايا باقة بلس بالكامل',
+        '300 وحدة شهرياً (ضعف سعة بلس)',
+        'بنك أخطاء ومراجعة مخصصة للامتحانات',
+        'أولوية في المعالجة والدعم السريع',
       ],
       featuresEn: [
-        '300 monthly AI credits (up to 5 full hours of audio processing)',
-        'Everything in Student Plus & Student Free unlimited',
-        'Smart Lecture Converter, summaries, instant quizzes & concept maps',
-        'AI Weak-Areas Diagnostics Hub & interactive mistake bank',
-        'Priority processing, fast support & extra credit top-ups anytime'
+        'Everything in Plus',
+        '300 monthly credits (2× Plus capacity)',
+        'Personal mistake bank & targeted exam review',
+        'Priority processing & fast support',
       ],
       role: 'student',
-      ctaAr: 'اشترك في طالب برو (149 ج.م)',
-      ctaEn: 'Upgrade to Student Pro (149 EGP)'
-    }
+      ctaAr: 'اشترك في برو',
+      ctaEn: 'Choose Pro',
+    },
   ];
 
-  // Convert teacher plans to display cards
-  const teacherCards = TEACHER_SUBSCRIPTION_PLANS.map(p => ({
+  const teacherCards = TEACHER_SUBSCRIPTION_PLANS.map((p) => ({
     id: p.id,
     nameAr: p.nameAr,
     nameEn: p.nameEn,
     tier: p.tier,
-    monthlyAiCredits: p.monthlyAiCredits ?? (p.tier === 'pro' ? 300 : p.tier === 'plus' ? 150 : 0),
-    taglineAr: p.subtitleAr || (p.tier === 'free' ? 'ابدأ بكورس واحد و3 حصص ومجموعة واحدة (0 كريدت AI)' : (p.tier === 'plus' ? '150 كريدت AI شهرياً + كل أدوات التدريس' : '300 كريدت AI شهرياً + مجموعات غير محدودة')),
-    taglineEn: p.subtitleEn || (p.tier === 'free' ? 'Start with 1 course, 3 lessons & 1 group (0 AI cr)' : (p.tier === 'plus' ? '150 monthly AI credits + full teaching tools' : '300 monthly AI credits + unlimited groups')),
+    taglineAr:
+      p.tier === 'free'
+        ? 'ابدأ بكورس واحد و3 حصص ومجموعة واحدة'
+        : p.tier === 'plus'
+          ? 'حتى 12 مجموعة + 150 وحدة شهرية'
+          : 'مجموعات مفتوحة + 300 وحدة شهرية',
+    taglineEn:
+      p.tier === 'free'
+        ? 'Start with 1 course, 3 lessons & 1 group'
+        : p.tier === 'plus'
+          ? 'Up to 12 groups + 150 monthly credits'
+          : 'Unlimited groups + 300 monthly credits',
     price: p.pricing.monthly.priceEgp,
-    periodAr: p.tier === 'free' ? 'دائماً مجاناً' : 'جنيه مصري / شهرياً',
-    periodEn: p.tier === 'free' ? 'Forever Free' : 'EGP / month',
-    usersLimitAr: p.tier === 'free' ? '0 كريدت AI • كورس واحد • 3 حصص' : (p.tier === 'plus' ? '150 كريدت AI شهرياً • حتى 12 مجموعة' : '300 كريدت AI شهرياً • مجموعات مفتوحة'),
-    usersLimitEn: p.tier === 'free' ? '0 AI cr • 1 course • 3 lessons' : (p.tier === 'plus' ? '150 AI cr/mo • Up to 12 groups' : '300 AI cr/mo • Unlimited groups'),
-    color: p.color || (p.tier === 'pro' ? '#0E6BA8' : p.tier === 'plus' ? '#0E6BA8' : 'var(--text-secondary)'),
-    popular: p.popular,
-    featuresAr: p.featuresAr.slice(0, 6),
-    featuresEn: p.featuresEn.slice(0, 6),
+    periodAr: p.tier === 'free' ? 'مجاناً دائماً' : 'ج.م / شهرياً',
+    periodEn: p.tier === 'free' ? 'Forever Free' : 'EGP / mo',
+    popular: Boolean(p.popular),
+    featuresAr: p.featuresAr.slice(0, 5),
+    featuresEn: p.featuresEn.slice(0, 5),
     role: 'teacher',
-    ctaAr: p.tier === 'free' ? 'ابدأ كمعلم مجاناً' : (p.tier === 'plus' ? 'اشترك في بلس (199 ج.م)' : 'اشترك في برو (299 ج.م)'),
-    ctaEn: p.tier === 'free' ? 'Start as Teacher Free' : (p.tier === 'plus' ? 'Get Teacher Plus (199 EGP)' : 'Get Teacher Pro (299 EGP)')
+    ctaAr: p.tier === 'free' ? 'ابدأ مجاناً' : 'اشترك الآن',
+    ctaEn: p.tier === 'free' ? 'Start Free' : 'Subscribe Now',
   }));
 
-  // Convert center plans to display cards (Free, Plus 200 EGP, Pro 400 EGP)
-  const centerCards = CENTER_SUBSCRIPTION_PLANS.map(p => ({
+  const centerCards = CENTER_SUBSCRIPTION_PLANS.map((p) => ({
     id: p.id,
     nameAr: p.nameAr,
     nameEn: p.nameEn,
@@ -184,27 +167,33 @@ export const PricingPage = () => {
     taglineAr: p.taglineAr,
     taglineEn: p.taglineEn,
     price: billingCycle === 'yearly' ? Math.round(p.pricing.annual.priceEgp / 10) : p.pricing.monthly.priceEgp,
-    periodAr: p.tier === 'free' ? 'دائماً مجاناً' : (billingCycle === 'yearly' ? 'ج.م / شهرياً (تدفع سنوياً)' : 'جنيه مصري / شهرياً'),
-    periodEn: p.tier === 'free' ? 'Forever Free' : (billingCycle === 'yearly' ? 'EGP / mo (billed yearly)' : 'EGP / month'),
-    usersLimitAr: p.usersLimitAr,
-    usersLimitEn: p.usersLimitEn,
-    color: p.color,
-    popular: p.popular,
-    featuresAr: p.featuresAr,
-    featuresEn: p.featuresEn,
+    periodAr:
+      p.tier === 'free'
+        ? 'مجاناً دائماً'
+        : billingCycle === 'yearly'
+          ? 'ج.م / شهرياً (دفع سنوي)'
+          : 'ج.م / شهرياً',
+    periodEn:
+      p.tier === 'free'
+        ? 'Forever Free'
+        : billingCycle === 'yearly'
+          ? 'EGP / mo (billed yearly)'
+          : 'EGP / mo',
+    popular: Boolean(p.popular),
+    featuresAr: p.featuresAr.slice(0, 5),
+    featuresEn: p.featuresEn.slice(0, 5),
     role: 'center',
-    ctaAr: p.tier === 'free' ? 'ابدأ للسنتر مجاناً' : (p.tier === 'plus' ? 'اشترك في سنتر بلس (200 ج.م)' : 'اشترك في سنتر برو (400 ج.م)'),
-    ctaEn: p.tier === 'free' ? 'Start Center Free' : (p.tier === 'plus' ? 'Get Center Plus (200 EGP)' : 'Get Center Pro (400 EGP)')
+    ctaAr: p.tier === 'free' ? 'ابدأ مجاناً' : 'اشترك الآن',
+    ctaEn: p.tier === 'free' ? 'Start Free' : 'Subscribe Now',
   }));
 
-  // Merge live admin-configured pricing plans when available for the selected role
   const buildLiveCardsForRole = (role, fallbackCards) => {
-    const matching = livePlans.filter(p => p.targetRole === role && p.isActive !== false);
+    const matching = livePlans.filter((p) => p.targetRole === role && p.isActive !== false);
     if (matching.length === 0) return fallbackCards;
 
     return matching.map((p, idx) => {
-      const tier = p.tierKey || (Number(p.priceEgp) === 0 ? 'free' : (p.isPopular ? 'pro' : 'plus'));
-      const matchedFallback = fallbackCards.find(f => f.tier === tier) || fallbackCards[idx] || {};
+      const tier = p.tierKey || (Number(p.priceEgp) === 0 ? 'free' : p.isPopular ? 'pro' : 'plus');
+      const matchedFallback = fallbackCards.find((f) => f.tier === tier) || fallbackCards[idx] || {};
       const isFreePromoActive = Boolean(p.isFreePromoActive);
       const monthlyPrice = Math.round(Number(p.priceEgp || 0));
       const annualPrice = Math.round(Number(p.annualPriceEgp || 0));
@@ -219,21 +208,25 @@ export const PricingPage = () => {
         monthlyPrice === 0
           ? 0
           : billingCycle === 'yearly'
-            ? (annualPrice > 0 ? Math.round(annualPrice / 10) : Math.round(monthlyPrice * 0.8))
+            ? annualPrice > 0
+              ? Math.round(annualPrice / 10)
+              : Math.round(monthlyPrice * 0.8)
             : monthlyPrice;
 
       const displayPrice = isFreePromoActive ? 0 : regularDisplayPrice;
       const compareAtPrice = isFreePromoActive
-        ? (rawOriginalMonthly && rawOriginalMonthly > 0
-            ? rawOriginalMonthly
-            : regularDisplayPrice > 0
-              ? regularDisplayPrice
-              : null)
+        ? rawOriginalMonthly && rawOriginalMonthly > 0
+          ? rawOriginalMonthly
+          : regularDisplayPrice > 0
+            ? regularDisplayPrice
+            : null
         : billingCycle === 'yearly'
-          ? (rawOriginalAnnual && Math.round(rawOriginalAnnual / 10) > displayPrice
-              ? Math.round(rawOriginalAnnual / 10)
-              : null)
-          : (rawOriginalMonthly && rawOriginalMonthly > displayPrice ? rawOriginalMonthly : null);
+          ? rawOriginalAnnual && Math.round(rawOriginalAnnual / 10) > displayPrice
+            ? Math.round(rawOriginalAnnual / 10)
+            : null
+          : rawOriginalMonthly && rawOriginalMonthly > displayPrice
+            ? rawOriginalMonthly
+            : null;
 
       const discountPct =
         isFreePromoActive && compareAtPrice
@@ -242,22 +235,17 @@ export const PricingPage = () => {
             ? Math.round(((compareAtPrice - displayPrice) / compareAtPrice) * 100)
             : null;
 
-      const color = isFreePromoActive
-        ? '#047857'
-        : matchedFallback.color ||
-          (tier === 'pro' ? '#0E6BA8' : tier === 'plus' ? '#0E6BA8' : 'var(--text-secondary)');
-
       return {
         id: p.id,
         nameAr: p.nameAr || matchedFallback.nameAr,
         nameEn: p.nameEn || p.nameAr || matchedFallback.nameEn,
         tier,
         taglineAr: isFreePromoActive
-          ? (p.freePromoLabelAr || 'مجانية لفترة محدودة')
-          : (p.badgeAr || matchedFallback.taglineAr || (monthlyPrice === 0 ? 'ابدأ مجاناً على منصة متفوق' : 'باقة رسمية معتمدة على منصة متفوق')),
+          ? p.freePromoLabelAr || 'مجانية لفترة محدودة'
+          : matchedFallback.taglineAr || p.badgeAr || '',
         taglineEn: isFreePromoActive
-          ? (p.freePromoLabelEn || 'Free for a Limited Time')
-          : (p.badgeEn || matchedFallback.taglineEn || (monthlyPrice === 0 ? 'Start free on Motafawweq' : 'Official verified Motafawweq plan')),
+          ? p.freePromoLabelEn || 'Free for a Limited Time'
+          : matchedFallback.taglineEn || p.badgeEn || '',
         price: displayPrice,
         originalPrice: compareAtPrice,
         discountPercent: discountPct,
@@ -266,43 +254,43 @@ export const PricingPage = () => {
         freePromoLabelAr: p.freePromoLabelAr || 'مجانية لفترة محدودة',
         freePromoLabelEn: p.freePromoLabelEn || 'Free for a Limited Time',
         periodAr: isFreePromoActive
-          ? 'مجاناً لفترة محدودة'
+          ? 'لفترة محدودة'
           : displayPrice === 0
-            ? 'دائماً مجاناً'
-            : (billingCycle === 'yearly' ? 'ج.م / شهرياً (تدفع سنوياً)' : 'جنيه مصري / شهرياً'),
+            ? 'مجاناً دائماً'
+            : billingCycle === 'yearly'
+              ? 'ج.م / شهرياً (دفع سنوي)'
+              : 'ج.م / شهرياً',
         periodEn: isFreePromoActive
-          ? 'Free for a limited time'
+          ? 'Limited offer'
           : displayPrice === 0
             ? 'Forever Free'
-            : (billingCycle === 'yearly' ? 'EGP / mo (billed yearly)' : 'EGP / month'),
-        usersLimitAr:
-          role !== 'center' && Number(p.monthlyAiCredits || 0) > 0
-            ? `${p.monthlyAiCredits} كريدت ذكاء اصطناعي شهرياً (1 كريدت = دقيقة صوت)`
-            : matchedFallback.usersLimitAr || (p.commissionPercent !== null && p.commissionPercent !== undefined ? `عمولة المنصة: ${p.commissionPercent}%` : 'وصول كامل لمزايا الباقة'),
-        usersLimitEn:
-          role !== 'center' && Number(p.monthlyAiCredits || 0) > 0
-            ? `${p.monthlyAiCredits} monthly AI credits (1 cr = 1 audio min)`
-            : matchedFallback.usersLimitEn || (p.commissionPercent !== null && p.commissionPercent !== undefined ? `Platform commission: ${p.commissionPercent}%` : 'Full tier entitlements'),
-        color,
+            : billingCycle === 'yearly'
+              ? 'EGP / mo (billed yearly)'
+              : 'EGP / mo',
         popular: Boolean(p.isPopular),
-        featuresAr: Array.isArray(p.featuresAr) && p.featuresAr.length > 0 ? p.featuresAr : (matchedFallback.featuresAr || []),
-        featuresEn: Array.isArray(p.featuresEn) && p.featuresEn.length > 0 ? p.featuresEn : (matchedFallback.featuresEn || p.featuresAr || []),
+        featuresAr:
+          Array.isArray(p.featuresAr) && p.featuresAr.length > 0
+            ? p.featuresAr.slice(0, 5)
+            : matchedFallback.featuresAr || [],
+        featuresEn:
+          Array.isArray(p.featuresEn) && p.featuresEn.length > 0
+            ? p.featuresEn.slice(0, 5)
+            : matchedFallback.featuresEn || p.featuresAr?.slice(0, 5) || [],
         role,
         ctaAr: isFreePromoActive
-          ? 'فعّل مجاناً الآن — عرض مؤقت'
+          ? 'فعّل مجاناً الآن'
           : displayPrice === 0
-            ? (matchedFallback.ctaAr || 'ابدأ مجاناً')
-            : `اشترك الآن (${displayPrice} ج.م)`,
+            ? 'ابدأ مجاناً'
+            : 'اشترك الآن',
         ctaEn: isFreePromoActive
-          ? 'Activate Free Now — Limited Offer'
+          ? 'Activate Free Now'
           : displayPrice === 0
-            ? (matchedFallback.ctaEn || 'Start Free')
-            : `Subscribe Now (${displayPrice} EGP)`,
+            ? 'Start Free'
+            : 'Subscribe Now',
       };
     });
   };
 
-  // Active cards according to selected role (live backend with static fallback)
   const activePlans =
     selectedRole === 'center'
       ? buildLiveCardsForRole('center', centerCards)
@@ -310,392 +298,274 @@ export const PricingPage = () => {
         ? buildLiveCardsForRole('teacher', teacherCards)
         : buildLiveCardsForRole('student', studentPlans);
 
+  const roleOptions = [
+    { id: 'student', labelAr: 'للطلاب', labelEn: 'Students', icon: GraduationCap },
+    { id: 'teacher', labelAr: 'للمعلمين', labelEn: 'Teachers', icon: Users },
+    { id: 'center', labelAr: 'للسناتر', labelEn: 'Centers', icon: Building2 },
+  ];
+
+  const faqs = [
+    {
+      qAr: 'هل أقدر أبدأ مجاناً؟',
+      qEn: 'Can I start for free?',
+      aAr: 'نعم، كل نوع حساب فيه باقة مجانية دائمة تقدر تجرب بيها المنصة وترقّي في أي وقت.',
+      aEn: 'Yes, every role includes a free plan so you can try Motafawweq and upgrade whenever you need.',
+    },
+    {
+      qAr: 'إيه طرق الدفع المتاحة؟',
+      qEn: 'What payment methods are accepted?',
+      aAr: 'بنقبل إنستاباي، فودافون كاش وباقي المحافظ الإلكترونية، فوري، والبطاقات البنكية وميزة.',
+      aEn: 'We accept InstaPay, mobile wallets, Fawry, and bank/Meeza cards.',
+    },
+    {
+      qAr: 'هل أقدر أغيّر الباقة أو ألغي في أي وقت؟',
+      qEn: 'Can I switch or cancel anytime?',
+      aAr: 'أيوة، تقدر ترقّي أو تلغي اشتراكك في أي وقت من إعدادات الحساب بدون التزام.',
+      aEn: 'Yes, you can upgrade or cancel anytime from your billing settings with no lock-in.',
+    },
+  ];
+
   return (
-    <div style={{
-      maxWidth: '1280px',
-      margin: '0 auto',
-      padding: '50px 20px 100px',
-      fontFamily: isRtl ? 'var(--font-arabic, "Cairo", sans-serif)' : 'var(--font-sans, "Inter", sans-serif)'
-    }}>
-      {/* ══════════════════ HERO SECTION ══════════════════ */}
-      <div style={{ textAlign: 'center', maxWidth: '780px', margin: '0 auto 40px' }}>
-        <div style={{
-          display: 'inline-flex',
-          alignItems: 'center',
-          gap: '8px',
-          padding: '6px 16px',
-          borderRadius: '9999px',
-          backgroundColor: 'rgba(21, 136, 199, 0.12)',
-          border: '1px solid rgba(21, 136, 199, 0.28)',
-          color: 'var(--primary, #1588C7)',
-          fontSize: '12.5px',
-          fontWeight: '700',
-          marginBottom: '16px'
-        }}>
-          <Sparkles size={15} />
-          <span>{lang === 'ar' ? 'أسعار عادلة وشفافة بالجنيه المصري 🇪🇬' : 'Transparent Pricing in Egyptian Pounds 🇪🇬'}</span>
-        </div>
-
-        <h1 style={{
-          fontSize: 'clamp(30px, 4vw, 42px)',
-          fontWeight: '900',
-          color: 'var(--text-primary)',
-          marginBottom: '16px',
-          lineHeight: 1.25
-        }}>
-          {lang === 'ar' ? 'باقات مرنة تناسب السناتر، المدرسين، والطلاب' : 'Flexible Plans Tailored for Centers, Teachers & Students'}
-        </h1>
-
-        <p style={{ fontSize: '15px', color: 'var(--text-secondary)', lineHeight: 1.6, maxWidth: '580px', margin: '0 auto' }}>
-          {lang === 'ar'
-            ? 'اختر الباقة المناسبة لك بالجنيه المصري.'
-            : 'Choose the right plan for you in EGP.'}
-        </p>
-
-        {/* ══════════════════ ROLE SELECTOR TABS ══════════════════ */}
-        <div 
-          className="responsive-tabs-bar pricing-role-switcher"
+    <div
+      style={{
+        maxWidth: '1120px',
+        margin: '0 auto',
+        padding: 'clamp(36px, 5vw, 56px) 20px 80px',
+        direction: isRtl ? 'rtl' : 'ltr',
+      }}
+    >
+      {/* Clean Header */}
+      <div style={{ textAlign: 'center', maxWidth: '600px', margin: '0 auto 32px' }}>
+        <h1
           style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '6px',
-            padding: '6px',
-            borderRadius: '16px',
-            backgroundColor: 'var(--bg-subtle, #f1f5f9)',
-            border: '1px solid var(--border-medium)',
-            marginTop: '28px',
-            boxShadow: 'var(--shadow-sm)',
-            maxWidth: '100%',
-            overflowX: 'auto',
-            WebkitOverflowScrolling: 'touch'
+            fontSize: 'clamp(26px, 3.6vw, 36px)',
+            fontWeight: '900',
+            color: 'var(--text-primary)',
+            margin: '0 0 10px',
+            lineHeight: 1.25,
           }}
         >
-          <button
-            className="pricing-role-tab"
-            onClick={() => setSelectedRole('center')}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '8px',
-              padding: '10px 22px',
-              borderRadius: '12px',
-              border: 'none',
-              backgroundColor: selectedRole === 'center' ? 'var(--primary, #1588C7)' : 'transparent',
-              color: selectedRole === 'center' ? '#FFFFFF' : 'var(--text-primary)',
-              fontSize: '13.5px',
-              fontWeight: '800',
-              cursor: 'pointer',
-              transition: 'all 0.15s ease',
-              boxShadow: selectedRole === 'center' ? '0 4px 12px rgba(21, 136, 199, 0.35)' : 'none'
-            }}
-          >
-            <Building2 size={16} />
-            <span>{lang === 'ar' ? 'باقات السناتر التعليمية' : 'Center Academy Plans'}</span>
-            <span
-              className="pricing-role-badge"
-              style={{
-              fontSize: '11px',
-              padding: '2px 7px',
-              borderRadius: '9999px',
-              backgroundColor: selectedRole === 'center' ? '#0B4D7A' : 'var(--bg-surface-elevated, #FFFFFF)',
-              color: selectedRole === 'center' ? '#FFFFFF' : 'var(--primary)'
-            }}>
-              {lang === 'ar' ? 'جديد 200 & 400 ج.م' : 'New 200/400'}
-            </span>
-          </button>
+          {isAr ? 'الباقات والأسعار' : 'Plans & Pricing'}
+        </h1>
+        <p style={{ fontSize: '15px', color: 'var(--text-secondary)', margin: 0, lineHeight: 1.6 }}>
+          {isAr
+            ? 'اختر الباقة المناسبة ليك بالجنيه المصري — ابدأ مجاناً ورقّي وقت ما تحب.'
+            : 'Simple EGP pricing for students, teachers, and centers. Start free and upgrade anytime.'}
+        </p>
 
-          <button
-            className="pricing-role-tab"
-            onClick={() => setSelectedRole('teacher')}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '8px',
-              padding: '10px 22px',
-              borderRadius: '12px',
-              border: 'none',
-              backgroundColor: selectedRole === 'teacher' ? 'var(--primary, #1588C7)' : 'transparent',
-              color: selectedRole === 'teacher' ? '#FFFFFF' : 'var(--text-primary)',
-              fontSize: '13.5px',
-              fontWeight: '800',
-              cursor: 'pointer',
-              transition: 'all 0.15s ease',
-              boxShadow: selectedRole === 'teacher' ? '0 4px 12px rgba(21, 136, 199, 0.35)' : 'none'
-            }}
-          >
-            <Users size={16} />
-            <span>{lang === 'ar' ? 'باقات المعلمين' : 'Teacher Plans'}</span>
-          </button>
-
-          <button
-            className="pricing-role-tab"
-            onClick={() => setSelectedRole('student')}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '8px',
-              padding: '10px 22px',
-              borderRadius: '12px',
-              border: 'none',
-              backgroundColor: selectedRole === 'student' ? 'var(--primary, #1588C7)' : 'transparent',
-              color: selectedRole === 'student' ? '#FFFFFF' : 'var(--text-primary)',
-              fontSize: '13.5px',
-              fontWeight: '800',
-              cursor: 'pointer',
-              transition: 'all 0.15s ease',
-              boxShadow: selectedRole === 'student' ? '0 4px 12px rgba(21, 136, 199, 0.35)' : 'none'
-            }}
-          >
-            <GraduationCap size={16} />
-            <span>{lang === 'ar' ? 'باقات الطلاب' : 'Student Plans'}</span>
-          </button>
+        {/* Clean 3-Tab Role Switcher */}
+        <div
+          className="pricing-role-switcher"
+          role="tablist"
+          aria-label={isAr ? 'اختر نوع الباقة' : 'Select plan category'}
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
+            gap: '5px',
+            maxWidth: '420px',
+            margin: '24px auto 0',
+            padding: '5px',
+            borderRadius: '14px',
+            backgroundColor: 'var(--bg-subtle)',
+            border: '1px solid var(--border-subtle)',
+          }}
+        >
+          {roleOptions.map((item) => {
+            const IconComp = item.icon;
+            const isActive = selectedRole === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                className="pricing-role-tab"
+                onClick={() => setSelectedRole(item.id)}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: '6px',
+                  minHeight: '40px',
+                  padding: '8px 12px',
+                  borderRadius: '10px',
+                  border: 'none',
+                  backgroundColor: isActive ? 'var(--bg-surface)' : 'transparent',
+                  color: isActive ? 'var(--primary)' : 'var(--text-secondary)',
+                  fontSize: '13.5px',
+                  fontWeight: isActive ? '800' : '600',
+                  fontFamily: 'inherit',
+                  cursor: 'pointer',
+                  boxShadow: isActive ? 'var(--shadow-xs)' : 'none',
+                  transition: 'background-color 0.16s ease, color 0.16s ease',
+                }}
+              >
+                <IconComp size={15} />
+                <span>{isAr ? item.labelAr : item.labelEn}</span>
+              </button>
+            );
+          })}
         </div>
 
-        {/* ══════════════════ BILLING CYCLE TOGGLE (MONTHLY / YEARLY) ══════════════════ */}
-        <div style={{ marginTop: '20px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '12px' }}>
-          <span style={{ fontSize: '13px', color: billingCycle === 'monthly' ? 'var(--text-primary)' : 'var(--text-muted)', fontWeight: billingCycle === 'monthly' ? '700' : '500' }}>
-            {lang === 'ar' ? 'الدفع شهرياً' : 'Monthly'}
+        {/* Billing Cycle Toggle */}
+        <div style={{ marginTop: '18px', display: 'inline-flex', alignItems: 'center', gap: '10px' }}>
+          <span
+            style={{
+              fontSize: '13px',
+              color: billingCycle === 'monthly' ? 'var(--text-primary)' : 'var(--text-muted)',
+              fontWeight: billingCycle === 'monthly' ? '700' : '500',
+            }}
+          >
+            {isAr ? 'شهري' : 'Monthly'}
           </span>
 
           <button
             type="button"
             role="switch"
             aria-checked={billingCycle === 'yearly'}
-            aria-label={lang === 'ar' ? 'التبديل بين الدفع الشهري والسنوي' : 'Toggle monthly or yearly billing'}
-            onClick={() => setBillingCycle(b => b === 'monthly' ? 'yearly' : 'monthly')}
+            aria-label={isAr ? 'التبديل بين الشهري والسنوي' : 'Toggle monthly or yearly billing'}
+            onClick={() => setBillingCycle((b) => (b === 'monthly' ? 'yearly' : 'monthly'))}
             style={{
-              width: '52px',
-              height: '28px',
+              width: '46px',
+              height: '26px',
               borderRadius: '9999px',
-              backgroundColor: 'var(--primary, #1588C7)',
+              backgroundColor: 'var(--primary)',
               border: 'none',
               padding: '3px',
               cursor: 'pointer',
               display: 'flex',
               alignItems: 'center',
               justifyContent: billingCycle === 'yearly' ? 'flex-end' : 'flex-start',
-              transition: 'all 0.2s ease'
             }}
           >
-            <div style={{
-              width: '22px',
-              height: '22px',
-              borderRadius: '50%',
-              backgroundColor: '#FFFFFF',
-              boxShadow: '0 2px 4px rgba(0,0,0,0.2)'
-            }} />
+            <div style={{ width: '20px', height: '20px', borderRadius: '50%', backgroundColor: '#FFFFFF' }} />
           </button>
 
-          <span style={{ fontSize: '13px', color: billingCycle === 'yearly' ? 'var(--text-primary)' : 'var(--text-muted)', fontWeight: billingCycle === 'yearly' ? '700' : '500' }}>
-            {lang === 'ar' ? 'سنة دراسية (10 شهور)' : 'Full Year (10 Mo)'}
+          <span
+            style={{
+              fontSize: '13px',
+              color: billingCycle === 'yearly' ? 'var(--text-primary)' : 'var(--text-muted)',
+              fontWeight: billingCycle === 'yearly' ? '700' : '500',
+            }}
+          >
+            {isAr ? 'سنوي (10 شهور)' : 'Yearly (10 mo)'}
           </span>
         </div>
       </div>
 
-      {/* ══════════════════ PRICING CARDS GRID ══════════════════ */}
-      <div style={{
-        display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))',
-        gap: '26px',
-        alignItems: 'stretch',
-        marginBottom: '60px'
-      }}>
-        {activePlans.map(plan => {
+      {/* Pricing Cards Grid */}
+      <div
+        style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))',
+          gap: '20px',
+          alignItems: 'stretch',
+          marginBottom: '48px',
+        }}
+      >
+        {activePlans.map((plan) => {
           const isPop = plan.popular;
+          const accentColor = plan.isFreePromoActive ? 'var(--success)' : 'var(--primary)';
+
           return (
             <div
               key={plan.id}
               style={{
                 position: 'relative',
-                backgroundColor: 'var(--bg-surface-elevated, #FFFFFF)',
-                border: isPop ? `2px solid ${plan.color}` : '1px solid var(--border-medium)',
-                borderRadius: '20px',
-                padding: '34px 28px',
-                boxShadow: isPop ? `0 16px 36px ${plan.color}30` : 'var(--shadow-sm)',
+                backgroundColor: 'var(--bg-surface)',
+                border: isPop || plan.isFreePromoActive ? `1.5px solid ${accentColor}` : '1px solid var(--border-subtle)',
+                borderRadius: '18px',
+                padding: '28px 24px',
                 display: 'flex',
                 flexDirection: 'column',
                 justifyContent: 'space-between',
-                transition: 'transform 0.2s ease, box-shadow 0.2s ease'
+                gap: '22px',
               }}
             >
-              {(isPop || plan.isFreePromoActive) && (
-                <div style={{
-                  position: 'absolute',
-                  top: '-13px',
-                  [isRtl ? 'right' : 'left']: '28px',
-                  backgroundColor: plan.isFreePromoActive ? '#059669' : plan.color,
-                  color: '#FFFFFF',
-                  padding: '4px 14px',
-                  borderRadius: '9999px',
-                  fontSize: '11px',
-                  fontWeight: '800',
-                  letterSpacing: '0.4px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '5px',
-                  boxShadow: `0 4px 12px ${plan.isFreePromoActive ? 'rgba(5,150,105,0.4)' : `${plan.color}40`}`
-                }}>
-                  {plan.isFreePromoActive ? <Gift size={13} /> : <Crown size={13} />}
-                  <span>
-                    {plan.isFreePromoActive
-                      ? (lang === 'ar' ? plan.freePromoLabelAr : plan.freePromoLabelEn)
-                      : (lang === 'ar' ? 'الباقة الأكثر طلباً' : 'MOST POPULAR')}
-                  </span>
-                </div>
-              )}
-
               <div>
-                {/* Header & Tagline */}
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
-                  <h2 style={{ fontSize: '21px', fontWeight: '800', color: 'var(--text-primary)', margin: 0 }}>
-                    {lang === 'ar' ? plan.nameAr : plan.nameEn}
+                {/* Plan Title + Optional Single Pill */}
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', marginBottom: '6px' }}>
+                  <h2 style={{ fontSize: '20px', fontWeight: '900', color: 'var(--text-primary)', margin: 0 }}>
+                    {isAr ? plan.nameAr : plan.nameEn}
                   </h2>
-                  <span style={{
-                    fontSize: '11px',
-                    fontWeight: '700',
-                    padding: '3px 9px',
-                    borderRadius: '8px',
-                    backgroundColor: `${plan.color}15`,
-                    color: plan.color
-                  }}>
-                    {plan.tier.toUpperCase()}
-                  </span>
-                </div>
-
-                <p style={{ fontSize: '13px', color: 'var(--text-secondary)', marginBottom: '18px', minHeight: '36px', lineHeight: 1.5 }}>
-                  {lang === 'ar' ? plan.taglineAr : plan.taglineEn}
-                </p>
-
-                {/* Capacity User Limit Pill */}
-                <div style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '6px',
-                  padding: '6px 12px',
-                  borderRadius: '10px',
-                  backgroundColor: 'var(--bg-subtle, #f8fafc)',
-                  border: '1px solid var(--border-medium)',
-                  color: 'var(--text-primary)',
-                  fontSize: '12px',
-                  fontWeight: '700',
-                  marginBottom: '20px',
-                  width: '100%',
-                  boxSizing: 'border-box'
-                }}>
-                  <Users size={14} color={plan.color} />
-                  <span>{lang === 'ar' ? plan.usersLimitAr : plan.usersLimitEn}</span>
-                </div>
-
-                {/* Price Tag */}
-                <div style={{
-                  marginBottom: '24px',
-                  paddingBottom: '20px',
-                  borderBottom: '1px solid var(--border-medium)'
-                }}>
-                  <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px', flexWrap: 'wrap' }}>
-                    <span style={{
-                      fontSize: '44px',
-                      fontWeight: '900',
-                      color: plan.isFreePromoActive ? '#059669' : 'var(--text-primary)',
-                      fontFamily: 'var(--font-heading, inherit)'
-                    }}>
-                      {plan.isFreePromoActive || plan.price === 0 ? (lang === 'ar' ? 'مجاناً' : 'Free') : plan.price}
+                  {(isPop || plan.isFreePromoActive) && (
+                    <span
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '4px',
+                        padding: '3px 10px',
+                        borderRadius: '999px',
+                        fontSize: '11px',
+                        fontWeight: '800',
+                        backgroundColor: plan.isFreePromoActive ? 'var(--success-light)' : 'var(--primary-surface)',
+                        color: accentColor,
+                      }}
+                    >
+                      {plan.isFreePromoActive && <Gift size={12} />}
+                      <span>
+                        {plan.isFreePromoActive
+                          ? isAr
+                            ? plan.freePromoLabelAr
+                            : plan.freePromoLabelEn
+                          : isAr
+                            ? 'الأكثر اختياراً'
+                            : 'Popular'}
+                      </span>
                     </span>
-                    <span style={{ fontSize: '13.5px', color: 'var(--text-secondary)', fontWeight: '600' }}>
-                      {lang === 'ar' ? plan.periodAr : plan.periodEn}
+                  )}
+                </div>
+
+                {Boolean(isAr ? plan.taglineAr : plan.taglineEn) && (
+                  <p style={{ fontSize: '13px', color: 'var(--text-secondary)', margin: '0 0 18px', lineHeight: 1.5 }}>
+                    {isAr ? plan.taglineAr : plan.taglineEn}
+                  </p>
+                )}
+
+                {/* Price */}
+                <div style={{ paddingBottom: '18px', marginBottom: '18px', borderBottom: '1px solid var(--border-subtle)' }}>
+                  <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px', flexWrap: 'wrap' }}>
+                    <span
+                      style={{
+                        fontSize: '36px',
+                        fontWeight: '900',
+                        color: plan.isFreePromoActive ? 'var(--success)' : 'var(--text-primary)',
+                        fontFamily: 'var(--font-heading, inherit)',
+                      }}
+                    >
+                      {plan.isFreePromoActive || plan.price === 0 ? (isAr ? 'مجاناً' : 'Free') : plan.price}
+                    </span>
+                    <span style={{ fontSize: '13px', color: 'var(--text-secondary)', fontWeight: '600' }}>
+                      {isAr ? plan.periodAr : plan.periodEn}
                     </span>
                     {plan.originalPrice > plan.price && (
-                      <span style={{
-                        fontSize: '15px',
-                        color: 'var(--text-muted)',
-                        textDecoration: 'line-through',
-                        fontWeight: '700'
-                      }}>
-                        {plan.originalPrice} {lang === 'ar' ? 'ج.م' : 'EGP'}
+                      <span style={{ fontSize: '14px', color: 'var(--text-muted)', textDecoration: 'line-through', fontWeight: '700' }}>
+                        {plan.originalPrice} {isAr ? 'ج.م' : 'EGP'}
                       </span>
                     )}
                   </div>
 
-                  {(plan.discountPercent > 0 || plan.isFreePromoActive) && (
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap', marginTop: '8px' }}>
-                      {plan.isFreePromoActive ? (
-                        <span style={{
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          gap: '4px',
-                          fontSize: '11.5px',
-                          fontWeight: '800',
-                          padding: '3px 9px',
-                          borderRadius: '8px',
-                          backgroundColor: 'rgba(16, 185, 129, 0.14)',
-                          color: '#059669',
-                          border: '1px solid rgba(16, 185, 129, 0.35)'
-                        }}>
-                          <Gift size={12} />
-                          <span>{lang === 'ar' ? 'خصم 100% — تفعيل فوري' : '100% OFF — Instant'}</span>
-                        </span>
-                      ) : (
-                        <span style={{
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          gap: '3px',
-                          fontSize: '11.5px',
-                          fontWeight: '800',
-                          padding: '3px 9px',
-                          borderRadius: '8px',
-                          backgroundColor: 'rgba(239, 68, 68, 0.1)',
-                          color: '#B91C1C',
-                          border: '1px solid rgba(239, 68, 68, 0.28)'
-                        }}>
-                          <Percent size={11} />
-                          <span>{lang === 'ar' ? `خصم ${plan.discountPercent}%` : `${plan.discountPercent}% OFF`}</span>
-                        </span>
-                      )}
-
-                      {plan.isFreePromoActive && plan.freePromoUntil && (
-                        <span style={{
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          gap: '4px',
-                          fontSize: '11px',
-                          color: 'var(--text-secondary)',
-                          fontWeight: '700'
-                        }}>
-                          <Clock size={11} />
-                          <span>{lang === 'ar' ? `حتى ${plan.freePromoUntil}` : `Until ${plan.freePromoUntil}`}</span>
-                        </span>
-                      )}
+                  {plan.isFreePromoActive && plan.freePromoUntil && (
+                    <div style={{ marginTop: '6px', display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '11.5px', color: 'var(--text-secondary)', fontWeight: '600' }}>
+                      <Clock size={12} />
+                      <span>{isAr ? `حتى ${plan.freePromoUntil}` : `Until ${plan.freePromoUntil}`}</span>
                     </div>
                   )}
                 </div>
 
-                {/* Feature List */}
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', marginBottom: '32px' }}>
-                  {(lang === 'ar' ? plan.featuresAr : plan.featuresEn).map((feat, idx) => (
-                    <div key={idx} style={{ display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
-                      <div style={{
-                        width: '18px',
-                        height: '18px',
-                        borderRadius: '50%',
-                        backgroundColor: 'rgba(16, 185, 129, 0.15)',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        marginTop: '2px',
-                        flexShrink: 0
-                      }}>
-                        <Check size={12} color="#10B981" />
-                      </div>
-                      <span style={{ fontSize: '13px', color: 'var(--text-primary)', lineHeight: 1.45 }}>
-                        {feat}
-                      </span>
+                {/* Clean Feature Bullets */}
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                  {(isAr ? plan.featuresAr : plan.featuresEn).map((feat, idx) => (
+                    <div key={idx} style={{ display: 'flex', alignItems: 'flex-start', gap: '9px' }}>
+                      <Check size={15} color="var(--success)" style={{ marginTop: '3px', flexShrink: 0 }} />
+                      <span style={{ fontSize: '13.5px', color: 'var(--text-primary)', lineHeight: 1.5 }}>{feat}</span>
                     </div>
                   ))}
                 </div>
               </div>
 
-              {/* Call to action button */}
               <button
+                type="button"
                 onClick={() => {
                   switchRole(plan.role);
                   if (plan.role === 'center') navigate('/center/dashboard');
@@ -705,25 +575,30 @@ export const PricingPage = () => {
                     navigate(plan.tier === 'free' ? '/student/dashboard' : `/student/billing?plan=${plan.tier}`);
                   }
                 }}
+                className={isPop || plan.isFreePromoActive ? 'btn btn-primary' : undefined}
                 style={{
                   width: '100%',
-                  padding: '13px 18px',
-                  borderRadius: '12px',
-                  backgroundColor: isPop ? plan.color : 'var(--bg-subtle, #f1f5f9)',
-                  color: isPop ? '#FFFFFF' : 'var(--text-primary)',
-                  border: isPop ? 'none' : '1px solid var(--border-medium)',
+                  minHeight: '44px',
+                  padding: '11px 16px',
+                  borderRadius: '11px',
+                  ...(isPop || plan.isFreePromoActive
+                    ? {}
+                    : {
+                        backgroundColor: 'var(--bg-subtle)',
+                        color: 'var(--text-primary)',
+                        border: '1px solid var(--border-medium)',
+                      }),
                   fontSize: '13.5px',
                   fontWeight: '800',
+                  fontFamily: 'inherit',
                   cursor: 'pointer',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  gap: '8px',
-                  boxShadow: isPop ? `0 6px 18px ${plan.color}40` : 'none',
-                  transition: 'all 0.15s ease'
+                  gap: '7px',
                 }}
               >
-                <span>{lang === 'ar' ? plan.ctaAr : plan.ctaEn}</span>
+                <span>{isAr ? plan.ctaAr : plan.ctaEn}</span>
                 <ActionArrow size={15} />
               </button>
             </div>
@@ -731,66 +606,40 @@ export const PricingPage = () => {
         })}
       </div>
 
-      {/* ══════════════════ FAQ & ASSURANCE ══════════════════ */}
-      <div style={{
-        backgroundColor: 'var(--bg-surface-elevated, #FFFFFF)',
-        border: '1px solid var(--border-medium)',
-        borderRadius: '20px',
-        padding: '36px 30px',
-        maxWidth: '920px',
-        margin: '0 auto',
-        boxShadow: 'var(--shadow-sm)'
-      }}>
-        <div style={{ textAlign: 'center', marginBottom: '28px' }}>
-          <h2 style={{ fontSize: '20px', fontWeight: '800', color: 'var(--text-primary)', marginBottom: '8px' }}>
-            {lang === 'ar' ? 'الأسئلة الشائعة حول باقات السناتر والاشتراكات' : 'Frequently Asked Questions about Center Pricing'}
-          </h2>
-          <p style={{ fontSize: '13.5px', color: 'var(--text-secondary)' }}>
-            {lang === 'ar' ? 'كل ما تحتاج معرفته عن ترقية اشتراك السنتر وطرق الدفع المتاحة' : 'Everything you need to know about center tiers and payment options'}
-          </p>
-        </div>
-
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))', gap: '20px' }}>
-          {[
-            {
-              qAr: 'ما الفرق الرئيسي بين باقة السنتر بلس (200 ج.م) والبرو (400 ج.م)؟',
-              qEn: 'What is the main difference between Center Plus (200 EGP) and Pro (400 EGP)?',
-              aAr: 'باقة بلس (200 ج.م) تمنحك حتى 500 مستخدم مع قارئ الباركود وجداول القاعات، بينما باقة برو (400 ج.م) تمنحك عدد مستخدمين وطلاب غير محدود، مع إشعارات واتساب فورية لأولياء الأمور وهوية السنتر الخاصة ودومين مخصص.',
-              aEn: 'Center Plus (200 EGP) covers up to 500 users with QR gate scanning, while Center Pro (400 EGP) unlocks unlimited users, automated WhatsApp gate alerts to parents, and custom domain white-labeling.'
-            },
-            {
-              qAr: 'ما هي طرق الدفع المتاحة لتجديد اشتراك السنتر؟',
-              qEn: 'Which payment methods are accepted in Egypt?',
-              aAr: 'نوفر الدفع الفوري والمحلي عبر إنستاباي (InstaPay)، فودافون كاش ومحافظ المحمول، فوري باي (Fawry Pay)، والبطاقات الائتمانية والبنكية (Visa / Mastercard).',
-              aEn: 'We support local Egyptian payment options including InstaPay, Vodafone Cash, Fawry Pay, and Credit/Debit cards.'
-            },
-            {
-              qAr: 'هل يمكنني تجربة المنصة مجاناً قبل الاشتراك في باقة بلس أو برو؟',
-              qEn: 'Can we try the platform before subscribing to Plus or Pro?',
-              aAr: 'نعم بالتأكيد! تتيح لك الباقة المجانية تجربة إدارة حتى 3 مدرسين و100 طالب وقاعتين لتتأكد من ملاءمة النظام لسنترك بالكامل.',
-              aEn: 'Yes! The Free Center plan gives you full access to test with up to 3 teachers, 100 students, and 2 classrooms.'
-            },
-            {
-              qAr: 'هل يحصل السنتر على تدريب لفريق العمل وموظفي الاستقبال؟',
-              qEn: 'Does the center staff receive onboarding and training?',
-              aAr: 'مشتركو باقة السنتر برو (400 ج.م) يحصلون على مدير حساب مخصص وجلسة تدريب مباشرة لموظفي الاستقبال على مسح الباركود وتنظيم الخزينة.',
-              aEn: 'Center Pro subscribers get a dedicated account manager and specialized training for reception staff on QR gate check-ins.'
-            }
-          ].map((faq, i) => (
+      {/* Compact Universal FAQ */}
+      <div
+        style={{
+          backgroundColor: 'var(--bg-surface)',
+          border: '1px solid var(--border-subtle)',
+          borderRadius: '16px',
+          padding: '26px 24px',
+        }}
+      >
+        <h2 style={{ fontSize: '18px', fontWeight: '900', color: 'var(--text-primary)', margin: '0 0 18px', textAlign: 'center' }}>
+          {isAr ? 'أسئلة سريعة عن الاشتراك' : 'Quick Billing Questions'}
+        </h2>
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 250px), 1fr))',
+            gap: '16px',
+          }}
+        >
+          {faqs.map((faq) => (
             <div
-              key={i}
+              key={faq.qEn}
               style={{
-                padding: '18px 20px',
-                borderRadius: '14px',
-                backgroundColor: 'var(--bg-subtle, #f8fafc)',
-                border: '1px solid var(--border-medium)'
+                padding: '16px',
+                borderRadius: '12px',
+                backgroundColor: 'var(--bg-app)',
+                border: '1px solid var(--border-subtle)',
               }}
             >
-              <h3 style={{ fontSize: '14.5px', fontWeight: '800', color: 'var(--text-primary)', marginBottom: '8px' }}>
-                {lang === 'ar' ? faq.qAr : faq.qEn}
+              <h3 style={{ fontSize: '14px', fontWeight: '800', color: 'var(--text-primary)', margin: '0 0 6px' }}>
+                {isAr ? faq.qAr : faq.qEn}
               </h3>
               <p style={{ fontSize: '13px', color: 'var(--text-secondary)', lineHeight: 1.6, margin: 0 }}>
-                {lang === 'ar' ? faq.aAr : faq.aEn}
+                {isAr ? faq.aAr : faq.aEn}
               </p>
             </div>
           ))}
@@ -799,5 +648,3 @@ export const PricingPage = () => {
     </div>
   );
 };
-
-export default PricingPage;

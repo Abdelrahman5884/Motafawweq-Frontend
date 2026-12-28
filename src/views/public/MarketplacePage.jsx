@@ -7,9 +7,9 @@ import {
   BookOpen,
   CheckCircle2,
   ArrowRight,
+  ArrowLeft,
   RefreshCw,
   Video,
-  Layers,
   X,
   GraduationCap,
   Calendar,
@@ -25,10 +25,10 @@ export const MarketplacePage = () => {
   const { isAuthenticated, currentRole } = useAuth();
   const { lang, isRtl } = useLanguage();
   const isAr = lang === 'ar';
+  const ArrowIcon = isRtl ? ArrowLeft : ArrowRight;
 
   const [teachers, setTeachers] = useState([]);
   const [availableGrades, setAvailableGrades] = useState([]);
-  const [stats, setStats] = useState({ totalTeachers: 0, totalCourses: 0, totalStudents: 0 });
   const [meta, setMeta] = useState({ current_page: 1, last_page: 1, per_page: 12, total: 0 });
 
   const [searchInput, setSearchInput] = useState('');
@@ -44,7 +44,6 @@ export const MarketplacePage = () => {
 
   const reqSeqRef = useRef(0);
 
-  // Debounce search input cleanly
   useEffect(() => {
     const timer = window.setTimeout(() => {
       setDebouncedSearch(searchInput.trim());
@@ -52,15 +51,11 @@ export const MarketplacePage = () => {
     return () => window.clearTimeout(timer);
   }, [searchInput]);
 
-  // Fetch real database-backed marketplace data
   useEffect(() => {
     const seq = ++reqSeqRef.current;
     let active = true;
 
-    const params = {
-      page,
-      per_page: pageSize,
-    };
+    const params = { page, per_page: pageSize };
     if (debouncedSearch) params.search = debouncedSearch;
     if (selectedGrade !== 'all') params.grade = selectedGrade;
 
@@ -71,7 +66,6 @@ export const MarketplacePage = () => {
         const payload = res?.data || {};
         setTeachers(Array.isArray(payload.items) ? payload.items : []);
         setAvailableGrades(Array.isArray(payload.filters?.grades) ? payload.filters.grades : []);
-        setStats(payload.stats || { totalTeachers: 0, totalCourses: 0, totalStudents: 0 });
         setMeta(
           payload.meta ||
             res?.meta || {
@@ -88,8 +82,8 @@ export const MarketplacePage = () => {
         setError(
           err?.message ||
             (isAr
-              ? 'تعذر تحميل قائمة المعلمين والمقررات حالياً. يرجى المحاولة مرة أخرى.'
-              : 'Unable to load tutors and courses right now. Please try again.')
+              ? 'تعذر تحميل قائمة المعلمين حالياً. يرجى المحاولة مرة أخرى.'
+              : 'Unable to load teachers right now. Please try again.')
         );
       })
       .finally(() => {
@@ -133,107 +127,32 @@ export const MarketplacePage = () => {
   return (
     <div
       style={{
-        maxWidth: 'var(--max-content-width, 1240px)',
+        maxWidth: '1160px',
         margin: '0 auto',
-        padding: '44px 24px 96px',
+        padding: 'clamp(32px, 4.5vw, 52px) 20px 80px',
         direction: isRtl ? 'rtl' : 'ltr',
-        fontFamily: isRtl ? 'var(--font-arabic, "Cairo", sans-serif)' : 'var(--font-heading, "Outfit", sans-serif)',
       }}
     >
-      {/* Header */}
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'flex-end',
-          justifyContent: 'space-between',
-          flexWrap: 'wrap',
-          gap: '16px',
-          marginBottom: '28px',
-        }}
-      >
-        <div>
-          <h1
-            style={{
-              fontSize: 'clamp(24px, 3.2vw, 32px)',
-              fontWeight: '900',
-              color: 'var(--text-primary)',
-              margin: '0 0 8px',
-            }}
-          >
-            {isAr ? 'دليل المعلمين والمقررات المعتمدة' : 'Verified Tutors & Courses Directory'}
-          </h1>
-          <p style={{ fontSize: '14.5px', color: 'var(--text-secondary)', margin: 0, maxWidth: '680px', lineHeight: 1.6 }}>
-            {isAr
-              ? 'تصفح المعلمين المسجلين على المنصة، استعرض مقرراتهم المنشورة ومجموعاتهم الدراسية، وانضم مباشرة لحساب الطالب.'
-              : 'Browse active teachers on Motafawweq, inspect their published courses and cohorts, and enroll directly from your student portal.'}
-          </p>
-        </div>
-
-        {/* Live Platform Totals */}
-        {!loading && !error && (
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
-            <span
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '6px',
-                padding: '7px 13px',
-                borderRadius: '12px',
-                backgroundColor: 'var(--bg-surface-elevated)',
-                border: '1px solid var(--border-subtle)',
-                fontSize: '12.5px',
-                fontWeight: '800',
-                color: 'var(--text-primary)',
-              }}
-            >
-              <GraduationCap size={15} color="var(--primary)" />
-              <span>
-                {stats.totalTeachers} {isAr ? 'معلم' : 'Tutors'}
-              </span>
-            </span>
-            <span
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '6px',
-                padding: '7px 13px',
-                borderRadius: '12px',
-                backgroundColor: 'var(--bg-surface-elevated)',
-                border: '1px solid var(--border-subtle)',
-                fontSize: '12.5px',
-                fontWeight: '800',
-                color: 'var(--text-primary)',
-              }}
-            >
-              <BookOpen size={15} color="var(--primary)" />
-              <span>
-                {stats.totalCourses} {isAr ? 'مقرر منشور' : 'Courses'}
-              </span>
-            </span>
-            <span
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '6px',
-                padding: '7px 13px',
-                borderRadius: '12px',
-                backgroundColor: 'var(--bg-surface-elevated)',
-                border: '1px solid var(--border-subtle)',
-                fontSize: '12.5px',
-                fontWeight: '800',
-                color: 'var(--text-primary)',
-              }}
-            >
-              <Users size={15} color="#10B981" />
-              <span>
-                {stats.totalStudents.toLocaleString()} {isAr ? 'طالب مسجل' : 'Students'}
-              </span>
-            </span>
-          </div>
-        )}
+      {/* Clean Header */}
+      <div style={{ marginBottom: '24px' }}>
+        <h1
+          style={{
+            fontSize: 'clamp(24px, 3.2vw, 32px)',
+            fontWeight: '900',
+            color: 'var(--text-primary)',
+            margin: '0 0 8px',
+          }}
+        >
+          {isAr ? 'المعلمون والمقررات' : 'Teachers & Courses'}
+        </h1>
+        <p style={{ fontSize: '14.5px', color: 'var(--text-secondary)', margin: 0, maxWidth: '580px', lineHeight: 1.6 }}>
+          {isAr
+            ? 'ابحث عن معلمك أو مادتك، شوف الكورسات المتاحة واشترك مباشرة.'
+            : 'Find your teacher or subject, view published courses, and enroll directly.'}
+        </p>
       </div>
 
-      {/* Unified Filter & Search Toolbar */}
+      {/* Unified Search & Grade Filter */}
       <FilterToolbar
         searchValue={searchInput}
         onSearchChange={(val) => {
@@ -243,11 +162,7 @@ export const MarketplacePage = () => {
             setLoading(true);
           }
         }}
-        searchPlaceholder={
-          isAr
-            ? 'ابحث باسم المعلم، المادة، المقرر، أو السنتر...'
-            : 'Search by tutor name, subject, course, or center...'
-        }
+        searchPlaceholder={isAr ? 'ابحث باسم المعلم أو المادة...' : 'Search by teacher or subject...'}
         lang={lang}
         extra={
           availableGrades.length > 0 ? (
@@ -271,7 +186,7 @@ export const MarketplacePage = () => {
                 cursor: 'pointer',
               }}
             >
-              <option value="all">{isAr ? 'كل الصفوف الدراسية' : 'All Grades'}</option>
+              <option value="all">{isAr ? 'كل الصفوف' : 'All Grades'}</option>
               {availableGrades.map((g) => (
                 <option key={g} value={g}>
                   {g}
@@ -282,24 +197,24 @@ export const MarketplacePage = () => {
         }
       />
 
-      {/* Content Area */}
+      {/* Content */}
       {loading ? (
         <div
           style={{
             display: 'grid',
             gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 280px), 1fr))',
-            gap: '22px',
+            gap: '18px',
           }}
         >
           {[1, 2, 3, 4, 5, 6].map((n) => (
             <div
               key={n}
               style={{
-                height: '290px',
-                borderRadius: '20px',
-                backgroundColor: 'var(--bg-surface-elevated)',
+                height: '220px',
+                borderRadius: '16px',
+                backgroundColor: 'var(--bg-surface)',
                 border: '1px solid var(--border-subtle)',
-                opacity: 0.65,
+                opacity: 0.6,
               }}
             />
           ))}
@@ -307,32 +222,29 @@ export const MarketplacePage = () => {
       ) : error ? (
         <div
           style={{
-            backgroundColor: 'var(--bg-surface-elevated)',
-            border: '1px solid rgba(239, 68, 68, 0.28)',
-            borderRadius: '20px',
-            padding: '44px 24px',
+            backgroundColor: 'var(--bg-surface)',
+            border: '1px solid var(--border-subtle)',
+            borderRadius: '16px',
+            padding: '40px 24px',
             textAlign: 'center',
           }}
         >
-          <AlertCircle size={36} color="#EF4444" style={{ margin: '0 auto 12px' }} />
-          <div style={{ fontSize: '15px', fontWeight: '800', color: 'var(--text-primary)', marginBottom: '12px' }}>
+          <AlertCircle size={32} color="var(--error)" style={{ margin: '0 auto 10px' }} />
+          <div style={{ fontSize: '14.5px', fontWeight: '700', color: 'var(--text-primary)', marginBottom: '14px' }}>
             {error}
           </div>
           <button
             type="button"
             onClick={handleRetry}
+            className="btn btn-primary"
             style={{
               display: 'inline-flex',
               alignItems: 'center',
               gap: '6px',
               padding: '9px 18px',
-              borderRadius: '11px',
-              border: 'none',
-              backgroundColor: 'var(--primary)',
-              color: '#FFFFFF',
+              borderRadius: '10px',
               fontSize: '13px',
-              fontWeight: '800',
-              cursor: 'pointer',
+              fontWeight: '700',
             }}
           >
             <RefreshCw size={14} />
@@ -342,31 +254,31 @@ export const MarketplacePage = () => {
       ) : teachers.length === 0 ? (
         <div
           style={{
-            backgroundColor: 'var(--bg-surface-elevated)',
+            backgroundColor: 'var(--bg-surface)',
             border: '1px solid var(--border-subtle)',
-            borderRadius: '20px',
-            padding: '52px 24px',
+            borderRadius: '16px',
+            padding: '48px 24px',
             textAlign: 'center',
           }}
         >
-          <GraduationCap size={40} color="var(--primary)" style={{ margin: '0 auto 12px', opacity: 0.65 }} />
-          <h2 style={{ fontSize: '17px', fontWeight: '800', color: 'var(--text-primary)', margin: '0 0 8px' }}>
+          <GraduationCap size={36} color="var(--primary)" style={{ margin: '0 auto 10px', opacity: 0.7 }} />
+          <h2 style={{ fontSize: '16.5px', fontWeight: '800', color: 'var(--text-primary)', margin: '0 0 8px' }}>
             {hasActiveFilters
               ? isAr
-                ? 'لا يوجد معلمون مطابقون لخيارات البحث الحالية'
-                : 'No tutors match your current filters'
+                ? 'مفيش نتائج مطابقة للبحث ده'
+                : 'No teachers match your search'
               : isAr
-                ? 'لا يوجد معلمون منشورون في السوق بعد'
-                : 'No teachers listed in the directory yet'}
+                ? 'لا يوجد معلمون منشورون بعد'
+                : 'No teachers published yet'}
           </h2>
-          <p style={{ fontSize: '13.5px', color: 'var(--text-secondary)', margin: '0 auto 18px', maxWidth: '460px' }}>
+          <p style={{ fontSize: '13.5px', color: 'var(--text-secondary)', margin: '0 auto 18px', maxWidth: '420px' }}>
             {hasActiveFilters
               ? isAr
-                ? 'جرب تغيير كلمات البحث أو مسح الفلاتر لعرض جميع المعلمين المتاحين.'
-                : 'Try adjusting your search keywords or resetting filters to view all available tutors.'
+                ? 'جرب تغيّر كلمة البحث أو تعرض كل الصفوف.'
+                : 'Try changing your search or clearing the filter.'
               : isAr
-                ? 'بمجرد تسجيل المعلمين وتفعيل حساباتهم ونشر مقرراتهم ستظهر هنا تلقائياً ببيانات حقيقية.'
-                : 'Once teachers register, verify their accounts, and publish courses, they will appear here automatically.'}
+                ? 'بمجرد إضافة المعلمين لمقرراتهم هتظهر هنا تلقائياً.'
+                : 'Published teachers and their courses will appear here automatically.'}
           </p>
           {hasActiveFilters ? (
             <button
@@ -374,30 +286,27 @@ export const MarketplacePage = () => {
               onClick={handleResetFilters}
               style={{
                 padding: '9px 18px',
-                borderRadius: '11px',
+                borderRadius: '10px',
                 border: '1px solid var(--border-medium)',
                 backgroundColor: 'var(--bg-subtle)',
                 color: 'var(--primary)',
                 fontSize: '13px',
-                fontWeight: '800',
+                fontWeight: '700',
                 cursor: 'pointer',
               }}
             >
-              {isAr ? 'إعادة ضبط الفلاتر' : 'Reset Filters'}
+              {isAr ? 'عرض الكل' : 'Show All'}
             </button>
           ) : (
             <button
               type="button"
               onClick={() => routerNavigate('/register')}
+              className="btn btn-primary"
               style={{
                 padding: '10px 20px',
-                borderRadius: '11px',
-                border: 'none',
-                backgroundColor: 'var(--primary)',
-                color: '#FFFFFF',
+                borderRadius: '10px',
                 fontSize: '13px',
-                fontWeight: '800',
-                cursor: 'pointer',
+                fontWeight: '700',
               }}
             >
               {isAr ? 'سجّل كمعلم الآن' : 'Register as a Teacher'}
@@ -406,36 +315,29 @@ export const MarketplacePage = () => {
         </div>
       ) : (
         <>
-          {/* Real Teachers Grid */}
           <div
             style={{
               display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 280px), 1fr))',
-              gap: '22px',
+              gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 290px), 1fr))',
+              gap: '18px',
               marginBottom: '26px',
             }}
           >
             {teachers.map((tch) => {
               const displayName = isAr ? tch.nameAr : tch.nameEn || tch.nameAr;
               const displaySubject = isAr
-                ? tch.subjectAr || 'مواد دراسية متنوعة'
-                : tch.subjectEn || tch.subjectAr || 'General Subjects';
-              const locationLabel =
-                tch.locations?.length > 0
-                  ? tch.locations.slice(0, 2).join(' • ')
-                  : isAr
-                    ? 'أونلاين عبر المنصة'
-                    : 'Online via Motafawweq';
+                ? tch.subjectAr || 'معلم'
+                : tch.subjectEn || tch.subjectAr || 'Teacher';
+              const locationLabel = tch.locations?.length > 0 ? tch.locations[0] : null;
 
               return (
                 <div
                   key={tch.id}
                   style={{
-                    backgroundColor: 'var(--bg-surface-elevated)',
+                    backgroundColor: 'var(--bg-surface)',
                     border: tch.featured ? '1.5px solid var(--primary)' : '1px solid var(--border-subtle)',
-                    borderRadius: '20px',
-                    padding: '22px',
-                    boxShadow: 'var(--shadow-sm)',
+                    borderRadius: '16px',
+                    padding: '20px',
                     display: 'flex',
                     flexDirection: 'column',
                     justifyContent: 'space-between',
@@ -443,14 +345,13 @@ export const MarketplacePage = () => {
                   }}
                 >
                   <div>
-                    {/* Avatar & Identity */}
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '14px' }}>
-                      <Avatar src={tch.avatar} name={displayName} size={56} />
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '12px' }}>
+                      <Avatar src={tch.avatar} name={displayName} size={50} />
                       <div style={{ minWidth: 0, flex: 1 }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
                           <h2
                             style={{
-                              fontSize: '16px',
+                              fontSize: '15.5px',
                               fontWeight: '800',
                               color: 'var(--text-primary)',
                               margin: 0,
@@ -461,142 +362,88 @@ export const MarketplacePage = () => {
                           >
                             {displayName}
                           </h2>
-                          {tch.isVerified && (
-                            <CheckCircle2
-                              size={16}
-                              color="var(--primary)"
-                              title={isAr ? 'معلم موثق' : 'Verified Educator'}
-                            />
-                          )}
+                          {tch.isVerified && <CheckCircle2 size={15} color="var(--primary)" style={{ flexShrink: 0 }} />}
                         </div>
                         <div style={{ fontSize: '12.5px', color: 'var(--primary)', fontWeight: '700', marginTop: '2px' }}>
                           {displaySubject}
+                          {tch.gradeAr ? ` · ${tch.gradeAr}` : ''}
                         </div>
-                        {tch.gradeAr && (
-                          <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginTop: '2px' }}>
-                            {tch.gradeAr}
-                            {tch.grades?.length > 1 ? ` (+${tch.grades.length - 1})` : ''}
-                          </div>
-                        )}
                       </div>
                     </div>
 
-                    {/* Title / Bio snippet if present */}
-                    {(tch.titleAr || tch.bioAr) && (
-                      <p
-                        style={{
-                          margin: '0 0 14px',
-                          fontSize: '12.5px',
-                          color: 'var(--text-secondary)',
-                          lineHeight: 1.55,
-                          display: '-webkit-box',
-                          WebkitLineClamp: 2,
-                          WebkitBoxOrient: 'vertical',
-                          overflow: 'hidden',
-                        }}
-                      >
-                        {isAr ? tch.titleAr || tch.bioAr : tch.titleEn || tch.bioEn || tch.titleAr || tch.bioAr}
-                      </p>
-                    )}
-
-                    {/* Real Metrics */}
+                    {/* Compact Meta Row */}
                     <div
                       style={{
                         display: 'flex',
-                        flexDirection: 'column',
-                        gap: '7px',
+                        flexWrap: 'wrap',
+                        alignItems: 'center',
+                        gap: '12px',
                         fontSize: '12.5px',
                         color: 'var(--text-secondary)',
                       }}
                     >
-                      {tch.rating !== null && (
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                          <Star size={14} color="#F59E0B" fill="#F59E0B" />
-                          <span style={{ fontWeight: '800', color: 'var(--text-primary)' }}>{tch.rating}</span>
-                          <span>
-                            ({tch.reviewsCount} {isAr ? 'تقييم' : 'reviews'})
-                          </span>
-                        </div>
-                      )}
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                        <Users size={14} color="var(--text-muted)" />
-                        <span>
-                          {tch.studentsCount.toLocaleString()} {isAr ? 'طالب مسجل' : 'enrolled students'}
-                        </span>
-                      </div>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
                         <BookOpen size={14} color="var(--text-muted)" />
-                        <span>
-                          {tch.coursesCount} {isAr ? 'مقرر' : 'courses'} • {tch.lessonsCount}{' '}
-                          {isAr ? 'حصة' : 'lessons'} • {tch.groupsCount} {isAr ? 'مجموعة' : 'groups'}
+                        {tch.coursesCount} {isAr ? 'مقرر' : 'courses'}
+                      </span>
+                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+                        <Users size={14} color="var(--text-muted)" />
+                        {tch.studentsCount.toLocaleString()} {isAr ? 'طالب' : 'students'}
+                      </span>
+                      {tch.rating !== null && (
+                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontWeight: '700', color: 'var(--text-primary)' }}>
+                          <Star size={13} color="#F59E0B" fill="#F59E0B" />
+                          {tch.rating}
                         </span>
-                      </div>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                        <MapPin size={14} color="var(--text-muted)" />
-                        <span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                      )}
+                      {locationLabel && (
+                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                          <MapPin size={13} color="var(--text-muted)" />
                           {locationLabel}
                         </span>
-                      </div>
+                      )}
                     </div>
                   </div>
 
                   {/* Price & Action */}
                   <div
                     style={{
-                      paddingTop: '14px',
+                      paddingTop: '12px',
                       borderTop: '1px solid var(--border-subtle)',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'space-between',
-                      gap: '12px',
+                      gap: '10px',
                     }}
                   >
-                    <div>
-                      <div style={{ fontSize: '10.5px', color: 'var(--text-muted)', fontWeight: '600' }}>
-                        {tch.minPriceEgp === null
+                    <div style={{ fontSize: '15px', fontWeight: '900', color: 'var(--text-primary)' }}>
+                      {tch.minPriceEgp === null
+                        ? isAr
+                          ? 'قريباً'
+                          : 'Soon'
+                        : tch.minPriceEgp === 0
                           ? isAr
-                            ? 'المقررات'
-                            : 'Courses'
-                          : tch.minPriceEgp === 0
-                            ? isAr
-                              ? 'التكلفة'
-                              : 'Pricing'
-                            : isAr
-                              ? 'تبدأ من'
-                              : 'Starting from'}
-                      </div>
-                      <div style={{ fontSize: '16.5px', fontWeight: '900', color: 'var(--text-primary)' }}>
-                        {tch.minPriceEgp === null
-                          ? isAr
-                            ? 'قريباً'
-                            : 'Coming soon'
-                          : tch.minPriceEgp === 0
-                            ? isAr
-                              ? 'مجاني'
-                              : 'Free'
-                            : `${Number(tch.minPriceEgp).toLocaleString()} ${isAr ? 'ج.م' : 'EGP'}`}
-                      </div>
+                            ? 'مجاني'
+                            : 'Free'
+                          : `${Number(tch.minPriceEgp).toLocaleString()} ${isAr ? 'ج.م' : 'EGP'}`}
                     </div>
 
                     <button
                       type="button"
                       onClick={() => setPreviewTeacher(tch)}
+                      className="btn btn-primary"
                       style={{
                         display: 'inline-flex',
                         alignItems: 'center',
                         gap: '6px',
-                        padding: '9px 15px',
-                        borderRadius: '11px',
-                        backgroundColor: 'var(--primary)',
-                        color: '#FFFFFF',
-                        border: 'none',
+                        padding: '8px 14px',
+                        borderRadius: '10px',
                         fontSize: '12.5px',
-                        fontWeight: '800',
-                        cursor: 'pointer',
+                        fontWeight: '700',
                       }}
                     >
-                      <span>{isAr ? 'عرض التفاصيل' : 'View Details'}</span>
-                      <ArrowRight size={13} style={{ transform: isRtl ? 'rotate(180deg)' : 'none' }} />
+                      <span>{isAr ? 'التفاصيل' : 'Details'}</span>
+                      <ArrowIcon size={13} />
                     </button>
                   </div>
                 </div>
@@ -604,7 +451,6 @@ export const MarketplacePage = () => {
             })}
           </div>
 
-          {/* Unified Server-Backed Pagination */}
           <Pagination
             currentPage={Number(meta.current_page || page)}
             totalPages={Math.max(1, Number(meta.last_page || 1))}
@@ -626,7 +472,7 @@ export const MarketplacePage = () => {
         </>
       )}
 
-      {/* Teacher Details Modal (Real Courses & Active Cohorts) */}
+      {/* Teacher Details Modal */}
       {previewTeacher && (
         <div
           role="dialog"
@@ -648,33 +494,33 @@ export const MarketplacePage = () => {
             onClick={(e) => e.stopPropagation()}
             style={{
               width: '100%',
-              maxWidth: '620px',
-              maxHeight: '86vh',
+              maxWidth: '580px',
+              maxHeight: '85vh',
               overflowY: 'auto',
               backgroundColor: 'var(--bg-surface)',
               border: '1px solid var(--border-subtle)',
-              borderRadius: '22px',
-              padding: '26px',
-              boxShadow: '0 24px 60px rgba(15, 23, 42, 0.25)',
+              borderRadius: '18px',
+              padding: '24px',
+              boxShadow: 'var(--shadow-lg)',
               direction: isRtl ? 'rtl' : 'ltr',
             }}
           >
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', marginBottom: '18px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', marginBottom: '16px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
                 <Avatar
                   src={previewTeacher.avatar}
                   name={isAr ? previewTeacher.nameAr : previewTeacher.nameEn || previewTeacher.nameAr}
-                  size={54}
+                  size={50}
                 />
                 <div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                    <h2 style={{ margin: 0, fontSize: '18px', fontWeight: '900', color: 'var(--text-primary)' }}>
+                    <h2 style={{ margin: 0, fontSize: '17px', fontWeight: '900', color: 'var(--text-primary)' }}>
                       {isAr ? previewTeacher.nameAr : previewTeacher.nameEn || previewTeacher.nameAr}
                     </h2>
-                    {previewTeacher.isVerified && <CheckCircle2 size={16} color="var(--primary)" />}
+                    {previewTeacher.isVerified && <CheckCircle2 size={15} color="var(--primary)" />}
                   </div>
-                  <div style={{ fontSize: '13px', color: 'var(--primary)', fontWeight: '700' }}>
-                    {isAr ? previewTeacher.subjectAr || 'معلم بالمنصة' : previewTeacher.subjectEn || previewTeacher.subjectAr || 'Platform Tutor'}
+                  <div style={{ fontSize: '12.5px', color: 'var(--primary)', fontWeight: '700' }}>
+                    {isAr ? previewTeacher.subjectAr || 'معلم' : previewTeacher.subjectEn || previewTeacher.subjectAr || 'Teacher'}
                   </div>
                 </div>
               </div>
@@ -701,18 +547,15 @@ export const MarketplacePage = () => {
             </div>
 
             {(previewTeacher.bioAr || previewTeacher.bioEn) && (
-              <p style={{ margin: '0 0 18px', fontSize: '13.5px', color: 'var(--text-secondary)', lineHeight: 1.65 }}>
+              <p style={{ margin: '0 0 16px', fontSize: '13.5px', color: 'var(--text-secondary)', lineHeight: 1.6 }}>
                 {isAr ? previewTeacher.bioAr : previewTeacher.bioEn || previewTeacher.bioAr}
               </p>
             )}
 
             {/* Published Courses */}
-            <div style={{ marginBottom: '18px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '7px', fontSize: '13.5px', fontWeight: '800', color: 'var(--text-primary)', marginBottom: '10px' }}>
-                <Layers size={15} color="var(--primary)" />
-                <span>
-                  {isAr ? `المقررات المنشورة (${previewTeacher.coursesCount})` : `Published Courses (${previewTeacher.coursesCount})`}
-                </span>
+            <div style={{ marginBottom: '16px' }}>
+              <div style={{ fontSize: '13.5px', fontWeight: '800', color: 'var(--text-primary)', marginBottom: '8px' }}>
+                {isAr ? `المقررات (${previewTeacher.coursesCount})` : `Courses (${previewTeacher.coursesCount})`}
               </div>
 
               {previewTeacher.courses?.length > 0 ? (
@@ -725,14 +568,14 @@ export const MarketplacePage = () => {
                         alignItems: 'center',
                         justifyContent: 'space-between',
                         gap: '10px',
-                        padding: '11px 14px',
-                        borderRadius: '12px',
+                        padding: '10px 13px',
+                        borderRadius: '10px',
                         backgroundColor: 'var(--bg-subtle)',
                         border: '1px solid var(--border-subtle)',
                       }}
                     >
                       <div>
-                        <div style={{ fontSize: '13.5px', fontWeight: '800', color: 'var(--text-primary)' }}>
+                        <div style={{ fontSize: '13.5px', fontWeight: '700', color: 'var(--text-primary)' }}>
                           {isAr ? c.titleAr : c.titleEn || c.titleAr}
                         </div>
                         <div style={{ fontSize: '11.5px', color: 'var(--text-secondary)', marginTop: '2px', display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -742,7 +585,7 @@ export const MarketplacePage = () => {
                           </span>
                         </div>
                       </div>
-                      <span style={{ fontSize: '13px', fontWeight: '900', color: 'var(--primary)', whiteSpace: 'nowrap' }}>
+                      <span style={{ fontSize: '13px', fontWeight: '800', color: 'var(--primary)', whiteSpace: 'nowrap' }}>
                         {c.price <= 0 ? (isAr ? 'مجاني' : 'Free') : `${Number(c.price).toLocaleString()} ${isAr ? 'ج.م' : 'EGP'}`}
                       </span>
                     </div>
@@ -750,19 +593,17 @@ export const MarketplacePage = () => {
                 </div>
               ) : (
                 <div style={{ fontSize: '12.5px', color: 'var(--text-muted)', padding: '10px 12px', borderRadius: '10px', backgroundColor: 'var(--bg-subtle)' }}>
-                  {isAr ? 'لا توجد مقررات منشورة حالياً لهذا المعلم.' : 'No published courses yet for this tutor.'}
+                  {isAr ? 'لا توجد مقررات منشورة حالياً.' : 'No published courses yet.'}
                 </div>
               )}
             </div>
 
             {/* Active Groups */}
             {previewTeacher.groups?.length > 0 && (
-              <div style={{ marginBottom: '20px' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '7px', fontSize: '13.5px', fontWeight: '800', color: 'var(--text-primary)', marginBottom: '10px' }}>
-                  <Calendar size={15} color="#10B981" />
-                  <span>
-                    {isAr ? `المجموعات النشطة (${previewTeacher.groupsCount})` : `Active Study Groups (${previewTeacher.groupsCount})`}
-                  </span>
+              <div style={{ marginBottom: '18px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13.5px', fontWeight: '800', color: 'var(--text-primary)', marginBottom: '8px' }}>
+                  <Calendar size={14} color="var(--primary)" />
+                  <span>{isAr ? `المجموعات (${previewTeacher.groupsCount})` : `Groups (${previewTeacher.groupsCount})`}</span>
                 </div>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                   {previewTeacher.groups.map((g) => (
@@ -773,15 +614,15 @@ export const MarketplacePage = () => {
                         alignItems: 'center',
                         justifyContent: 'space-between',
                         gap: '10px',
-                        padding: '10px 14px',
-                        borderRadius: '12px',
+                        padding: '10px 13px',
+                        borderRadius: '10px',
                         backgroundColor: 'var(--bg-subtle)',
                         border: '1px solid var(--border-subtle)',
                         fontSize: '12.5px',
                       }}
                     >
                       <div>
-                        <div style={{ fontWeight: '800', color: 'var(--text-primary)' }}>{g.nameAr}</div>
+                        <div style={{ fontWeight: '700', color: 'var(--text-primary)' }}>{g.nameAr}</div>
                         <div style={{ color: 'var(--text-secondary)', fontSize: '11.5px' }}>
                           {[g.centerName, g.scheduleAr].filter(Boolean).join(' • ')}
                         </div>
@@ -802,8 +643,8 @@ export const MarketplacePage = () => {
                 type="button"
                 onClick={() => setPreviewTeacher(null)}
                 style={{
-                  padding: '10px 16px',
-                  borderRadius: '11px',
+                  padding: '9px 15px',
+                  borderRadius: '10px',
                   border: '1px solid var(--border-subtle)',
                   backgroundColor: 'transparent',
                   color: 'var(--text-secondary)',
@@ -817,30 +658,27 @@ export const MarketplacePage = () => {
               <button
                 type="button"
                 onClick={handleExploreCourses}
+                className="btn btn-primary"
                 style={{
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: '6px',
-                  padding: '10px 18px',
-                  borderRadius: '11px',
-                  border: 'none',
-                  backgroundColor: 'var(--primary)',
-                  color: '#FFFFFF',
+                  padding: '9px 16px',
+                  borderRadius: '10px',
                   fontSize: '13px',
-                  fontWeight: '800',
-                  cursor: 'pointer',
+                  fontWeight: '700',
                 }}
               >
                 <span>
                   {isAuthenticated && currentRole === 'student'
                     ? isAr
-                      ? 'الانتقال لكتالوج المقررات والاشتراك'
-                      : 'Go to Student Course Catalog'
+                      ? 'الانتقال للمقررات'
+                      : 'Go to Courses'
                     : isAr
-                      ? 'إنشاء حساب طالب للاشتراك'
-                      : 'Sign Up as Student to Enroll'}
+                      ? 'سجّل كطالب للاشتراك'
+                      : 'Sign Up to Enroll'}
                 </span>
-                <ArrowRight size={14} style={{ transform: isRtl ? 'rotate(180deg)' : 'none' }} />
+                <ArrowIcon size={14} />
               </button>
             </div>
           </div>
