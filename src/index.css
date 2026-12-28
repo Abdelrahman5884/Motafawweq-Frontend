@@ -1005,70 +1005,51 @@ img[src*="logo-dark"] {
 }
 
 /* ── Footer Contact Brand Logos ── */
+.contact-social-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
 .contact-social-btn {
-  width: 40px;
-  height: 40px;
-  border-radius: 11px;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   text-decoration: none;
-  border: 1px solid var(--border-medium);
-  background-color: var(--bg-subtle);
-  color: var(--text-primary);
-  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.16s ease;
+  color: #ffffff;
+  border: none;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease, filter 0.18s ease;
 }
 
 .contact-social-btn:hover {
-  transform: translateY(-1px);
+  transform: translateY(-2px);
+  filter: brightness(1.06);
   color: #ffffff;
 }
 
 .contact-social-btn.is-facebook {
-  color: #1877f2;
-}
-.contact-social-btn.is-facebook:hover {
-  background-color: #1877f2;
-  border-color: #1877f2;
-  color: #ffffff;
+  background: #1877f2;
+  box-shadow: 0 4px 12px rgba(24, 119, 242, 0.28);
 }
 
 .contact-social-btn.is-instagram {
-  color: #e1306c;
-}
-.contact-social-btn.is-instagram:hover {
-  background-color: #e1306c;
-  border-color: #e1306c;
-  color: #ffffff;
+  background: radial-gradient(circle at 30% 107%, #fdf497 0%, #fdf497 5%, #fd5949 45%, #d6249f 60%, #285aeb 90%);
+  box-shadow: 0 4px 12px rgba(214, 36, 159, 0.28);
 }
 
 .contact-social-btn.is-whatsapp {
-  color: #25d366;
-}
-.contact-social-btn.is-whatsapp:hover {
-  background-color: #25d366;
-  border-color: #25d366;
-  color: #ffffff;
+  background: #25d366;
+  box-shadow: 0 4px 12px rgba(37, 211, 102, 0.28);
 }
 
-.contact-phone-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  font-size: 13.5px;
-  font-weight: 700;
-  color: var(--text-primary);
-  text-decoration: none;
-  padding: 6px 11px;
-  border-radius: 9px;
-  background-color: var(--bg-subtle);
-  border: 1px solid var(--border-subtle);
-  transition: border-color 0.16s ease, color 0.16s ease;
-}
-
-.contact-phone-link:hover {
-  border-color: var(--primary);
-  color: var(--primary);
+.contact-social-btn.is-phone {
+  background: var(--primary);
+  box-shadow: 0 4px 12px rgba(14, 107, 168, 0.28);
 }
 
 /* ── Responsive Navbar & Utilities ── */

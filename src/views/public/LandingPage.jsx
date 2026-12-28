@@ -21,25 +21,24 @@ const CONTACT_LINKS = {
   facebook: 'https://www.facebook.com/share/1PzdEhW7YA/',
   whatsapp: 'https://wa.me/201093159370',
   phoneHref: 'tel:+201093159370',
-  phoneDisplay: '01093159370',
 };
 
 const FacebookIcon = () => (
-  <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-    <path d="M22 12.06C22 6.5 17.52 2 12 2S2 6.5 2 12.06c0 5.02 3.66 9.18 8.44 9.94v-7.03H7.9v-2.91h2.54V9.85c0-2.52 1.49-3.91 3.78-3.91 1.09 0 2.24.2 2.24.2v2.47h-1.26c-1.24 0-1.63.78-1.63 1.57v1.88h2.78l-.44 2.91h-2.34V22c4.78-.76 8.43-4.92 8.43-9.94Z" />
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+    <path d="M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.326-.043-1.557-.14-2.857-.14C11.928 2 10 3.657 10 6.7v2.8H7v4h3V22h4v-8.5Z" />
   </svg>
 );
 
 const InstagramIcon = () => (
-  <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <rect x="2.5" y="2.5" width="19" height="19" rx="5" />
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <rect x="2.5" y="2.5" width="19" height="19" rx="5.5" />
     <circle cx="12" cy="12" r="4.2" />
-    <circle cx="17.4" cy="6.6" r="1.1" fill="currentColor" stroke="none" />
+    <circle cx="17.5" cy="6.5" r="1.2" fill="currentColor" stroke="none" />
   </svg>
 );
 
 const WhatsAppIcon = () => (
-  <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+  <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
     <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.87 9.87 0 0 0 4.74 1.2h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2Zm5.82 14.08c-.24.69-1.42 1.32-1.96 1.4-.5.08-1.14.11-1.84-.12-.43-.14-.98-.32-1.68-.62-2.95-1.27-4.88-4.24-5.03-4.44-.15-.2-1.2-1.6-1.2-3.05s.76-2.16 1.03-2.46c.27-.3.59-.37.79-.37.2 0 .39 0 .56.01.18.01.42-.07.66.5.24.59.83 2.04.9 2.19.08.15.13.32.03.52-.1.2-.15.32-.3.5-.15.17-.31.39-.44.52-.15.15-.3.31-.13.6.17.3.77 1.27 1.65 2.06 1.13 1.01 2.09 1.32 2.38 1.47.3.15.47.12.64-.07.17-.2.74-.86.94-1.16.2-.3.39-.25.66-.15.27.1 1.72.81 2.02.96.3.15.49.22.56.34.08.12.08.71-.16 1.4Z" />
   </svg>
 );
@@ -732,7 +731,7 @@ export const LandingPage = () => {
             <div style={{ fontSize: '13.5px', fontWeight: '800', color: 'var(--text-primary)', marginBottom: '12px' }}>
               {isAr ? 'تواصل معنا' : 'Contact Us'}
             </div>
-            <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '10px', marginBottom: '12px' }}>
+            <div className="contact-social-row">
               <a
                 href={CONTACT_LINKS.facebook}
                 target="_blank"
@@ -763,15 +762,15 @@ export const LandingPage = () => {
               >
                 <WhatsAppIcon />
               </a>
+              <a
+                href={CONTACT_LINKS.phoneHref}
+                aria-label={isAr ? 'اتصل بنا' : 'Call us'}
+                title={isAr ? 'اتصل بنا' : 'Call us'}
+                className="contact-social-btn is-phone"
+              >
+                <Phone size={18} strokeWidth={2.2} />
+              </a>
             </div>
-            <a
-              href={CONTACT_LINKS.phoneHref}
-              dir="ltr"
-              className="contact-phone-link"
-            >
-              <Phone size={15} />
-              <span>{CONTACT_LINKS.phoneDisplay}</span>
-            </a>
           </div>
 
           <div>
