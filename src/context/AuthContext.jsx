@@ -179,7 +179,7 @@ export const AuthProvider = ({ children }) => {
       try {
         const parsed = JSON.parse(savedUser);
         // Reject stale legacy demo user snapshots & ensure email confirmation never blocks portal contexts
-        if (parsed && parsed.email && parsed.student_code !== 'OMAR-2026' && parsed.email !== 'omar.tarek@motafawweq.me') {
+        if (parsed && (parsed.email || parsed.phone || parsed.id) && parsed.student_code !== 'OMAR-2026' && parsed.email !== 'omar.tarek@motafawweq.me') {
           return { ...parsed, email_verified: true };
         }
       } catch {
@@ -261,7 +261,11 @@ export const AuthProvider = ({ children }) => {
     if (savedExtrasRaw) {
       try {
         const parsed = JSON.parse(savedExtrasRaw);
-        if (parsed?.email === apiUser?.email) {
+        const matchesUser =
+          (apiUser?.id && parsed?.id === apiUser.id) ||
+          (apiUser?.email && parsed?.email === apiUser.email) ||
+          (apiUser?.phone && parsed?.phone === apiUser.phone);
+        if (matchesUser) {
           savedExtras = parsed;
         }
       } catch {
@@ -441,15 +445,24 @@ export const AuthProvider = ({ children }) => {
     const role = userData.role || 'student';
     const grade = userData.grade || '3rd Secondary (Thanawya Amma)';
     const track = userData.track || 'علمي علوم';
-    const cleanPhone = (val) => String(val || '').replace(/[\s\-().]+/g, '').trim();
+    const cleanPhone = (val) =>
+      String(val || '')
+        .replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)))
+        .replace(/[۰-۹]/g, (d) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)))
+        .replace(/[\s\-().]+/g, '')
+        .trim();
 
     const payload = {
       name: String(userData.fullName || '').trim(),
-      email: String(userData.email || '').trim().toLowerCase(),
       password: userData.password,
       password_confirmation: userData.passwordConfirmation ?? userData.password,
       role,
     };
+
+    const normalizedEmail = String(userData.email || '').trim().toLowerCase();
+    if (normalizedEmail) {
+      payload.email = normalizedEmail;
+    }
 
     const normalizedPhone = cleanPhone(userData.phone);
     if (normalizedPhone) {

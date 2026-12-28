@@ -3,21 +3,26 @@ import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 import confetti from 'canvas-confetti';
-import { 
-  GraduationCap, 
-  BookOpen, 
-  Users, 
-  Building2, 
-  ArrowRight, 
-  ArrowLeft 
+import {
+  GraduationCap,
+  BookOpen,
+  Users,
+  Building2,
+  ArrowRight,
+  ArrowLeft,
+  Check,
 } from 'lucide-react';
-import { RoleSelectorTabs } from '../../features/auth/login';
 import { RegisterForm } from '../../features/auth/register';
 
 export const RegisterPage = () => {
   const navigate = useNavigate();
   const { register } = useAuth();
   const { lang, t, isRtl } = useLanguage();
+  const isAr = lang === 'ar';
+
+  const [step, setStep] = useState(1);
+  const [contactMode, setContactMode] = useState('phone'); // 'phone' | 'email'
+  const [showExtraContact, setShowExtraContact] = useState(false);
 
   const [role, setRole] = useState('student');
   const [fullName, setFullName] = useState('');
@@ -45,9 +50,12 @@ export const RegisterPage = () => {
     setFieldErrors({});
 
     if (password !== passwordConfirmation) {
-      setErrorMsg(lang === 'ar' ? 'تأكيد كلمة المرور غير متطابق.' : 'Passwords do not match.');
+      setErrorMsg(isAr ? 'تأكيد كلمة المرور غير متطابق.' : 'Passwords do not match.');
       return;
     }
+
+    const submittedPhone = contactMode === 'phone' || showExtraContact ? phone : '';
+    const submittedEmail = contactMode === 'email' || showExtraContact ? email : '';
 
     setIsLoading(true);
 
@@ -55,8 +63,8 @@ export const RegisterPage = () => {
       const targetRoute = await register({
         role,
         fullName,
-        email,
-        phone,
+        email: submittedEmail,
+        phone: submittedPhone,
         password,
         passwordConfirmation,
         parentPhone,
@@ -65,14 +73,14 @@ export const RegisterPage = () => {
         governorate,
         subject,
         centerName,
-        studentCode
+        studentCode,
       });
 
       try {
         confetti({
           particleCount: 120,
           spread: 80,
-          origin: { y: 0.6 }
+          origin: { y: 0.6 },
         });
       } catch {
         // ignore confetti error
@@ -80,12 +88,36 @@ export const RegisterPage = () => {
 
       navigate(targetRoute);
     } catch (err) {
-      if (err?.getFieldErrors) {
-        setFieldErrors(err.getFieldErrors());
+      const parsedErrors = err?.getFieldErrors ? err.getFieldErrors() : {};
+      setFieldErrors(parsedErrors);
+
+      // Route back to the exact step containing a backend validation error so it's never hidden
+      if (parsedErrors.name || parsedErrors.phone || parsedErrors.email || parsedErrors.role) {
+        setStep(1);
+        if (parsedErrors.email && contactMode === 'phone') {
+          if (email.trim()) setShowExtraContact(true);
+          else setContactMode('email');
+        } else if (parsedErrors.phone && contactMode === 'email') {
+          if (phone.trim()) setShowExtraContact(true);
+          else setContactMode('phone');
+        }
+      } else if (
+        parsedErrors.student_code ||
+        parsedErrors.center_name ||
+        parsedErrors.governorate ||
+        parsedErrors.parent_phone ||
+        parsedErrors.grade ||
+        parsedErrors.track ||
+        parsedErrors.subject
+      ) {
+        setStep(2);
       }
+
       setErrorMsg(
         err?.message ||
-          (lang === 'ar' ? 'تعذر إنشاء الحساب، يرجى مراجعة البيانات المدخلة.' : 'Registration failed. Please check your input.')
+          (isAr
+            ? 'تعذر إنشاء الحساب، يرجى مراجعة البيانات المدخلة.'
+            : 'Registration failed. Please check your input.')
       );
     } finally {
       setIsLoading(false);
@@ -93,38 +125,106 @@ export const RegisterPage = () => {
   };
 
   const roleOptions = [
-    { id: 'student', label: lang === 'ar' ? 'طالب' : 'Student', icon: BookOpen },
-    { id: 'teacher', label: lang === 'ar' ? 'معلم' : 'Teacher', icon: GraduationCap },
-    { id: 'parent', label: lang === 'ar' ? 'ولي أمر' : 'Parent', icon: Users },
-    { id: 'center', label: lang === 'ar' ? 'سنتر' : 'Center', icon: Building2 }
+    { id: 'student', label: isAr ? 'طالب' : 'Student', icon: BookOpen },
+    { id: 'teacher', label: isAr ? 'معلم' : 'Teacher', icon: GraduationCap },
+    { id: 'parent', label: isAr ? 'ولي أمر' : 'Parent', icon: Users },
+    { id: 'center', label: isAr ? 'سنتر' : 'Center', icon: Building2 },
   ];
+
+  const stepsMeta = [
+    {
+      num: 1,
+      label: isAr ? 'بياناتك' : 'Your Info',
+      title: t('registerTitle'),
+      subtitle: isAr
+        ? 'ابدأ باسمك ورقم موبايلك أو إيميلك — واحد بس يكفي'
+        : 'Start with your name and phone or email — either one works',
+    },
+    {
+      num: 2,
+      label: role === 'student' ? (isAr ? 'مرحلتك' : 'Your Stage') : (isAr ? 'تفاصيلك' : 'Details'),
+      title:
+        role === 'student'
+          ? (isAr ? 'اختر مرحلتك الدراسية' : 'Choose Your Grade & Track')
+          : (isAr ? 'تفاصيل حسابك' : 'Complete Your Details'),
+      subtitle:
+        role === 'student'
+          ? (isAr ? 'ضغطتين بس علشان نجهّزلك دروسك وامتحاناتك' : 'Two quick taps to personalize your courses and exams')
+          : (isAr ? 'خطوة بسيطة لتخصيص تجربتك على المنصة' : 'A quick step to set up your workspace'),
+    },
+    {
+      num: 3,
+      label: isAr ? 'كلمة المرور' : 'Security',
+      title: isAr ? 'حماية حسابك' : 'Secure Your Account',
+      subtitle: isAr ? 'آخر خطوة وتدخل حسابك على طول' : 'Last step and you are ready to start',
+    },
+  ];
+
+  const currentMeta = stepsMeta[step - 1] || stepsMeta[0];
+  const progressPercent = step === 1 ? 33 : step === 2 ? 66 : 100;
 
   return (
     <div className="auth-page-container">
-      <div className="auth-split-card" style={{ maxWidth: '580px' }}>
-        {/* Form Panel */}
-        <div className="auth-split-form">
-          <div style={{ textAlign: 'center', marginBottom: '20px' }}>
-            <h1 style={{ fontSize: '22px', fontWeight: '900', color: 'var(--text-primary)', marginBottom: '4px' }}>
-              {t('registerTitle')}
+      <div className="auth-split-card reg-wizard-card">
+        <div className="auth-split-form reg-wizard-body">
+          {/* Step Heading */}
+          <div style={{ textAlign: 'center', marginBottom: '18px' }}>
+            <h1 style={{ fontSize: '22px', fontWeight: '900', color: 'var(--text-primary)', margin: '0 0 6px' }}>
+              {currentMeta.title}
             </h1>
-            <p style={{ fontSize: '13px', color: 'var(--text-secondary)' }}>
-              {t('registerSubtitle')}
+            <p style={{ fontSize: '13.5px', color: 'var(--text-secondary)', margin: 0, lineHeight: 1.5 }}>
+              {currentMeta.subtitle}
             </p>
           </div>
 
-          <RoleSelectorTabs
+          {/* 3-Step Visual Stepper */}
+          <nav className="reg-stepper" aria-label={isAr ? 'خطوات إنشاء الحساب' : 'Registration steps'}>
+            <div className="reg-stepper-track" aria-hidden="true">
+              <div className="reg-stepper-fill" style={{ width: `${progressPercent}%` }} />
+            </div>
+            <div className="reg-stepper-nodes">
+              {stepsMeta.map((item) => {
+                const isDone = step > item.num;
+                const isCurrent = step === item.num;
+                const canJump = isDone && !isLoading;
+                return (
+                  <button
+                    key={item.num}
+                    type="button"
+                    disabled={!canJump}
+                    onClick={() => {
+                      if (canJump) {
+                        setErrorMsg('');
+                        setStep(item.num);
+                      }
+                    }}
+                    className={`reg-stepper-node ${isCurrent ? 'is-current' : ''} ${isDone ? 'is-done' : ''}`}
+                    aria-current={isCurrent ? 'step' : undefined}
+                  >
+                    <span className="reg-stepper-circle">
+                      {isDone ? <Check size={13} strokeWidth={3} /> : item.num}
+                    </span>
+                    <span className="reg-stepper-label">{item.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </nav>
+
+          <RegisterForm
+            step={step}
+            setStep={setStep}
+            contactMode={contactMode}
+            setContactMode={setContactMode}
+            showExtraContact={showExtraContact}
+            setShowExtraContact={setShowExtraContact}
+            role={role}
             roleOptions={roleOptions}
-            selectedRole={role}
             onRoleChange={(r) => {
               setRole(r);
               setErrorMsg('');
               setFieldErrors({});
             }}
-          />
-
-          <RegisterForm
-            role={role}
             fullName={fullName}
             setFullName={setFullName}
             email={email}
@@ -153,7 +253,9 @@ export const RegisterPage = () => {
             setAgreedTerms={setAgreedTerms}
             isLoading={isLoading}
             errorMsg={errorMsg}
+            setErrorMsg={setErrorMsg}
             fieldErrors={fieldErrors}
+            setFieldErrors={setFieldErrors}
             onSubmit={handleRegisterSubmit}
           />
 
@@ -166,10 +268,20 @@ export const RegisterPage = () => {
           </div>
 
           {/* Back to Home */}
-          <div style={{ textAlign: 'center', marginTop: '14px' }}>
-            <Link to="/" style={{ color: 'var(--text-muted)', fontSize: '12px', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+          <div style={{ textAlign: 'center', marginTop: '12px' }}>
+            <Link
+              to="/"
+              style={{
+                color: 'var(--text-muted)',
+                fontSize: '12px',
+                textDecoration: 'none',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '6px',
+              }}
+            >
               {isRtl ? <ArrowRight size={13} /> : <ArrowLeft size={13} />}
-              {lang === 'ar' ? 'العودة للصفحة الرئيسية' : 'Back to Home'}
+              {isAr ? 'العودة للصفحة الرئيسية' : 'Back to Home'}
             </Link>
           </div>
         </div>

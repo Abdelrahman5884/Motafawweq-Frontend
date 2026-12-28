@@ -1,30 +1,13 @@
-import React from 'react';
+import React, { useState } from 'react';
+import { ChevronDown, ChevronUp, MapPin, Phone, Check } from 'lucide-react';
 import { useLanguage } from '../../../context/LanguageContext';
-
-const EGYPT_GOVERNORATES = [
-  'القاهرة',
-  'الجيزة',
-  'الإسكندرية',
-  'القليوبية',
-  'الدقهلية',
-  'الشرقية',
-  'المنوفية',
-  'الغربية',
-  'البحيرة',
-  'دمياط',
-  'كفر الشيخ',
-  'بورسعيد',
-  'الإسماعيلية',
-  'السويس',
-  'الفيوم',
-  'بني سويف',
-  'المنيا',
-  'أسيوط',
-  'سوهاج',
-  'قنا',
-  'الأقصر',
-  'أسوان'
-];
+import {
+  EGYPT_GOVERNORATES,
+  STUDENT_STAGES,
+  TEACHER_SUBJECTS,
+  getStageForGrade,
+  getTracksForGrade,
+} from './registerOptions';
 
 export const RegisterRoleFields = ({
   role,
@@ -44,170 +27,166 @@ export const RegisterRoleFields = ({
   setCenterName,
   fieldErrors = {}
 }) => {
-  const { lang, t } = useLanguage();
+  const { lang, t, isRtl } = useLanguage();
+  const [showOptionalStudent, setShowOptionalStudent] = useState(false);
+  const isOptionalOpen = showOptionalStudent || Boolean(fieldErrors.parent_phone || fieldErrors.governorate);
+
+  const handleSelectGrade = (newGrade) => {
+    setGrade(newGrade);
+    if (setTrack) {
+      if (newGrade.includes('Primary') || newGrade.includes('Preparatory') || newGrade === '1st Secondary') {
+        setTrack('عام');
+      } else if (newGrade === '2nd Secondary') {
+        setTrack('علمي');
+      } else if (newGrade.includes('3rd Secondary')) {
+        setTrack('علمي علوم');
+      }
+    }
+  };
 
   if (role === 'student') {
+    const activeStageId = getStageForGrade(grade);
+    const activeStage = STUDENT_STAGES.find((s) => s.id === activeStageId) || STUDENT_STAGES[0];
+    const trackOptions = getTracksForGrade(grade, lang);
+
     return (
-      <div className="auth-grid-2">
-        {/* المرحلة والصف الدراسي */}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+        {/* 1. Stage Switcher */}
         <div>
-          <label htmlFor="register-grade-select" style={{ display: 'block', fontSize: '12px', fontWeight: '600', color: 'var(--text-secondary)', marginBottom: '5px' }}>
-            {lang === 'ar' ? 'المرحلة والصف الدراسي *' : 'Educational Stage & Grade *'}
-          </label>
-          <select
-            id="register-grade-select"
-            aria-label={lang === 'ar' ? 'المرحلة والصف الدراسي' : 'Educational Stage and Grade'}
-            value={grade || '3rd Secondary (Thanawya Amma)'}
-            onChange={(e) => {
-              const newGrade = e.target.value;
-              setGrade(newGrade);
-              // Smart track adjustment
-              if (setTrack) {
-                if (newGrade.includes('Primary') || newGrade.includes('Preparatory') || newGrade === '1st Secondary') {
-                  setTrack('عام');
-                } else if (newGrade === '2nd Secondary') {
-                  setTrack('علمي');
-                } else if (newGrade.includes('3rd Secondary')) {
-                  setTrack('علمي علوم');
-                }
-              }
-            }}
-            style={{
-              width: '100%',
-              padding: '10px 12px',
-              borderRadius: 'var(--radius-md)',
-              border: '1px solid var(--border-medium)',
-              backgroundColor: 'var(--bg-subtle)',
-              color: 'var(--text-primary)',
-              fontSize: '13px'
-            }}
-          >
-            {/* المرحلة الابتدائية */}
-            <optgroup label={lang === 'ar' ? 'المرحلة الابتدائية (Primary)' : 'Primary Stage'}>
-              <option value="1st Primary">{lang === 'ar' ? 'الصف الأول الابتدائي' : '1st Primary'}</option>
-              <option value="2nd Primary">{lang === 'ar' ? 'الصف الثاني الابتدائي' : '2nd Primary'}</option>
-              <option value="3rd Primary">{lang === 'ar' ? 'الصف الثالث الابتدائي' : '3rd Primary'}</option>
-              <option value="4th Primary">{lang === 'ar' ? 'الصف الرابع الابتدائي' : '4th Primary'}</option>
-              <option value="5th Primary">{lang === 'ar' ? 'الصف الخامس الابتدائي' : '5th Primary'}</option>
-              <option value="6th Primary">{lang === 'ar' ? 'الصف السادس الابتدائي' : '6th Primary'}</option>
-            </optgroup>
-
-            {/* المرحلة الإعدادية */}
-            <optgroup label={lang === 'ar' ? 'المرحلة الإعدادية (Preparatory)' : 'Preparatory Stage'}>
-              <option value="1st Preparatory">{lang === 'ar' ? 'الصف الأول الإعدادي' : '1st Preparatory'}</option>
-              <option value="2nd Preparatory">{lang === 'ar' ? 'الصف الثاني الإعدادي' : '2nd Preparatory'}</option>
-              <option value="3rd Preparatory (Certificate)">{lang === 'ar' ? 'الصف الثالث الإعدادي (الشهادة الإعدادية)' : '3rd Preparatory (Middle School Cert)'}</option>
-            </optgroup>
-
-            {/* المرحلة الثانوية */}
-            <optgroup label={lang === 'ar' ? 'المرحلة الثانوية (Secondary)' : 'Secondary / High School'}>
-              <option value="1st Secondary">{lang === 'ar' ? 'الصف الأول الثانوي' : '1st Secondary'}</option>
-              <option value="2nd Secondary">{lang === 'ar' ? 'الصف الثاني الثانوي' : '2nd Secondary'}</option>
-              <option value="3rd Secondary (Thanawya Amma)">{lang === 'ar' ? 'الصف الثالث الثانوي (الثانوية العامة)' : '3rd Secondary (Thanawya Amma)'}</option>
-            </optgroup>
-          </select>
+          <span className="reg-field-label">
+            {lang === 'ar' ? 'المرحلة الدراسية' : 'Educational Stage'}
+          </span>
+          <div className="reg-stage-tabs" role="tablist" aria-label={lang === 'ar' ? 'المرحلة الدراسية' : 'Educational Stage'}>
+            {STUDENT_STAGES.map((stage) => {
+              const isSelected = stage.id === activeStageId;
+              return (
+                <button
+                  key={stage.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isSelected}
+                  className={`reg-stage-tab ${isSelected ? 'is-active' : ''}`}
+                  onClick={() => {
+                    const defaultGrade = stage.id === 'secondary'
+                      ? '3rd Secondary (Thanawya Amma)'
+                      : stage.grades[stage.grades.length - 1].value;
+                    handleSelectGrade(defaultGrade);
+                  }}
+                >
+                  {lang === 'ar' ? stage.labelAr : stage.labelEn}
+                </button>
+              );
+            })}
+          </div>
         </div>
 
-        {/* الشعبة والتخصص */}
+        {/* 2. Grade Quick-Pick Pills */}
         <div>
-          <label htmlFor="register-track-select" style={{ display: 'block', fontSize: '12px', fontWeight: '600', color: 'var(--text-secondary)', marginBottom: '5px' }}>
-            {lang === 'ar' ? 'الشعبة والتخصص *' : 'Track / Stream *'}
-          </label>
-          <select
-            id="register-track-select"
-            aria-label={lang === 'ar' ? 'الشعبة والتخصص' : 'Track or Stream'}
-            value={track || 'علمي علوم'}
-            onChange={(e) => setTrack && setTrack(e.target.value)}
-            style={{
-              width: '100%',
-              padding: '10px 12px',
-              borderRadius: 'var(--radius-md)',
-              border: '1px solid var(--border-medium)',
-              backgroundColor: 'var(--bg-subtle)',
-              color: 'var(--text-primary)',
-              fontSize: '13px'
-            }}
-          >
-            {(grade?.includes('Primary') || grade?.includes('Preparatory') || grade === '1st Secondary') && (
-              <>
-                <option value="عام">{lang === 'ar' ? 'شعبة عامة (المنهج المطور الموحد)' : 'General Unified Curriculum'}</option>
-                <option value="لغات">{lang === 'ar' ? 'مدارس لغات ورسمية تجريبية' : 'Experimental / Languages'}</option>
-                <option value="أزهر">{lang === 'ar' ? 'التعليم الأزهري النموذجي' : 'Al-Azhar Curriculum'}</option>
-              </>
-            )}
-
-            {grade === '2nd Secondary' && (
-              <>
-                <option value="علمي">{lang === 'ar' ? 'الشعبة العلمية (علمي)' : 'Scientific Track'}</option>
-                <option value="أدبي">{lang === 'ar' ? 'الشعبة الأدبية (أدبي)' : 'Humanities / Literary'}</option>
-                <option value="علمي لغات">{lang === 'ar' ? 'علمي لغات وتجريبي' : 'Scientific (Languages)'}</option>
-                <option value="أدبي لغات">{lang === 'ar' ? 'أدبي لغات وتجريبي' : 'Literary (Languages)'}</option>
-              </>
-            )}
-
-            {(!grade || grade.includes('3rd Secondary')) && (
-              <>
-                <option value="علمي علوم">{lang === 'ar' ? 'علمي علوم (الأحياء والجيولوجيا)' : 'Scientific - Biology'}</option>
-                <option value="علمي رياضة">{lang === 'ar' ? 'علمي رياضة (الرياضيات والفيزياء)' : 'Scientific - Mathematics'}</option>
-                <option value="أدبي">{lang === 'ar' ? 'الشعبة الأدبية (التاريخ والجغرافيا)' : 'Humanities / Literary'}</option>
-                <option value="علمي علوم لغات">{lang === 'ar' ? 'علمي علوم (مدارس لغات)' : 'Biology Track (Languages)'}</option>
-                <option value="علمي رياضة لغات">{lang === 'ar' ? 'علمي رياضة (مدارس لغات)' : 'Math Track (Languages)'}</option>
-              </>
-            )}
-          </select>
+          <span className="reg-field-label">
+            {lang === 'ar' ? 'اختر صفك الدراسي' : 'Select Your Grade'}
+          </span>
+          <div className={`reg-choice-grid ${activeStage.grades.length > 3 ? 'is-compact' : ''}`}>
+            {activeStage.grades.map((g) => {
+              const isSelected = grade === g.value;
+              return (
+                <button
+                  key={g.value}
+                  type="button"
+                  className={`reg-choice-pill ${isSelected ? 'is-selected' : ''}`}
+                  onClick={() => handleSelectGrade(g.value)}
+                >
+                  <span>{lang === 'ar' ? g.labelAr : g.labelEn}</span>
+                  {isSelected && <Check size={14} strokeWidth={2.6} />}
+                </button>
+              );
+            })}
+          </div>
         </div>
 
-        {/* المحافظة */}
+        {/* 3. Track Quick-Pick Pills */}
         <div>
-          <label htmlFor="register-gov-select" style={{ display: 'block', fontSize: '12px', fontWeight: '600', color: 'var(--text-secondary)', marginBottom: '5px' }}>
-            {lang === 'ar' ? 'المحافظة / المدينة' : 'Governorate / City'}
-          </label>
-          <select
-            id="register-gov-select"
-            aria-label={lang === 'ar' ? 'المحافظة أو المدينة' : 'Governorate or City'}
-            value={governorate || 'الجيزة'}
-            onChange={(e) => setGovernorate && setGovernorate(e.target.value)}
-            style={{
-              width: '100%',
-              padding: '10px 12px',
-              borderRadius: 'var(--radius-md)',
-              border: '1px solid var(--border-medium)',
-              backgroundColor: 'var(--bg-subtle)',
-              color: 'var(--text-primary)',
-              fontSize: '13px'
-            }}
-          >
-            {EGYPT_GOVERNORATES.map(gov => (
-              <option key={gov} value={gov}>{gov}</option>
-            ))}
-          </select>
+          <span className="reg-field-label">
+            {lang === 'ar' ? 'الشعبة / التخصص' : 'Track / Stream'}
+          </span>
+          <div className="reg-choice-wrap">
+            {trackOptions.map((opt) => {
+              const isSelected = track === opt.value;
+              return (
+                <button
+                  key={opt.value}
+                  type="button"
+                  className={`reg-choice-chip ${isSelected ? 'is-selected' : ''}`}
+                  onClick={() => setTrack && setTrack(opt.value)}
+                >
+                  {isSelected && <Check size={13} strokeWidth={2.6} />}
+                  <span>{opt.label}</span>
+                </button>
+              );
+            })}
+          </div>
         </div>
 
-        {/* رقم هاتف ولي الأمر (اختياري) */}
-        <div>
-          <label style={{ display: 'block', fontSize: '12px', fontWeight: '600', color: 'var(--text-secondary)', marginBottom: '5px' }}>
-            {lang === 'ar' ? 'رقم ولي الأمر (اختياري للمتابعة)' : 'Parent Phone (Optional)'}
-          </label>
-          <input
-            type="tel"
-            value={parentPhone || ''}
-            onChange={(e) => setParentPhone && setParentPhone(e.target.value)}
-            placeholder="01234567890"
-            dir="ltr"
-            style={{
-              width: '100%',
-              padding: '10px 12px',
-              borderRadius: 'var(--radius-md)',
-              border: fieldErrors.parent_phone ? '1px solid var(--error, #dc2626)' : '1px solid var(--border-medium)',
-              backgroundColor: 'var(--bg-subtle)',
-              color: 'var(--text-primary)',
-              fontSize: '13px'
-            }}
-          />
-          {fieldErrors.parent_phone && (
-            <span style={{ fontSize: '11.5px', color: 'var(--error, #dc2626)', marginTop: '4px', display: 'block' }}>
-              {fieldErrors.parent_phone}
+        {/* 4. Optional Details (Governorate & Parent Phone) — Collapsed by default to keep it effortless */}
+        <div className="reg-optional-box">
+          <button
+            type="button"
+            className="reg-optional-trigger"
+            onClick={() => setShowOptionalStudent((v) => !v)}
+            aria-expanded={isOptionalOpen}
+          >
+            <span>
+              {lang === 'ar'
+                ? 'المحافظة ورقم ولي الأمر (اختياري)'
+                : 'Governorate & Parent Phone (Optional)'}
             </span>
+            {isOptionalOpen ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+          </button>
+
+          {isOptionalOpen && (
+            <div className="auth-grid-2" style={{ marginTop: '12px' }}>
+              <div>
+                <label htmlFor="register-gov-select" className="reg-field-label">
+                  {lang === 'ar' ? 'المحافظة' : 'Governorate'}
+                </label>
+                <div style={{ position: 'relative' }}>
+                  <select
+                    id="register-gov-select"
+                    value={governorate || 'الجيزة'}
+                    onChange={(e) => setGovernorate && setGovernorate(e.target.value)}
+                    className="reg-input"
+                    style={{ paddingInlineStart: '36px' }}
+                  >
+                    {EGYPT_GOVERNORATES.map((gov) => (
+                      <option key={gov} value={gov}>{gov}</option>
+                    ))}
+                  </select>
+                  <MapPin size={15} className="reg-input-icon" style={{ [isRtl ? 'right' : 'left']: '12px' }} />
+                </div>
+              </div>
+
+              <div>
+                <label htmlFor="register-parent-phone" className="reg-field-label">
+                  {lang === 'ar' ? 'رقم ولي الأمر' : 'Parent Phone'}
+                </label>
+                <div style={{ position: 'relative' }}>
+                  <input
+                    id="register-parent-phone"
+                    type="tel"
+                    inputMode="tel"
+                    value={parentPhone || ''}
+                    onChange={(e) => setParentPhone && setParentPhone(e.target.value)}
+                    placeholder="012 3456 7890"
+                    dir="ltr"
+                    className={`reg-input ${fieldErrors.parent_phone ? 'is-error' : ''}`}
+                    style={{ paddingInlineStart: '36px', textAlign: isRtl ? 'right' : 'left' }}
+                  />
+                  <Phone size={15} className="reg-input-icon" style={{ [isRtl ? 'right' : 'left']: '12px' }} />
+                </div>
+                {fieldErrors.parent_phone && (
+                  <span className="reg-field-error">{fieldErrors.parent_phone}</span>
+                )}
+              </div>
+            </div>
           )}
         </div>
       </div>
@@ -216,52 +195,38 @@ export const RegisterRoleFields = ({
 
   if (role === 'teacher') {
     return (
-      <div className="auth-grid-2">
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
         <div>
-          <label htmlFor="register-subject-select" style={{ display: 'block', fontSize: '12px', fontWeight: '600', color: 'var(--text-secondary)', marginBottom: '5px' }}>
-            {t('subjectLabel')}
-          </label>
-          <select
-            id="register-subject-select"
-            aria-label={t('subjectLabel')}
-            value={subject}
-            onChange={(e) => setSubject(e.target.value)}
-            style={{
-              width: '100%',
-              padding: '10px 12px',
-              borderRadius: 'var(--radius-md)',
-              border: '1px solid var(--border-medium)',
-              backgroundColor: 'var(--bg-subtle)',
-              color: 'var(--text-primary)',
-              fontSize: '13px'
-            }}
-          >
-            <option value="Biology">{lang === 'ar' ? 'الأحياء (Biology)' : 'Biology'}</option>
-            <option value="Physics">{lang === 'ar' ? 'الفيزياء (Physics)' : 'Physics'}</option>
-            <option value="Chemistry">{lang === 'ar' ? 'الكيمياء (Chemistry)' : 'Chemistry'}</option>
-            <option value="Mathematics">{lang === 'ar' ? 'الرياضيات (Math)' : 'Mathematics'}</option>
-            <option value="Arabic">{lang === 'ar' ? 'اللغة العربية' : 'Arabic Language'}</option>
-            <option value="English">{lang === 'ar' ? 'اللغة الإنجليزية' : 'English'}</option>
-          </select>
+          <span className="reg-field-label">{t('subjectLabel')}</span>
+          <div className="reg-choice-grid is-compact">
+            {TEACHER_SUBJECTS.map((subj) => {
+              const isSelected = subject === subj.value;
+              return (
+                <button
+                  key={subj.value}
+                  type="button"
+                  className={`reg-choice-pill ${isSelected ? 'is-selected' : ''}`}
+                  onClick={() => setSubject(subj.value)}
+                >
+                  <span>{lang === 'ar' ? subj.labelAr : subj.labelEn}</span>
+                  {isSelected && <Check size={14} strokeWidth={2.6} />}
+                </button>
+              );
+            })}
+          </div>
         </div>
+
         <div>
-          <label style={{ display: 'block', fontSize: '12px', fontWeight: '600', color: 'var(--text-secondary)', marginBottom: '5px' }}>
-            {lang === 'ar' ? 'السنتر الرئيسي أو أونلاين' : 'Main Center or Online'}
+          <label htmlFor="register-teacher-center" className="reg-field-label">
+            {lang === 'ar' ? 'السنتر الرئيسي أو أونلاين (اختياري)' : 'Main Center or Online (Optional)'}
           </label>
           <input
+            id="register-teacher-center"
             type="text"
             value={centerName}
             onChange={(e) => setCenterName(e.target.value)}
-            placeholder={lang === 'ar' ? 'سنتر الرواد بالدقي' : 'Dokki Center'}
-            style={{
-              width: '100%',
-              padding: '10px 12px',
-              borderRadius: 'var(--radius-md)',
-              border: '1px solid var(--border-medium)',
-              backgroundColor: 'var(--bg-subtle)',
-              color: 'var(--text-primary)',
-              fontSize: '13px'
-            }}
+            placeholder={lang === 'ar' ? 'مثال: سنتر الرواد بالدقي أو أونلاين' : 'e.g. Dokki Center or Online'}
+            className="reg-input"
           />
         </div>
       </div>
@@ -270,38 +235,28 @@ export const RegisterRoleFields = ({
 
   if (role === 'parent') {
     return (
-      <div>
-        <label style={{ display: 'block', fontSize: '12px', fontWeight: '600', color: 'var(--text-secondary)', marginBottom: '5px' }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+        <label htmlFor="register-student-code" className="reg-field-label">
           {lang === 'ar' ? 'كود الطالب لربط المتابعة *' : 'Student Link Code *'}
         </label>
         <input
+          id="register-student-code"
           type="text"
           required
           value={studentCode}
           onChange={(e) => setStudentCode(e.target.value.toUpperCase())}
-          placeholder="MTF-XXXXXX"
+          placeholder="STD-XXXXXX"
           dir="ltr"
-          style={{
-            width: '100%',
-            padding: '10px 12px',
-            borderRadius: 'var(--radius-md)',
-            border: fieldErrors.student_code ? '1px solid var(--error, #dc2626)' : '1px solid var(--border-medium)',
-            backgroundColor: 'var(--bg-subtle)',
-            color: 'var(--text-primary)',
-            fontSize: '13px',
-            fontFamily: 'monospace',
-            letterSpacing: '0.5px'
-          }}
+          className={`reg-input ${fieldErrors.student_code ? 'is-error' : ''}`}
+          style={{ fontFamily: 'var(--font-mono)', letterSpacing: '1px', textAlign: 'center', fontWeight: '700' }}
         />
         {fieldErrors.student_code ? (
-          <span style={{ fontSize: '11.5px', color: 'var(--error, #dc2626)', marginTop: '4px', display: 'block' }}>
-            {fieldErrors.student_code}
-          </span>
+          <span className="reg-field-error">{fieldErrors.student_code}</span>
         ) : (
-          <span style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '4px', display: 'block' }}>
+          <span style={{ fontSize: '12px', color: 'var(--text-muted)', lineHeight: 1.5 }}>
             {lang === 'ar'
-              ? 'يمكن للطالب العثور على الكود الخاص به داخل صفحة الإعدادات في حسابه.'
-              : 'Your child can find their unique Student Code in their Account Settings.'}
+              ? 'يمكن للطالب إيجاد الكود الخاص به داخل صفحة الإعدادات في حسابه.'
+              : 'Your child can find their unique Student Code inside Account Settings.'}
           </span>
         )}
       </div>
@@ -310,51 +265,40 @@ export const RegisterRoleFields = ({
 
   if (role === 'center') {
     return (
-      <div className="auth-grid-2">
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
         <div>
-          <label style={{ display: 'block', fontSize: '12px', fontWeight: '600', color: 'var(--text-secondary)', marginBottom: '5px' }}>
-            {t('centerNameLabel')}
+          <label htmlFor="register-center-name" className="reg-field-label">
+            {t('centerNameLabel')} *
           </label>
           <input
+            id="register-center-name"
             type="text"
             required
             value={centerName}
             onChange={(e) => setCenterName(e.target.value)}
             placeholder={lang === 'ar' ? 'أكاديمية النور التعليمية' : 'Al-Noor Academy'}
-            style={{
-              width: '100%',
-              padding: '10px 12px',
-              borderRadius: 'var(--radius-md)',
-              border: fieldErrors.center_name ? '1px solid var(--error, #dc2626)' : '1px solid var(--border-medium)',
-              backgroundColor: 'var(--bg-subtle)',
-              color: 'var(--text-primary)',
-              fontSize: '13px'
-            }}
+            className={`reg-input ${fieldErrors.center_name ? 'is-error' : ''}`}
           />
           {fieldErrors.center_name && (
-            <span style={{ fontSize: '11.5px', color: 'var(--error, #dc2626)', marginTop: '4px', display: 'block' }}>{fieldErrors.center_name}</span>
+            <span className="reg-field-error">{fieldErrors.center_name}</span>
           )}
         </div>
         <div>
-          <label style={{ display: 'block', fontSize: '12px', fontWeight: '600', color: 'var(--text-secondary)', marginBottom: '5px' }}>
-            {t('governorateLabel')}
+          <label htmlFor="register-center-gov" className="reg-field-label">
+            {t('governorateLabel')} *
           </label>
           <input
+            id="register-center-gov"
             type="text"
             required
             value={governorate || ''}
             onChange={(e) => setGovernorate && setGovernorate(e.target.value)}
             placeholder={lang === 'ar' ? 'الجيزة / الدقي' : 'Giza / Dokki'}
-            style={{
-              width: '100%',
-              padding: '10px 12px',
-              borderRadius: 'var(--radius-md)',
-              border: '1px solid var(--border-medium)',
-              backgroundColor: 'var(--bg-subtle)',
-              color: 'var(--text-primary)',
-              fontSize: '13px'
-            }}
+            className={`reg-input ${fieldErrors.governorate ? 'is-error' : ''}`}
           />
+          {fieldErrors.governorate && (
+            <span className="reg-field-error">{fieldErrors.governorate}</span>
+          )}
         </div>
       </div>
     );
