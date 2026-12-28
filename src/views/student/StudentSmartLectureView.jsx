@@ -303,13 +303,29 @@ export const StudentSmartLectureView = () => {
     }
   }, []);
 
+  const isMountedRef = useRef(true);
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+      if (stageTimeoutRef.current) window.clearTimeout(stageTimeoutRef.current);
+    };
+  }, []);
+
   const pollUntilComplete = useCallback(async (lectureId, targetOutputs) => {
     let latestData = null;
     for (let attempt = 0; attempt < 240; attempt += 1) {
+      if (!isMountedRef.current) break;
+      // Progressive backoff (2.5s -> 4s -> 6s) and pause when tab is hidden
+      const delayMs = document.hidden ? 8000 : (attempt < 6 ? 2500 : attempt < 20 ? 4000 : 6000);
       await new Promise((r) => {
-        stageTimeoutRef.current = window.setTimeout(r, 2000);
+        stageTimeoutRef.current = window.setTimeout(r, delayMs);
       });
+      if (!isMountedRef.current) break;
+      if (document.hidden) continue;
+
       const statusRes = await studentApi.convertedLectures.status(lectureId);
+      if (!isMountedRef.current) break;
       if (statusRes?.data) {
         latestData = statusRes.data;
         setGeneratedLecture(latestData);

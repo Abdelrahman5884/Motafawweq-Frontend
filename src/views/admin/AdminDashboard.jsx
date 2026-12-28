@@ -213,8 +213,8 @@ export const AdminDashboard = () => {
   }, [isAr]);
 
   useLiveSync(
-    () => loadOverview(true, { silent: true }),
-    { enabled: activeTab === 'overview' || activeTab === 'system', intervalMs: 35000, revision: liveRevision }
+    () => loadOverview(false, { silent: true }),
+    { enabled: activeTab === 'overview' || activeTab === 'system', intervalMs: 45000, revision: liveRevision }
   );
 
   useEffect(() => {

@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useMemo, useEffect } from 'react';
+import React, { createContext, useContext, useState, useMemo, useEffect, useCallback } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useLanguage } from './LanguageContext';
 import { useAuth } from './AuthContext';
@@ -548,13 +548,20 @@ export const BreadcrumbProvider = ({ children }) => {
     document.title = pageTitle ? `${pageTitle} | ${brand}` : brand;
   }, [location.pathname, breadcrumbs, isAr]);
 
-  return (
-    <BreadcrumbContext.Provider value={{
+  const clearExtraCrumbs = useCallback(() => setExtraCrumbs([]), []);
+
+  const contextValue = useMemo(
+    () => ({
       breadcrumbs,
       extraCrumbs,
       setExtraCrumbs,
-      clearExtraCrumbs: () => setExtraCrumbs([])
-    }}>
+      clearExtraCrumbs,
+    }),
+    [breadcrumbs, extraCrumbs, clearExtraCrumbs]
+  );
+
+  return (
+    <BreadcrumbContext.Provider value={contextValue}>
       {children}
     </BreadcrumbContext.Provider>
   );

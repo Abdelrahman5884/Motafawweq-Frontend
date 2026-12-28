@@ -11,12 +11,12 @@
 
 const BROADCAST_CHANNEL_NAME = 'motafawweq_notif_sync_v1';
 const LEADER_STORAGE_PREFIX = 'motafawweq_notif_leader_v1:';
-const ACTIVE_INTERVAL_MS = 12000;
-const JITTER_MS = 1500;
-const LEADER_LEASE_MS = 25000;
-const FOLLOWER_CHECK_MS = 15000;
-const MIN_WAKE_GAP_MS = 3000;
-const MAX_BACKOFF_MS = 60000;
+const ACTIVE_INTERVAL_MS = 25000;
+const JITTER_MS = 4000;
+const LEADER_LEASE_MS = 45000;
+const FOLLOWER_CHECK_MS = 28000;
+const MIN_WAKE_GAP_MS = 10000;
+const MAX_BACKOFF_MS = 90000;
 
 const TAB_ID = `tab_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
 
@@ -276,7 +276,8 @@ export function createNotificationLiveChannel({
       return;
     }
     if (Date.now() - lastPollAt >= MIN_WAKE_GAP_MS) {
-      pollOnce({ force: true });
+      // Respect leader election on routine tab focus/visibility wakes so sibling tabs don't pile up duplicate polls
+      pollOnce({ force: false });
     } else {
       scheduleNext(tryAcquireOrRenewLease(leaderKey));
     }

@@ -108,12 +108,17 @@ export const useStudentLeague = (lang = 'ar') => {
     [isAr]
   );
 
-  // Initial load: fetch leagues list + initial leaderboard in one clean sequence (zero duplicate fetches)
+  // Initial load: fetch leagues list (and initial leaderboard in parallel when `?league=` is provided)
   useEffect(() => {
     let mounted = true;
     const init = async () => {
       try {
-        const res = await studentApi.gamification.leagues();
+        const [res, preloadedBoardRes] = await Promise.all([
+          studentApi.gamification.leagues(),
+          initialLeagueParam
+            ? studentApi.gamification.leaderboard(initialLeagueParam).catch(() => null)
+            : Promise.resolve(null),
+        ]);
         if (!mounted) return;
         const raw = Array.isArray(res?.data) ? res.data : [];
         const mapped = raw.map((l) => ({
@@ -153,7 +158,10 @@ export const useStudentLeague = (lang = 'ar') => {
           setLeagueCategory(initialLeague.category);
           setSelectedLeagueId(initialLeague.id);
 
-          const boardRes = await studentApi.gamification.leaderboard(initialLeague.id);
+          const boardRes =
+            requested && preloadedBoardRes
+              ? preloadedBoardRes
+              : await studentApi.gamification.leaderboard(initialLeague.id);
           if (!mounted) return;
           const detail = mapLeagueDetail(boardRes?.data || {});
           fetchedCacheRef.current[initialLeague.id] = detail;
@@ -253,23 +261,42 @@ export const useStudentLeague = (lang = 'ar') => {
     }
   }, [selectedLeagueId, fetchBoardForLeague, isAr]);
 
-  // Live polling: automatically keep leaderboard updated in real-time (like notifications)
+  // Jittered, in-flight-guarded, visibility-aware polling (replaces unthrottled 10s setInterval)
   useEffect(() => {
     if (!selectedLeagueId) return undefined;
 
+    let mounted = true;
+    let inFlight = false;
+    let timerId = null;
+    let lastPollAt = Date.now();
+
     const silentPoll = async () => {
-      if (document.hidden) return;
+      if (!mounted || inFlight || document.hidden) return;
+      if (Date.now() - lastPollAt < 15000) return;
+      inFlight = true;
+      lastPollAt = Date.now();
       try {
         const res = await studentApi.gamification.leaderboard(selectedLeagueId);
+        if (!mounted) return;
         const mapped = mapLeagueDetail(res?.data || {});
         fetchedCacheRef.current[selectedLeagueId] = mapped;
         setActiveDetail(mapped);
       } catch {
         // silent background poll
+      } finally {
+        inFlight = false;
       }
     };
 
-    const intervalId = setInterval(silentPoll, 10000);
+    const scheduleNext = () => {
+      if (!mounted) return;
+      const delay = 45000 + Math.floor(Math.random() * 10000);
+      timerId = window.setTimeout(() => {
+        silentPoll().finally(scheduleNext);
+      }, delay);
+    };
+
+    scheduleNext();
     const onVisChange = () => {
       if (!document.hidden) {
         silentPoll();
@@ -278,7 +305,8 @@ export const useStudentLeague = (lang = 'ar') => {
     document.addEventListener('visibilitychange', onVisChange);
 
     return () => {
-      clearInterval(intervalId);
+      mounted = false;
+      if (timerId) window.clearTimeout(timerId);
       document.removeEventListener('visibilitychange', onVisChange);
     };
   }, [selectedLeagueId]);

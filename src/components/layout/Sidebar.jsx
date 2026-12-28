@@ -1,7 +1,7 @@
 import React from 'react';
 import { useLocation, useNavigate, Link } from 'react-router-dom';
 import { useAuth, ROLES } from '../../context/AuthContext';
-import { useStudentActivity } from '../../context/StudentActivityContext';
+import { useStudentActivityMeta } from '../../context/StudentActivityContext';
 import { useStudentNotifications } from '../../hooks/useStudentNotifications';
 import { useTeacherNotifications } from '../../hooks/useTeacherNotifications';
 import { useCenterNotifications } from '../../hooks/useCenterNotifications';
@@ -59,7 +59,7 @@ export const Sidebar = ({ mobileSidebarOpen, onClose, isCollapsed, onToggleColla
   const { currentRole, currentUser, isAuthenticated, logout, studentPlanTier, teacherPlanTier, centerPlanTier } = useAuth();
   const effectiveCollapsed = Boolean(isCollapsed && !mobileSidebarOpen);
   const activeCenterPlan = CENTER_PLANS[normalizeCenterPlanTier(centerPlanTier)] || CENTER_PLANS.free;
-  const { streakDays: liveStreakDays, hydrated: activityHydrated } = useStudentActivity();
+  const { streakDays: liveStreakDays, hydrated: activityHydrated } = useStudentActivityMeta();
   const { unreadCount: unreadNotificationsCount } = useStudentNotifications();
   const { unreadCount: unreadTeacherNotificationsCount } = useTeacherNotifications();
   const { unreadCount: unreadCenterNotificationsCount } = useCenterNotifications();

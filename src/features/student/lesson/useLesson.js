@@ -657,11 +657,81 @@ export const useLesson = (lang) => {
 
       setLoadingLesson(true);
       try {
-        // Fetch grade Ministry curricula & student courses in parallel for instant switching & fallback
-        const [coursesSettled, ministrySettled] = await Promise.allSettled([
+        // Kick off source switcher catalogs in parallel, AND if a direct lesson UUID is in the URL,
+        // fetch lesson + course in parallel immediately without blocking on the full catalog list!
+        const hasDirectTeacherLessonParam =
+          Boolean(paramLessonId) &&
+          !paramMinistryCode &&
+          paramLessonId.length > 8 &&
+          !paramLessonId.startsWith('p3-');
+
+        const catalogsPromise = Promise.allSettled([
           studentApi.courses.list(),
           studentApi.ministry.listCurricula(),
         ]);
+
+        if (hasDirectTeacherLessonParam) {
+          // Populate source switcher asynchronously without delaying the video player
+          catalogsPromise.then(([cSettled, mSettled]) => {
+            if (!mounted) return;
+            const cList =
+              cSettled.status === 'fulfilled' && Array.isArray(cSettled.value?.data)
+                ? cSettled.value.data
+                : [];
+            const mList =
+              mSettled.status === 'fulfilled' && Array.isArray(mSettled.value?.data?.items)
+                ? mSettled.value.data.items
+                : [];
+            collectAvailableSources(cList, mList);
+          });
+
+          try {
+            const [lessonSettled, courseSettled] = await Promise.allSettled([
+              studentApi.lessons.get(paramLessonId),
+              paramCourseId ? studentApi.courses.get(paramCourseId) : Promise.resolve(null),
+            ]);
+            if (!mounted) return;
+
+            const ld =
+              lessonSettled.status === 'fulfilled' ? lessonSettled.value?.data : null;
+            if (ld) {
+              loadedMinistryCodeRef.current = '';
+              ministryCurriculumRef.current = null;
+              setIsMinistryMode(false);
+
+              let teacherName = '';
+              const ownerCourseId = ld.courseId || paramCourseId;
+              const preloadedCourse =
+                courseSettled.status === 'fulfilled' ? courseSettled.value?.data : null;
+
+              if (preloadedCourse && (!ownerCourseId || String(preloadedCourse.id) === String(ownerCourseId))) {
+                applyCourseData(preloadedCourse);
+                teacherName = preloadedCourse.teacherName || preloadedCourse.teacher?.name || '';
+              } else if (ownerCourseId) {
+                try {
+                  const courseRes = await studentApi.courses.get(ownerCourseId);
+                  if (mounted && courseRes?.data) {
+                    applyCourseData(courseRes.data);
+                    teacherName = courseRes.data.teacherName || courseRes.data.teacher?.name || '';
+                  }
+                } catch {
+                  // Fallback to single lesson mode
+                }
+              }
+
+              if (mounted) {
+                applyLessonPayload(paramLessonId, ld, teacherName);
+                setActiveLessonId(paramLessonId);
+                return;
+              }
+            }
+          } catch {
+            // Fall through to standard catalog discovery below
+          }
+        }
+
+        // Fetch grade Ministry curricula & student courses in parallel for switching & fallback
+        const [coursesSettled, ministrySettled] = await catalogsPromise;
         if (!mounted) return;
 
         const courses =
@@ -910,12 +980,12 @@ export const useLesson = (lang) => {
     [isMinistryMode, activeLessonId, userScope]
   );
 
-  // FIXED 15s Heartbeat — NO currentTime in dependency array, so it actually fires every 15s!
+  // FIXED 30s Heartbeat — halves write traffic at 1,000+ concurrent viewers while preserving exact watch tracking
   useEffect(() => {
     if (!isPlaying || !activeLessonId || activeLessonId.length <= 8) return undefined;
     const hb = window.setInterval(() => {
-      sendProgressHeartbeat(15);
-    }, 15000);
+      sendProgressHeartbeat(30);
+    }, 30000);
     return () => {
       window.clearInterval(hb);
     };

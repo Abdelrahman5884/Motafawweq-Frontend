@@ -131,9 +131,16 @@ export const useStudentCertificates = (lang = 'ar') => {
 
     init();
 
-    // Live silent polling: keep issued certificates & eligibility synced in real time
+    // Jittered, in-flight-guarded silent polling (60s)
+    let inFlight = false;
+    let timerId = null;
+    let lastPollAt = Date.now();
+
     const silentPoll = async () => {
-      if (!mounted || document.hidden) return;
+      if (!mounted || inFlight || document.hidden) return;
+      if (Date.now() - lastPollAt < 20000) return;
+      inFlight = true;
+      lastPollAt = Date.now();
       try {
         const res = await studentApi.gamification.certificatesWorkspace();
         if (!mounted) return;
@@ -141,10 +148,20 @@ export const useStudentCertificates = (lang = 'ar') => {
         setError(null);
       } catch {
         // silent background refresh
+      } finally {
+        inFlight = false;
       }
     };
 
-    const intervalId = setInterval(silentPoll, 12000);
+    const scheduleNext = () => {
+      if (!mounted) return;
+      const delay = 60000 + Math.floor(Math.random() * 12000);
+      timerId = window.setTimeout(() => {
+        silentPoll().finally(scheduleNext);
+      }, delay);
+    };
+
+    scheduleNext();
     const onVisChange = () => {
       if (!document.hidden) {
         silentPoll();
@@ -154,7 +171,7 @@ export const useStudentCertificates = (lang = 'ar') => {
 
     return () => {
       mounted = false;
-      clearInterval(intervalId);
+      if (timerId) window.clearTimeout(timerId);
       document.removeEventListener('visibilitychange', onVisChange);
     };
   }, [isAr]);

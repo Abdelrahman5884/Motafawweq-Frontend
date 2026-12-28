@@ -124,28 +124,50 @@ export const useStudentBilling = (lang = 'ar') => {
 
     init();
 
-    // Live silent polling: keep subscription status & invoices synced automatically
+    // Jittered, in-flight-guarded silent polling (60s) that only syncs AuthContext when plan/credits actually change
+    let inFlight = false;
+    let timerId = null;
+    let lastPollAt = Date.now();
+    let lastSyncedSignature = '';
+
     const silentPoll = async () => {
-      if (!mounted || document.hidden) return;
+      if (!mounted || inFlight || document.hidden) return;
+      if (Date.now() - lastPollAt < 20000) return;
+      inFlight = true;
+      lastPollAt = Date.now();
       try {
         const res = await studentApi.billing.overview();
         if (!mounted) return;
         const data = res?.data || {};
         setOverview(data);
         if (data?.activeSub?.planTier && syncUserProfile) {
-          syncUserProfile({
-            plan_tier: data.activeSub.planTier,
-            unlocked_features: data.activeSub.unlockedFeatures || null,
-            ai_credits: data.aiCredits || null,
-          });
+          const nextSig = `${data.activeSub.planTier}|${data.aiCredits?.remainingCredits ?? ''}|${JSON.stringify(data.activeSub.unlockedFeatures || null)}`;
+          if (nextSig !== lastSyncedSignature) {
+            lastSyncedSignature = nextSig;
+            syncUserProfile({
+              plan_tier: data.activeSub.planTier,
+              unlocked_features: data.activeSub.unlockedFeatures || null,
+              ai_credits: data.aiCredits || null,
+            });
+          }
         }
         setError(null);
       } catch {
         // silent background refresh
+      } finally {
+        inFlight = false;
       }
     };
 
-    const intervalId = setInterval(silentPoll, 12000);
+    const scheduleNext = () => {
+      if (!mounted) return;
+      const delay = 60000 + Math.floor(Math.random() * 12000);
+      timerId = window.setTimeout(() => {
+        silentPoll().finally(scheduleNext);
+      }, delay);
+    };
+
+    scheduleNext();
     const onVisChange = () => {
       if (!document.hidden) {
         silentPoll();
@@ -155,7 +177,7 @@ export const useStudentBilling = (lang = 'ar') => {
 
     return () => {
       mounted = false;
-      clearInterval(intervalId);
+      if (timerId) window.clearTimeout(timerId);
       document.removeEventListener('visibilitychange', onVisChange);
     };
   }, [isAr, syncUserProfile]);

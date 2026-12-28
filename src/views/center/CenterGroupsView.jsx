@@ -67,12 +67,13 @@ export const CenterGroupsView = () => {
 
   useLiveSync(
     () => {
+      if (loadingGroups) return;
       refreshGroups?.();
       if (routeGroupId && fetchGroupRoster) {
         fetchGroupRoster(routeGroupId);
       }
     },
-    { enabled: Boolean(isBackendCenter) && !loadingGroups, intervalMs: 35000, revision: liveRevision }
+    { enabled: Boolean(isBackendCenter), intervalMs: 45000, revision: liveRevision }
   );
 
   const [isMobile, setIsMobile] = useState(() =>

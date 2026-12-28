@@ -131,9 +131,23 @@ function fetchWithTimeout(url, options = {}, timeoutMs = DEFAULT_REQUEST_TIMEOUT
   if (!timeoutMs || timeoutMs <= 0 || typeof AbortController === 'undefined') {
     return fetch(url, options);
   }
+  const externalSignal = options.signal;
   const controller = new AbortController();
+  const onExternalAbort = () => controller.abort();
+  if (externalSignal) {
+    if (externalSignal.aborted) {
+      controller.abort();
+    } else {
+      externalSignal.addEventListener('abort', onExternalAbort, { once: true });
+    }
+  }
   const timer = setTimeout(() => controller.abort(), timeoutMs);
-  return fetch(url, { ...options, signal: controller.signal }).finally(() => clearTimeout(timer));
+  return fetch(url, { ...options, signal: controller.signal }).finally(() => {
+    clearTimeout(timer);
+    if (externalSignal) {
+      externalSignal.removeEventListener('abort', onExternalAbort);
+    }
+  });
 }
 
 function localizeCommonApiMessage(rawMsg, status, lang) {
@@ -234,7 +248,7 @@ async function refreshTokenPair() {
 
 const NON_REFRESHABLE_PATHS = ['/auth/login', '/auth/register', '/auth/refresh', '/auth/password/forgot', '/auth/password/verify-otp', '/auth/password/reset'];
 
-export async function apiRequest(path, { method = 'GET', body, headers: extraHeaders = {}, tokenOverride, skipAuthRefresh = false, keepalive = false, timeoutMs } = {}) {
+export async function apiRequest(path, { method = 'GET', body, headers: extraHeaders = {}, tokenOverride, skipAuthRefresh = false, keepalive = false, timeoutMs, signal } = {}) {
   const token = tokenOverride ?? tokenStorage.getAccessToken();
   const lang = getActiveLang();
   const isFormData = typeof FormData !== 'undefined' && body instanceof FormData;
@@ -264,8 +278,12 @@ export async function apiRequest(path, { method = 'GET', body, headers: extraHea
       headers: buildHeaders(token),
       body: serializedBody,
       keepalive,
+      ...(signal ? { signal } : {}),
     }, effectiveTimeoutMs);
   } catch (err) {
+    if (signal?.aborted) {
+      throw err;
+    }
     const isTimeout = err?.name === 'AbortError';
     throw new ApiError({
       message: isTimeout
@@ -280,24 +298,26 @@ export async function apiRequest(path, { method = 'GET', body, headers: extraHea
     });
   }
 
-  // Transparent 429 rate-limit backoff retry for safe GET requests
-  if (res.status === 429 && method.toUpperCase() === 'GET') {
-    for (let attempt = 0; attempt < 2 && res.status === 429; attempt++) {
-      const retryAfterSec = Number(res.headers.get('Retry-After'));
-      const delayMs =
-        Number.isFinite(retryAfterSec) && retryAfterSec > 0
-          ? Math.min(3000, Math.max(400, retryAfterSec * 1000))
-          : 500 * (attempt + 1);
-      await new Promise((resolve) => setTimeout(resolve, delayMs));
+  // Single jittered 429 rate-limit backoff retry for safe GET requests (avoids 3x congestion amplification)
+  if (res.status === 429 && method.toUpperCase() === 'GET' && !signal?.aborted) {
+    const retryAfterSec = Number(res.headers.get('Retry-After'));
+    const baseDelayMs =
+      Number.isFinite(retryAfterSec) && retryAfterSec > 0
+        ? Math.min(4000, Math.max(800, retryAfterSec * 1000))
+        : 1000;
+    const jitterMs = Math.floor(Math.random() * 600);
+    await new Promise((resolve) => setTimeout(resolve, baseDelayMs + jitterMs));
+    if (!signal?.aborted) {
       try {
         res = await fetchWithTimeout(`${API_BASE_URL}${path}`, {
           method,
           headers: buildHeaders(tokenStorage.getAccessToken() || token),
           body: serializedBody,
           keepalive,
+          ...(signal ? { signal } : {}),
         }, effectiveTimeoutMs);
       } catch {
-        break;
+        // Keep original 429 response
       }
     }
   }

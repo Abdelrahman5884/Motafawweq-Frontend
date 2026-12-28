@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { CheckCircle2, AlertTriangle, Info, XCircle, LogIn, X } from 'lucide-react';
 import { useLanguage } from './LanguageContext';
@@ -115,8 +115,13 @@ export const DialogProvider = ({ children }) => {
   const currentMeta = variantMeta[dialog?.variant || 'info'] || variantMeta.info;
   const IconComp = dialog?.type === 'session-expired' ? LogIn : currentMeta.icon;
 
+  const dialogContextValue = useMemo(
+    () => ({ showAlert, showSessionExpired, closeDialog }),
+    [showAlert, showSessionExpired, closeDialog]
+  );
+
   return (
-    <DialogContext.Provider value={{ showAlert, showSessionExpired, closeDialog }}>
+    <DialogContext.Provider value={dialogContextValue}>
       {children}
 
       {dialog && (

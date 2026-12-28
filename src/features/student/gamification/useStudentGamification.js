@@ -84,9 +84,16 @@ export const useStudentGamification = (lang = 'ar') => {
 
     init();
 
-    // Live silent polling: keep achievements, challenges, heatmap & XP synced in real-time
+    // Jittered, in-flight-guarded silent polling (60s) to avoid hammering gamification workspace
+    let inFlight = false;
+    let timerId = null;
+    let lastPollAt = Date.now();
+
     const silentPoll = async () => {
-      if (!mounted || document.hidden) return;
+      if (!mounted || inFlight || document.hidden) return;
+      if (Date.now() - lastPollAt < 20000) return;
+      inFlight = true;
+      lastPollAt = Date.now();
       try {
         const tz = getBrowserTimezone();
         const res = await studentApi.gamification.workspace(tz);
@@ -95,10 +102,20 @@ export const useStudentGamification = (lang = 'ar') => {
         setError(null);
       } catch {
         // Silent background refresh
+      } finally {
+        inFlight = false;
       }
     };
 
-    const intervalId = setInterval(silentPoll, 12000);
+    const scheduleNext = () => {
+      if (!mounted) return;
+      const delay = 60000 + Math.floor(Math.random() * 12000);
+      timerId = window.setTimeout(() => {
+        silentPoll().finally(scheduleNext);
+      }, delay);
+    };
+
+    scheduleNext();
     const onVisChange = () => {
       if (!document.hidden) {
         silentPoll();
@@ -108,7 +125,7 @@ export const useStudentGamification = (lang = 'ar') => {
 
     return () => {
       mounted = false;
-      clearInterval(intervalId);
+      if (timerId) window.clearTimeout(timerId);
       document.removeEventListener('visibilitychange', onVisChange);
     };
   }, [isAr]);

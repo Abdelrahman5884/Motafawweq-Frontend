@@ -103,11 +103,11 @@ export const StudentRoster = () => {
 
   useLiveSync(
     () => {
-      if (activeGroup?.id) {
+      if (activeGroup?.id && !loadingRoster) {
         fetchGroupRoster(activeGroup.id, attendanceDate);
       }
     },
-    { enabled: Boolean(activeGroup?.id) && !loadingRoster, intervalMs: 35000, revision: liveRevision }
+    { enabled: Boolean(activeGroup?.id), intervalMs: 45000, revision: liveRevision }
   );
   const activeId = activeGroup?.id || activeGroupId || '';
 

@@ -16,7 +16,7 @@ import {
 import { studentApi } from '../../services/studentApi';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
-import { useStudentActivity } from '../../context/StudentActivityContext';
+import { useStudentActivityMeta } from '../../context/StudentActivityContext';
 import { useSetBreadcrumbs } from '../../context/BreadcrumbContext';
 import { SPage, SPageHeader, SButton, SSkeleton } from '../../components/student/ui';
 import {
@@ -37,7 +37,7 @@ const VALID_TABS = ['profile', 'study', 'preferences', 'notifications', 'securit
 export const StudentSettingsView = () => {
   const { currentUser, syncUserProfile } = useAuth();
   const { lang, isRtl } = useLanguage();
-  const { updateDailyGoalMinutes } = useStudentActivity();
+  const { updateDailyGoalMinutes } = useStudentActivityMeta();
   const isAr = lang === 'ar';
 
   const [searchParams, setSearchParams] = useSearchParams();

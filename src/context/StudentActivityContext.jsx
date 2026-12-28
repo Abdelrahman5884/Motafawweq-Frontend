@@ -31,6 +31,7 @@ const createInitialState = (timezone) => ({
 });
 
 const StudentActivityContext = createContext(null);
+const StudentActivityMetaContext = createContext(null);
 
 export const StudentActivityProvider = ({ children }) => {
   const { isAuthenticated, authLoading, currentRole, currentUser } = useAuth();
@@ -289,7 +290,11 @@ export const StudentActivityProvider = ({ children }) => {
     };
     initCheckIn();
 
-    // 1-second monotonic wall-clock ticker while tab is visible
+    // 1-second monotonic wall-clock ticker while tab is visible (leader lease renewed every 5s to avoid 1s localStorage thrash)
+    let lastLeaseCheckAt = 0;
+    let isLeaderCached = claimOrRenewLeader();
+    lastLeaseCheckAt = Date.now();
+
     const intervalId = window.setInterval(() => {
       if (cancelled) return;
       if (typeof document === 'undefined' || document.visibilityState !== 'visible') {
@@ -301,11 +306,17 @@ export const StudentActivityProvider = ({ children }) => {
       const now = Date.now();
       const localDay = getLocalDateKey(new Date(now));
 
+      if (now - lastLeaseCheckAt >= 5000) {
+        isLeaderCached = claimOrRenewLeader();
+        lastLeaseCheckAt = now;
+      }
+
       // Handle midnight day rollover cleanly while the tab stays open
       if (todayDateRef.current && localDay !== todayDateRef.current) {
-        const isLeader = claimOrRenewLeader();
+        isLeaderCached = claimOrRenewLeader();
+        lastLeaseCheckAt = now;
         lastTickMsRef.current = now;
-        if (isLeader) {
+        if (isLeaderCached) {
           flushHeartbeat({ isCheckIn: true });
         }
         return;
@@ -318,8 +329,7 @@ export const StudentActivityProvider = ({ children }) => {
       const step = elapsed > 5 ? 1 : elapsed;
       lastTickMsRef.current = elapsed > 5 ? now : lastTickMsRef.current + elapsed * 1000;
 
-      const isLeader = claimOrRenewLeader();
-      if (!isLeader) {
+      if (!isLeaderCached) {
         return;
       }
 
@@ -332,12 +342,15 @@ export const StudentActivityProvider = ({ children }) => {
         activeSecondsToday: nextSeconds,
       }));
 
-      broadcastMessage({
-        type: 'ACTIVITY_TICK',
-        userKey,
-        activeSecondsToday: nextSeconds,
-        todayDate: todayDateRef.current,
-      });
+      // Broadcast tick every 5s (or on minute boundary) to avoid cross-tab message storm every second
+      if (nextSeconds % 5 === 0) {
+        broadcastMessage({
+          type: 'ACTIVITY_TICK',
+          userKey,
+          activeSecondsToday: nextSeconds,
+          todayDate: todayDateRef.current,
+        });
+      }
 
       if (pendingSecondsRef.current >= HEARTBEAT_FLUSH_SECONDS) {
         flushHeartbeat({ isCheckIn: false });
@@ -420,11 +433,55 @@ export const StudentActivityProvider = ({ children }) => {
     };
   }, [activity, timezone, isStudentActive, isTracking, dayRolloverCount, applyServerSnapshot, updateDailyGoalMinutes, flushHeartbeat]);
 
-  return (
-    <StudentActivityContext.Provider value={value}>
-      {children}
-    </StudentActivityContext.Provider>
+  const effectiveStreakDays = isStudentActive ? activity.streakDays : 0;
+  const effectiveLongestStreakDays = isStudentActive ? activity.longestStreakDays : 0;
+  const effectiveDailyGoalMinutes = isStudentActive ? activity.dailyGoalMinutes : 120;
+  const effectiveHydrated = isStudentActive ? activity.hydrated : false;
+
+  const metaValue = useMemo(
+    () => ({
+      streakDays: effectiveStreakDays,
+      longestStreakDays: effectiveLongestStreakDays,
+      dailyGoalMinutes: effectiveDailyGoalMinutes,
+      hydrated: effectiveHydrated,
+      syncFromServerSnapshot: applyServerSnapshot,
+      updateDailyGoalMinutes,
+      flushNow: () => flushHeartbeat({ isCheckIn: false }),
+    }),
+    [
+      effectiveStreakDays,
+      effectiveLongestStreakDays,
+      effectiveDailyGoalMinutes,
+      effectiveHydrated,
+      applyServerSnapshot,
+      updateDailyGoalMinutes,
+      flushHeartbeat,
+    ]
   );
+
+  return (
+    <StudentActivityMetaContext.Provider value={metaValue}>
+      <StudentActivityContext.Provider value={value}>
+        {children}
+      </StudentActivityContext.Provider>
+    </StudentActivityMetaContext.Provider>
+  );
+};
+
+export const useStudentActivityMeta = () => {
+  const ctx = useContext(StudentActivityMetaContext);
+  if (!ctx) {
+    return {
+      streakDays: 0,
+      longestStreakDays: 0,
+      dailyGoalMinutes: 120,
+      hydrated: false,
+      syncFromServerSnapshot: () => {},
+      updateDailyGoalMinutes: () => {},
+      flushNow: async () => null,
+    };
+  }
+  return ctx;
 };
 
 export const useStudentActivity = () => {

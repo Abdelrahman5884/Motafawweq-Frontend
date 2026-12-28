@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
 
 const DICTIONARY = {
   en: {
@@ -353,18 +353,24 @@ export const LanguageProvider = ({ children }) => {
     }
   }, [lang]);
 
-  const toggleLanguage = () => {
+  const toggleLanguage = useCallback(() => {
     setLang((prev) => (prev === 'en' ? 'ar' : 'en'));
-  };
+  }, []);
 
-  const t = (key) => {
-    return DICTIONARY[lang]?.[key] || DICTIONARY['ar']?.[key] || DICTIONARY['en']?.[key] || key;
-  };
+  const t = useCallback(
+    (key) => DICTIONARY[lang]?.[key] || DICTIONARY['ar']?.[key] || DICTIONARY['en']?.[key] || key,
+    [lang]
+  );
 
   const isRtl = lang === 'ar';
 
+  const value = useMemo(
+    () => ({ lang, isRtl, toggleLanguage, setLang, t }),
+    [lang, isRtl, toggleLanguage, t]
+  );
+
   return (
-    <LanguageContext.Provider value={{ lang, isRtl, toggleLanguage, setLang, t }}>
+    <LanguageContext.Provider value={value}>
       {children}
     </LanguageContext.Provider>
   );

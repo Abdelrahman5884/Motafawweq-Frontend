@@ -50,11 +50,16 @@ export const ClassManager = ({ defaultTab }) => {
   } = useGroups();
   const { liveRevision } = useTeacherNotifications();
 
-  useLiveSync(() => refreshGroups?.(), {
-    enabled: !loadingGroups,
-    intervalMs: 40000,
-    revision: liveRevision,
-  });
+  useLiveSync(
+    () => {
+      if (!loadingGroups) refreshGroups?.();
+    },
+    {
+      enabled: true,
+      intervalMs: 45000,
+      revision: liveRevision,
+    }
+  );
 
   const canUseSchedule = hasTeacherFeatureAccess(teacherPlanTier, 'schedule');
   const maxGroups = groupsMeta?.maxGroups !== undefined ? groupsMeta.maxGroups : (teacherPlanQuotas?.maxGroups ?? null);
