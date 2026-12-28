@@ -8,7 +8,6 @@ import {
   Moon,
   Sun,
   Globe,
-  Layers,
   LogOut,
   LogIn,
   UserPlus,
@@ -249,19 +248,15 @@ export const Navbar = ({ mobileSidebarOpen, setMobileSidebarOpen, isFullPage, ha
               <Link
                 to={getDashboardPath()}
                 style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '6px',
                   padding: '8px 12px',
                   fontSize: '13px',
-                  fontWeight: '600',
+                  fontWeight: !isPublicPage ? '700' : '500',
                   color: !isPublicPage ? 'var(--primary)' : 'var(--text-secondary)',
                   backgroundColor: !isPublicPage ? 'var(--primary-surface)' : 'transparent',
                   borderRadius: 'var(--radius-md)',
                   textDecoration: 'none'
                 }}
               >
-                <Layers size={14} />
                 {t('navDashboard')}
               </Link>
             </nav>
@@ -559,20 +554,16 @@ export const Navbar = ({ mobileSidebarOpen, setMobileSidebarOpen, isFullPage, ha
               to={getDashboardPath()}
               onClick={() => setMobileMenuOpen(false)}
               style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '8px',
                 padding: '10px 14px',
                 fontSize: '14px',
-                fontWeight: '600',
+                fontWeight: !isPublicPage ? '700' : '600',
                 color: !isPublicPage ? 'var(--primary)' : 'var(--text-primary)',
                 backgroundColor: !isPublicPage ? 'var(--primary-surface)' : 'var(--bg-subtle)',
                 borderRadius: 'var(--radius-md)',
                 textDecoration: 'none'
               }}
             >
-              <Layers size={16} />
-              <span>{t('navDashboard')}</span>
+              {t('navDashboard')}
             </Link>
             {isVerifiedAdmin && (
               <Link
