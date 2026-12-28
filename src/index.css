@@ -97,9 +97,11 @@
   z-index: 10;
 }
 [data-theme="dark"] .auth-orbital-img,
-[data-theme="dark"] .hero-logo-img,
-[data-theme="dark"] img[src*="logo-dark"] {
+[data-theme="dark"] .hero-logo-img {
   filter: drop-shadow(0 0 16px rgba(92, 182, 219, 0.45));
+}
+[data-theme="dark"] img[src*="logo-dark"] {
+  filter: drop-shadow(0 2px 8px rgba(92, 182, 219, 0.22));
 }
 
 .auth-orbital-ring1 {
