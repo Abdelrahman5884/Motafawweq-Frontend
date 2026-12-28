@@ -12,8 +12,37 @@ import {
   ArrowRight,
   ArrowLeft,
   ChevronDown,
+  Phone,
 } from 'lucide-react';
 import { MonthlyChampionsSlider } from '../../components/landing/MonthlyChampionsSlider';
+
+const CONTACT_LINKS = {
+  instagram: 'https://www.instagram.com/motafawweq?hvrq=MTlzaXM1ZjBocmp2OA==',
+  facebook: 'https://www.facebook.com/share/1PzdEhW7YA/',
+  whatsapp: 'https://wa.me/201093159370',
+  phoneHref: 'tel:+201093159370',
+  phoneDisplay: '01093159370',
+};
+
+const FacebookIcon = () => (
+  <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+    <path d="M22 12.06C22 6.5 17.52 2 12 2S2 6.5 2 12.06c0 5.02 3.66 9.18 8.44 9.94v-7.03H7.9v-2.91h2.54V9.85c0-2.52 1.49-3.91 3.78-3.91 1.09 0 2.24.2 2.24.2v2.47h-1.26c-1.24 0-1.63.78-1.63 1.57v1.88h2.78l-.44 2.91h-2.34V22c4.78-.76 8.43-4.92 8.43-9.94Z" />
+  </svg>
+);
+
+const InstagramIcon = () => (
+  <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <rect x="2.5" y="2.5" width="19" height="19" rx="5" />
+    <circle cx="12" cy="12" r="4.2" />
+    <circle cx="17.4" cy="6.6" r="1.1" fill="currentColor" stroke="none" />
+  </svg>
+);
+
+const WhatsAppIcon = () => (
+  <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+    <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.87 9.87 0 0 0 4.74 1.2h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2Zm5.82 14.08c-.24.69-1.42 1.32-1.96 1.4-.5.08-1.14.11-1.84-.12-.43-.14-.98-.32-1.68-.62-2.95-1.27-4.88-4.24-5.03-4.44-.15-.2-1.2-1.6-1.2-3.05s.76-2.16 1.03-2.46c.27-.3.59-.37.79-.37.2 0 .39 0 .56.01.18.01.42-.07.66.5.24.59.83 2.04.9 2.19.08.15.13.32.03.52-.1.2-.15.32-.3.5-.15.17-.31.39-.44.52-.15.15-.3.31-.13.6.17.3.77 1.27 1.65 2.06 1.13 1.01 2.09 1.32 2.38 1.47.3.15.47.12.64-.07.17-.2.74-.86.94-1.16.2-.3.39-.25.66-.15.27.1 1.72.81 2.02.96.3.15.49.22.56.34.08.12.08.71-.16 1.4Z" />
+  </svg>
+);
 
 export const LandingPage = () => {
   const { lang, t, isRtl } = useLanguage();
@@ -697,6 +726,52 @@ export const LandingPage = () => {
               <Link to="/login" style={{ color: 'var(--text-secondary)', textDecoration: 'none' }}>{t('navLogin')}</Link>
               <Link to="/register" style={{ color: 'var(--primary)', fontWeight: '700', textDecoration: 'none' }}>{t('navRegister')}</Link>
             </div>
+          </div>
+
+          <div>
+            <div style={{ fontSize: '13.5px', fontWeight: '800', color: 'var(--text-primary)', marginBottom: '12px' }}>
+              {isAr ? 'تواصل معنا' : 'Contact Us'}
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '10px', marginBottom: '12px' }}>
+              <a
+                href={CONTACT_LINKS.facebook}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Facebook"
+                title="Facebook"
+                className="contact-social-btn is-facebook"
+              >
+                <FacebookIcon />
+              </a>
+              <a
+                href={CONTACT_LINKS.instagram}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Instagram"
+                title="Instagram"
+                className="contact-social-btn is-instagram"
+              >
+                <InstagramIcon />
+              </a>
+              <a
+                href={CONTACT_LINKS.whatsapp}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="WhatsApp"
+                title="WhatsApp"
+                className="contact-social-btn is-whatsapp"
+              >
+                <WhatsAppIcon />
+              </a>
+            </div>
+            <a
+              href={CONTACT_LINKS.phoneHref}
+              dir="ltr"
+              className="contact-phone-link"
+            >
+              <Phone size={15} />
+              <span>{CONTACT_LINKS.phoneDisplay}</span>
+            </a>
           </div>
 
           <div>

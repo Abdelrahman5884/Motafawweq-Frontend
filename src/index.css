@@ -1004,6 +1004,73 @@ img[src*="logo-dark"] {
   }
 }
 
+/* ── Footer Contact Brand Logos ── */
+.contact-social-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  border: 1px solid var(--border-medium);
+  background-color: var(--bg-subtle);
+  color: var(--text-primary);
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.16s ease;
+}
+
+.contact-social-btn:hover {
+  transform: translateY(-1px);
+  color: #ffffff;
+}
+
+.contact-social-btn.is-facebook {
+  color: #1877f2;
+}
+.contact-social-btn.is-facebook:hover {
+  background-color: #1877f2;
+  border-color: #1877f2;
+  color: #ffffff;
+}
+
+.contact-social-btn.is-instagram {
+  color: #e1306c;
+}
+.contact-social-btn.is-instagram:hover {
+  background-color: #e1306c;
+  border-color: #e1306c;
+  color: #ffffff;
+}
+
+.contact-social-btn.is-whatsapp {
+  color: #25d366;
+}
+.contact-social-btn.is-whatsapp:hover {
+  background-color: #25d366;
+  border-color: #25d366;
+  color: #ffffff;
+}
+
+.contact-phone-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--text-primary);
+  text-decoration: none;
+  padding: 6px 11px;
+  border-radius: 9px;
+  background-color: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+  transition: border-color 0.16s ease, color 0.16s ease;
+}
+
+.contact-phone-link:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
 /* ── Responsive Navbar & Utilities ── */
 .navbar-container {
   max-width: var(--max-content-width);
