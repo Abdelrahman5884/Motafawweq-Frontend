@@ -154,7 +154,7 @@ export const RegisterRoleFields = ({
                     value={governorate || 'الجيزة'}
                     onChange={(e) => setGovernorate && setGovernorate(e.target.value)}
                     className="reg-input"
-                    style={{ paddingInlineStart: '36px' }}
+                    style={isRtl ? { paddingRight: '38px' } : { paddingLeft: '38px' }}
                   >
                     {EGYPT_GOVERNORATES.map((gov) => (
                       <option key={gov} value={gov}>{gov}</option>
@@ -178,7 +178,11 @@ export const RegisterRoleFields = ({
                     placeholder="012 3456 7890"
                     dir="ltr"
                     className={`reg-input ${fieldErrors.parent_phone ? 'is-error' : ''}`}
-                    style={{ paddingInlineStart: '36px', textAlign: isRtl ? 'right' : 'left' }}
+                    style={
+                      isRtl
+                        ? { paddingRight: '38px', paddingLeft: '13px', textAlign: 'right' }
+                        : { paddingLeft: '38px', paddingRight: '13px', textAlign: 'left' }
+                    }
                   />
                   <Phone size={15} className="reg-input-icon" style={{ [isRtl ? 'right' : 'left']: '12px' }} />
                 </div>

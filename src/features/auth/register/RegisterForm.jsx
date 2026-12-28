@@ -216,6 +216,14 @@ export const RegisterForm = ({
 
   const roleSummaryLabel = roleOptions.find((r) => r.id === role)?.label || '';
 
+  const iconSidePadding = isRtl
+    ? { paddingRight: '42px', paddingLeft: '13px' }
+    : { paddingLeft: '42px', paddingRight: '13px' };
+  const ltrIconInputStyle = {
+    ...iconSidePadding,
+    textAlign: isRtl ? 'right' : 'left',
+  };
+
   return (
     <form onSubmit={handleFormSubmit} noValidate style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
       {errorMsg && (
@@ -255,7 +263,7 @@ export const RegisterForm = ({
                   }}
                   placeholder={isAr ? 'مثال: أحمد محمد مصطفى' : 'e.g. Ahmed Mostafa'}
                   className={`reg-input ${fieldErrors.name ? 'is-error' : ''}`}
-                  style={{ paddingInlineStart: '40px' }}
+                  style={iconSidePadding}
                 />
                 <User size={16} className="reg-input-icon" style={{ [isRtl ? 'right' : 'left']: '13px' }} />
               </div>
@@ -324,7 +332,7 @@ export const RegisterForm = ({
                       }}
                       placeholder="010 1234 5678"
                       className={`reg-input ${fieldErrors.phone ? 'is-error' : ''}`}
-                      style={{ paddingInlineStart: '40px', textAlign: isRtl ? 'right' : 'left' }}
+                      style={ltrIconInputStyle}
                     />
                     <Phone size={16} className="reg-input-icon" style={{ [isRtl ? 'right' : 'left']: '13px' }} />
                   </div>
@@ -346,7 +354,7 @@ export const RegisterForm = ({
                       }}
                       placeholder="name@gmail.com"
                       className={`reg-input ${fieldErrors.email ? 'is-error' : ''}`}
-                      style={{ paddingInlineStart: '40px', textAlign: isRtl ? 'right' : 'left' }}
+                      style={ltrIconInputStyle}
                     />
                     <Mail size={16} className="reg-input-icon" style={{ [isRtl ? 'right' : 'left']: '13px' }} />
                   </div>
@@ -393,7 +401,7 @@ export const RegisterForm = ({
                           }}
                           placeholder="name@gmail.com"
                           className={`reg-input ${fieldErrors.email ? 'is-error' : ''}`}
-                          style={{ paddingInlineStart: '40px', textAlign: isRtl ? 'right' : 'left' }}
+                          style={ltrIconInputStyle}
                         />
                         <Mail size={16} className="reg-input-icon" style={{ [isRtl ? 'right' : 'left']: '13px' }} />
                       </div>
@@ -414,7 +422,7 @@ export const RegisterForm = ({
                           }}
                           placeholder="010 1234 5678"
                           className={`reg-input ${fieldErrors.phone ? 'is-error' : ''}`}
-                          style={{ paddingInlineStart: '40px', textAlign: isRtl ? 'right' : 'left' }}
+                          style={ltrIconInputStyle}
                         />
                         <Phone size={16} className="reg-input-icon" style={{ [isRtl ? 'right' : 'left']: '13px' }} />
                       </div>
@@ -528,7 +536,7 @@ export const RegisterForm = ({
                   }}
                   placeholder="••••••••••"
                   className={`reg-input ${fieldErrors.password ? 'is-error' : ''}`}
-                  style={{ paddingInlineStart: '40px', paddingInlineEnd: '42px' }}
+                  style={{ paddingRight: '42px', paddingLeft: '42px' }}
                 />
                 <Lock size={16} className="reg-input-icon" style={{ [isRtl ? 'right' : 'left']: '13px' }} />
                 <button
@@ -588,7 +596,7 @@ export const RegisterForm = ({
                   }}
                   placeholder="••••••••••"
                   className={`reg-input ${fieldErrors.password_confirmation ? 'is-error' : ''}`}
-                  style={{ paddingInlineStart: '40px' }}
+                  style={iconSidePadding}
                 />
                 <Lock size={16} className="reg-input-icon" style={{ [isRtl ? 'right' : 'left']: '13px' }} />
               </div>
