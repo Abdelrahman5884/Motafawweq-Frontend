@@ -172,6 +172,10 @@ export const centerApi = {
       apiPost(`/center/groups/${groupUuid}/attendance/toggle`, data),
     updateSessionPayment: (groupUuid, data) =>
       apiPatch(`/center/groups/${groupUuid}/attendance/payment`, data),
+    startSession: (groupUuid, data = {}) =>
+      apiPost(`/center/groups/${groupUuid}/attendance/sessions/start`, data),
+    endSession: (groupUuid, data = {}) =>
+      apiPost(`/center/groups/${groupUuid}/attendance/sessions/end`, data),
     listGroupSessions: (groupUuid) =>
       apiGet(`/center/groups/${groupUuid}/attendance/sessions`),
     getSessionDetails: (groupUuid, sessionUuid) =>

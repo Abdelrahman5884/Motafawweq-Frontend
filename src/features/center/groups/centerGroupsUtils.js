@@ -87,6 +87,39 @@ export function formatSessionDateNumeric(dateStr) {
   return `${day}/${month}`;
 }
 
+export function formatExactTime(isoStr, isAr = true) {
+  if (!isoStr) return '';
+  const d = new Date(isoStr);
+  if (Number.isNaN(d.getTime())) return '';
+  return new Intl.DateTimeFormat(isAr ? 'ar-EG' : 'en-US', {
+    hour: 'numeric',
+    minute: '2-digit',
+  }).format(d);
+}
+
+export function formatExactDateTime(isoStr, isAr = true) {
+  if (!isoStr) return '';
+  const d = new Date(isoStr);
+  if (Number.isNaN(d.getTime())) return '';
+  return new Intl.DateTimeFormat(isAr ? 'ar-EG' : 'en-US', {
+    day: 'numeric',
+    month: 'short',
+    hour: 'numeric',
+    minute: '2-digit',
+  }).format(d);
+}
+
+export function formatDurationLabel(minutes, isAr = true) {
+  if (minutes === null || minutes === undefined || Number.isNaN(Number(minutes))) return '';
+  const mins = Math.max(0, Math.round(Number(minutes)));
+  if (mins < 1) return isAr ? 'أقل من دقيقة' : '< 1m';
+  const hrs = Math.floor(mins / 60);
+  const rem = mins % 60;
+  if (hrs === 0) return isAr ? `${rem} د` : `${rem}m`;
+  if (rem === 0) return isAr ? `${hrs} س` : `${hrs}h`;
+  return isAr ? `${hrs} س ${rem} د` : `${hrs}h ${rem}m`;
+}
+
 export function generateScheduleSummary(sessions = [], isAr = true) {
   if (!Array.isArray(sessions) || sessions.length === 0) return '';
   const dayLabels = sessions.map((s) => {

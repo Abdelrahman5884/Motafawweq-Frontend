@@ -962,6 +962,56 @@ export const GroupsProvider = ({ children }) => {
     }
   };
 
+  // Start (or reopen) a group attendance session and record exact server start timestamp
+  const startGroupSession = async (groupId, date = null, extra = {}) => {
+    if (!isCenterRole || !groupId) {
+      return { success: false, error: 'غير مصرح ببدء الحصة.' };
+    }
+    try {
+      const payload = {
+        ...(date ? { date } : {}),
+        ...extra,
+      };
+      const res = await centerApi.attendance.startSession(groupId, payload);
+      const resolvedDate = res?.data?.sessionDate || date;
+      await fetchGroupRoster(groupId, resolvedDate);
+      const startedAt = res?.data?.startedAt;
+      const timeLabel = startedAt
+        ? new Intl.DateTimeFormat('ar-EG', { hour: 'numeric', minute: '2-digit' }).format(new Date(startedAt))
+        : '';
+      showToast(timeLabel ? `تم بدء الحصة الآن (${timeLabel}).` : 'تم بدء الحصة وتسجيل وقت البداية.');
+      return { success: true, data: res?.data };
+    } catch (err) {
+      const firstErr = err?.errors ? Object.values(err.errors)[0]?.[0] : null;
+      const msg = firstErr || err?.message || 'تعذر بدء الحصة حالياً.';
+      showToast(msg, 'warning');
+      return { success: false, error: msg };
+    }
+  };
+
+  // End an active group attendance session and record exact end timestamp & duration
+  const endGroupSession = async (groupId, date = null, extra = {}) => {
+    if (!isCenterRole || !groupId) {
+      return { success: false, error: 'غير مصرح بإنهاء الحصة.' };
+    }
+    try {
+      const payload = {
+        ...(date ? { date } : {}),
+        ...extra,
+      };
+      const res = await centerApi.attendance.endSession(groupId, payload);
+      const resolvedDate = res?.data?.sessionDate || date;
+      await fetchGroupRoster(groupId, resolvedDate);
+      showToast('تم إنهاء الحصة وحفظ سجل الحضور والمصاريف.');
+      return { success: true, data: res?.data };
+    } catch (err) {
+      const firstErr = err?.errors ? Object.values(err.errors)[0]?.[0] : null;
+      const msg = firstErr || err?.message || 'تعذر إنهاء الحصة حالياً.';
+      showToast(msg, 'warning');
+      return { success: false, error: msg };
+    }
+  };
+
   // Invite student directly by teacher search or manual registration
   const inviteStudentToGroup = async (groupId, studentOrPayload) => {
     try {
@@ -1408,6 +1458,8 @@ export const GroupsProvider = ({ children }) => {
         enrollStudentDirectly,
         updateStudentPayment,
         updateSessionPayment,
+        startGroupSession,
+        endGroupSession,
         studentJoinByCode,
         studentAcceptInvitation,
         studentDeclineInvitation,

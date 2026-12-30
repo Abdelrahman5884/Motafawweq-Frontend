@@ -17,16 +17,20 @@ import {
   Copy,
   CreditCard,
   FileText,
+  History,
   Keyboard,
   LayoutGrid,
   List,
   Pencil,
   Phone,
+  Play,
   Plus,
   QrCode,
   RefreshCw,
+  RotateCcw,
   Scan,
   Search,
+  Square,
   Trash2,
   UserCheck,
   UserPlus,
@@ -39,6 +43,9 @@ import { CameraBarcodeScanner } from '../../../components/common/CameraBarcodeSc
 import { CenterSubscriptionGate } from '../../../components/center/CenterSubscriptionGate';
 import { SBadge, SButton, SCard } from '../../../components/student/ui';
 import {
+  formatDurationLabel,
+  formatExactDateTime,
+  formatExactTime,
   formatSessionDateNumeric,
   formatSessionDateShort,
   formatTimeTo12h,
@@ -71,6 +78,8 @@ export const CenterGroupDetailSection = ({
   onRejectPending,
   onRemoveStudent,
   onUpdateSessionPayment,
+  onStartSession,
+  onEndSession,
   showToast,
   lang = 'ar',
   isRtl = true,
@@ -78,7 +87,8 @@ export const CenterGroupDetailSection = ({
   const navigate = useNavigate();
   const isAr = lang === 'ar';
 
-  const [activeDetailTab, setActiveDetailTab] = useState('roster'); // 'roster' | 'exams'
+  const [activeDetailTab, setActiveDetailTab] = useState('roster'); // 'roster' | 'history' | 'exams'
+  const [historyFilter, setHistoryFilter] = useState('recorded'); // 'recorded' | 'all'
   const [studentSearchTerm, setStudentSearchTerm] = useState('');
   const [studentStatusFilter, setStudentStatusFilter] = useState('ALL'); // 'ALL' | 'present' | 'absent' | 'unpaid'
   const [studentsViewMode, setStudentsViewMode] = useState(() =>
@@ -92,6 +102,8 @@ export const CenterGroupDetailSection = ({
   const [scanningBusy, setScanningBusy] = useState(false);
   const [copiedCodeId, setCopiedCodeId] = useState(null);
   const [busyStudentId, setBusyStudentId] = useState(null);
+  const [sessionActionBusy, setSessionActionBusy] = useState(false);
+  const [nowTick, setNowTick] = useState(() => Date.now());
   const [confirmRemoveId, setConfirmRemoveId] = useState(null);
   const [regeneratingCode, setRegeneratingCode] = useState(false);
   const [editingFeeStudentId, setEditingFeeStudentId] = useState(null);
@@ -108,6 +120,43 @@ export const CenterGroupDetailSection = ({
       }
     };
   }, []);
+
+  const isSessionLive = activeSession?.sessionStatus === 'open' && Boolean(activeSession?.startedAt);
+
+  useEffect(() => {
+    if (!isSessionLive) return undefined;
+    const interval = setInterval(() => {
+      setNowTick(Date.now());
+    }, 30000);
+    return () => clearInterval(interval);
+  }, [isSessionLive]);
+
+  const handleStartCurrentSession = async (explicitDate = null) => {
+    if (!activeGroup || !onStartSession || sessionActionBusy) return;
+    setSessionActionBusy(true);
+    try {
+      await onStartSession(activeGroup.id, explicitDate || activeSession?.date || null);
+      setNowTick(Date.now());
+    } finally {
+      setSessionActionBusy(false);
+    }
+  };
+
+  const handleEndCurrentSession = async (explicitDate = null) => {
+    if (!activeGroup || !onEndSession || sessionActionBusy) return;
+    setSessionActionBusy(true);
+    try {
+      await onEndSession(activeGroup.id, explicitDate || activeSession?.date || null);
+    } finally {
+      setSessionActionBusy(false);
+    }
+  };
+
+  const handleOpenSessionFromHistory = (dateStr) => {
+    if (!dateStr) return;
+    onSelectSessionDate?.(dateStr);
+    setActiveDetailTab('roster');
+  };
 
   const handleCopyCode = (code, id) => {
     if (!code) return;
@@ -284,6 +333,16 @@ export const CenterGroupDetailSection = ({
     : isAr
       ? 'حصة اليوم'
       : "Today's Session";
+
+  const activeSessionStatus = activeSession?.sessionStatus || 'not_started';
+  const liveElapsedMinutes =
+    isSessionLive && activeSession?.startedAt
+      ? Math.max(0, Math.floor((nowTick - new Date(activeSession.startedAt).getTime()) / 60000))
+      : null;
+
+  const recordedSessions = sessionsList.filter((s) => s.hasRecords || Boolean(s.startedAt));
+  const displayedHistorySessions =
+    historyFilter === 'recorded' && recordedSessions.length > 0 ? recordedSessions : sessionsList;
 
   const formatRecentHistoryTitle = (std) => {
     const history = Array.isArray(std.recentSessions) ? std.recentSessions : [];
@@ -903,6 +962,33 @@ export const CenterGroupDetailSection = ({
         <button
           type="button"
           role="tab"
+          aria-selected={activeDetailTab === 'history'}
+          onClick={() => setActiveDetailTab('history')}
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '7px',
+            padding: '10px 18px',
+            borderRadius: '11px',
+            border: `1.5px solid ${activeDetailTab === 'history' ? 'var(--primary)' : 'var(--border-subtle)'}`,
+            backgroundColor: activeDetailTab === 'history' ? 'var(--primary-surface)' : 'var(--bg-surface)',
+            color: activeDetailTab === 'history' ? 'var(--primary)' : 'var(--text-secondary)',
+            fontSize: '13px',
+            fontWeight: '800',
+            cursor: 'pointer',
+          }}
+        >
+          <History size={15} />
+          <span>
+            {isAr
+              ? `سجل الحصص (${recordedSessions.length})`
+              : `Sessions (${recordedSessions.length})`}
+          </span>
+        </button>
+
+        <button
+          type="button"
+          role="tab"
           aria-selected={activeDetailTab === 'exams'}
           onClick={() => setActiveDetailTab('exams')}
           style={{
@@ -951,10 +1037,356 @@ export const CenterGroupDetailSection = ({
           lang={lang}
           showToast={showToast}
         />
+      ) : activeDetailTab === 'history' ? (
+        <SCard padding={22}>
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              flexWrap: 'wrap',
+              gap: '12px',
+              marginBottom: '16px',
+            }}
+          >
+            <h3 style={{ fontSize: '16px', fontWeight: '900', color: 'var(--text-primary)', margin: 0 }}>
+              {isAr ? 'سجل الحصص السابقة' : 'Previous Sessions Log'}
+            </h3>
+
+            <div className="cg-seg-group">
+              <button
+                type="button"
+                className={`cg-seg-btn ${historyFilter === 'recorded' ? 'active' : ''}`}
+                onClick={() => setHistoryFilter('recorded')}
+              >
+                {isAr ? `المسجلة (${recordedSessions.length})` : `Recorded (${recordedSessions.length})`}
+              </button>
+              <button
+                type="button"
+                className={`cg-seg-btn ${historyFilter === 'all' ? 'active' : ''}`}
+                onClick={() => setHistoryFilter('all')}
+              >
+                {isAr ? `كل المواعيد (${sessionsList.length})` : `All Dates (${sessionsList.length})`}
+              </button>
+            </div>
+          </div>
+
+          {displayedHistorySessions.length === 0 ? (
+            <div style={{ padding: '32px', textAlign: 'center', color: 'var(--text-secondary)', fontSize: '13px', fontWeight: '700' }}>
+              {isAr ? 'لا توجد حصص مسجلة بعد.' : 'No sessions recorded yet.'}
+            </div>
+          ) : isMobile ? (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+              {displayedHistorySessions.map((sess) => {
+                const isSelected = activeSession?.date === sess.date;
+                const status = sess.sessionStatus || 'not_started';
+                return (
+                  <div
+                    key={sess.date}
+                    style={{
+                      padding: '14px',
+                      borderRadius: '14px',
+                      backgroundColor: isSelected ? 'var(--primary-surface)' : 'var(--bg-app)',
+                      border: `1px solid ${isSelected ? 'var(--primary)' : 'var(--border-subtle)'}`,
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: '10px',
+                    }}
+                  >
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
+                      <div>
+                        <div style={{ fontSize: '14px', fontWeight: '900', color: 'var(--text-primary)' }}>
+                          {isAr ? sess.dayAr : sess.dayEn} {formatSessionDateShort(sess.date, isAr)}
+                        </div>
+                        {sess.startTime && (
+                          <div style={{ fontSize: '11.5px', color: 'var(--text-secondary)', marginTop: '2px' }}>
+                            {formatTimeTo12h(sess.startTime, isAr)} - {formatTimeTo12h(sess.endTime, isAr)}
+                          </div>
+                        )}
+                      </div>
+                      <SBadge
+                        variant={status === 'open' ? 'success' : status === 'closed' ? 'primary' : 'default'}
+                        size="xs"
+                      >
+                        {status === 'open'
+                          ? isAr ? 'جارية الآن' : 'Live'
+                          : status === 'closed'
+                            ? isAr ? 'منتهية' : 'Ended'
+                            : isAr ? 'لم تبدأ' : 'Not started'}
+                      </SBadge>
+                    </div>
+
+                    <div style={{ fontSize: '12px', color: 'var(--text-secondary)', display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                      <div>
+                        {isAr ? 'البدء:' : 'Started:'}{' '}
+                        <strong style={{ color: 'var(--text-primary)' }}>
+                          {sess.startedAt ? formatExactDateTime(sess.startedAt, isAr) : '—'}
+                        </strong>
+                      </div>
+                      {sess.endedAt && (
+                        <div>
+                          {isAr ? 'الانتهاء:' : 'Ended:'}{' '}
+                          <strong style={{ color: 'var(--text-primary)' }}>
+                            {formatExactTime(sess.endedAt, isAr)}
+                            {sess.durationMinutes !== null ? ` (${formatDurationLabel(sess.durationMinutes, isAr)})` : ''}
+                          </strong>
+                        </div>
+                      )}
+                    </div>
+
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px' }}>
+                      <div style={{ fontSize: '12px', fontWeight: '800', display: 'flex', gap: '10px' }}>
+                        <span style={{ color: 'var(--success, #16A34A)' }}>
+                          {isAr ? `${sess.presentCount} حاضر` : `${sess.presentCount} present`}
+                        </span>
+                        <span style={{ color: 'var(--danger, #DC2626)' }}>
+                          {isAr ? `${sess.absentCount} غائب` : `${sess.absentCount} absent`}
+                        </span>
+                        <span style={{ color: 'var(--primary)' }}>
+                          {Number(sess.collectedAmountEgp || 0).toLocaleString()} {isAr ? 'ج.م' : 'EGP'}
+                        </span>
+                      </div>
+
+                      <SButton
+                        variant="primary"
+                        size="sm"
+                        onClick={() => handleOpenSessionFromHistory(sess.date)}
+                      >
+                        {isAr ? 'عرض الحصة' : 'View'}
+                      </SButton>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          ) : (
+            <div style={{ overflowX: 'auto', borderRadius: '12px', border: '1px solid var(--border-subtle)' }}>
+              <table className="cg-table" style={{ textAlign: isRtl ? 'right' : 'left' }}>
+                <thead>
+                  <tr>
+                    <th>{isAr ? 'الحصة' : 'Session'}</th>
+                    <th>{isAr ? 'وقت البدء' : 'Started At'}</th>
+                    <th>{isAr ? 'الانتهاء / المدة' : 'Ended / Duration'}</th>
+                    <th>{isAr ? 'الحضور والغياب' : 'Attendance'}</th>
+                    <th>{isAr ? 'المصاريف' : 'Fees'}</th>
+                    <th>{isAr ? 'الحالة' : 'Status'}</th>
+                    <th>{isAr ? 'عرض' : 'Open'}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {displayedHistorySessions.map((sess) => {
+                    const isSelected = activeSession?.date === sess.date;
+                    const status = sess.sessionStatus || 'not_started';
+
+                    return (
+                      <tr
+                        key={sess.date}
+                        style={isSelected ? { backgroundColor: 'var(--primary-surface)' } : undefined}
+                      >
+                        <td>
+                          <div style={{ fontWeight: '800', color: 'var(--text-primary)' }}>
+                            {isAr ? sess.dayAr : sess.dayEn} {formatSessionDateShort(sess.date, isAr)}
+                            {sess.isToday && (
+                              <span style={{ marginInlineStart: '6px', fontSize: '11px', color: 'var(--primary)' }}>
+                                ({isAr ? 'اليوم' : 'Today'})
+                              </span>
+                            )}
+                          </div>
+                          {sess.startTime && (
+                            <div style={{ fontSize: '11px', color: 'var(--text-secondary)', marginTop: '2px' }}>
+                              {formatTimeTo12h(sess.startTime, isAr)} - {formatTimeTo12h(sess.endTime, isAr)}
+                              {sess.hall ? ` · ${sess.hall}` : ''}
+                            </div>
+                          )}
+                        </td>
+
+                        <td style={{ fontSize: '12px', fontWeight: '700', color: sess.startedAt ? 'var(--text-primary)' : 'var(--text-muted)' }}>
+                          {sess.startedAt ? formatExactDateTime(sess.startedAt, isAr) : '—'}
+                        </td>
+
+                        <td style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>
+                          {status === 'open' ? (
+                            <span style={{ color: 'var(--success, #16A34A)', fontWeight: '800', display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                              <span className="cg-session-live-dot" />
+                              {isAr ? 'جارية الآن' : 'In progress'}
+                            </span>
+                          ) : sess.endedAt ? (
+                            <div>
+                              <div style={{ fontWeight: '700', color: 'var(--text-primary)' }}>
+                                {formatExactTime(sess.endedAt, isAr)}
+                              </div>
+                              {sess.durationMinutes !== null && (
+                                <div style={{ fontSize: '11px', color: 'var(--text-secondary)' }}>
+                                  {formatDurationLabel(sess.durationMinutes, isAr)}
+                                </div>
+                              )}
+                            </div>
+                          ) : (
+                            '—'
+                          )}
+                        </td>
+
+                        <td style={{ fontSize: '12px', fontWeight: '800' }}>
+                          {sess.hasRecords ? (
+                            <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+                              <span style={{ color: 'var(--success, #16A34A)' }}>
+                                {sess.presentCount} {isAr ? 'حاضر' : 'P'}
+                              </span>
+                              <span style={{ color: 'var(--danger, #DC2626)' }}>
+                                {sess.absentCount} {isAr ? 'غائب' : 'A'}
+                              </span>
+                            </div>
+                          ) : (
+                            <span style={{ color: 'var(--text-muted)' }}>—</span>
+                          )}
+                        </td>
+
+                        <td style={{ fontSize: '12px', fontWeight: '800', color: 'var(--primary)' }}>
+                          {sess.hasRecords ? (
+                            <>
+                              {Number(sess.collectedAmountEgp || 0).toLocaleString()} {isAr ? 'ج.م' : 'EGP'}{' '}
+                              <span style={{ fontSize: '11px', color: 'var(--text-secondary)', fontWeight: '700' }}>
+                                ({sess.paidCount}/{activeGroupStudents.length || sess.presentCount + sess.absentCount})
+                              </span>
+                            </>
+                          ) : (
+                            <span style={{ color: 'var(--text-muted)' }}>—</span>
+                          )}
+                        </td>
+
+                        <td>
+                          <SBadge
+                            variant={status === 'open' ? 'success' : status === 'closed' ? 'primary' : 'default'}
+                            size="xs"
+                          >
+                            {status === 'open'
+                              ? isAr ? 'جارية' : 'Live'
+                              : status === 'closed'
+                                ? isAr ? 'منتهية' : 'Ended'
+                                : isAr ? 'لم تبدأ' : 'Pending'}
+                          </SBadge>
+                        </td>
+
+                        <td>
+                          <SButton
+                            variant={isSelected ? 'primary' : 'ghost'}
+                            size="sm"
+                            onClick={() => handleOpenSessionFromHistory(sess.date)}
+                          >
+                            {isAr ? 'عرض الحصة' : 'Open'}
+                          </SButton>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </SCard>
       ) : (
         <>
-      {/* ── 2C. Scheduled Session Navigator (Step Between Sessions + Per-Session Summary) ── */}
+      {/* ── 2C. Scheduled Session Navigator + Start / End Session Controls ── */}
       <div className="cg-session-bar">
+        {/* Live Session Lifecycle Row: Start / Running Timestamp / End */}
+        <div className={`cg-session-lifecycle-row ${isSessionLive ? 'is-live' : ''}`}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+            {activeSessionStatus === 'open' && activeSession?.startedAt ? (
+              <>
+                <span className="cg-session-live-dot" />
+                <div style={{ fontSize: '13px', fontWeight: '800', color: 'var(--text-primary)' }}>
+                  <span>{isAr ? 'الحصة جارية الآن' : 'Session in progress'}</span>
+                  <span style={{ color: 'var(--success, #16A34A)', marginInlineStart: '8px' }}>
+                    • {isAr ? 'بدأت:' : 'Started:'} {formatExactDateTime(activeSession.startedAt, isAr)}
+                  </span>
+                  {liveElapsedMinutes !== null && (
+                    <span style={{ color: 'var(--text-secondary)', fontSize: '12px', marginInlineStart: '6px' }}>
+                      ({isAr ? `منذ ${formatDurationLabel(liveElapsedMinutes, true)}` : `${formatDurationLabel(liveElapsedMinutes, false)} elapsed`})
+                    </span>
+                  )}
+                </div>
+              </>
+            ) : activeSessionStatus === 'closed' ? (
+              <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', fontSize: '12.5px', fontWeight: '800', color: 'var(--text-primary)' }}>
+                <CheckCircle2 size={16} color="var(--primary)" />
+                <span>{isAr ? 'انتهت الحصة' : 'Session ended'}</span>
+                {activeSession?.startedAt && (
+                  <span style={{ color: 'var(--text-secondary)' }}>
+                    • {isAr ? 'بدأت:' : 'Started:'} {formatExactDateTime(activeSession.startedAt, isAr)}
+                  </span>
+                )}
+                {activeSession?.endedAt && (
+                  <span style={{ color: 'var(--text-secondary)' }}>
+                    • {isAr ? 'انتهت:' : 'Ended:'} {formatExactTime(activeSession.endedAt, isAr)}
+                  </span>
+                )}
+                {activeSession?.durationMinutes !== null && activeSession?.durationMinutes !== undefined && (
+                  <SBadge variant="default" size="xs">
+                    {formatDurationLabel(activeSession.durationMinutes, isAr)}
+                  </SBadge>
+                )}
+              </div>
+            ) : (
+              <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', fontSize: '13px', fontWeight: '800', color: 'var(--text-secondary)' }}>
+                <Clock size={15} color="var(--primary)" />
+                <span>
+                  {isAr
+                    ? `حصة ${activeSessionLabel} لم تبدأ بعد`
+                    : `${activeSessionLabel} has not started yet`}
+                </span>
+              </div>
+            )}
+          </div>
+
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+            {activeSessionStatus === 'open' ? (
+              <SButton
+                variant="ghost"
+                size="sm"
+                disabled={sessionActionBusy || loadingRoster}
+                icon={<Square size={13} color="var(--danger, #DC2626)" />}
+                onClick={() => handleEndCurrentSession()}
+                style={{ color: 'var(--danger, #DC2626)', borderColor: 'rgba(220, 38, 38, 0.35)' }}
+              >
+                {sessionActionBusy
+                  ? isAr ? 'جاري...' : 'Ending...'
+                  : isAr ? 'إنهاء الحصة' : 'End Session'}
+              </SButton>
+            ) : activeSessionStatus === 'closed' ? (
+              <SButton
+                variant="ghost"
+                size="sm"
+                disabled={sessionActionBusy || loadingRoster}
+                icon={<RotateCcw size={13} />}
+                onClick={() => handleStartCurrentSession()}
+              >
+                {isAr ? 'إعادة فتح' : 'Reopen'}
+              </SButton>
+            ) : (
+              <SButton
+                variant="primary"
+                size="sm"
+                disabled={sessionActionBusy || loadingRoster}
+                icon={<Play size={13} />}
+                onClick={() => handleStartCurrentSession()}
+              >
+                {sessionActionBusy
+                  ? isAr ? 'جاري البدء...' : 'Starting...'
+                  : isAr ? 'بدء الحصة' : 'Start Session'}
+              </SButton>
+            )}
+
+            <SButton
+              variant="ghost"
+              size="sm"
+              icon={<History size={13} />}
+              onClick={() => setActiveDetailTab('history')}
+            >
+              {isAr ? 'سجل الحصص' : 'History'}
+            </SButton>
+          </div>
+        </div>
+
         <div className="cg-session-bar-top">
           <div className="cg-session-nav">
             <button
@@ -975,7 +1407,7 @@ export const CenterGroupDetailSection = ({
                 value={activeSession?.date || sessionsList[0]?.date || ''}
                 onChange={(e) => onSelectSessionDate?.(e.target.value)}
                 disabled={loadingRoster}
-                style={{ minWidth: isMobile ? '190px' : '265px', height: '36px' }}
+                style={{ minWidth: isMobile ? '190px' : '285px', height: '36px' }}
               >
                 {sessionsList.map((sess) => {
                   const dayTitle = isAr ? sess.dayAr : sess.dayEn;
@@ -985,6 +1417,11 @@ export const CenterGroupDetailSection = ({
                     : !sess.isScheduled
                       ? isAr ? ' (إضافية)' : ' (Extra)'
                       : '';
+                  const startedTag = sess.startedAt
+                    ? isAr
+                      ? ` · بدأت ${formatExactTime(sess.startedAt, true)}`
+                      : ` · ${formatExactTime(sess.startedAt, false)}`
+                    : '';
                   const summary = sess.hasRecords
                     ? isAr
                       ? ` · ${sess.presentCount} حاضر${sess.collectedAmountEgp > 0 ? ` · ${Number(sess.collectedAmountEgp).toLocaleString()} ج.م` : ''}`
@@ -992,7 +1429,7 @@ export const CenterGroupDetailSection = ({
                     : '';
                   return (
                     <option key={sess.date} value={sess.date}>
-                      {`${dayTitle} ${shortDate}${tag}${summary}`}
+                      {`${dayTitle} ${shortDate}${tag}${startedTag}${summary}`}
                     </option>
                   );
                 })}

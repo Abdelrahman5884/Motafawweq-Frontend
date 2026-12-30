@@ -62,6 +62,8 @@ export const CenterGroupsView = () => {
     rejectPendingStudent,
     removeStudentFromGroup,
     updateSessionPayment,
+    startGroupSession,
+    endGroupSession,
     toggleStudentAttendance,
     recordStudentAttendanceByCode,
     showToast,
@@ -142,6 +144,18 @@ export const CenterGroupsView = () => {
     (groupId, enrollmentId, paymentData = {}, explicitDate = null) =>
       updateSessionPayment(groupId, enrollmentId, paymentData, explicitDate || effectiveSessionDate),
     [updateSessionPayment, effectiveSessionDate]
+  );
+
+  const handleStartSessionForDate = useCallback(
+    (groupId, explicitDate = null) =>
+      startGroupSession(groupId, explicitDate || effectiveSessionDate),
+    [startGroupSession, effectiveSessionDate]
+  );
+
+  const handleEndSessionForDate = useCallback(
+    (groupId, explicitDate = null) =>
+      endGroupSession(groupId, explicitDate || effectiveSessionDate),
+    [endGroupSession, effectiveSessionDate]
   );
 
   const activeGroup = routeGroupId
@@ -429,6 +443,8 @@ export const CenterGroupsView = () => {
             onRejectPending={rejectPendingStudent}
             onRemoveStudent={removeStudentFromGroup}
             onUpdateSessionPayment={handleUpdateSessionPaymentForSession}
+            onStartSession={handleStartSessionForDate}
+            onEndSession={handleEndSessionForDate}
             showToast={showToast}
             lang={lang}
             isRtl={isRtl}

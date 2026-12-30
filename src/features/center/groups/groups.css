@@ -396,3 +396,30 @@
   border: 1px solid var(--border-subtle);
   color: var(--text-primary);
 }
+
+.cg-session-live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--success, #16a34a);
+  box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.22);
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.cg-session-lifecycle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background-color: var(--bg-app);
+  border: 1px solid var(--border-subtle);
+}
+
+.cg-session-lifecycle-row.is-live {
+  background-color: rgba(22, 163, 74, 0.06);
+  border-color: rgba(22, 163, 74, 0.3);
+}
