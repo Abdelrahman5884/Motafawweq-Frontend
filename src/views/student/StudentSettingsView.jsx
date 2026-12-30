@@ -149,6 +149,17 @@ export const StudentSettingsView = () => {
   }, [applyProfileResponse, reloadNonce]);
 
   useEffect(() => {
+    const onAssistantRefresh = (e) => {
+      const scope = e?.detail?.scope || 'all';
+      if (scope === 'all' || scope === 'student_profile') {
+        setReloadNonce((n) => n + 1);
+      }
+    };
+    window.addEventListener('motafawweq:assistant-refresh', onAssistantRefresh);
+    return () => window.removeEventListener('motafawweq:assistant-refresh', onAssistantRefresh);
+  }, []);
+
+  useEffect(() => {
     return () => {
       if (successTimerRef.current) window.clearTimeout(successTimerRef.current);
     };

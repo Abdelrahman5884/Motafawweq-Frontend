@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useCallback } from 'react';
+import React, { useState, useMemo, useCallback, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext';
 import { useSetBreadcrumbs } from '../../context/BreadcrumbContext';
@@ -75,6 +75,17 @@ export const StudentCoursesView = () => {
     []
   );
   useSetBreadcrumbs(breadcrumbs);
+
+  useEffect(() => {
+    const onAssistantRefresh = (e) => {
+      const scope = e?.detail?.scope || 'all';
+      if (scope === 'all' || scope === 'student_courses') {
+        refreshCourses?.();
+      }
+    };
+    window.addEventListener('motafawweq:assistant-refresh', onAssistantRefresh);
+    return () => window.removeEventListener('motafawweq:assistant-refresh', onAssistantRefresh);
+  }, [refreshCourses]);
 
   const handleOpenCourse = useCallback(
     (course) => {
