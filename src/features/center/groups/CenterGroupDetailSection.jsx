@@ -6,9 +6,12 @@ import {
   ArrowLeft,
   ArrowRight,
   Building2,
+  Calendar,
   Camera,
   Check,
   CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
   ClipboardList,
   Clock,
   Copy,
@@ -19,6 +22,7 @@ import {
   List,
   Pencil,
   Phone,
+  Plus,
   QrCode,
   RefreshCw,
   Scan,
@@ -27,13 +31,19 @@ import {
   UserCheck,
   UserPlus,
   Users,
+  Wallet,
   X,
 } from 'lucide-react';
 import { Avatar } from '../../../components/common/Avatar';
 import { CameraBarcodeScanner } from '../../../components/common/CameraBarcodeScanner';
 import { CenterSubscriptionGate } from '../../../components/center/CenterSubscriptionGate';
 import { SBadge, SButton, SCard } from '../../../components/student/ui';
-import { formatTimeTo12h, playScannerBeep } from './centerGroupsUtils';
+import {
+  formatSessionDateNumeric,
+  formatSessionDateShort,
+  formatTimeTo12h,
+  playScannerBeep,
+} from './centerGroupsUtils';
 import { CenterGroupExamResultsSection } from './CenterGroupExamResultsSection';
 
 export const CenterGroupDetailSection = ({
@@ -42,6 +52,10 @@ export const CenterGroupDetailSection = ({
   rooms = [],
   activeGroupStudents = [],
   pendingStudentsList = [],
+  activeSession = null,
+  sessionsList = [],
+  sessionStats = null,
+  onSelectSessionDate,
   loadingRoster = false,
   isMobile = false,
   onBackToGroups,
@@ -56,7 +70,7 @@ export const CenterGroupDetailSection = ({
   onAcceptPending,
   onRejectPending,
   onRemoveStudent,
-  onUpdatePayment,
+  onUpdateSessionPayment,
   showToast,
   lang = 'ar',
   isRtl = true,
@@ -66,7 +80,7 @@ export const CenterGroupDetailSection = ({
 
   const [activeDetailTab, setActiveDetailTab] = useState('roster'); // 'roster' | 'exams'
   const [studentSearchTerm, setStudentSearchTerm] = useState('');
-  const [studentStatusFilter, setStudentStatusFilter] = useState('ALL'); // 'ALL' | 'present' | 'absent'
+  const [studentStatusFilter, setStudentStatusFilter] = useState('ALL'); // 'ALL' | 'present' | 'absent' | 'unpaid'
   const [studentsViewMode, setStudentsViewMode] = useState(() =>
     typeof window !== 'undefined' && window.innerWidth < 768 ? 'cards' : 'table'
   );
@@ -80,6 +94,8 @@ export const CenterGroupDetailSection = ({
   const [busyStudentId, setBusyStudentId] = useState(null);
   const [confirmRemoveId, setConfirmRemoveId] = useState(null);
   const [regeneratingCode, setRegeneratingCode] = useState(false);
+  const [editingFeeStudentId, setEditingFeeStudentId] = useState(null);
+  const [editingFeeAmount, setEditingFeeAmount] = useState('');
 
   const scannerInputRef = useRef(null);
   const fileSnapRef = useRef(null);
@@ -183,18 +199,44 @@ export const CenterGroupDetailSection = ({
   };
 
   const handleTogglePayment = async (std) => {
-    if (!activeGroup || !onUpdatePayment || busyStudentId) return;
+    if (!activeGroup || !onUpdateSessionPayment || busyStudentId) return;
     const enrollmentId = std.enrollmentId || std.id;
-    const isCurrentlyPaid = (std.paymentStatus || 'paid') === 'paid';
-    const nextStatus = isCurrentlyPaid ? 'due' : 'paid';
-    const nextDue = isCurrentlyPaid ? Number(activeGroup.priceEgp) || 350 : 0;
+    const currentPayStatus = std.sessionPaymentStatus || 'unpaid';
+    const isCurrentlyPaid = currentPayStatus === 'paid';
+    const nextStatus = isCurrentlyPaid ? 'unpaid' : 'paid';
+    const defaultFee = Number(activeGroup.priceEgp) || 0;
 
     setBusyStudentId(enrollmentId);
     try {
-      await onUpdatePayment(activeGroup.id, enrollmentId, {
+      await onUpdateSessionPayment(activeGroup.id, enrollmentId, {
         payment_status: nextStatus,
-        due_amount_egp: nextDue,
+        paid_amount_egp: nextStatus === 'paid' ? defaultFee : 0,
       });
+    } finally {
+      setBusyStudentId(null);
+    }
+  };
+
+  const handleStartCustomFeeEdit = (std) => {
+    const enrollmentId = std.enrollmentId || std.id;
+    const existingAmt = Number(std.sessionPaidAmountEgp ?? 0);
+    const defaultFee = Number(activeGroup?.priceEgp ?? 0);
+    setEditingFeeStudentId(enrollmentId);
+    setEditingFeeAmount(String(existingAmt > 0 ? existingAmt : defaultFee || ''));
+  };
+
+  const handleSaveCustomFee = async (e, std) => {
+    e?.preventDefault();
+    if (!activeGroup || !onUpdateSessionPayment || busyStudentId) return;
+    const enrollmentId = std.enrollmentId || std.id;
+    const parsedAmount = Math.max(0, Number.parseFloat(editingFeeAmount || '0') || 0);
+    setBusyStudentId(enrollmentId);
+    try {
+      await onUpdateSessionPayment(activeGroup.id, enrollmentId, {
+        paid_amount_egp: parsedAmount,
+      });
+      setEditingFeeStudentId(null);
+      setEditingFeeAmount('');
     } finally {
       setBusyStudentId(null);
     }
@@ -212,10 +254,296 @@ export const CenterGroupDetailSection = ({
 
   const presentCount = activeGroupStudents.filter((s) => s.todayStatus === 'present').length;
   const absentCount = activeGroupStudents.filter((s) => s.todayStatus !== 'present').length;
+  const paidCount = activeGroupStudents.filter((s) => s.sessionPaymentStatus === 'paid').length;
+  const unpaidCount = activeGroupStudents.filter((s) => s.sessionPaymentStatus !== 'paid').length;
+  const collectedAmountEgp =
+    sessionStats?.collectedAmountEgp !== undefined && sessionStats?.collectedAmountEgp !== null
+      ? Number(sessionStats.collectedAmountEgp)
+      : activeGroupStudents.reduce((acc, s) => acc + Number(s.sessionPaidAmountEgp || 0), 0);
   const groupAttendanceRate =
     activeGroupStudents.length > 0
       ? Math.round((presentCount / activeGroupStudents.length) * 100)
       : 0;
+
+  const prevSessionDate = activeSession?.previousSessionDate || sessionStats?.prevSessionDate || null;
+  const nextSessionDate = activeSession?.nextSessionDate || null;
+  const latestTimelineDate = sessionsList[0]?.date || activeSession?.latestScheduledDate || null;
+  const isViewingOlderSession = Boolean(
+    activeSession?.date && latestTimelineDate && activeSession.date !== latestTimelineDate
+  );
+  const todayInTimeline = sessionsList.some((s) => s.isToday);
+  const canOpenExtraToday = Boolean(
+    activeSession &&
+      !activeSession.todayIsScheduled &&
+      !todayInTimeline &&
+      activeSession.todayDate
+  );
+
+  const activeSessionLabel = activeSession
+    ? `${isAr ? activeSession.dayAr : activeSession.dayEn} ${formatSessionDateShort(activeSession.date, isAr)}`
+    : isAr
+      ? 'حصة اليوم'
+      : "Today's Session";
+
+  const formatRecentHistoryTitle = (std) => {
+    const history = Array.isArray(std.recentSessions) ? std.recentSessions : [];
+    if (history.length === 0) {
+      return isAr ? 'لا توجد حصص سابقة مسجلة' : 'No previous sessions recorded';
+    }
+    return history
+      .map((item) => {
+        const statusText =
+          item.status === 'present'
+            ? isAr ? 'حاضر' : 'Present'
+            : item.status === 'late'
+              ? isAr ? 'متأخر' : 'Late'
+              : item.status === 'absent'
+                ? isAr ? 'غائب' : 'Absent'
+                : isAr ? 'غير مسجل' : 'Not recorded';
+        const feeText =
+          item.paymentStatus === 'paid'
+            ? isAr ? `مسدد (${Number(item.paidAmountEgp || 0)} ج.م)` : `Paid (${Number(item.paidAmountEgp || 0)} EGP)`
+            : item.paymentStatus === 'partial'
+              ? isAr ? `جزئي (${Number(item.paidAmountEgp || 0)} ج.م)` : `Partial (${Number(item.paidAmountEgp || 0)} EGP)`
+              : item.paymentStatus === 'unpaid'
+                ? isAr ? 'لم يسدد' : 'Unpaid'
+                : '';
+        const dayLabel = isAr ? item.dayAr : item.dayEn;
+        return `${dayLabel} ${formatSessionDateNumeric(item.date)}: ${statusText}${feeText ? ` · ${feeText}` : ''}`;
+      })
+      .join('\n');
+  };
+
+  const renderPrevSessionBadge = (std) => {
+    const status = std.prevSessionStatus || 'none';
+    const payStatus = std.prevSessionPaymentStatus || 'none';
+    const historyTitle = formatRecentHistoryTitle(std);
+
+    const statusConfig =
+      status === 'present'
+        ? {
+            label: isAr ? 'حاضر' : 'Present',
+            bg: 'rgba(22, 163, 74, 0.12)',
+            color: 'var(--success, #16A34A)',
+          }
+        : status === 'late'
+          ? {
+              label: isAr ? 'متأخر' : 'Late',
+              bg: 'rgba(245, 158, 11, 0.14)',
+              color: '#b45309',
+            }
+          : status === 'absent'
+            ? {
+                label: isAr ? 'غائب' : 'Absent',
+                bg: 'rgba(220, 38, 38, 0.1)',
+                color: 'var(--danger, #DC2626)',
+              }
+            : {
+                label: '—',
+                bg: 'var(--bg-app)',
+                color: 'var(--text-muted)',
+              };
+
+    const feeSub =
+      payStatus === 'paid'
+        ? { label: isAr ? 'مسدد' : 'Paid', color: 'var(--success, #16A34A)' }
+        : payStatus === 'partial'
+          ? {
+              label: isAr
+                ? `جزئي ${Number(std.prevSessionPaidAmountEgp || 0)}`
+                : `Part ${Number(std.prevSessionPaidAmountEgp || 0)}`,
+              color: 'var(--primary)',
+            }
+          : payStatus === 'unpaid'
+            ? { label: isAr ? 'لم يسدد' : 'Unpaid', color: '#b45309' }
+            : null;
+
+    return (
+      <button
+        type="button"
+        disabled={!prevSessionDate || !onSelectSessionDate}
+        onClick={() => prevSessionDate && onSelectSessionDate?.(prevSessionDate)}
+        title={historyTitle}
+        style={{
+          display: 'inline-flex',
+          flexDirection: 'column',
+          alignItems: 'flex-start',
+          gap: '2px',
+          background: 'transparent',
+          border: 'none',
+          padding: 0,
+          cursor: prevSessionDate ? 'pointer' : 'default',
+          fontFamily: 'inherit',
+          textAlign: 'inherit',
+        }}
+      >
+        <span
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '4px',
+            padding: '3px 8px',
+            borderRadius: '999px',
+            backgroundColor: statusConfig.bg,
+            color: statusConfig.color,
+            fontSize: '11px',
+            fontWeight: '800',
+          }}
+        >
+          {statusConfig.label}
+        </span>
+        {feeSub && (
+          <span style={{ fontSize: '10px', fontWeight: '700', color: feeSub.color, paddingInlineStart: '4px' }}>
+            {feeSub.label}
+          </span>
+        )}
+      </button>
+    );
+  };
+
+  const renderSessionFeeControl = (std, isBusy) => {
+    const stdId = std.enrollmentId || std.id;
+    const payStatus = std.sessionPaymentStatus || 'unpaid';
+    const paidAmt = Number(std.sessionPaidAmountEgp ?? 0);
+    const isPaid = payStatus === 'paid';
+    const isPartial = payStatus === 'partial';
+
+    if (editingFeeStudentId === stdId) {
+      return (
+        <form
+          onSubmit={(e) => handleSaveCustomFee(e, std)}
+          style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}
+        >
+          <input
+            type="number"
+            min="0"
+            step="1"
+            autoFocus
+            value={editingFeeAmount}
+            onChange={(e) => setEditingFeeAmount(e.target.value)}
+            aria-label={isAr ? 'مبلغ المصاريف' : 'Fee amount'}
+            style={{
+              width: '72px',
+              height: '28px',
+              padding: '0 7px',
+              borderRadius: '7px',
+              border: '1.5px solid var(--primary)',
+              backgroundColor: 'var(--bg-surface)',
+              color: 'var(--text-primary)',
+              fontSize: '12px',
+              fontWeight: '800',
+              fontFamily: 'inherit',
+            }}
+          />
+          <button
+            type="submit"
+            disabled={isBusy}
+            title={isAr ? 'حفظ المبلغ' : 'Save amount'}
+            style={{
+              width: '26px',
+              height: '26px',
+              borderRadius: '7px',
+              border: 'none',
+              backgroundColor: 'var(--success, #16A34A)',
+              color: '#fff',
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              cursor: 'pointer',
+            }}
+          >
+            <Check size={13} />
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setEditingFeeStudentId(null);
+              setEditingFeeAmount('');
+            }}
+            title={isAr ? 'إلغاء' : 'Cancel'}
+            style={{
+              width: '26px',
+              height: '26px',
+              borderRadius: '7px',
+              border: '1px solid var(--border-subtle)',
+              backgroundColor: 'var(--bg-app)',
+              color: 'var(--text-secondary)',
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              cursor: 'pointer',
+            }}
+          >
+            <X size={13} />
+          </button>
+        </form>
+      );
+    }
+
+    const bg = isPaid
+      ? 'rgba(16, 185, 129, 0.12)'
+      : isPartial
+        ? 'rgba(21, 136, 199, 0.12)'
+        : 'rgba(245, 158, 11, 0.14)';
+    const color = isPaid
+      ? 'var(--success, #10B981)'
+      : isPartial
+        ? 'var(--primary)'
+        : '#b45309';
+    const borderColor = isPaid
+      ? 'rgba(16, 185, 129, 0.3)'
+      : isPartial
+        ? 'rgba(21, 136, 199, 0.32)'
+        : 'rgba(245, 158, 11, 0.35)';
+
+    const label = isPaid
+      ? paidAmt > 0
+        ? `${isAr ? 'مسدد' : 'Paid'} · ${paidAmt.toLocaleString()}`
+        : isAr ? 'مسدد' : 'Paid'
+      : isPartial
+        ? `${isAr ? 'جزئي' : 'Partial'} · ${paidAmt.toLocaleString()}`
+        : isAr ? 'غير مسدد' : 'Unpaid';
+
+    return (
+      <div style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+        <button
+          type="button"
+          disabled={isBusy}
+          onClick={() => handleTogglePayment(std)}
+          title={isAr ? 'اضغط لتبديل سداد مصاريف الحصة' : 'Toggle session fee payment'}
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '5px',
+            padding: '5px 10px',
+            borderRadius: '999px',
+            backgroundColor: bg,
+            color,
+            border: `1px solid ${borderColor}`,
+            fontSize: '11px',
+            fontWeight: '800',
+            fontFamily: 'inherit',
+            cursor: isBusy ? 'wait' : 'pointer',
+            whiteSpace: 'nowrap',
+          }}
+        >
+          <CreditCard size={12} />
+          <span>{label}</span>
+        </button>
+
+        <button
+          type="button"
+          disabled={isBusy}
+          onClick={() => handleStartCustomFeeEdit(std)}
+          title={isAr ? 'تحديد مبلغ مخصص للحصة' : 'Set custom session amount'}
+          className="cg-icon-btn"
+          style={{ width: '24px', height: '24px', borderRadius: '6px' }}
+        >
+          <Pencil size={11} />
+        </button>
+      </div>
+    );
+  };
 
   const filteredStudents = activeGroupStudents.filter((std) => {
     const q = studentSearchTerm.trim().toLowerCase();
@@ -230,6 +558,7 @@ export const CenterGroupDetailSection = ({
 
     if (studentStatusFilter === 'present') return matchQuery && std.todayStatus === 'present';
     if (studentStatusFilter === 'absent') return matchQuery && std.todayStatus !== 'present';
+    if (studentStatusFilter === 'unpaid') return matchQuery && std.sessionPaymentStatus !== 'paid';
     return matchQuery;
   });
 
@@ -469,6 +798,29 @@ export const CenterGroupDetailSection = ({
                 {absentCount}
               </div>
             </div>
+
+            <div
+              style={{
+                flex: '1 1 115px',
+                padding: '11px 14px',
+                backgroundColor: 'var(--bg-app)',
+                borderRadius: '12px',
+                border: '1px solid var(--border-subtle)',
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '4px' }}>
+                <span style={{ fontSize: '11px', fontWeight: '700', color: 'var(--text-secondary)' }}>
+                  {isAr ? 'مصاريف الحصة' : 'Session Fees'}
+                </span>
+                <Wallet size={13} color="var(--success, #10B981)" />
+              </div>
+              <div style={{ fontSize: '17px', fontWeight: '900', color: 'var(--text-primary)', display: 'flex', alignItems: 'baseline', gap: '4px' }}>
+                <span>{collectedAmountEgp.toLocaleString()}</span>
+                <span style={{ fontSize: '10.5px', fontWeight: '700', color: 'var(--text-muted)' }}>
+                  {isAr ? 'ج.م' : 'EGP'} ({paidCount}/{activeGroupStudents.length})
+                </span>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -601,6 +953,162 @@ export const CenterGroupDetailSection = ({
         />
       ) : (
         <>
+      {/* ── 2C. Scheduled Session Navigator (Step Between Sessions + Per-Session Summary) ── */}
+      <div className="cg-session-bar">
+        <div className="cg-session-bar-top">
+          <div className="cg-session-nav">
+            <button
+              type="button"
+              className="cg-session-nav-btn"
+              disabled={!prevSessionDate || loadingRoster}
+              onClick={() => prevSessionDate && onSelectSessionDate?.(prevSessionDate)}
+              title={isAr ? 'الحصة السابقة' : 'Previous session'}
+            >
+              {isRtl ? <ChevronRight size={15} /> : <ChevronLeft size={15} />}
+              <span>{isAr ? 'الحصة السابقة' : 'Previous'}</span>
+            </button>
+
+            {sessionsList.length > 0 ? (
+              <select
+                aria-label={isAr ? 'اختيار الحصة' : 'Select session'}
+                className="cg-select"
+                value={activeSession?.date || sessionsList[0]?.date || ''}
+                onChange={(e) => onSelectSessionDate?.(e.target.value)}
+                disabled={loadingRoster}
+                style={{ minWidth: isMobile ? '190px' : '265px', height: '36px' }}
+              >
+                {sessionsList.map((sess) => {
+                  const dayTitle = isAr ? sess.dayAr : sess.dayEn;
+                  const shortDate = formatSessionDateShort(sess.date, isAr);
+                  const tag = sess.isToday
+                    ? isAr ? ' (اليوم)' : ' (Today)'
+                    : !sess.isScheduled
+                      ? isAr ? ' (إضافية)' : ' (Extra)'
+                      : '';
+                  const summary = sess.hasRecords
+                    ? isAr
+                      ? ` · ${sess.presentCount} حاضر${sess.collectedAmountEgp > 0 ? ` · ${Number(sess.collectedAmountEgp).toLocaleString()} ج.م` : ''}`
+                      : ` · ${sess.presentCount} present`
+                    : '';
+                  return (
+                    <option key={sess.date} value={sess.date}>
+                      {`${dayTitle} ${shortDate}${tag}${summary}`}
+                    </option>
+                  );
+                })}
+              </select>
+            ) : (
+              <input
+                type="date"
+                className="cg-select"
+                value={activeSession?.date || ''}
+                onChange={(e) => onSelectSessionDate?.(e.target.value)}
+                style={{ height: '36px' }}
+              />
+            )}
+
+            <button
+              type="button"
+              className="cg-session-nav-btn"
+              disabled={!nextSessionDate || loadingRoster}
+              onClick={() => nextSessionDate && onSelectSessionDate?.(nextSessionDate)}
+              title={isAr ? 'الحصة التالية' : 'Next session'}
+            >
+              <span>{isAr ? 'الحصة التالية' : 'Next'}</span>
+              {isRtl ? <ChevronLeft size={15} /> : <ChevronRight size={15} />}
+            </button>
+
+            {activeSession && !activeSession.hasScheduleSlots && (
+              <input
+                type="date"
+                aria-label={isAr ? 'تاريخ الحصة' : 'Session date'}
+                className="cg-select"
+                value={activeSession.date || ''}
+                onChange={(e) => e.target.value && onSelectSessionDate?.(e.target.value)}
+                style={{ height: '36px', maxWidth: '150px' }}
+              />
+            )}
+          </div>
+
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+            {activeSession && (
+              <SBadge
+                variant={
+                  activeSession.isToday && activeSession.isScheduled
+                    ? 'success'
+                    : activeSession.isScheduled
+                      ? 'warning'
+                      : 'default'
+                }
+                size="xs"
+              >
+                {activeSession.isInTimeWindow
+                  ? isAr ? 'في الموعد الآن' : 'In Session Now'
+                  : activeSession.isToday && activeSession.isScheduled
+                    ? isAr ? 'حصة اليوم' : "Today's Class"
+                    : activeSession.isScheduled
+                      ? isAr ? 'حصة سابقة' : 'Past Session'
+                      : isAr ? 'حصة إضافية' : 'Extra Session'}
+              </SBadge>
+            )}
+
+            {isViewingOlderSession && latestTimelineDate && (
+              <SButton
+                variant="ghost"
+                size="sm"
+                onClick={() => onSelectSessionDate?.(latestTimelineDate)}
+              >
+                {sessionsList[0]?.isToday
+                  ? isAr ? 'حصة اليوم' : 'Today'
+                  : isAr ? 'أحدث حصة' : 'Latest'}
+              </SButton>
+            )}
+
+            {canOpenExtraToday && (
+              <SButton
+                variant="ghost"
+                size="sm"
+                icon={<Plus size={13} />}
+                onClick={() => onSelectSessionDate?.(activeSession.todayDate)}
+              >
+                {isAr ? 'حصة اليوم' : 'Add Today'}
+              </SButton>
+            )}
+          </div>
+        </div>
+
+        <div className="cg-session-summary-strip">
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', color: 'var(--text-secondary)', fontWeight: '700', flexWrap: 'wrap' }}>
+            <Calendar size={14} color="var(--primary)" />
+            <span style={{ color: 'var(--text-primary)', fontWeight: '800' }}>
+              {activeSessionLabel}
+            </span>
+            {activeSession?.startTime && (
+              <span>
+                • {formatTimeTo12h(activeSession.startTime, isAr)} - {formatTimeTo12h(activeSession.endTime, isAr)}
+              </span>
+            )}
+            {activeSession?.hall && (
+              <span>• {activeSession.hall}</span>
+            )}
+          </div>
+
+          <div className="cg-session-metric-pills">
+            <span className="cg-session-metric-pill" style={{ color: 'var(--success, #16A34A)' }}>
+              {isAr ? `حاضر: ${presentCount}` : `Present: ${presentCount}`}
+            </span>
+            <span className="cg-session-metric-pill" style={{ color: absentCount > 0 ? 'var(--danger, #DC2626)' : 'var(--text-secondary)' }}>
+              {isAr ? `غائب: ${absentCount}` : `Absent: ${absentCount}`}
+            </span>
+            <span className="cg-session-metric-pill" style={{ color: 'var(--primary)' }}>
+              {isAr
+                ? `المصاريف: ${collectedAmountEgp.toLocaleString()} ج.م (${paidCount}/${activeGroupStudents.length})`
+                : `Fees: ${collectedAmountEgp.toLocaleString()} EGP (${paidCount}/${activeGroupStudents.length})`}
+            </span>
+          </div>
+        </div>
+      </div>
+
       {/* ── 3. Pending Join Requests & Sent Invitations ── */}
       {pendingStudentsList.length > 0 && (
         <div
@@ -749,6 +1257,13 @@ export const CenterGroupDetailSection = ({
               {isAr ? 'تسجيل الحضور بالباركود' : 'Barcode Check-In'}
             </h3>
           </div>
+
+          {activeSession?.date && (
+            <SBadge variant={isViewingOlderSession ? 'warning' : 'primary'} size="xs">
+              <Calendar size={11} />
+              <span>{activeSessionLabel}</span>
+            </SBadge>
+          )}
         </div>
 
         <input
@@ -995,6 +1510,14 @@ export const CenterGroupDetailSection = ({
               >
                 {isAr ? `غائب (${absentCount})` : `Absent (${absentCount})`}
               </button>
+              <button
+                type="button"
+                className={`cg-seg-btn ${studentStatusFilter === 'unpaid' ? 'active' : ''}`}
+                onClick={() => setStudentStatusFilter('unpaid')}
+                style={studentStatusFilter === 'unpaid' ? { color: '#b45309' } : undefined}
+              >
+                {isAr ? `غير مسدد (${unpaidCount})` : `Unpaid (${unpaidCount})`}
+              </button>
             </div>
 
             <div className="cg-seg-group">
@@ -1073,8 +1596,11 @@ export const CenterGroupDetailSection = ({
                 <tr>
                   <th>{isAr ? 'الطالب' : 'Student'}</th>
                   <th>{isAr ? 'ولي الأمر' : 'Guardian'}</th>
-                  <th>{isAr ? 'الهاتف' : 'Phone'}</th>
-                  <th>{isAr ? 'السداد' : 'Payment'}</th>
+                  <th>
+                    {isAr ? 'الحصة السابقة' : 'Last Session'}
+                    {prevSessionDate ? ` (${formatSessionDateNumeric(prevSessionDate)})` : ''}
+                  </th>
+                  <th>{isAr ? 'مصاريف الحصة' : 'Session Fee'}</th>
                   <th>{isAr ? 'الحضور' : 'Attendance'}</th>
                   <th>{isAr ? 'البطاقة' : 'Card'}</th>
                   <th>{isAr ? 'إجراء' : 'Action'}</th>
@@ -1084,7 +1610,6 @@ export const CenterGroupDetailSection = ({
                 {filteredStudents.map((std, idx) => {
                   const stdId = std.enrollmentId || std.id;
                   const isPresent = std.todayStatus === 'present';
-                  const isPaid = (std.paymentStatus || 'paid') === 'paid';
                   const isBusy = busyStudentId === stdId;
 
                   return (
@@ -1101,8 +1626,13 @@ export const CenterGroupDetailSection = ({
                             <div style={{ fontSize: '13.5px', fontWeight: '800', color: 'var(--text-primary)' }}>
                               {std.nameAr || std.name}
                             </div>
-                            <div style={{ fontSize: '11px', color: 'var(--text-secondary)', marginTop: '2px', display: 'flex', gap: '6px', alignItems: 'center' }}>
-                              <span>{std.gradeAr || activeGroup.gradeAr}</span>
+                            <div style={{ fontSize: '11px', color: 'var(--text-secondary)', marginTop: '2px', display: 'flex', gap: '6px', alignItems: 'center', flexWrap: 'wrap' }}>
+                              {std.phone && (
+                                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '3px', fontFamily: 'monospace', direction: 'ltr' }}>
+                                  <Phone size={10} color="var(--primary)" />
+                                  {std.phone}
+                                </span>
+                              )}
                               {std.passcode && (
                                 <span
                                   onClick={() => handleCopyCode(std.passcode, `tbl-code-${stdId}`)}
@@ -1131,44 +1661,9 @@ export const CenterGroupDetailSection = ({
                         </div>
                       </td>
 
-                      <td>
-                        <div style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
-                          <Phone size={12} color="var(--primary)" />
-                          <span style={{ fontFamily: 'monospace', fontSize: '12px', fontWeight: '800', color: 'var(--text-primary)', direction: 'ltr' }}>
-                            {std.phone || '-'}
-                          </span>
-                        </div>
-                      </td>
+                      <td>{renderPrevSessionBadge(std)}</td>
 
-                      <td>
-                        <button
-                          type="button"
-                          disabled={isBusy}
-                          onClick={() => handleTogglePayment(std)}
-                          title={isAr ? 'اضغط لتبديل حالة السداد' : 'Toggle payment'}
-                          style={{
-                            display: 'inline-flex',
-                            alignItems: 'center',
-                            gap: '5px',
-                            padding: '5px 10px',
-                            borderRadius: '999px',
-                            backgroundColor: isPaid
-                              ? 'rgba(16, 185, 129, 0.12)'
-                              : 'rgba(245, 158, 11, 0.14)',
-                            color: isPaid ? 'var(--success, #10B981)' : '#b45309',
-                            border: `1px solid ${
-                              isPaid ? 'rgba(16, 185, 129, 0.3)' : 'rgba(245, 158, 11, 0.35)'
-                            }`,
-                            fontSize: '11px',
-                            fontWeight: '800',
-                            fontFamily: 'inherit',
-                            cursor: isBusy ? 'wait' : 'pointer',
-                          }}
-                        >
-                          <CreditCard size={12} />
-                          <span>{isPaid ? (isAr ? 'مسدد' : 'Paid') : (isAr ? 'متأخر' : 'Due')}</span>
-                        </button>
-                      </td>
+                      <td>{renderSessionFeeControl(std, isBusy)}</td>
 
                       <td>
                         <button
@@ -1277,7 +1772,6 @@ export const CenterGroupDetailSection = ({
             {filteredStudents.map((std, idx) => {
               const stdId = std.enrollmentId || std.id;
               const isPresent = std.todayStatus === 'present';
-              const isPaid = (std.paymentStatus || 'paid') === 'paid';
               const isBusy = busyStudentId === stdId;
 
               return (
@@ -1297,8 +1791,13 @@ export const CenterGroupDetailSection = ({
                         <div style={{ fontSize: '14px', fontWeight: '900', color: 'var(--text-primary)' }}>
                           {std.nameAr || std.name}
                         </div>
-                        <div style={{ fontSize: '11px', color: 'var(--text-secondary)', marginTop: '2px' }}>
-                          {std.gradeAr || activeGroup.gradeAr}
+                        <div style={{ fontSize: '11px', color: 'var(--text-secondary)', marginTop: '2px', display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+                          <span>{std.gradeAr || activeGroup.gradeAr}</span>
+                          {std.phone && (
+                            <span style={{ fontFamily: 'monospace', direction: 'ltr' }}>
+                              • {std.phone}
+                            </span>
+                          )}
                         </div>
                       </div>
                     </div>
@@ -1386,29 +1885,24 @@ export const CenterGroupDetailSection = ({
                     </div>
                   </div>
 
-                  {/* Phone & Payment */}
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '11.5px' }}>
-                    <span style={{ color: 'var(--text-secondary)', fontFamily: 'monospace', direction: 'ltr' }}>
-                      {std.phone || '-'}
-                    </span>
-                    <button
-                      type="button"
-                      disabled={isBusy}
-                      onClick={() => handleTogglePayment(std)}
-                      style={{
-                        padding: '3px 9px',
-                        borderRadius: '999px',
-                        backgroundColor: isPaid ? 'rgba(16, 185, 129, 0.12)' : 'rgba(245, 158, 11, 0.14)',
-                        color: isPaid ? 'var(--success, #10B981)' : '#b45309',
-                        border: 'none',
-                        fontSize: '10.5px',
-                        fontWeight: '800',
-                        fontFamily: 'inherit',
-                        cursor: 'pointer',
-                      }}
-                    >
-                      {isPaid ? (isAr ? 'مسدد' : 'Paid') : (isAr ? 'متأخر' : 'Due')}
-                    </button>
+                  {/* Previous Session & Per-Session Fee */}
+                  <div
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      gap: '8px',
+                      flexWrap: 'wrap',
+                      fontSize: '11.5px',
+                    }}
+                  >
+                    <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                      <span style={{ color: 'var(--text-secondary)', fontWeight: '700' }}>
+                        {isAr ? 'السابقة:' : 'Prev:'}
+                      </span>
+                      {renderPrevSessionBadge(std)}
+                    </div>
+                    {renderSessionFeeControl(std, isBusy)}
                   </div>
 
                   {/* Actions */}

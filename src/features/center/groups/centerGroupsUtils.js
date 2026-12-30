@@ -40,6 +40,53 @@ export function formatTimeTo12h(t24, isAr = true) {
   return `${h12}:${mStr} ${period}`;
 }
 
+const MONTHS_AR = [
+  'يناير',
+  'فبراير',
+  'مارس',
+  'أبريل',
+  'مايو',
+  'يونيو',
+  'يوليو',
+  'أغسطس',
+  'سبتمبر',
+  'أكتوبر',
+  'نوفمبر',
+  'ديسمبر',
+];
+
+const MONTHS_EN = [
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'May',
+  'Jun',
+  'Jul',
+  'Aug',
+  'Sep',
+  'Oct',
+  'Nov',
+  'Dec',
+];
+
+export function formatSessionDateShort(dateStr, isAr = true) {
+  if (!dateStr || typeof dateStr !== 'string') return '';
+  const parts = dateStr.split('-').map((n) => Number.parseInt(n, 10));
+  if (parts.length !== 3 || parts.some((n) => Number.isNaN(n))) return dateStr;
+  const [, month, day] = parts;
+  const monthLabel = isAr ? MONTHS_AR[month - 1] : MONTHS_EN[month - 1];
+  return monthLabel ? `${day} ${monthLabel}` : dateStr;
+}
+
+export function formatSessionDateNumeric(dateStr) {
+  if (!dateStr || typeof dateStr !== 'string') return '';
+  const parts = dateStr.split('-').map((n) => Number.parseInt(n, 10));
+  if (parts.length !== 3 || parts.some((n) => Number.isNaN(n))) return dateStr;
+  const [, month, day] = parts;
+  return `${day}/${month}`;
+}
+
 export function generateScheduleSummary(sessions = [], isAr = true) {
   if (!Array.isArray(sessions) || sessions.length === 0) return '';
   const dayLabels = sessions.map((s) => {

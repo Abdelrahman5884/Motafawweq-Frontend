@@ -111,6 +111,8 @@ export const GroupsProvider = ({ children }) => {
   const [enrolledStudents, setEnrolledStudents] = useState({});
   const [pendingStudents, setPendingStudents] = useState({});
   const [rosterStats, setRosterStats] = useState({});
+  const [rosterSessions, setRosterSessions] = useState({});
+  const [rosterActiveSession, setRosterActiveSession] = useState({});
   const [loadingRoster, setLoadingRoster] = useState(false);
   const [rosterError, setRosterError] = useState(null);
   const rosterRequestSeqRef = useRef(0);
@@ -405,10 +407,21 @@ export const GroupsProvider = ({ children }) => {
           : rawEnrolled;
         const pending = Array.isArray(res.data.pending) ? res.data.pending : [];
         const stats = res.data.stats && typeof res.data.stats === 'object' ? res.data.stats : null;
+        const sessions = Array.isArray(res.data.sessions) ? res.data.sessions : null;
+        const activeSession =
+          res.data.activeSession && typeof res.data.activeSession === 'object'
+            ? res.data.activeSession
+            : null;
         setEnrolledStudents((prev) => ({ ...prev, [groupId]: enrolled }));
         setPendingStudents((prev) => ({ ...prev, [groupId]: pending }));
         if (stats) {
           setRosterStats((prev) => ({ ...prev, [groupId]: stats }));
+        }
+        if (sessions) {
+          setRosterSessions((prev) => ({ ...prev, [groupId]: sessions }));
+        }
+        if (activeSession) {
+          setRosterActiveSession((prev) => ({ ...prev, [groupId]: activeSession }));
         }
         setGroups((prev) =>
           prev.map((g) =>
@@ -901,18 +914,49 @@ export const GroupsProvider = ({ children }) => {
   };
 
   // Update a student enrollment's payment status & due balance (Center Portal)
-  const updateStudentPayment = async (groupId, enrollmentId, paymentData = {}) => {
+  const updateStudentPayment = async (groupId, enrollmentId, paymentData = {}, date = null) => {
     if (!isCenterRole || !groupId || !enrollmentId) {
       return { success: false, error: 'غير مصرح بتحديث حالة السداد.' };
     }
     try {
       const res = await centerApi.groups.updatePayment(groupId, enrollmentId, paymentData);
-      await fetchGroupRoster(groupId);
+      await fetchGroupRoster(groupId, date);
       showToast('تم تحديث حالة السداد للطالب بنجاح.');
       return { success: true, data: res?.data };
     } catch (err) {
       const firstErr = err?.errors ? Object.values(err.errors)[0]?.[0] : null;
       const msg = firstErr || err?.message || 'تعذر تحديث حالة السداد.';
+      showToast(msg, 'warning');
+      return { success: false, error: msg };
+    }
+  };
+
+  // Update a student's per-session fee payment for a specific session date (Center Portal)
+  const updateSessionPayment = async (groupId, enrollmentId, paymentData = {}, date = null) => {
+    if (!isCenterRole || !groupId || !enrollmentId) {
+      return { success: false, error: 'غير مصرح بتحديث مصاريف الحصة.' };
+    }
+    try {
+      const payload = {
+        enrollment_id: String(enrollmentId),
+        ...(date ? { date } : {}),
+        ...paymentData,
+      };
+      const res = await centerApi.attendance.updateSessionPayment(groupId, payload);
+      await fetchGroupRoster(groupId, date);
+      const nextStatus = res?.data?.sessionPaymentStatus;
+      const paidAmt = Number(res?.data?.sessionPaidAmountEgp ?? 0);
+      if (nextStatus === 'paid') {
+        showToast(`تم تسجيل سداد مصاريف الحصة (${paidAmt.toLocaleString()} ج.م).`);
+      } else if (nextStatus === 'partial') {
+        showToast(`تم تسجيل سداد جزئي للحصة (${paidAmt.toLocaleString()} ج.م).`);
+      } else {
+        showToast('تم تعيين مصاريف الحصة كـ غير مسدد.', 'warning');
+      }
+      return { success: true, data: res?.data };
+    } catch (err) {
+      const firstErr = err?.errors ? Object.values(err.errors)[0]?.[0] : null;
+      const msg = firstErr || err?.message || 'تعذر تحديث مصاريف الحصة.';
       showToast(msg, 'warning');
       return { success: false, error: msg };
     }
@@ -1352,6 +1396,8 @@ export const GroupsProvider = ({ children }) => {
         enrolledStudents,
         pendingStudents,
         rosterStats,
+        rosterSessions,
+        rosterActiveSession,
         loadingRoster,
         rosterError,
         fetchGroupRoster,
@@ -1361,6 +1407,7 @@ export const GroupsProvider = ({ children }) => {
         inviteStudentToGroup,
         enrollStudentDirectly,
         updateStudentPayment,
+        updateSessionPayment,
         studentJoinByCode,
         studentAcceptInvitation,
         studentDeclineInvitation,

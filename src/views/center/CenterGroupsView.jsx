@@ -52,25 +52,35 @@ export const CenterGroupsView = () => {
     regenerateGroupJoinCode,
     enrolledStudents = {},
     pendingStudents = {},
+    rosterStats = {},
+    rosterSessions = {},
+    rosterActiveSession = {},
     loadingRoster,
     fetchGroupRoster,
     enrollStudentDirectly,
     acceptPendingStudent,
     rejectPendingStudent,
     removeStudentFromGroup,
-    updateStudentPayment,
+    updateSessionPayment,
     toggleStudentAttendance,
     recordStudentAttendanceByCode,
     showToast,
   } = useGroups();
   const { liveRevision } = useCenterNotifications();
 
+  const [selectedSessionByGroup, setSelectedSessionByGroup] = useState({});
+  const selectedSessionDate = routeGroupId ? (selectedSessionByGroup[routeGroupId] || null) : null;
+  const activeRosterSession = routeGroupId ? (rosterActiveSession[routeGroupId] || null) : null;
+  const activeRosterSessions = routeGroupId ? (rosterSessions[routeGroupId] || []) : [];
+  const activeRosterStats = routeGroupId ? (rosterStats[routeGroupId] || null) : null;
+  const effectiveSessionDate = selectedSessionDate || activeRosterSession?.date || null;
+
   useLiveSync(
     () => {
       if (loadingGroups) return;
       refreshGroups?.();
       if (routeGroupId && fetchGroupRoster) {
-        fetchGroupRoster(routeGroupId);
+        fetchGroupRoster(routeGroupId, effectiveSessionDate);
       }
     },
     { enabled: Boolean(isBackendCenter), intervalMs: 45000, revision: liveRevision }
@@ -98,12 +108,41 @@ export const CenterGroupsView = () => {
     if (!routeGroupId || !fetchGroupRoster) return undefined;
     let active = true;
     Promise.resolve().then(() => {
-      if (active) fetchGroupRoster(routeGroupId);
+      if (active) fetchGroupRoster(routeGroupId, selectedSessionDate);
     });
     return () => {
       active = false;
     };
-  }, [routeGroupId, fetchGroupRoster]);
+  }, [routeGroupId, selectedSessionDate, fetchGroupRoster]);
+
+  const handleSelectSessionDate = useCallback(
+    (nextDate) => {
+      if (!routeGroupId) return;
+      setSelectedSessionByGroup((prev) => ({
+        ...prev,
+        [routeGroupId]: nextDate || null,
+      }));
+    },
+    [routeGroupId]
+  );
+
+  const handleToggleAttendanceForSession = useCallback(
+    (groupId, enrollmentId, targetStatus = null, explicitDate = null) =>
+      toggleStudentAttendance(groupId, enrollmentId, targetStatus, explicitDate || effectiveSessionDate),
+    [toggleStudentAttendance, effectiveSessionDate]
+  );
+
+  const handleScanCodeForSession = useCallback(
+    (groupId, code, explicitDate = null) =>
+      recordStudentAttendanceByCode(groupId, code, explicitDate || effectiveSessionDate),
+    [recordStudentAttendanceByCode, effectiveSessionDate]
+  );
+
+  const handleUpdateSessionPaymentForSession = useCallback(
+    (groupId, enrollmentId, paymentData = {}, explicitDate = null) =>
+      updateSessionPayment(groupId, enrollmentId, paymentData, explicitDate || effectiveSessionDate),
+    [updateSessionPayment, effectiveSessionDate]
+  );
 
   const activeGroup = routeGroupId
     ? groups.find((g) => g.id === routeGroupId) || null
@@ -215,9 +254,9 @@ export const CenterGroupsView = () => {
     await Promise.all([
       refreshGroups?.(),
       loadCoreCenterData?.({ force: true }),
-      routeGroupId ? fetchGroupRoster?.(routeGroupId) : Promise.resolve(),
+      routeGroupId ? fetchGroupRoster?.(routeGroupId, effectiveSessionDate) : Promise.resolve(),
     ]);
-  }, [refreshGroups, loadCoreCenterData, routeGroupId, fetchGroupRoster]);
+  }, [refreshGroups, loadCoreCenterData, routeGroupId, fetchGroupRoster, effectiveSessionDate]);
 
   if (authLoading) {
     return (
@@ -371,6 +410,10 @@ export const CenterGroupsView = () => {
             rooms={rooms}
             activeGroupStudents={activeGroupStudents}
             pendingStudentsList={activeGroupPending}
+            activeSession={activeRosterSession}
+            sessionsList={activeRosterSessions}
+            sessionStats={activeRosterStats}
+            onSelectSessionDate={handleSelectSessionDate}
             loadingRoster={loadingRoster}
             isMobile={isMobile}
             onBackToGroups={handleBackToGroups}
@@ -380,12 +423,12 @@ export const CenterGroupsView = () => {
             onRegenerateJoinCode={regenerateGroupJoinCode}
             onOpenAddStudent={() => setIsAddStudentOpen(true)}
             onOpenStudentCard={setStudentCardModal}
-            onToggleAttendance={toggleStudentAttendance}
-            onScanCode={recordStudentAttendanceByCode}
+            onToggleAttendance={handleToggleAttendanceForSession}
+            onScanCode={handleScanCodeForSession}
             onAcceptPending={acceptPendingStudent}
             onRejectPending={rejectPendingStudent}
             onRemoveStudent={removeStudentFromGroup}
-            onUpdatePayment={updateStudentPayment}
+            onUpdateSessionPayment={handleUpdateSessionPaymentForSession}
             showToast={showToast}
             lang={lang}
             isRtl={isRtl}
