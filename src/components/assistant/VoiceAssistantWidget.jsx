@@ -4,19 +4,18 @@ import {
   AlertTriangle,
   ArrowUpRight,
   AudioLines,
-  Bot,
   Check,
   CheckCircle2,
   Copy,
   Loader2,
-  MessageSquare,
+  Maximize2,
   Mic,
   MicOff,
-  PhoneCall,
+  Minimize2,
   PhoneOff,
   RotateCcw,
   Send,
-  Square,
+  Sparkles,
   Volume2,
   VolumeX,
   X,
@@ -27,36 +26,148 @@ import { useLanguage } from '../../context/LanguageContext';
 import { useTheme } from '../../context/ThemeContext';
 import { useGroups } from '../../context/GroupsContext';
 import { assistantService } from '../../services/assistantService';
+import { GeminiLiveClient } from '../../services/geminiLiveClient';
 import { matchInstantCommand } from '../../services/instantCommandRouter';
-import { playActionChime, useVoiceEngine } from '../../hooks/useVoiceEngine';
+import { playActionChime } from '../../hooks/useVoiceEngine';
 import './VoiceAssistantWidget.css';
 
-const VOICE_PREF_KEY = 'motafawweq_va_prefs_v2';
+const LIVE_PREFS_KEY = 'motafawweq_live_va_prefs_v1';
 
-function loadPrefs() {
+const LIVE_VOICES = [
+  { id: 'Aoede', gender: 'female', labelAr: 'سلمى', labelEn: 'Salma' },
+  { id: 'Puck', gender: 'male', labelAr: 'عمر', labelEn: 'Omar' },
+];
+
+const EQ_WEIGHTS = [0.38, 0.72, 1, 0.84, 0.56];
+
+const TOOL_LABELS = {
+  navigate_to: { ar: 'فتح الصفحة', en: 'Opening page' },
+  toggle_theme: { ar: 'تغيير المظهر', en: 'Switching theme' },
+  switch_language: { ar: 'تغيير اللغة', en: 'Switching language' },
+  open_search: { ar: 'فتح البحث السريع', en: 'Opening search' },
+  mark_all_notifications_read: { ar: 'تصفير الإشعارات', en: 'Clearing notifications' },
+  teacher_get_dashboard_summary: { ar: 'جلب إحصائيات المعلم', en: 'Loading teacher stats' },
+  teacher_list_courses: { ar: 'عرض المقررات', en: 'Listing courses' },
+  teacher_create_course: { ar: 'إنشاء مقرر جديد', en: 'Creating course' },
+  teacher_create_course_with_lessons: { ar: 'إنشاء مقرر كامل بالحصص', en: 'Creating course with lessons' },
+  teacher_create_full_exam: { ar: 'إنشاء امتحان كامل بأسئلته', en: 'Creating full exam' },
+  teacher_update_course: { ar: 'تحديث بيانات المقرر', en: 'Updating course' },
+  teacher_delete_course: { ar: 'تجهيز حذف المقرر', en: 'Preparing course deletion' },
+  teacher_create_group: { ar: 'إنشاء مجموعة دراسية', en: 'Creating study group' },
+  teacher_delete_group: { ar: 'تجهيز حذف المجموعة', en: 'Preparing group deletion' },
+  teacher_add_lesson: { ar: 'إضافة حصة جديدة', en: 'Adding lesson' },
+  teacher_send_group_announcement: { ar: 'إرسال إعلان للمجموعة', en: 'Sending announcement' },
+  teacher_update_profile: { ar: 'تحديث الملف الشخصي', en: 'Updating profile' },
+  teacher_approve_enrollment_payment: { ar: 'تجهيز قبول الاشتراك', en: 'Preparing enrollment approval' },
+  teacher_reject_enrollment_payment: { ar: 'تجهيز رفض الاشتراك', en: 'Preparing enrollment rejection' },
+  student_get_dashboard_summary: { ar: 'جلب ملخص الطالب', en: 'Loading student stats' },
+  student_get_schedule: { ar: 'قراءة جدول المذاكرة', en: 'Loading schedule' },
+  student_create_study_session: { ar: 'إضافة جلسة مذاكرة', en: 'Adding study session' },
+  student_create_ai_course: { ar: 'إنشاء مقرر شخصي', en: 'Creating personal course' },
+  student_update_profile: { ar: 'تحديث بيانات الطالب', en: 'Updating student profile' },
+  student_join_group: { ar: 'الانضمام للمجموعة', en: 'Joining study group' },
+  student_leave_group: { ar: 'تجهيز مغادرة المجموعة', en: 'Preparing group exit' },
+  center_get_dashboard_summary: { ar: 'جلب إحصائيات السنتر', en: 'Loading center stats' },
+  center_create_branch: { ar: 'إنشاء فرع جديد', en: 'Creating branch' },
+  center_delete_branch: { ar: 'تجهيز حذف الفرع', en: 'Preparing branch deletion' },
+  center_create_room: { ar: 'إنشاء قاعة جديدة', en: 'Creating hall' },
+  center_add_daily_task: { ar: 'إضافة مهمة إدارية', en: 'Adding daily task' },
+  parent_get_overview: { ar: 'جلب ملخص الأبناء', en: 'Loading children overview' },
+  parent_get_child_report: { ar: 'جلب تقرير الطالب', en: 'Loading student report' },
+  parent_send_inquiry: { ar: 'إرسال استفسار للمعلم', en: 'Sending inquiry' },
+  admin_get_dashboard_summary: { ar: 'جلب ملخص المنصة', en: 'Loading platform summary' },
+  admin_create_announcement: { ar: 'نشر إعلان عام', en: 'Publishing announcement' },
+  admin_delete_announcement: { ar: 'تجهيز حذف الإعلان', en: 'Preparing announcement removal' },
+};
+
+const ROLE_LIVE_STARTERS = {
+  teacher: {
+    ar: [
+      'اعملي مقرر أحياء تالتة ثانوي بـ 5 حصص',
+      'اعملي امتحان فيزياء 5 أسئلة اختياري',
+      'اعملي مجموعة جديدة يوم السبت الساعة 4',
+      'قولي ملخص إحصائياتي دلوقتي',
+    ],
+    en: [
+      'Create a 3rd Secondary Biology course with 5 lessons',
+      'Create a 5-question Physics MCQ exam',
+      'Create a new study group for Saturday at 4 PM',
+      'Give me my live dashboard summary',
+    ],
+  },
+  student: {
+    ar: [
+      'اشرحلي قانون أوم بسهولة واختبرني فيه',
+      'ضيفلي جلسة مذاكرة فيزياء بكرة الساعة 6',
+      'اعملي مقرر شخصي للفيزياء',
+      'إيه ملخص تقدمي وجدولي الأسبوعي؟',
+    ],
+    en: [
+      'Explain Ohm’s Law simply and quiz me on it',
+      'Add a Physics study session tomorrow at 6 PM',
+      'Create a personal Physics study course',
+      'Show my progress and weekly schedule',
+    ],
+  },
+};
+
+function loadLivePrefs() {
   try {
-    const raw = localStorage.getItem(VOICE_PREF_KEY);
-    // Default autoSpeak = FALSE (Silent Instant Execution Mode — zero voice delay!)
-    if (!raw) return { autoSpeak: false, voiceGender: 'female' };
+    const raw = localStorage.getItem(LIVE_PREFS_KEY);
+    if (!raw) return { voiceName: 'Aoede' };
     const parsed = JSON.parse(raw);
-    return {
-      autoSpeak: parsed.autoSpeak === true,
-      voiceGender: parsed.voiceGender === 'male' ? 'male' : 'female',
-    };
+    const valid = LIVE_VOICES.some((v) => v.id === parsed.voiceName);
+    return { voiceName: valid ? parsed.voiceName : 'Aoede' };
   } catch {
-    return { autoSpeak: false, voiceGender: 'female' };
+    return { voiceName: 'Aoede' };
   }
 }
 
-function savePrefs(prefs) {
+function saveLivePrefs(prefs) {
   try {
-    localStorage.setItem(VOICE_PREF_KEY, JSON.stringify(prefs));
+    localStorage.setItem(LIVE_PREFS_KEY, JSON.stringify(prefs));
   } catch {
     // ignore storage errors
   }
 }
 
-const BAR_WEIGHTS = [0.35, 0.62, 0.9, 1, 0.85, 0.95, 0.72, 0.48, 0.32];
+function mapConnectionError(err, isAr) {
+  const code = String(err?.message || '');
+  if (code === 'permission_denied') {
+    return isAr
+      ? 'اسمح بالوصول للميكروفون من شريط المتصفح علشان نبدأ المكالمة الصوتية المباشرة.'
+      : 'Please allow microphone access in your browser bar to start Live Voice.';
+  }
+  if (code === 'no_microphone') {
+    return isAr
+      ? 'لم يتم العثور على ميكروفون متصل بجهازك. يمكنك الكتابة بالأسفل في أي وقت.'
+      : 'No microphone found on your device. You can still type commands below.';
+  }
+  if (code === 'browser_unsupported') {
+    return isAr
+      ? 'المتصفح الحالي لا يدعم البث الصوتي المباشر. استخدم Chrome أو Edge، أو اكتب أوامرك بالأسفل.'
+      : 'This browser does not support live audio streaming. Try Chrome/Edge or type below.';
+  }
+  if (code === 'timeout_setup') {
+    return isAr
+      ? 'استغرق الاتصال بالصوت المباشر وقتاً أطول من المعتاد. اضغط لإعادة المحاولة.'
+      : 'Live voice connection timed out. Tap to try again.';
+  }
+  return isAr
+    ? 'تعذر الاتصال بالمساعد الصوتي المباشر حالياً. جرب مرة تانية أو اكتب أمرك بالأسفل.'
+    : 'Could not connect to Live Voice right now. Try again or type your command below.';
+}
+
+function isRouteAllowed(path, allowedRoutes) {
+  if (typeof path !== 'string' || !path.startsWith('/')) return null;
+  if (!Array.isArray(allowedRoutes) || allowedRoutes.length === 0) return null;
+  const exact = allowedRoutes.find((r) => r.path === path);
+  if (exact) return exact;
+  const basePath = path.split('?')[0];
+  const baseMatch = allowedRoutes.find((r) => r.path === basePath);
+  if (baseMatch) return { ...baseMatch, path };
+  return null;
+}
 
 export function VoiceAssistantWidget({ isExamFocusMode = false }) {
   const location = useLocation();
@@ -77,46 +188,48 @@ function VoiceAssistantInner() {
   const { refreshGroups } = useGroups();
   const isAr = lang !== 'en';
 
-  const initialPrefs = useMemo(() => loadPrefs(), []);
-  const [isOpen, setIsOpen] = useState(false);
-  const [viewMode, setViewMode] = useState('chat'); // 'chat' | 'call'
-  const [autoSpeak, setAutoSpeak] = useState(initialPrefs.autoSpeak);
-  const [voiceGender, setVoiceGender] = useState(initialPrefs.voiceGender);
+  const initialPrefs = useMemo(() => loadLivePrefs(), []);
+  const [panelState, setPanelState] = useState('closed'); // 'closed' | 'open' | 'minimized'
+  const [voiceName, setVoiceName] = useState(initialPrefs.voiceName);
+  const [liveState, setLiveState] = useState('idle'); // 'idle' | 'connecting' | 'connected'
+  const [micMuted, setMicMuted] = useState(false);
+  const [speakerMuted, setSpeakerMuted] = useState(false);
+  const [isModelSpeaking, setIsModelSpeaking] = useState(false);
+  const [inputLevel, setInputLevel] = useState(0);
+  const [outputLevel, setOutputLevel] = useState(0);
+  const [activeToolName, setActiveToolName] = useState('');
 
   const [capabilities, setCapabilities] = useState(null);
   const [messages, setMessages] = useState([]);
+  const [liveUserDraft, setLiveUserDraft] = useState('');
+  const [liveModelDraft, setLiveModelDraft] = useState('');
   const [inputText, setInputText] = useState('');
-  const [isBusy, setIsBusy] = useState(false);
-  const [errorText, setErrorText] = useState('');
-  const [callHint, setCallHint] = useState('');
+  const [isTextBusy, setIsTextBusy] = useState(false);
   const [pendingConfirmation, setPendingConfirmation] = useState(null);
-  const [callActive, setCallActive] = useState(false);
+  const [errorText, setErrorText] = useState('');
   const [copiedCode, setCopiedCode] = useState('');
 
+  const clientRef = useRef(null);
+  const sessionRef = useRef(null);
   const feedRef = useRef(null);
   const inputRef = useRef(null);
-  const callActiveRef = useRef(false);
+  const liveUserRef = useRef('');
+  const liveModelRef = useRef('');
   const messagesRef = useRef([]);
   const pendingRef = useRef(null);
   const requestChainRef = useRef(Promise.resolve());
-
-  const {
-    isRecording,
-    isSpeaking,
-    audioLevel,
-    liveTranscript,
-    micError,
-    clearMicError,
-    startListening,
-    stopRecording,
-    playSpeech,
-    speakSmart,
-    stopSpeaking,
-  } = useVoiceEngine();
+  const routeRef = useRef(location.pathname);
+  const isArRef = useRef(isAr);
+  const langRef = useRef(lang);
 
   useEffect(() => {
-    callActiveRef.current = callActive;
-  }, [callActive]);
+    routeRef.current = location.pathname;
+  }, [location.pathname]);
+
+  useEffect(() => {
+    isArRef.current = isAr;
+    langRef.current = lang;
+  }, [isAr, lang]);
 
   useEffect(() => {
     messagesRef.current = messages;
@@ -127,79 +240,93 @@ function VoiceAssistantInner() {
   }, [pendingConfirmation]);
 
   useEffect(() => {
-    savePrefs({ autoSpeak, voiceGender });
-  }, [autoSpeak, voiceGender]);
+    saveLivePrefs({ voiceName });
+  }, [voiceName]);
 
-  // Global keyboard shortcut: Alt+M toggles assistant; Escape closes it
+  // Guaranteed cleanup on unmount, logout, role switch, or entering Exam Focus Mode
+  useEffect(() => {
+    return () => {
+      if (clientRef.current) {
+        clientRef.current.disconnect();
+        clientRef.current = null;
+      }
+    };
+  }, []);
+
+  // Global keyboard shortcuts: Alt+M toggles panel; Escape minimizes during live call or closes when idle
   useEffect(() => {
     const onKeyDown = (e) => {
       if (e.altKey && (e.key === 'm' || e.key === 'M' || e.key === 'ة')) {
         e.preventDefault();
-        setIsOpen((prev) => !prev);
-      } else if (e.key === 'Escape' && isOpen) {
-        setCallActive(false);
-        stopRecording(true);
-        stopSpeaking();
-        setIsOpen(false);
+        setPanelState((prev) => (prev === 'open' ? (liveState === 'connected' ? 'minimized' : 'closed') : 'open'));
+      } else if (e.key === 'Escape' && panelState === 'open') {
+        if (liveState === 'connected' || liveState === 'connecting') {
+          setPanelState('minimized');
+        } else {
+          setPanelState('closed');
+        }
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [isOpen, stopRecording, stopSpeaking]);
+  }, [panelState, liveState]);
 
-  // Load role-tailored capabilities & welcome message on first open or language change
+  // Prefetch role capabilities & snapshot when opened
   useEffect(() => {
-    if (!isOpen) return undefined;
+    if (panelState === 'closed') return undefined;
     let active = true;
     assistantService
       .getCapabilities(lang)
       .then((res) => {
         if (!active) return;
-        const cap = res?.data || null;
-        setCapabilities(cap);
-        setMessages((prev) => {
-          if (prev.length > 0) return prev;
-          if (!cap?.greeting) return prev;
-          return [
-            {
-              id: 'welcome',
-              role: 'assistant',
-              content: cap.greeting,
-              suggestions: cap.starters || [],
-              actions: [],
-            },
-          ];
-        });
+        setCapabilities(res?.data || null);
       })
       .catch(() => {
-        if (!active) return;
-        setMessages((prev) => {
-          if (prev.length > 0) return prev;
-          return [
-            {
-              id: 'welcome',
-              role: 'assistant',
-              content: isAr
-                ? 'أهلاً بك! أنا مساعد متفوّق الذكي. اتكلم معايا بالصوت أو اكتبلي أي أمر في المنصة وهنفذهولك فوراً.'
-                : 'Welcome! I am the Motafawweq Smart Assistant. Speak or type any platform command and I will handle it right away.',
-              suggestions: [],
-              actions: [],
-            },
-          ];
-        });
+        // Non-fatal: fallback starters still work
       });
-
     return () => {
       active = false;
     };
-  }, [isOpen, lang, currentRole, isAr]);
+  }, [panelState, lang, currentRole]);
 
-  // Auto-scroll chat feed
+  // Auto-scroll activity feed smoothly
   useEffect(() => {
     if (feedRef.current) {
       feedRef.current.scrollTop = feedRef.current.scrollHeight;
     }
-  }, [messages, isBusy, pendingConfirmation, viewMode]);
+  }, [messages, liveUserDraft, liveModelDraft, activeToolName, isTextBusy, pendingConfirmation]);
+
+  const flushUserDraft = useCallback(() => {
+    const text = liveUserRef.current.trim();
+    if (!text) return;
+    liveUserRef.current = '';
+    setLiveUserDraft('');
+    setMessages((prev) => [
+      ...prev,
+      {
+        id: `usr-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        role: 'user',
+        content: text,
+        viaVoice: true,
+      },
+    ]);
+  }, []);
+
+  const flushModelDraft = useCallback(() => {
+    const text = liveModelRef.current.trim();
+    if (!text) return;
+    liveModelRef.current = '';
+    setLiveModelDraft('');
+    setMessages((prev) => [
+      ...prev,
+      {
+        id: `asst-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        role: 'assistant',
+        content: text,
+        actions: [],
+      },
+    ]);
+  }, []);
 
   const applyUiEffects = useCallback(
     (effects) => {
@@ -235,320 +362,499 @@ function VoiceAssistantInner() {
     [navigate, setTheme, toggleTheme, setLang, refreshUser, setSearchModalOpen, refreshGroups]
   );
 
+  const appendActionEntry = useCallback((action) => {
+    if (!action) return;
+    setMessages((prev) => [
+      ...prev,
+      {
+        id: `act-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        role: 'action',
+        action,
+      },
+    ]);
+  }, []);
+
+  const handleLiveToolCall = useCallback(
+    async (fc) => {
+      const toolName = String(fc?.name || '').trim();
+      const args = fc?.args && typeof fc.args === 'object' ? fc.args : {};
+      const ar = isArRef.current;
+
+      flushUserDraft();
+      flushModelDraft();
+      setActiveToolName(toolName);
+
+      try {
+        // ULTRA-FAST 1ms LOCAL UI TOOLS (Zero network round-trip!)
+        if (toolName === 'navigate_to') {
+          const allowed = sessionRef.current?.routes || capabilities?.routes || [];
+          const match = isRouteAllowed(args.path, allowed);
+          if (!match) {
+            playActionChime('error');
+            return {
+              ok: false,
+              error: 'Unauthorized route for this account role',
+              allowed_paths: allowed.map((r) => r.path),
+            };
+          }
+          navigate(match.path);
+          playActionChime('ok');
+          appendActionEntry({
+            ok: true,
+            tool: 'navigate_to',
+            title_ar: `تم فتح ${match.label_ar || match.path}`,
+            title_en: `Opened ${match.label_en || match.path}`,
+            summary_ar: `انتقلت إلى صفحة ${match.label_ar || match.path}.`,
+            summary_en: `Navigated to ${match.label_en || match.path}.`,
+            action_url: match.path,
+          });
+          return { ok: true, navigated_to: match.path, label: ar ? match.label_ar : match.label_en };
+        }
+
+        if (toolName === 'toggle_theme') {
+          const mode = args.mode === 'dark' || args.mode === 'light' ? args.mode : 'toggle';
+          if (mode === 'dark' || mode === 'light') {
+            setTheme(mode);
+          } else {
+            toggleTheme();
+          }
+          playActionChime('ok');
+          appendActionEntry({
+            ok: true,
+            tool: 'toggle_theme',
+            title_ar: mode === 'dark' ? 'تم تفعيل الوضع الداكن' : mode === 'light' ? 'تم تفعيل الوضع الفاتح' : 'تم تبديل المظهر',
+            title_en: mode === 'dark' ? 'Dark Mode Enabled' : mode === 'light' ? 'Light Mode Enabled' : 'Theme Toggled',
+            summary_ar: mode === 'dark' ? 'تم التحويل للوضع الداكن.' : mode === 'light' ? 'تم التحويل للوضع الفاتح.' : 'تم تبديل مظهر المنصة.',
+            summary_en: `Theme set to ${mode}.`,
+          });
+          return { ok: true, mode };
+        }
+
+        if (toolName === 'switch_language') {
+          const targetLang = args.lang === 'en' ? 'en' : 'ar';
+          setLang(targetLang);
+          playActionChime('ok');
+          appendActionEntry({
+            ok: true,
+            tool: 'switch_language',
+            title_ar: targetLang === 'ar' ? 'تم التحويل للغة العربية' : 'Switched to English',
+            title_en: targetLang === 'ar' ? 'Switched to Arabic' : 'Switched to English',
+            summary_ar: targetLang === 'ar' ? 'واجهة المنصة الآن باللغة العربية.' : 'Platform switched to English.',
+            summary_en: targetLang === 'ar' ? 'Interface switched to Arabic.' : 'Interface switched to English.',
+          });
+          return { ok: true, lang: targetLang };
+        }
+
+        if (toolName === 'open_search') {
+          setSearchModalOpen?.(true);
+          playActionChime('ok');
+          appendActionEntry({
+            ok: true,
+            tool: 'open_search',
+            title_ar: 'تم فتح البحث السريع',
+            title_en: 'Quick Search Opened',
+            summary_ar: 'فتحت لك نافذة البحث السريع.',
+            summary_en: 'Opened quick search modal.',
+          });
+          return { ok: true };
+        }
+
+        // BACKEND AUTHORIZED PLATFORM TOOL EXECUTION
+        const res = await assistantService.executeTool({ tool: toolName, arguments: args });
+        const data = res?.data || {};
+
+        if (data.requires_confirmation && data.pending_confirmation) {
+          setPendingConfirmation(data.pending_confirmation);
+          playActionChime('listen');
+          return {
+            ok: true,
+            requires_confirmation: true,
+            message: ar ? data.summary_ar : data.summary_en,
+            instruction:
+              'A confirmation card is now visible on the user screen. Politely ask the user to tap Confirm or Cancel.',
+          };
+        }
+
+        applyUiEffects(data.ui_effects);
+        appendActionEntry(data);
+        playActionChime(data.ok === false ? 'error' : 'ok');
+
+        return {
+          ok: Boolean(data.ok),
+          summary: ar ? data.summary_ar || data.title_ar : data.summary_en || data.title_en,
+          data: data.data || {},
+          action_url: data.action_url || undefined,
+        };
+      } catch (err) {
+        playActionChime('error');
+        const msg = err?.message || (ar ? 'تعذر تنفيذ الإجراء حالياً.' : 'Failed to execute action.');
+        appendActionEntry({
+          ok: false,
+          tool: toolName,
+          title_ar: 'تعذر تنفيذ الإجراء',
+          title_en: 'Action Failed',
+          summary_ar: msg,
+          summary_en: msg,
+        });
+        return { ok: false, error: msg };
+      } finally {
+        setActiveToolName('');
+      }
+    },
+    [
+      capabilities,
+      flushUserDraft,
+      flushModelDraft,
+      navigate,
+      setTheme,
+      toggleTheme,
+      setLang,
+      setSearchModalOpen,
+      applyUiEffects,
+      appendActionEntry,
+    ]
+  );
+
+  const disconnectLive = useCallback(
+    ({ silent = false } = {}) => {
+      flushUserDraft();
+      flushModelDraft();
+      if (clientRef.current) {
+        clientRef.current.disconnect();
+        clientRef.current = null;
+      }
+      setLiveState('idle');
+      setIsModelSpeaking(false);
+      setInputLevel(0);
+      setOutputLevel(0);
+      setActiveToolName('');
+      if (!silent) {
+        setMicMuted(false);
+      }
+    },
+    [flushUserDraft, flushModelDraft]
+  );
+
+  const startLiveSession = useCallback(
+    async ({ overrideVoiceName } = {}) => {
+      if (liveState === 'connecting') return false;
+      const chosenVoice = overrideVoiceName || voiceName;
+
+      setErrorText('');
+      disconnectLive({ silent: true });
+      setLiveState('connecting');
+
+      const createClient = () =>
+        new GeminiLiveClient({
+          onStateChange: (state) => {
+            if (state === 'connected') {
+              setLiveState('connected');
+            } else if (state === 'disconnected') {
+              flushUserDraft();
+              flushModelDraft();
+              setLiveState('idle');
+              setIsModelSpeaking(false);
+              setInputLevel(0);
+              setOutputLevel(0);
+              setActiveToolName('');
+            }
+          },
+          onInputLevel: (lvl) => setInputLevel(lvl),
+          onOutputLevel: (lvl) => setOutputLevel(lvl),
+          onSpeakingChange: (speaking) => setIsModelSpeaking(speaking),
+          onInputTranscript: (chunk) => {
+            if (!chunk) return;
+            if (liveModelRef.current.trim()) {
+              flushModelDraft();
+            }
+            liveUserRef.current += chunk;
+            setLiveUserDraft(liveUserRef.current);
+          },
+          onOutputTranscript: (chunk) => {
+            if (!chunk) return;
+            if (liveUserRef.current.trim()) {
+              flushUserDraft();
+            }
+            liveModelRef.current += chunk;
+            setLiveModelDraft(liveModelRef.current);
+          },
+          onTurnComplete: () => {
+            flushUserDraft();
+            flushModelDraft();
+          },
+          onInterrupted: () => {
+            flushModelDraft();
+          },
+          onToolCall: handleLiveToolCall,
+        });
+
+      const attemptConnect = async (session, targetModel) => {
+        const client = createClient();
+        client.setMicMuted(micMuted);
+        client.setSpeakerMuted(speakerMuted);
+        clientRef.current = client;
+        await client.connect({
+          token: session.token,
+          wsUrl: session.ws_url,
+          model: targetModel,
+          voiceName: chosenVoice,
+          systemInstruction: session.system_instruction,
+          functionDeclarations: session.function_declarations,
+          startMic: true,
+        });
+      };
+
+      try {
+        const res = await assistantService.createLiveSession({
+          language: langRef.current,
+          currentRoute: routeRef.current,
+        });
+        const session = res?.data;
+        if (!session?.token || !session?.ws_url) {
+          throw new Error('session_missing_token');
+        }
+        sessionRef.current = session;
+        if (session.snapshot) {
+          setCapabilities((prev) =>
+            prev
+              ? { ...prev, snapshot: session.snapshot, routes: session.routes || prev.routes }
+              : {
+                  role: session.role,
+                  routes: session.routes || [],
+                  snapshot: session.snapshot,
+                  starters: session.starters || [],
+                }
+          );
+        }
+
+        try {
+          await attemptConnect(session, session.model);
+        } catch (primaryErr) {
+          const code = String(primaryErr?.message || '');
+          const isMicError =
+            code === 'permission_denied' || code === 'no_microphone' || code === 'browser_unsupported';
+          if (isMicError || !session.fallback_model || session.fallback_model === session.model) {
+            throw primaryErr;
+          }
+
+          // Ephemeral tokens are single-use: mint a fresh token before retrying with fallback_model
+          const retryRes = await assistantService.createLiveSession({
+            language: langRef.current,
+            currentRoute: routeRef.current,
+          });
+          const retrySession = retryRes?.data;
+          if (!retrySession?.token || !retrySession?.ws_url) {
+            throw primaryErr;
+          }
+          sessionRef.current = retrySession;
+          await attemptConnect(retrySession, retrySession.fallback_model || session.fallback_model);
+        }
+
+        playActionChime('listen');
+        return true;
+      } catch (err) {
+        disconnectLive({ silent: true });
+        setErrorText(mapConnectionError(err, isArRef.current));
+        return false;
+      }
+    },
+    [
+      liveState,
+      voiceName,
+      disconnectLive,
+      flushUserDraft,
+      flushModelDraft,
+      handleLiveToolCall,
+      micMuted,
+      speakerMuted,
+    ]
+  );
+
+  const handleVoiceSwitch = useCallback(
+    (nextVoice) => {
+      if (nextVoice === voiceName) return;
+      setVoiceName(nextVoice);
+      if (liveState === 'connected') {
+        startLiveSession({ overrideVoiceName: nextVoice });
+      }
+    },
+    [voiceName, liveState, startLiveSession]
+  );
+
+  const handleToggleMic = useCallback(() => {
+    setMicMuted((prev) => {
+      const next = !prev;
+      clientRef.current?.setMicMuted(next);
+      return next;
+    });
+  }, []);
+
+  const handleToggleSpeaker = useCallback(() => {
+    setSpeakerMuted((prev) => {
+      const next = !prev;
+      clientRef.current?.setSpeakerMuted(next);
+      return next;
+    });
+  }, []);
+
+  const handleOrbClick = useCallback(() => {
+    setErrorText('');
+    if (liveState === 'connecting') return;
+    if (liveState === 'connected') {
+      if (isModelSpeaking) {
+        clientRef.current?.interruptPlayback();
+      } else {
+        handleToggleMic();
+      }
+      return;
+    }
+    startLiveSession();
+  }, [liveState, isModelSpeaking, handleToggleMic, startLiveSession]);
+
   const buildHistoryPayload = useCallback(() => {
     return messagesRef.current
-      .filter((m) => m.id !== 'welcome' && m.content)
+      .filter((m) => (m.role === 'user' || m.role === 'assistant') && m.content)
       .slice(-10)
       .map((m) => ({ role: m.role, content: m.content }));
   }, []);
 
-  const triggerCallListenCycleRef = useRef(null);
-
-  const handleAssistantPayload = useCallback(
-    (data, { fromCallMode = false } = {}) => {
-      if (!data) return;
-
-      // Graceful silent clip handling: keep Call Mode smooth without cluttering chat or showing errors
-      if (data.no_speech) {
-        if (fromCallMode) {
-          setCallHint(isAr ? 'مسمعتش كلام واضح — اتكلم قريب من المايك' : "Didn't catch speech — try speaking closer");
-          if (callActiveRef.current) {
-            setTimeout(() => {
-              if (callActiveRef.current) {
-                triggerCallListenCycleRef.current?.();
-              }
-            }, 600);
-          }
-        } else {
-          setErrorText(data.reply || (isAr ? 'مسمعتش كلام واضح، جرب تسجل تاني.' : 'No clear speech detected.'));
-        }
-        return;
-      }
-
-      setCallHint('');
-      if (data.snapshot && typeof data.snapshot === 'object') {
-        setCapabilities((prev) => (prev ? { ...prev, snapshot: data.snapshot } : prev));
-      }
-
-      const assistantMsg = {
-        id: `asst-${Date.now()}`,
-        role: 'assistant',
-        content: data.reply || '',
-        spokenReply: data.spoken_reply || data.reply || '',
-        actions: Array.isArray(data.actions) ? data.actions : [],
-        suggestions: Array.isArray(data.suggestions) ? data.suggestions : [],
-        audio: data.audio || null,
-      };
-
-      setMessages((prev) => [...prev, assistantMsg]);
-      setPendingConfirmation(data.pending_confirmation || null);
-      applyUiEffects(data.ui_effects);
-
-      // Instant tactile 40ms chime when an action executes silently (0ms wait!)
-      const hasFailedAction = assistantMsg.actions.some((a) => a.ok === false);
-      if (!autoSpeak) {
-        playActionChime(hasFailedAction ? 'error' : 'ok');
-        return;
-      }
-
-      // Only speak out loud when user explicitly enabled Voice Replies toggle (`autoSpeak === true`)
-      if (assistantMsg.spokenReply || assistantMsg.audio) {
-        if (assistantMsg.audio) {
-          playSpeech({
-            audio: assistantMsg.audio,
-            fallbackText: assistantMsg.spokenReply,
-            language: lang,
-          });
-        } else {
-          speakSmart({
-            text: assistantMsg.spokenReply,
-            language: lang,
-            voiceGender,
-            fetchTts: assistantService.synthesizeSpeech,
-          });
-        }
-      }
-    },
-    [applyUiEffects, autoSpeak, isAr, lang, playSpeech, speakSmart, voiceGender]
-  );
-
-  const submitTextTurn = useCallback(
-    async (rawText, { viaVoice = false, fromCallMode = false } = {}) => {
-      const text = (rawText || '').trim();
+  const submitTypedCommand = useCallback(
+    (rawText) => {
+      const text = String(rawText || '').trim();
       if (!text) return;
 
       setErrorText('');
-      setCallHint('');
-      clearMicError();
-      stopSpeaking();
       setInputText('');
 
-      const userMsg = {
-        id: `usr-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-        role: 'user',
-        content: text,
-        viaVoice,
-      };
-      setMessages((prev) => [...prev, userMsg]);
+      // 1. If Gemini Live WebSocket is active, inject text straight into the live real-time session!
+      if (liveState === 'connected' && clientRef.current?.isConnected) {
+        flushUserDraft();
+        flushModelDraft();
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: `usr-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+            role: 'user',
+            content: text,
+            viaVoice: false,
+          },
+        ]);
+        clientRef.current.sendText(text);
+        return;
+      }
 
-      // LAYER 1: ZERO-LATENCY INSTANT LOCAL ROUTER (< 5ms, 0 HTTP calls, 0 AI tokens — never blocked!)
+      // 2. Offline-mic instant text execution (Layer 1: <5ms local router, Layer 2: Laravel fast engine)
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: `usr-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          role: 'user',
+          content: text,
+          viaVoice: false,
+        },
+      ]);
+
       const instant = matchInstantCommand({
         text,
         role: currentRole,
         lang,
-        snapshot: capabilities?.snapshot || null,
+        snapshot: capabilities?.snapshot || sessionRef.current?.snapshot || null,
         hasPendingConfirmation: Boolean(pendingRef.current?.token),
         userName: currentUser?.name || '',
         starters: capabilities?.starters || [],
       });
+
       if (instant) {
-        handleAssistantPayload(instant, { fromCallMode });
+        applyUiEffects(instant.ui_effects);
+        if (Array.isArray(instant.actions) && instant.actions.length > 0) {
+          instant.actions.forEach(appendActionEntry);
+        }
+        if (instant.reply) {
+          setMessages((prev) => [
+            ...prev,
+            {
+              id: `asst-${Date.now()}`,
+              role: 'assistant',
+              content: instant.reply,
+              actions: [],
+            },
+          ]);
+        }
+        playActionChime('ok');
         return;
       }
 
-      // LAYER 2: SEQUENTIAL QUEUED FAST BACKEND EXECUTION (never drops a 2nd spoken command!)
       requestChainRef.current = requestChainRef.current.then(async () => {
-        const historySnapshot = buildHistoryPayload();
-        setIsBusy(true);
+        setIsTextBusy(true);
         try {
           const res = await assistantService.sendMessage({
             message: text,
             language: lang,
-            currentRoute: location.pathname,
-            history: historySnapshot,
+            currentRoute: routeRef.current,
+            history: buildHistoryPayload(),
             speak: false,
-            voiceGender,
+            voiceGender: voiceName === 'Puck' ? 'male' : 'female',
             pendingToken: pendingRef.current?.token || '',
           });
-          handleAssistantPayload(res?.data, { fromCallMode });
+          const data = res?.data;
+          if (!data) return;
+
+          if (data.snapshot) {
+            setCapabilities((prev) => (prev ? { ...prev, snapshot: data.snapshot } : prev));
+          }
+          setPendingConfirmation(data.pending_confirmation || null);
+          applyUiEffects(data.ui_effects);
+
+          const actions = Array.isArray(data.actions) ? data.actions : [];
+          actions.forEach(appendActionEntry);
+
+          if (data.reply) {
+            setMessages((prev) => [
+              ...prev,
+              {
+                id: `asst-${Date.now()}`,
+                role: 'assistant',
+                content: data.reply,
+                actions: [],
+              },
+            ]);
+          }
+          const hasFailure = actions.some((a) => a.ok === false);
+          playActionChime(hasFailure ? 'error' : 'ok');
         } catch (err) {
           playActionChime('error');
           setErrorText(
             err?.message ||
-              (isAr
-                ? 'تعذر تنفيذ الأمر حالياً، حاول مرة أخرى.'
-                : 'Could not execute that right now. Please try again.')
+              (isAr ? 'تعذر تنفيذ الأمر حالياً، حاول مرة أخرى.' : 'Could not execute that command right now.')
           );
         } finally {
-          setIsBusy(false);
+          setIsTextBusy(false);
         }
       });
     },
     [
-      clearMicError,
-      stopSpeaking,
+      liveState,
+      flushUserDraft,
+      flushModelDraft,
       currentRole,
       lang,
       capabilities,
       currentUser,
+      applyUiEffects,
+      appendActionEntry,
       buildHistoryPayload,
-      location.pathname,
-      voiceGender,
-      handleAssistantPayload,
+      voiceName,
       isAr,
     ]
   );
 
-  const submitVoiceClip = useCallback(
-    async (audioBlob, filename, { fromCallMode = false } = {}) => {
-      setErrorText('');
-      setIsBusy(true);
-      const historySnapshot = buildHistoryPayload();
-
-      try {
-        const res = await assistantService.sendVoice({
-          audioBlob,
-          filename,
-          language: lang,
-          currentRoute: location.pathname,
-          history: historySnapshot,
-          speak: false,
-          voiceGender,
-          pendingToken: pendingRef.current?.token || '',
-        });
-        const data = res?.data;
-        if (data?.transcript) {
-          setMessages((prev) => [
-            ...prev,
-            {
-              id: `usr-v-${Date.now()}`,
-              role: 'user',
-              content: data.transcript,
-              viaVoice: true,
-            },
-          ]);
-        }
-        handleAssistantPayload(data, { fromCallMode });
-        // MediaRecorder fallback (non-SpeechRecognition browsers) auto-resumes listening
-        if (fromCallMode && callActiveRef.current) {
-          setTimeout(() => {
-            if (callActiveRef.current) {
-              triggerCallListenCycleRef.current?.();
-            }
-          }, 250);
-        }
-      } catch (err) {
-        playActionChime('error');
-        setErrorText(
-          err?.message ||
-            (isAr
-              ? 'تعذر معالجة الصوت حالياً، حاول مرة أخرى.'
-              : 'Failed to process voice clip. Please try again.')
-        );
-        if (fromCallMode) {
-          setCallActive(false);
-        }
-      } finally {
-        setIsBusy(false);
-      }
-    },
-    [buildHistoryPayload, lang, location.pathname, voiceGender, handleAssistantPayload, isAr]
-  );
-
-  const startCallListenCycle = useCallback(async () => {
-    if (!callActiveRef.current) return;
-    playActionChime('listen');
-    const ok = await startListening({
-      language: lang,
-      continuous: true,
-      autoStopOnSilence: true,
-      onTranscript: (spokenText) => {
-        submitTextTurn(spokenText, { viaVoice: true, fromCallMode: true });
-      },
-      onAudioComplete: (blob, filename) => {
-        submitVoiceClip(blob, filename, { fromCallMode: true });
-      },
-      onNoSpeech: () => {
-        if (callActiveRef.current) {
-          setTimeout(() => {
-            if (callActiveRef.current) {
-              triggerCallListenCycleRef.current?.();
-            }
-          }, 300);
-        }
-      },
-    });
-    if (!ok) {
-      setCallActive(false);
-    }
-  }, [startListening, lang, submitTextTurn, submitVoiceClip]);
-
-  useEffect(() => {
-    triggerCallListenCycleRef.current = startCallListenCycle;
-  }, [startCallListenCycle]);
-
-  const switchToMode = useCallback(
-    (nextMode) => {
-      if (nextMode === viewMode) return;
-      setErrorText('');
-      setCallHint('');
-      clearMicError();
-
-      if (nextMode === 'chat') {
-        setCallActive(false);
-        stopRecording(true);
-        stopSpeaking();
-        setViewMode('chat');
-      } else {
-        setViewMode('call');
-        setCallActive(true);
-        callActiveRef.current = true;
-        startCallListenCycle();
-      }
-    },
-    [viewMode, clearMicError, stopRecording, stopSpeaking, startCallListenCycle]
-  );
-
-  const handleCallOrbPress = useCallback(() => {
-    setErrorText('');
-    setCallHint('');
-    if (isSpeaking) {
-      stopSpeaking();
-      return;
-    }
-    if (isRecording || callActive) {
-      setCallActive(false);
-      callActiveRef.current = false;
-      stopRecording(true);
-      return;
-    }
-    setCallActive(true);
-    callActiveRef.current = true;
-    startCallListenCycle();
-  }, [isSpeaking, isRecording, callActive, stopSpeaking, stopRecording, startCallListenCycle]);
-
-  const handleChatMicToggle = useCallback(async () => {
-    if (isBusy) return;
-    if (isRecording) {
-      stopRecording(false);
-      return;
-    }
-    setErrorText('');
-    clearMicError();
-    await startListening({
-      language: lang,
-      autoStopOnSilence: true,
-      onTranscript: (spokenText) => {
-        submitTextTurn(spokenText, { viaVoice: true, fromCallMode: false });
-      },
-      onAudioComplete: (blob, filename) => {
-        submitVoiceClip(blob, filename, { fromCallMode: false });
-      },
-      onNoSpeech: () => {
-        setErrorText(isAr ? 'مسمعتش صوت واضح، جرب تتكلم قريب من المايك.' : 'No clear audio detected.');
-      },
-    });
-  }, [isBusy, isRecording, stopRecording, clearMicError, startListening, lang, submitTextTurn, submitVoiceClip, isAr]);
-
   const handleConfirmationDecision = useCallback(
     async (decision) => {
-      if (!pendingConfirmation?.token || isBusy) return;
-      setErrorText('');
-      stopSpeaking();
-      setIsBusy(true);
-
+      if (!pendingConfirmation?.token || isTextBusy) return;
       const token = pendingConfirmation.token;
       setPendingConfirmation(null);
+      setErrorText('');
+      setIsTextBusy(true);
 
       try {
         const res = await assistantService.resolveConfirmation({
@@ -556,70 +862,64 @@ function VoiceAssistantInner() {
           decision,
           language: lang,
           speak: false,
-          voiceGender,
+          voiceGender: voiceName === 'Puck' ? 'male' : 'female',
         });
-        handleAssistantPayload(res?.data, { fromCallMode: viewMode === 'call' });
-      } catch (err) {
-        setErrorText(
-          err?.message || (isAr ? 'تعذر إتمام التأكيد.' : 'Could not complete confirmation.')
-        );
-      } finally {
-        setIsBusy(false);
-      }
-    },
-    [pendingConfirmation, isBusy, stopSpeaking, lang, viewMode, voiceGender, handleAssistantPayload, isAr]
-  );
-
-  const handleReplayMessage = useCallback(
-    async (msg) => {
-      if (isSpeaking) {
-        stopSpeaking();
-        return;
-      }
-      if (msg.audio) {
-        playSpeech({ audio: msg.audio, fallbackText: msg.spokenReply || msg.content, language: lang });
-        return;
-      }
-      try {
-        const res = await assistantService.synthesizeSpeech({
-          text: msg.spokenReply || msg.content,
-          language: lang,
-          voiceGender,
-        });
-        playSpeech({
-          audio: res?.data?.audio || null,
-          fallbackText: msg.spokenReply || msg.content,
-          language: lang,
-        });
-      } catch {
-        playSpeech({ audio: null, fallbackText: msg.spokenReply || msg.content, language: lang });
-      }
-    },
-    [isSpeaking, stopSpeaking, playSpeech, lang, voiceGender]
-  );
-
-  const handleResetChat = useCallback(() => {
-    setCallActive(false);
-    stopRecording(true);
-    stopSpeaking();
-    setPendingConfirmation(null);
-    setErrorText('');
-    setCallHint('');
-    clearMicError();
-    setMessages(
-      capabilities?.greeting
-        ? [
+        const data = res?.data || {};
+        applyUiEffects(data.ui_effects);
+        if (Array.isArray(data.actions)) {
+          data.actions.forEach(appendActionEntry);
+        }
+        if (data.reply) {
+          setMessages((prev) => [
+            ...prev,
             {
-              id: 'welcome',
+              id: `asst-conf-${Date.now()}`,
               role: 'assistant',
-              content: capabilities.greeting,
-              suggestions: capabilities.starters || [],
+              content: data.reply,
               actions: [],
             },
-          ]
-        : []
-    );
-  }, [stopRecording, stopSpeaking, clearMicError, capabilities]);
+          ]);
+        }
+        playActionChime(decision === 'confirm' ? 'ok' : 'listen');
+
+        // Keep live voice session informed of the user's explicit confirmation decision
+        if (clientRef.current?.isConnected) {
+          const updateNote =
+            decision === 'confirm'
+              ? isAr
+                ? `[تأكيد النظام: المستخدم وافق وتم تنفيذ العملية بنجاح — ${data.reply || 'تم'}]`
+                : `[System confirmation: User approved and action completed — ${data.reply || 'Done'}]`
+              : isAr
+                ? '[تأكيد النظام: المستخدم ألغى العملية ولم يتم تنفيذ أي تغيير]'
+                : '[System confirmation: User cancelled the action; no changes were made]';
+          clientRef.current.sendText(updateNote);
+        }
+      } catch (err) {
+        playActionChime('error');
+        setErrorText(
+          err?.message || (isAr ? 'تعذر إتمام التأكيد حالياً.' : 'Could not complete confirmation.')
+        );
+      } finally {
+        setIsTextBusy(false);
+      }
+    },
+    [pendingConfirmation, isTextBusy, lang, voiceName, applyUiEffects, appendActionEntry, isAr]
+  );
+
+  const handleReset = useCallback(() => {
+    setMessages([]);
+    liveUserRef.current = '';
+    liveModelRef.current = '';
+    setLiveUserDraft('');
+    setLiveModelDraft('');
+    setPendingConfirmation(null);
+    setErrorText('');
+  }, []);
+
+  const handleClosePanel = useCallback(() => {
+    disconnectLive();
+    setPanelState('closed');
+  }, [disconnectLive]);
 
   const handleCopyCode = useCallback((code) => {
     navigator.clipboard?.writeText(code).catch(() => {});
@@ -627,492 +927,498 @@ function VoiceAssistantInner() {
     setTimeout(() => setCopiedCode((prev) => (prev === code ? '' : prev)), 1800);
   }, []);
 
-  const micErrorMessage = useMemo(() => {
-    if (!micError) return '';
-    if (micError === 'permission_denied') {
-      return isAr
-        ? 'يرجى السماح بالوصول للميكروفون من إعدادات المتصفح للتحدث مع المساعد.'
-        : 'Please allow microphone access in your browser settings.';
+  const starters = useMemo(() => {
+    const custom = ROLE_LIVE_STARTERS[currentRole];
+    if (custom) return isAr ? custom.ar : custom.en;
+    if (Array.isArray(capabilities?.starters) && capabilities.starters.length > 0) {
+      return capabilities.starters.slice(0, 4);
     }
-    if (micError === 'no_microphone') {
-      return isAr ? 'لم يتم العثور على ميكروفون متصل بجهازك.' : 'No microphone was found on your device.';
-    }
-    if (micError === 'browser_unsupported') {
-      return isAr ? 'المتصفح الحالي لا يدعم تسجيل الصوت.' : 'This browser does not support voice recording.';
-    }
-    return isAr ? 'تعذر فتح الميكروفون، حاول مرة أخرى.' : 'Could not access the microphone.';
-  }, [micError, isAr]);
+    return isAr
+      ? ['قولي ملخص حسابي دلوقتي', 'حول للوضع الداكن', 'افتح الإشعارات']
+      : ['Give me my account summary', 'Switch to dark mode', 'Open notifications'];
+  }, [currentRole, isAr, capabilities]);
 
-  const liveStatus = useMemo(() => {
-    if (isRecording) return { cls: 'is-listening', label: isAr ? 'بيسمعك دلوقتي...' : 'Listening...' };
-    if (isBusy) return { cls: 'is-thinking', label: isAr ? 'جاري الفهم والتنفيذ...' : 'Thinking & executing...' };
-    if (isSpeaking) return { cls: 'is-speaking', label: isAr ? 'بيرد عليك بالصوت...' : 'Speaking...' };
-    return { cls: '', label: isAr ? 'جاهز لأوامرك' : 'Ready to help' };
-  }, [isRecording, isBusy, isSpeaking, isAr]);
+  const activeToolLabel = useMemo(() => {
+    if (!activeToolName) return '';
+    const entry = TOOL_LABELS[activeToolName];
+    if (entry) return isAr ? entry.ar : entry.en;
+    return isAr ? 'جاري تنفيذ الأمر...' : 'Executing action...';
+  }, [activeToolName, isAr]);
 
-  const lastAssistantMsg = useMemo(() => {
-    for (let i = messages.length - 1; i >= 0; i -= 1) {
-      if (messages[i].role === 'assistant') return messages[i];
+  const statusMeta = useMemo(() => {
+    if (activeToolName) {
+      return { tone: 'is-tool', label: activeToolLabel };
     }
-    return null;
-  }, [messages]);
+    if (liveState === 'connecting') {
+      return { tone: 'is-connecting', label: isAr ? 'جاري فتح الاتصال المباشر...' : 'Connecting Live...' };
+    }
+    if (liveState === 'connected') {
+      if (isModelSpeaking) {
+        return { tone: 'is-speaking', label: isAr ? 'يتحدث الآن — قاطعه في أي لحظة' : 'Speaking — interrupt anytime' };
+      }
+      if (micMuted) {
+        return { tone: 'is-muted', label: isAr ? 'متصل (الميكروفون مكتوم)' : 'Live (Mic muted)' };
+      }
+      return { tone: 'is-listening', label: isAr ? 'متصل مباشر — اتكلم عادي' : 'Live — speak naturally' };
+    }
+    if (isTextBusy) {
+      return { tone: 'is-tool', label: isAr ? 'جاري التنفيذ...' : 'Executing...' };
+    }
+    return { tone: 'is-idle', label: isAr ? 'مساعد صوتي فوري بالذكاء الاصطناعي' : 'Real-time voice & action AI' };
+  }, [activeToolName, activeToolLabel, liveState, isModelSpeaking, micMuted, isTextBusy, isAr]);
 
-  const lastUserMsg = useMemo(() => {
-    for (let i = messages.length - 1; i >= 0; i -= 1) {
-      if (messages[i].role === 'user') return messages[i];
-    }
-    return null;
-  }, [messages]);
+  const activeAudioLevel = isModelSpeaking ? outputLevel : inputLevel;
+  const hasConversation =
+    messages.length > 0 || Boolean(liveUserDraft) || Boolean(liveModelDraft) || Boolean(activeToolName) || Boolean(pendingConfirmation);
+  const isCompactStage = liveState === 'connected' || hasConversation;
+  const firstName = (currentUser?.name || '').trim().split(' ')[0] || '';
 
   return (
     <>
-      {!isOpen && (
+      {/* 1. Floating Launcher Pill (Closed) */}
+      {panelState === 'closed' && (
         <button
           type="button"
           className="va-launcher"
-          onClick={() => setIsOpen(true)}
-          aria-label={isAr ? 'فتح مساعد متفوّق الصوتي (Alt+M)' : 'Open Motafawweq Voice Assistant (Alt+M)'}
-          title={isAr ? 'مساعد متفوّق الصوتي (Alt+M)' : 'Motafawweq Voice Assistant (Alt+M)'}
+          onClick={() => setPanelState('open')}
+          aria-label={isAr ? 'فتح متفوّق Live (Alt+M)' : 'Open Motafawweq Live (Alt+M)'}
+          title={isAr ? 'متفوّق Live — مساعدك الصوتي المباشر (Alt+M)' : 'Motafawweq Live Voice Assistant (Alt+M)'}
         >
           <span className="va-launcher-icon" aria-hidden="true">
             <AudioLines size={17} />
           </span>
-          <span className="va-launcher-label">
-            {isAr ? 'المساعد الصوتي' : 'Voice AI'}
-          </span>
+          <span className="va-launcher-label">{isAr ? 'متفوّق Live' : 'Motafawweq Live'}</span>
           <span className="va-launcher-dot" aria-hidden="true" />
         </button>
       )}
 
-      {isOpen && (
+      {/* 2. Floating Mini-Dock Bar (Live Session Active & Minimized) */}
+      {panelState === 'minimized' && (
+        <div
+          className="va-minidock"
+          role="region"
+          aria-label={isAr ? 'شريط متفوّق Live المصغر' : 'Motafawweq Live Mini-Dock'}
+        >
+          <button
+            type="button"
+            className="va-minidock-main"
+            onClick={() => setPanelState('open')}
+            title={isAr ? 'توسيع المساعد' : 'Expand assistant'}
+          >
+            <span
+              className={`va-minidock-indicator ${statusMeta.tone}`}
+              style={
+                liveState === 'connected' && !activeToolName
+                  ? { transform: `scale(${1 + activeAudioLevel * 0.22})` }
+                  : undefined
+              }
+              aria-hidden="true"
+            >
+              {activeToolName || liveState === 'connecting' ? (
+                <Loader2 size={14} className="va-spin" />
+              ) : (
+                <AudioLines size={14} />
+              )}
+            </span>
+            <span className="va-minidock-text">
+              <strong>{isAr ? 'متفوّق Live' : 'Live'}</strong>
+              <span>{statusMeta.label}</span>
+            </span>
+          </button>
+
+          <div className="va-minidock-actions">
+            {liveState === 'connected' && (
+              <button
+                type="button"
+                className={`va-mini-btn ${micMuted ? 'is-muted' : ''}`}
+                onClick={handleToggleMic}
+                aria-label={micMuted ? (isAr ? 'تشغيل الميكروفون' : 'Unmute mic') : (isAr ? 'كتم الميكروفون' : 'Mute mic')}
+                title={micMuted ? (isAr ? 'تشغيل المايك' : 'Unmute') : (isAr ? 'كتم المايك' : 'Mute')}
+              >
+                {micMuted ? <MicOff size={15} /> : <Mic size={15} />}
+              </button>
+            )}
+            <button
+              type="button"
+              className="va-mini-btn"
+              onClick={() => setPanelState('open')}
+              aria-label={isAr ? 'توسيع النافذة' : 'Expand'}
+              title={isAr ? 'توسيع النافذة' : 'Expand'}
+            >
+              <Maximize2 size={14} />
+            </button>
+            <button
+              type="button"
+              className="va-mini-btn is-danger"
+              onClick={handleClosePanel}
+              aria-label={isAr ? 'إنهاء المكالمة' : 'End live session'}
+              title={isAr ? 'إنهاء المكالمة' : 'End call'}
+            >
+              <PhoneOff size={14} />
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* 3. Full Gemini Live Floating Sheet */}
+      {panelState === 'open' && (
         <section
           className="va-panel"
           role="dialog"
-          aria-label={isAr ? 'مساعد متفوّق الصوتي الذكي' : 'Motafawweq Smart Voice Assistant'}
+          aria-label={isAr ? 'مساعد متفوّق Live الصوتي' : 'Motafawweq Live Voice Assistant'}
         >
-          {/* Unified Header */}
+          {/* Compact Top Header */}
           <header className="va-header">
             <div className="va-header-top">
               <div className="va-identity">
-                <div className="va-avatar" aria-hidden="true">
-                  <Bot size={20} />
+                <div className={`va-avatar ${liveState === 'connected' ? 'is-live' : ''}`} aria-hidden="true">
+                  <AudioLines size={19} />
                 </div>
                 <div className="va-title-wrap">
-                  <h2 className="va-title">
-                    {isAr ? 'مساعد متفوّق الذكي' : 'Motafawweq Assistant'}
-                  </h2>
+                  <div className="va-title-row">
+                    <h2 className="va-title">{isAr ? 'متفوّق Live' : 'Motafawweq Live'}</h2>
+                    {liveState === 'connected' && (
+                      <span className="va-live-badge">{isAr ? 'مباشر' : 'LIVE'}</span>
+                    )}
+                  </div>
                   <div className="va-status-line">
-                    <span className={`va-status-dot ${liveStatus.cls}`} aria-hidden="true" />
-                    <span>{liveStatus.label}</span>
+                    <span className={`va-status-dot ${statusMeta.tone}`} aria-hidden="true" />
+                    <span>{statusMeta.label}</span>
                   </div>
                 </div>
               </div>
 
               <div className="va-header-actions">
-                <button
-                  type="button"
-                  className={`va-icon-btn ${autoSpeak ? 'is-active' : ''}`}
-                  onClick={() => {
-                    if (autoSpeak) stopSpeaking();
-                    setAutoSpeak((v) => !v);
-                  }}
-                  aria-label={autoSpeak ? (isAr ? 'كتم الرد الصوتي' : 'Mute voice') : (isAr ? 'تفعيل الرد الصوتي' : 'Enable voice')}
-                  title={autoSpeak ? (isAr ? 'الرد الصوتي مفعّل' : 'Voice ON') : (isAr ? 'الرد الصوتي مكتوم' : 'Voice OFF')}
-                >
-                  {autoSpeak ? <Volume2 size={16} /> : <VolumeX size={16} />}
-                </button>
+                <div className="va-voice-pills" role="group" aria-label={isAr ? 'اختيار الصوت' : 'Voice'}>
+                  {LIVE_VOICES.map((v) => (
+                    <button
+                      key={v.id}
+                      type="button"
+                      className={`va-voice-pill ${voiceName === v.id ? 'is-active' : ''}`}
+                      onClick={() => handleVoiceSwitch(v.id)}
+                    >
+                      {isAr ? v.labelAr : v.labelEn}
+                    </button>
+                  ))}
+                </div>
+
+                {(liveState === 'connected' || liveState === 'connecting') && (
+                  <button
+                    type="button"
+                    className="va-icon-btn"
+                    onClick={() => setPanelState('minimized')}
+                    aria-label={isAr ? 'تصغير الشريط مع استمرار المكالمة' : 'Minimize and keep call active'}
+                    title={isAr ? 'تصغير مع استمرار المكالمة' : 'Minimize (keep call active)'}
+                  >
+                    <Minimize2 size={15} />
+                  </button>
+                )}
+
+                {hasConversation && (
+                  <button
+                    type="button"
+                    className="va-icon-btn"
+                    onClick={handleReset}
+                    aria-label={isAr ? 'مسح السجل' : 'Clear transcript'}
+                    title={isAr ? 'مسح السجل' : 'Clear transcript'}
+                  >
+                    <RotateCcw size={15} />
+                  </button>
+                )}
 
                 <button
                   type="button"
                   className="va-icon-btn"
-                  onClick={handleResetChat}
-                  aria-label={isAr ? 'بدء محادثة جديدة' : 'New chat'}
-                  title={isAr ? 'محادثة جديدة' : 'New chat'}
-                >
-                  <RotateCcw size={15} />
-                </button>
-
-                <button
-                  type="button"
-                  className="va-icon-btn"
-                  onClick={() => {
-                    setCallActive(false);
-                    stopRecording(true);
-                    stopSpeaking();
-                    setIsOpen(false);
-                  }}
+                  onClick={handleClosePanel}
                   aria-label={isAr ? 'إغلاق المساعد' : 'Close'}
+                  title={isAr ? 'إغلاق' : 'Close'}
                 >
                   <X size={17} />
                 </button>
               </div>
             </div>
-
-            <div className="va-header-bar">
-              <div className="va-segmented" role="tablist" aria-label={isAr ? 'وضع التفاعل' : 'Interaction mode'}>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={viewMode === 'chat'}
-                  className={`va-seg-btn ${viewMode === 'chat' ? 'is-active' : ''}`}
-                  onClick={() => switchToMode('chat')}
-                >
-                  <MessageSquare size={13} />
-                  <span>{isAr ? 'محادثة' : 'Chat'}</span>
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={viewMode === 'call'}
-                  className={`va-seg-btn ${viewMode === 'call' ? 'is-active' : ''}`}
-                  onClick={() => switchToMode('call')}
-                >
-                  <PhoneCall size={13} />
-                  <span>{isAr ? 'مكالمة صوتية' : 'Voice Call'}</span>
-                </button>
-              </div>
-
-              <div className="va-voice-pills" role="group" aria-label={isAr ? 'اختيار الصوت' : 'Voice choice'}>
-                <button
-                  type="button"
-                  className={`va-voice-pill ${voiceGender === 'female' ? 'is-active' : ''}`}
-                  onClick={() => setVoiceGender('female')}
-                >
-                  {isAr ? 'سلمى' : 'Salma'}
-                </button>
-                <button
-                  type="button"
-                  className={`va-voice-pill ${voiceGender === 'male' ? 'is-active' : ''}`}
-                  onClick={() => setVoiceGender('male')}
-                >
-                  {isAr ? 'شاكر' : 'Shakir'}
-                </button>
-              </div>
-            </div>
           </header>
 
-          {/* Live Voice Call Mode */}
-          {viewMode === 'call' ? (
-            <div className="va-call-stage">
-              <div className="va-orb-stage">
-                <div className="va-orb-wrap">
-                  <div
-                    className={`va-orb-halo ${isRecording ? 'is-listening' : isSpeaking ? 'is-speaking' : ''}`}
-                    style={{
-                      transform: `scale(${1 + (isRecording ? audioLevel * 0.36 : isSpeaking ? 0.16 : 0)})`,
-                    }}
-                  />
-                  <div
-                    className={`va-orb-ring is-outer ${isBusy ? 'is-spinning' : ''}`}
-                    style={
-                      isBusy
-                        ? undefined
-                        : { transform: `scale(${1 + (isRecording ? audioLevel * 0.28 : isSpeaking ? 0.1 : 0)})` }
-                    }
-                  />
-                  <div
-                    className="va-orb-ring"
-                    style={{
-                      transform: `scale(${1 + (isRecording ? audioLevel * 0.18 : isSpeaking ? 0.06 : 0)})`,
-                    }}
-                  />
-                  <button
-                    type="button"
-                    className={`va-orb-btn ${isRecording ? 'is-listening' : isSpeaking ? 'is-speaking' : ''}`}
-                    onClick={handleCallOrbPress}
-                    aria-label={isRecording ? (isAr ? 'إرسال الكلام الآن' : 'Send now') : (isAr ? 'اضغط للتحدث' : 'Tap to speak')}
-                  >
-                    {isBusy ? (
-                      <Loader2 size={32} className="spin" />
-                    ) : isRecording || isSpeaking ? (
-                      <div className="va-eq-bars" aria-hidden="true">
-                        {BAR_WEIGHTS.map((w, idx) => {
-                          const amp = isRecording
-                            ? Math.max(0.24, Math.min(1, audioLevel * w * 1.45))
-                            : 0.42 + ((idx % 3) * 0.18);
+          {/* Acoustic Live Stage (Hero when idle, sleek live dock header once active) */}
+          <div className={`va-stage ${isCompactStage ? 'is-compact' : 'is-hero'}`}>
+            <div className="va-stage-orb-row">
+              <div className="va-orb-wrap">
+                <div
+                  className={`va-orb-halo ${statusMeta.tone}`}
+                  style={{
+                    transform: `scale(${1 + activeAudioLevel * 0.32})`,
+                    opacity: liveState === 'connected' ? 0.55 + activeAudioLevel * 0.45 : 0.35,
+                  }}
+                  aria-hidden="true"
+                />
+                <div
+                  className={`va-orb-ring ${liveState === 'connecting' || activeToolName ? 'is-spinning' : ''}`}
+                  style={
+                    liveState === 'connected' && !activeToolName
+                      ? { transform: `scale(${1 + activeAudioLevel * 0.16})` }
+                      : undefined
+                  }
+                  aria-hidden="true"
+                />
+                <button
+                  type="button"
+                  className={`va-orb-btn ${statusMeta.tone}`}
+                  onClick={handleOrbClick}
+                  disabled={liveState === 'connecting'}
+                  aria-label={
+                    liveState === 'connected'
+                      ? isModelSpeaking
+                        ? isAr
+                          ? 'مقاطعة الصوت'
+                          : 'Interrupt speech'
+                        : micMuted
+                          ? isAr
+                            ? 'تشغيل الميكروفون'
+                            : 'Unmute mic'
+                          : isAr
+                            ? 'كتم الميكروفون'
+                            : 'Mute mic'
+                      : isAr
+                        ? 'بدء المحادثة الصوتية المباشرة'
+                        : 'Start Live Voice'
+                  }
+                >
+                  {liveState === 'connecting' || activeToolName ? (
+                    <Loader2 size={isCompactStage ? 22 : 30} className="va-spin" />
+                  ) : liveState === 'connected' ? (
+                    micMuted && !isModelSpeaking ? (
+                      <MicOff size={isCompactStage ? 22 : 28} />
+                    ) : (
+                      <span className="va-eq-bars" aria-hidden="true">
+                        {EQ_WEIGHTS.map((w, idx) => {
+                          const maxH = isCompactStage ? 20 : 30;
+                          const minH = isCompactStage ? 5 : 7;
+                          const h = Math.round(minH + activeAudioLevel * maxH * w);
                           return (
                             <span
                               key={idx}
-                              className={`va-eq-bar ${isSpeaking && !isRecording ? 'is-speaking-wave' : ''}`}
-                              style={{
-                                height: `${Math.round(amp * 30)}px`,
-                                animationDelay: isSpeaking ? `${idx * 75}ms` : undefined,
-                              }}
+                              className={`va-eq-bar ${isModelSpeaking ? 'is-speaking' : ''}`}
+                              style={{ height: `${Math.min(maxH + 4, h)}px` }}
                             />
                           );
                         })}
-                      </div>
-                    ) : (
-                      <Mic size={32} />
-                    )}
-                  </button>
-                </div>
+                      </span>
+                    )
+                  ) : (
+                    <Mic size={isCompactStage ? 22 : 32} />
+                  )}
+                </button>
+              </div>
 
-                <div className="va-call-badge">
-                  <span className={`va-status-dot ${liveStatus.cls}`} aria-hidden="true" />
-                  <span>
-                    {isRecording
-                      ? isAr
-                        ? 'اتكلم دلوقتي... سامعك'
-                        : 'Speak now... listening'
-                      : isBusy
+              {isCompactStage && (
+                <div className="va-compact-meta">
+                  <p className="va-compact-title">
+                    {liveState === 'connected'
+                      ? isModelSpeaking
                         ? isAr
-                          ? 'جاري فهم أمرك وتنفيذه...'
-                          : 'Executing your request...'
-                        : isSpeaking
+                          ? 'المساعد يتحدث الآن'
+                          : 'Assistant speaking'
+                        : micMuted
                           ? isAr
-                            ? 'بيرد عليك... اضغط الدائرة للمقاطعة'
-                            : 'Speaking... tap orb to interrupt'
-                          : callHint || (isAr ? 'اضغط الدائرة وقول أمرك' : 'Tap the orb and speak')}
-                  </span>
+                            ? 'الميكروفون مكتوم'
+                            : 'Microphone muted'
+                          : isAr
+                            ? 'الميكروفون مفتوح — اتكلم فوراً'
+                            : 'Mic open — speak freely'
+                      : liveState === 'connecting'
+                        ? isAr
+                          ? 'جاري تجهيز الاتصال...'
+                          : 'Preparing connection...'
+                        : isAr
+                          ? 'اضغط المايك للمكالمة الصوتية المباشرة'
+                          : 'Tap mic for Live Voice'}
+                  </p>
+                  <div className="va-live-controls">
+                    {liveState === 'connected' ? (
+                      <>
+                        <button
+                          type="button"
+                          className={`va-ctrl-btn ${micMuted ? 'is-off' : 'is-on'}`}
+                          onClick={handleToggleMic}
+                        >
+                          {micMuted ? <MicOff size={14} /> : <Mic size={14} />}
+                          <span>{micMuted ? (isAr ? 'مكتوم' : 'Muted') : isAr ? 'المايك' : 'Mic'}</span>
+                        </button>
+                        <button
+                          type="button"
+                          className={`va-ctrl-btn ${speakerMuted ? 'is-off' : ''}`}
+                          onClick={handleToggleSpeaker}
+                        >
+                          {speakerMuted ? <VolumeX size={14} /> : <Volume2 size={14} />}
+                          <span>{speakerMuted ? (isAr ? 'صامت' : 'Muted') : isAr ? 'الصوت' : 'Audio'}</span>
+                        </button>
+                        <button
+                          type="button"
+                          className="va-ctrl-btn is-danger"
+                          onClick={() => disconnectLive()}
+                        >
+                          <PhoneOff size={14} />
+                          <span>{isAr ? 'إنهاء' : 'End'}</span>
+                        </button>
+                      </>
+                    ) : (
+                      <button
+                        type="button"
+                        className="va-ctrl-btn is-primary"
+                        onClick={() => startLiveSession()}
+                        disabled={liveState === 'connecting'}
+                      >
+                        <AudioLines size={14} />
+                        <span>{isAr ? 'بدء الصوت المباشر' : 'Start Live Voice'}</span>
+                      </button>
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {!isCompactStage && (
+              <div className="va-hero-copy">
+                <h3 className="va-hero-heading">
+                  {isAr
+                    ? firstName
+                      ? `أهلاً يا ${firstName} — اضغط واتكلم فوراً`
+                      : 'اضغط المايك واتكلم فوراً'
+                    : firstName
+                      ? `Hi ${firstName} — tap and speak live`
+                      : 'Tap the mic and speak live'}
+                </h3>
+                <p className="va-hero-sub">
+                  {isAr
+                    ? 'محادثة صوتية فورية بالعامية المصرية: أنشئ مقررات بحصصها، امتحانات بأسئلتها، تنقل في المنصة، أو اسأل في المنهج.'
+                    : 'Real-time voice AI: create courses with lessons, full exams, navigate instantly, or get live tutoring.'}
+                </p>
+                <div className="va-chips">
+                  {starters.map((prompt) => (
+                    <button
+                      key={prompt}
+                      type="button"
+                      className="va-chip"
+                      onClick={() => submitTypedCommand(prompt)}
+                    >
+                      <Sparkles size={12} aria-hidden="true" />
+                      <span>{prompt}</span>
+                    </button>
+                  ))}
                 </div>
               </div>
+            )}
+          </div>
 
-              <div className="va-call-caption">
-                {liveTranscript ? (
-                  <p className="va-call-user-quote">«{liveTranscript}...»</p>
-                ) : lastUserMsg?.content ? (
-                  <p className="va-call-user-quote">«{lastUserMsg.content}»</p>
-                ) : null}
+          {/* Live Transcript & Action Feed */}
+          {hasConversation && (
+            <div className="va-messages" ref={feedRef}>
+              {messages.map((item) => {
+                if (item.role === 'action' && item.action) {
+                  const act = item.action;
+                  const title = isAr ? act.title_ar || act.title_en : act.title_en || act.title_ar;
+                  const summary = isAr ? act.summary_ar || act.summary_en : act.summary_en || act.summary_ar;
+                  const joinCode = act.data?.join_code;
 
-                {lastAssistantMsg?.content && (
-                  <p className="va-call-transcript">{lastAssistantMsg.content}</p>
-                )}
-
-                {!lastUserMsg && capabilities?.starters?.length > 0 && (
-                  <div className="va-call-hints">
-                    {capabilities.starters.slice(0, 3).map((starter, idx) => (
-                      <button
-                        key={idx}
-                        type="button"
-                        className="va-chip"
-                        disabled={isBusy}
-                        onClick={() => {
-                          stopRecording(true);
-                          submitTextTurn(starter, { viaVoice: false, fromCallMode: true });
-                        }}
-                      >
-                        {starter}
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
-
-              {lastAssistantMsg?.actions?.length > 0 && (
-                <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                  {lastAssistantMsg.actions.map((act, idx) => (
-                    <div key={idx} className={`va-action-card ${act.ok ? 'is-ok' : 'is-fail'}`}>
+                  return (
+                    <div
+                      key={item.id}
+                      className={`va-action-card ${act.ok === false ? 'is-fail' : 'is-ok'}`}
+                    >
                       <div className="va-action-head">
-                        {act.ok ? (
-                          <CheckCircle2 size={16} className="va-action-icon" />
-                        ) : (
+                        {act.ok === false ? (
                           <XCircle size={16} className="va-action-icon" />
+                        ) : (
+                          <CheckCircle2 size={16} className="va-action-icon" />
                         )}
-                        <span>{isAr ? act.title_ar : act.title_en}</span>
+                        <span>{title || (isAr ? 'تم تنفيذ الإجراء' : 'Action completed')}</span>
                       </div>
-                      {act.action_url && (
+                      {summary && <p className="va-action-summary">{summary}</p>}
+                      {(joinCode || act.action_url) && (
                         <div className="va-action-footer">
-                          <button
-                            type="button"
-                            className="va-action-link"
-                            onClick={() => navigate(act.action_url)}
-                          >
-                            <span>{isAr ? 'عرض في المنصة' : 'Open in App'}</span>
-                            <ArrowUpRight size={13} />
-                          </button>
+                          {joinCode && (
+                            <button
+                              type="button"
+                              className="va-action-link"
+                              onClick={() => handleCopyCode(joinCode)}
+                            >
+                              {copiedCode === joinCode ? <Check size={13} /> : <Copy size={13} />}
+                              <span className="va-code-badge">{joinCode}</span>
+                            </button>
+                          )}
+                          {act.action_url && (
+                            <button
+                              type="button"
+                              className="va-action-link"
+                              onClick={() => navigate(act.action_url)}
+                            >
+                              <span>{isAr ? 'عرض الصفحة' : 'Open page'}</span>
+                              <ArrowUpRight size={13} />
+                            </button>
+                          )}
                         </div>
                       )}
                     </div>
-                  ))}
+                  );
+                }
+
+                return (
+                  <div
+                    key={item.id}
+                    className={`va-msg-row ${item.role === 'user' ? 'is-user' : 'is-assistant'}`}
+                  >
+                    <div className="va-bubble">{item.content}</div>
+                  </div>
+                );
+              })}
+
+              {/* Streaming Live User Voice Draft */}
+              {liveUserDraft && (
+                <div className="va-msg-row is-user">
+                  <div className="va-bubble is-streaming">{liveUserDraft}</div>
                 </div>
               )}
 
-              {pendingConfirmation && (
-                <div className="va-confirm-card" style={{ width: '100%' }}>
-                  <div className="va-confirm-head">
-                    <AlertTriangle size={16} />
-                    <span>{isAr ? 'تأكيد إجراء مهم' : 'Confirm Action'}</span>
-                  </div>
-                  <p className="va-confirm-summary">
-                    {isAr ? pendingConfirmation.summary_ar : pendingConfirmation.summary_en}
-                  </p>
-                  <div className="va-confirm-actions">
-                    <button
-                      type="button"
-                      className="va-confirm-btn is-approve"
-                      disabled={isBusy}
-                      onClick={() => handleConfirmationDecision('confirm')}
-                    >
-                      <Check size={15} />
-                      <span>{isAr ? 'نعم، نفّذ' : 'Confirm'}</span>
-                    </button>
-                    <button
-                      type="button"
-                      className="va-confirm-btn is-cancel"
-                      disabled={isBusy}
-                      onClick={() => handleConfirmationDecision('cancel')}
-                    >
-                      <span>{isAr ? 'إلغاء' : 'Cancel'}</span>
-                    </button>
-                  </div>
+              {/* Active Tool Execution Pill */}
+              {activeToolName && (
+                <div className="va-tool-pill" role="status">
+                  <Loader2 size={14} className="va-spin" />
+                  <span>{activeToolLabel}</span>
                 </div>
               )}
 
-              <div className="va-call-controls">
-                <button
-                  type="button"
-                  className={`va-call-pill-btn ${!callActive && !isRecording ? 'is-primary' : ''}`}
-                  onClick={() => {
-                    setErrorText('');
-                    setCallHint('');
-                    if (isRecording || callActive) {
-                      setCallActive(false);
-                      callActiveRef.current = false;
-                      stopRecording(true);
-                      stopSpeaking();
-                    } else {
-                      setCallActive(true);
-                      callActiveRef.current = true;
-                      startCallListenCycle();
-                    }
-                  }}
-                >
-                  {isRecording || callActive ? (
-                    <>
-                      <MicOff size={14} />
-                      <span>{isAr ? 'إيقاف المايك' : 'Mute Mic'}</span>
-                    </>
-                  ) : (
-                    <>
-                      <Mic size={14} />
-                      <span>{isAr ? 'تشغيل الأوامر المستمرة' : 'Start Continuous Voice'}</span>
-                    </>
-                  )}
-                </button>
-
-                <button
-                  type="button"
-                  className="va-call-pill-btn is-danger"
-                  onClick={() => switchToMode('chat')}
-                >
-                  <PhoneOff size={14} />
-                  <span>{isAr ? 'إنهاء المكالمة' : 'End Call'}</span>
-                </button>
-              </div>
-            </div>
-          ) : (
-            /* Chat & Action Feed */
-            <div className="va-messages" ref={feedRef}>
-              {messages.map((msg) => (
-                <div
-                  key={msg.id}
-                  className={`va-msg-row ${msg.role === 'user' ? 'is-user' : 'is-assistant'}`}
-                >
-                  <div className="va-bubble">{msg.content}</div>
-
-                  {msg.role === 'user' && msg.viaVoice && (
-                    <span className="va-bubble-meta">
-                      <Mic size={11} />
-                      <span>{isAr ? 'أمر صوتي' : 'Voice command'}</span>
-                    </span>
-                  )}
-
-                  {msg.role === 'assistant' && msg.content && (
-                    <button
-                      type="button"
-                      className="va-replay-btn"
-                      onClick={() => handleReplayMessage(msg)}
-                    >
-                      <Volume2 size={12} />
-                      <span>{isAr ? 'استماع للرد' : 'Listen'}</span>
-                    </button>
-                  )}
-
-                  {Array.isArray(msg.actions) && msg.actions.length > 0 && (
-                    <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '7px' }}>
-                      {msg.actions.map((act, idx) => {
-                        const joinCode = act.data?.join_code || act.data?.joinCode;
-                        return (
-                          <div key={idx} className={`va-action-card ${act.ok ? 'is-ok' : 'is-fail'}`}>
-                            <div className="va-action-head">
-                              {act.ok ? (
-                                <CheckCircle2 size={16} className="va-action-icon" />
-                              ) : (
-                                <XCircle size={16} className="va-action-icon" />
-                              )}
-                              <span>{isAr ? act.title_ar : act.title_en}</span>
-                            </div>
-
-                            <div className="va-action-footer">
-                              {joinCode && (
-                                <button
-                                  type="button"
-                                  className="va-action-link"
-                                  onClick={() => handleCopyCode(String(joinCode))}
-                                  title={isAr ? 'نسخ كود المجموعة' : 'Copy join code'}
-                                >
-                                  <span className="va-code-badge">{joinCode}</span>
-                                  {copiedCode === String(joinCode) ? <Check size={13} /> : <Copy size={13} />}
-                                </button>
-                              )}
-
-                              {act.action_url && (
-                                <button
-                                  type="button"
-                                  className="va-action-link"
-                                  onClick={() => navigate(act.action_url)}
-                                >
-                                  <span>{isAr ? 'عرض في المنصة' : 'Open in App'}</span>
-                                  <ArrowUpRight size={13} />
-                                </button>
-                              )}
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  )}
-
-                  {Array.isArray(msg.suggestions) &&
-                    msg.suggestions.length > 0 &&
-                    msg.id === messages[messages.length - 1]?.id && (
-                      <div className="va-chips">
-                        {msg.suggestions.map((chip, idx) => (
-                          <button
-                            key={idx}
-                            type="button"
-                            className="va-chip"
-                            disabled={isBusy}
-                            onClick={() => submitTextTurn(chip)}
-                          >
-                            {chip}
-                          </button>
-                        ))}
-                      </div>
-                    )}
+              {/* Streaming Live Gemini Voice Draft */}
+              {liveModelDraft && (
+                <div className="va-msg-row is-assistant">
+                  <div className="va-bubble is-streaming">{liveModelDraft}</div>
                 </div>
-              ))}
+              )}
 
+              {/* Busy Spinner for Offline-Mic Text Execution */}
+              {isTextBusy && !activeToolName && (
+                <div className="va-tool-pill" role="status">
+                  <Loader2 size={14} className="va-spin" />
+                  <span>{isAr ? 'جاري التنفيذ...' : 'Executing...'}</span>
+                </div>
+              )}
+
+              {/* Server-Enforced Confirmation Card for Destructive / Financial Actions */}
               {pendingConfirmation && (
-                <div className="va-confirm-card">
+                <div className="va-confirm-card" role="alert">
                   <div className="va-confirm-head">
                     <AlertTriangle size={16} />
-                    <span>{isAr ? 'مطلوب تأكيدك قبل التنفيذ' : 'Confirmation Required'}</span>
+                    <span>{isAr ? 'مطلوب تأكيدك قبل التنفيذ' : 'Confirmation required'}</span>
                   </div>
                   <p className="va-confirm-summary">
-                    {isAr ? pendingConfirmation.summary_ar : pendingConfirmation.summary_en}
-                  </p>
-                  <p className="va-confirm-hint">
                     {isAr
-                      ? 'يمكنك الضغط على الزر أو الرد بصوتك بـ «نعم» أو «إلغاء».'
-                      : 'Click below or reply by voice with "yes" or "cancel".'}
+                      ? pendingConfirmation.summary_ar || pendingConfirmation.detail_ar
+                      : pendingConfirmation.summary_en || pendingConfirmation.detail_en}
                   </p>
                   <div className="va-confirm-actions">
                     <button
                       type="button"
                       className="va-confirm-btn is-approve"
-                      disabled={isBusy}
+                      disabled={isTextBusy}
                       onClick={() => handleConfirmationDecision('confirm')}
                     >
                       <Check size={15} />
@@ -1121,121 +1427,119 @@ function VoiceAssistantInner() {
                     <button
                       type="button"
                       className="va-confirm-btn is-cancel"
-                      disabled={isBusy}
+                      disabled={isTextBusy}
                       onClick={() => handleConfirmationDecision('cancel')}
                     >
+                      <X size={15} />
                       <span>{isAr ? 'إلغاء' : 'Cancel'}</span>
                     </button>
                   </div>
                 </div>
               )}
-
-              {isBusy && (
-                <div className="va-thinking">
-                  <Loader2 size={15} className="spin" />
-                  <span>{isAr ? 'جاري الفهم وتنفيذ طلبك...' : 'Processing your request...'}</span>
-                </div>
-              )}
             </div>
           )}
 
-          {/* Clean Inline Error Banner */}
-          {(errorText || micErrorMessage) && (
+          {/* Error Banner */}
+          {errorText && (
             <div className="va-error-bar" role="alert">
-              <span>{errorText || micErrorMessage}</span>
+              <span>{errorText}</span>
               <button
                 type="button"
                 className="va-icon-btn"
-                style={{ width: 24, height: 24, color: 'inherit' }}
-                onClick={() => {
-                  setErrorText('');
-                  clearMicError();
-                }}
-                aria-label={isAr ? 'إخفاء التنبيه' : 'Dismiss error'}
+                onClick={() => setErrorText('')}
+                aria-label={isAr ? 'إخفاء التنبيه' : 'Dismiss'}
               >
                 <X size={14} />
               </button>
             </div>
           )}
 
-          {/* Capsule Composer Footer (Chat mode) */}
-          {viewMode === 'chat' && (
-            <form
-              className="va-composer"
-              onSubmit={(e) => {
-                e.preventDefault();
-                submitTextTurn(inputText);
-              }}
-            >
-              {isRecording && (
-                <div className="va-recording-strip">
-                  <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', minWidth: 0 }}>
-                    <span className="va-status-dot is-listening" />
-                    <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                      {liveTranscript || (isAr ? 'سامعك دلوقتي... اتكلم وهنفذ فوراً' : 'Listening live... speak now')}
-                    </span>
-                  </div>
-                  <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-                    <div className="va-eq-bars" style={{ height: 18 }}>
-                      {BAR_WEIGHTS.slice(1, 6).map((w, idx) => (
-                        <span
-                          key={idx}
-                          className="va-eq-bar"
-                          style={{ height: `${Math.max(4, Math.round(audioLevel * w * 18))}px` }}
-                        />
-                      ))}
-                    </div>
-                    <button
-                      type="button"
-                      className="va-icon-btn"
-                      style={{ width: 26, height: 26, color: 'inherit' }}
-                      onClick={() => stopRecording(true)}
-                      title={isAr ? 'إلغاء التسجيل' : 'Cancel recording'}
-                      aria-label={isAr ? 'إلغاء التسجيل' : 'Cancel recording'}
-                    >
-                      <X size={15} />
-                    </button>
-                  </div>
-                </div>
-              )}
-
-              <div className="va-input-row">
-                <button
-                  type="button"
-                  className={`va-mic-btn ${isRecording ? 'is-recording' : ''}`}
-                  disabled={isBusy}
-                  onClick={handleChatMicToggle}
-                  aria-label={isRecording ? (isAr ? 'إيقاف وإرسال الصوت' : 'Stop and send voice') : (isAr ? 'التحدث بالمايكروفون' : 'Speak with microphone')}
-                  title={isRecording ? (isAr ? 'إرسال التسجيل' : 'Send voice') : (isAr ? 'اضغط واتكلم' : 'Click to speak')}
-                >
-                  {isRecording ? <Square size={15} /> : <Mic size={18} />}
-                </button>
-
-                <input
-                  ref={inputRef}
-                  type="text"
-                  className="va-input"
-                  value={inputText}
-                  disabled={isBusy || isRecording}
-                  onChange={(e) => setInputText(e.target.value)}
-                  placeholder={
-                    isAr
-                      ? 'قول أو اكتب أمرك... مثل: افتح صفحة الامتحانات'
-                      : 'Speak or type a command... e.g. Open Exams'
+          {/* Bottom Composer (Works both during Live WebSocket call and standalone) */}
+          <form
+            className="va-composer"
+            onSubmit={(e) => {
+              e.preventDefault();
+              submitTypedCommand(inputText);
+            }}
+          >
+            <div className="va-input-row">
+              <button
+                type="button"
+                className={`va-mic-btn ${
+                  liveState === 'connected' ? (micMuted ? 'is-muted' : 'is-live') : ''
+                }`}
+                onClick={() => {
+                  if (liveState === 'connected') {
+                    handleToggleMic();
+                  } else if (liveState !== 'connecting') {
+                    startLiveSession();
                   }
-                />
+                }}
+                disabled={liveState === 'connecting'}
+                aria-label={
+                  liveState === 'connected'
+                    ? micMuted
+                      ? isAr
+                        ? 'تشغيل الميكروفون'
+                        : 'Unmute mic'
+                      : isAr
+                        ? 'كتم الميكروفون'
+                        : 'Mute mic'
+                    : isAr
+                      ? 'بدء المحادثة الصوتية المباشرة'
+                      : 'Start Live Voice'
+                }
+                title={
+                  liveState === 'connected'
+                    ? micMuted
+                      ? isAr
+                        ? 'تشغيل المايك'
+                        : 'Unmute mic'
+                      : isAr
+                        ? 'كتم المايك'
+                        : 'Mute mic'
+                    : isAr
+                      ? 'تشغيل الصوت المباشر'
+                      : 'Start Live Voice'
+                }
+              >
+                {liveState === 'connecting' ? (
+                  <Loader2 size={17} className="va-spin" />
+                ) : liveState === 'connected' && micMuted ? (
+                  <MicOff size={17} />
+                ) : (
+                  <Mic size={17} />
+                )}
+              </button>
 
-                <button
-                  type="submit"
-                  className="va-send-btn"
-                  disabled={isBusy || isRecording || !inputText.trim()}
-                  aria-label={isAr ? 'إرسال' : 'Send'}
-                >
-                  <Send size={16} />
-                </button>
-              </div>
-            </form>
-          )}
+              <input
+                ref={inputRef}
+                type="text"
+                className="va-input"
+                value={inputText}
+                onChange={(e) => setInputText(e.target.value)}
+                placeholder={
+                  liveState === 'connected'
+                    ? isAr
+                      ? 'اكتب رسالة أو أمر أثناء المكالمة...'
+                      : 'Type a message during the live call...'
+                    : isAr
+                      ? 'اكتب أمرك أو اضغط المايك للصوت المباشر...'
+                      : 'Type a command or tap mic for Live Voice...'
+                }
+                disabled={isTextBusy}
+              />
+
+              <button
+                type="submit"
+                className="va-send-btn"
+                disabled={!inputText.trim() || isTextBusy}
+                aria-label={isAr ? 'إرسال' : 'Send'}
+              >
+                <Send size={16} />
+              </button>
+            </div>
+          </form>
         </section>
       )}
     </>

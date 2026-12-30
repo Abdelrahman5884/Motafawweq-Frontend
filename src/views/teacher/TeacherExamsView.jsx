@@ -167,6 +167,17 @@ export const TeacherExamsView = () => {
     return () => { active = false; };
   }, [isAr]);
 
+  useEffect(() => {
+    const onAssistantRefresh = (e) => {
+      const scope = e?.detail?.scope || 'all';
+      if (scope === 'all' || scope === 'teacher_exams') {
+        fetchAll();
+      }
+    };
+    window.addEventListener('motafawweq:assistant-refresh', onAssistantRefresh);
+    return () => window.removeEventListener('motafawweq:assistant-refresh', onAssistantRefresh);
+  }, [fetchAll]);
+
   const selectedExam = useMemo(
     () => exams.find((e) => e.id === selectedExamId) || null,
     [exams, selectedExamId]

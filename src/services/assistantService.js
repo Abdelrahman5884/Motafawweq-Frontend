@@ -13,6 +13,28 @@ export const assistantService = {
     });
   },
 
+  createLiveSession({ language = 'ar', currentRoute = '' } = {}) {
+    return apiRequest('/assistant/live-session', {
+      method: 'POST',
+      timeoutMs: 25000,
+      body: {
+        language: language === 'en' ? 'en' : 'ar',
+        current_route: currentRoute || undefined,
+      },
+    });
+  },
+
+  executeTool({ tool, arguments: toolArgs = {} }) {
+    return apiRequest('/assistant/execute-tool', {
+      method: 'POST',
+      timeoutMs: 30000,
+      body: {
+        tool,
+        arguments: toolArgs,
+      },
+    });
+  },
+
   sendMessage({
     message,
     language = 'ar',
