@@ -54,7 +54,7 @@ function savePrefs(prefs) {
   }
 }
 
-const BAR_WEIGHTS = [0.42, 0.72, 1, 0.85, 0.96, 0.68, 0.45];
+const BAR_WEIGHTS = [0.35, 0.62, 0.9, 1, 0.85, 0.95, 0.72, 0.48, 0.32];
 
 export function VoiceAssistantWidget({ isExamFocusMode = false }) {
   const location = useLocation();
@@ -86,6 +86,7 @@ function VoiceAssistantInner() {
   const [inputText, setInputText] = useState('');
   const [isBusy, setIsBusy] = useState(false);
   const [errorText, setErrorText] = useState('');
+  const [callHint, setCallHint] = useState('');
   const [pendingConfirmation, setPendingConfirmation] = useState(null);
   const [callActive, setCallActive] = useState(false);
   const [copiedCode, setCopiedCode] = useState('');
@@ -237,6 +238,25 @@ function VoiceAssistantInner() {
   const handleAssistantPayload = useCallback(
     (data, { fromCallMode = false } = {}) => {
       if (!data) return;
+
+      // Graceful silent clip handling: keep Call Mode smooth without cluttering chat or showing errors
+      if (data.no_speech) {
+        if (fromCallMode) {
+          setCallHint(isAr ? 'مسمعتش كلام واضح — اتكلم قريب من المايك' : "Didn't catch speech — try speaking closer");
+          if (callActiveRef.current) {
+            setTimeout(() => {
+              if (callActiveRef.current) {
+                triggerCallListenCycleRef.current?.();
+              }
+            }, 600);
+          }
+        } else {
+          setErrorText(data.reply || (isAr ? 'مسمعتش كلام واضح، جرب تسجل تاني.' : 'No clear speech detected.'));
+        }
+        return;
+      }
+
+      setCallHint('');
       const assistantMsg = {
         id: `asst-${Date.now()}`,
         role: 'assistant',
@@ -275,7 +295,7 @@ function VoiceAssistantInner() {
         }, 450);
       }
     },
-    [applyUiEffects, autoSpeak, lang, playSpeech]
+    [applyUiEffects, autoSpeak, isAr, lang, playSpeech]
   );
 
   const submitTextTurn = useCallback(
@@ -284,6 +304,7 @@ function VoiceAssistantInner() {
       if (!text || isBusy) return;
 
       setErrorText('');
+      setCallHint('');
       clearMicError();
       stopSpeaking();
       setInputText('');
@@ -368,7 +389,7 @@ function VoiceAssistantInner() {
         setErrorText(
           err?.message ||
             (isAr
-              ? 'تعذر معالجة الصوت، تأكد من تشغيل خدمة الذكاء الاصطناعي وحاول تاني.'
+              ? 'تعذر معالجة الصوت حالياً، حاول مرة أخرى.'
               : 'Failed to process voice clip. Please try again.')
         );
         if (fromCallMode) {
@@ -409,26 +430,33 @@ function VoiceAssistantInner() {
     triggerCallListenCycleRef.current = startCallListenCycle;
   }, [startCallListenCycle]);
 
-  const handleToggleCallMode = useCallback(() => {
-    if (viewMode === 'call') {
-      setCallActive(false);
-      stopRecording(true);
-      stopSpeaking();
-      setViewMode('chat');
-      return;
-    }
-    setErrorText('');
-    clearMicError();
-    setViewMode('call');
-    setCallActive(true);
-    callActiveRef.current = true;
-    startCallListenCycle();
-  }, [viewMode, stopRecording, stopSpeaking, clearMicError, startCallListenCycle]);
+  const switchToMode = useCallback(
+    (nextMode) => {
+      if (nextMode === viewMode) return;
+      setErrorText('');
+      setCallHint('');
+      clearMicError();
+
+      if (nextMode === 'chat') {
+        setCallActive(false);
+        stopRecording(true);
+        stopSpeaking();
+        setViewMode('chat');
+      } else {
+        setViewMode('call');
+        setCallActive(true);
+        callActiveRef.current = true;
+        startCallListenCycle();
+      }
+    },
+    [viewMode, clearMicError, stopRecording, stopSpeaking, startCallListenCycle]
+  );
 
   const handleCallOrbPress = useCallback(() => {
     if (isBusy) return;
+    setErrorText('');
+    setCallHint('');
     if (isSpeaking) {
-      // Barge-in: interrupt assistant and listen right away
       stopSpeaking();
       setCallActive(true);
       callActiveRef.current = true;
@@ -528,6 +556,7 @@ function VoiceAssistantInner() {
     stopSpeaking();
     setPendingConfirmation(null);
     setErrorText('');
+    setCallHint('');
     clearMicError();
     setMessages(
       capabilities?.greeting
@@ -568,9 +597,9 @@ function VoiceAssistantInner() {
 
   const liveStatus = useMemo(() => {
     if (isRecording) return { cls: 'is-listening', label: isAr ? 'بيسمعك دلوقتي...' : 'Listening...' };
-    if (isBusy) return { cls: 'is-thinking', label: isAr ? 'بيفهم وينفذ...' : 'Thinking & executing...' };
+    if (isBusy) return { cls: 'is-thinking', label: isAr ? 'جاري الفهم والتنفيذ...' : 'Thinking & executing...' };
     if (isSpeaking) return { cls: 'is-speaking', label: isAr ? 'بيرد عليك بالصوت...' : 'Speaking...' };
-    return { cls: '', label: isAr ? 'متاح وجاهز لأوامرك' : 'Ready for voice & actions' };
+    return { cls: '', label: isAr ? 'جاهز لأوامرك' : 'Ready to help' };
   }, [isRecording, isBusy, isSpeaking, isAr]);
 
   const lastAssistantMsg = useMemo(() => {
@@ -601,7 +630,7 @@ function VoiceAssistantInner() {
             <AudioLines size={17} />
           </span>
           <span className="va-launcher-label">
-            {isAr ? 'المساعد الصوتي' : 'Voice Assistant'}
+            {isAr ? 'المساعد الصوتي' : 'Voice AI'}
           </span>
           <span className="va-launcher-dot" aria-hidden="true" />
         </button>
@@ -613,177 +642,213 @@ function VoiceAssistantInner() {
           role="dialog"
           aria-label={isAr ? 'مساعد متفوّق الصوتي الذكي' : 'Motafawweq Smart Voice Assistant'}
         >
-          {/* Header */}
+          {/* Unified Header */}
           <header className="va-header">
-            <div className="va-identity">
-              <div className="va-avatar" aria-hidden="true">
-                <Bot size={20} />
-              </div>
-              <div className="va-title-wrap">
-                <h2 className="va-title">
-                  {isAr ? 'مساعد متفوّق الذكي' : 'Motafawweq Assistant'}
-                </h2>
-                <div className="va-status-line">
-                  <span className={`va-status-dot ${liveStatus.cls}`} aria-hidden="true" />
-                  <span>{liveStatus.label}</span>
+            <div className="va-header-top">
+              <div className="va-identity">
+                <div className="va-avatar" aria-hidden="true">
+                  <Bot size={20} />
+                </div>
+                <div className="va-title-wrap">
+                  <h2 className="va-title">
+                    {isAr ? 'مساعد متفوّق الذكي' : 'Motafawweq Assistant'}
+                  </h2>
+                  <div className="va-status-line">
+                    <span className={`va-status-dot ${liveStatus.cls}`} aria-hidden="true" />
+                    <span>{liveStatus.label}</span>
+                  </div>
                 </div>
               </div>
+
+              <div className="va-header-actions">
+                <button
+                  type="button"
+                  className={`va-icon-btn ${autoSpeak ? 'is-active' : ''}`}
+                  onClick={() => {
+                    if (autoSpeak) stopSpeaking();
+                    setAutoSpeak((v) => !v);
+                  }}
+                  aria-label={autoSpeak ? (isAr ? 'كتم الرد الصوتي' : 'Mute voice') : (isAr ? 'تفعيل الرد الصوتي' : 'Enable voice')}
+                  title={autoSpeak ? (isAr ? 'الرد الصوتي مفعّل' : 'Voice ON') : (isAr ? 'الرد الصوتي مكتوم' : 'Voice OFF')}
+                >
+                  {autoSpeak ? <Volume2 size={16} /> : <VolumeX size={16} />}
+                </button>
+
+                <button
+                  type="button"
+                  className="va-icon-btn"
+                  onClick={handleResetChat}
+                  aria-label={isAr ? 'بدء محادثة جديدة' : 'New chat'}
+                  title={isAr ? 'محادثة جديدة' : 'New chat'}
+                >
+                  <RotateCcw size={15} />
+                </button>
+
+                <button
+                  type="button"
+                  className="va-icon-btn"
+                  onClick={() => {
+                    setCallActive(false);
+                    stopRecording(true);
+                    stopSpeaking();
+                    setIsOpen(false);
+                  }}
+                  aria-label={isAr ? 'إغلاق المساعد' : 'Close'}
+                >
+                  <X size={17} />
+                </button>
+              </div>
             </div>
 
-            <div className="va-header-actions">
-              <button
-                type="button"
-                className={`va-icon-btn ${autoSpeak ? 'is-active' : ''}`}
-                onClick={() => {
-                  if (autoSpeak) stopSpeaking();
-                  setAutoSpeak((v) => !v);
-                }}
-                aria-label={autoSpeak ? (isAr ? 'كتم الرد الصوتي' : 'Mute voice replies') : (isAr ? 'تفعيل الرد الصوتي' : 'Enable voice replies')}
-                title={autoSpeak ? (isAr ? 'الرد الصوتي مفعّل' : 'Voice replies ON') : (isAr ? 'الرد الصوتي مكتوم' : 'Voice replies OFF')}
-              >
-                {autoSpeak ? <Volume2 size={17} /> : <VolumeX size={17} />}
-              </button>
+            <div className="va-header-bar">
+              <div className="va-segmented" role="tablist" aria-label={isAr ? 'وضع التفاعل' : 'Interaction mode'}>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={viewMode === 'chat'}
+                  className={`va-seg-btn ${viewMode === 'chat' ? 'is-active' : ''}`}
+                  onClick={() => switchToMode('chat')}
+                >
+                  <MessageSquare size={13} />
+                  <span>{isAr ? 'محادثة' : 'Chat'}</span>
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={viewMode === 'call'}
+                  className={`va-seg-btn ${viewMode === 'call' ? 'is-active' : ''}`}
+                  onClick={() => switchToMode('call')}
+                >
+                  <PhoneCall size={13} />
+                  <span>{isAr ? 'مكالمة صوتية' : 'Voice Call'}</span>
+                </button>
+              </div>
 
-              <button
-                type="button"
-                className="va-icon-btn"
-                onClick={handleResetChat}
-                aria-label={isAr ? 'بدء محادثة جديدة' : 'New conversation'}
-                title={isAr ? 'محادثة جديدة' : 'New chat'}
-              >
-                <RotateCcw size={16} />
-              </button>
-
-              <button
-                type="button"
-                className="va-icon-btn"
-                onClick={() => {
-                  setCallActive(false);
-                  stopRecording(true);
-                  stopSpeaking();
-                  setIsOpen(false);
-                }}
-                aria-label={isAr ? 'إغلاق المساعد' : 'Close assistant'}
-              >
-                <X size={18} />
-              </button>
+              <div className="va-voice-pills" role="group" aria-label={isAr ? 'اختيار الصوت' : 'Voice choice'}>
+                <button
+                  type="button"
+                  className={`va-voice-pill ${voiceGender === 'female' ? 'is-active' : ''}`}
+                  onClick={() => setVoiceGender('female')}
+                >
+                  {isAr ? 'سلمى' : 'Salma'}
+                </button>
+                <button
+                  type="button"
+                  className={`va-voice-pill ${voiceGender === 'male' ? 'is-active' : ''}`}
+                  onClick={() => setVoiceGender('male')}
+                >
+                  {isAr ? 'شاكر' : 'Shakir'}
+                </button>
+              </div>
             </div>
           </header>
-
-          {/* Voice Preset & Call Mode Subbar */}
-          <div className="va-subbar">
-            <div className="va-voice-pills" role="group" aria-label={isAr ? 'اختيار الصوت' : 'Voice choice'}>
-              <button
-                type="button"
-                className={`va-voice-pill ${voiceGender === 'female' ? 'is-active' : ''}`}
-                onClick={() => setVoiceGender('female')}
-              >
-                {isAr ? 'سلمى' : 'Salma'}
-              </button>
-              <button
-                type="button"
-                className={`va-voice-pill ${voiceGender === 'male' ? 'is-active' : ''}`}
-                onClick={() => setVoiceGender('male')}
-              >
-                {isAr ? 'شاكر' : 'Shakir'}
-              </button>
-            </div>
-
-            <button
-              type="button"
-              className={`va-mode-switch ${viewMode === 'call' ? 'is-call' : ''}`}
-              onClick={handleToggleCallMode}
-            >
-              {viewMode === 'call' ? (
-                <>
-                  <MessageSquare size={14} />
-                  <span>{isAr ? 'عرض المحادثة' : 'Chat View'}</span>
-                </>
-              ) : (
-                <>
-                  <PhoneCall size={14} />
-                  <span>{isAr ? 'وضع المكالمة الصوتية' : 'Live Voice Call'}</span>
-                </>
-              )}
-            </button>
-          </div>
 
           {/* Live Voice Call Mode */}
           {viewMode === 'call' ? (
             <div className="va-call-stage">
-              <div className="va-orb-wrap">
-                <div
-                  className="va-orb-ring is-outer"
-                  style={{
-                    transform: `scale(${1 + (isRecording ? audioLevel * 0.34 : isSpeaking ? 0.14 : 0)})`,
-                  }}
-                />
-                <div
-                  className="va-orb-ring"
-                  style={{
-                    transform: `scale(${1 + (isRecording ? audioLevel * 0.22 : isSpeaking ? 0.08 : 0)})`,
-                  }}
-                />
-                <button
-                  type="button"
-                  className={`va-orb-btn ${isRecording ? 'is-listening' : isSpeaking ? 'is-speaking' : ''}`}
-                  onClick={handleCallOrbPress}
-                  aria-label={isRecording ? (isAr ? 'إرسال الكلام الآن' : 'Send now') : (isAr ? 'اضغط للتحدث' : 'Tap to speak')}
-                >
-                  {isBusy ? (
-                    <Loader2 size={30} className="spin" />
-                  ) : isRecording || isSpeaking ? (
-                    <div className="va-eq-bars" aria-hidden="true">
-                      {BAR_WEIGHTS.map((w, idx) => {
-                        const amp = isRecording
-                          ? Math.max(0.22, Math.min(1, audioLevel * w * 1.4))
-                          : 0.38 + ((idx % 3) * 0.2);
-                        return (
-                          <span
-                            key={idx}
-                            className="va-eq-bar"
-                            style={{ height: `${Math.round(amp * 28)}px` }}
-                          />
-                        );
-                      })}
-                    </div>
-                  ) : (
-                    <Mic size={30} />
-                  )}
-                </button>
+              <div className="va-orb-stage">
+                <div className="va-orb-wrap">
+                  <div
+                    className={`va-orb-halo ${isRecording ? 'is-listening' : isSpeaking ? 'is-speaking' : ''}`}
+                    style={{
+                      transform: `scale(${1 + (isRecording ? audioLevel * 0.36 : isSpeaking ? 0.16 : 0)})`,
+                    }}
+                  />
+                  <div
+                    className={`va-orb-ring is-outer ${isBusy ? 'is-spinning' : ''}`}
+                    style={
+                      isBusy
+                        ? undefined
+                        : { transform: `scale(${1 + (isRecording ? audioLevel * 0.28 : isSpeaking ? 0.1 : 0)})` }
+                    }
+                  />
+                  <div
+                    className="va-orb-ring"
+                    style={{
+                      transform: `scale(${1 + (isRecording ? audioLevel * 0.18 : isSpeaking ? 0.06 : 0)})`,
+                    }}
+                  />
+                  <button
+                    type="button"
+                    className={`va-orb-btn ${isRecording ? 'is-listening' : isSpeaking ? 'is-speaking' : ''}`}
+                    onClick={handleCallOrbPress}
+                    aria-label={isRecording ? (isAr ? 'إرسال الكلام الآن' : 'Send now') : (isAr ? 'اضغط للتحدث' : 'Tap to speak')}
+                  >
+                    {isBusy ? (
+                      <Loader2 size={32} className="spin" />
+                    ) : isRecording || isSpeaking ? (
+                      <div className="va-eq-bars" aria-hidden="true">
+                        {BAR_WEIGHTS.map((w, idx) => {
+                          const amp = isRecording
+                            ? Math.max(0.24, Math.min(1, audioLevel * w * 1.45))
+                            : 0.42 + ((idx % 3) * 0.18);
+                          return (
+                            <span
+                              key={idx}
+                              className={`va-eq-bar ${isSpeaking && !isRecording ? 'is-speaking-wave' : ''}`}
+                              style={{
+                                height: `${Math.round(amp * 30)}px`,
+                                animationDelay: isSpeaking ? `${idx * 75}ms` : undefined,
+                              }}
+                            />
+                          );
+                        })}
+                      </div>
+                    ) : (
+                      <Mic size={32} />
+                    )}
+                  </button>
+                </div>
+
+                <div className="va-call-badge">
+                  <span className={`va-status-dot ${liveStatus.cls}`} aria-hidden="true" />
+                  <span>
+                    {isRecording
+                      ? isAr
+                        ? 'اتكلم دلوقتي... سامعك'
+                        : 'Speak now... listening'
+                      : isBusy
+                        ? isAr
+                          ? 'جاري فهم أمرك وتنفيذه...'
+                          : 'Executing your request...'
+                        : isSpeaking
+                          ? isAr
+                            ? 'بيرد عليك... اضغط الدائرة للمقاطعة'
+                            : 'Speaking... tap orb to interrupt'
+                          : callHint || (isAr ? 'اضغط الدائرة وقول أمرك' : 'Tap the orb and speak')}
+                  </span>
+                </div>
               </div>
 
               <div className="va-call-caption">
-                <p className="va-call-state-label">
-                  {isRecording
-                    ? isAr
-                      ? 'اتكلم دلوقتي... سامعك'
-                      : 'Speak now... listening'
-                    : isBusy
-                      ? isAr
-                        ? 'جاري فهم أمرك وتنفيذه...'
-                        : 'Executing your request...'
-                      : isSpeaking
-                        ? isAr
-                          ? 'اضغط الدائرة للمقاطعة والتحدث'
-                          : 'Tap orb to interrupt and speak'
-                        : isAr
-                          ? 'اضغط المايك واطلب أي حاجة'
-                          : 'Tap the orb to speak'}
-                </p>
-
                 {lastUserMsg?.content && (
-                  <p className="va-call-transcript" style={{ fontWeight: 700, color: 'var(--text-primary)' }}>
-                    «{lastUserMsg.content}»
-                  </p>
+                  <p className="va-call-user-quote">«{lastUserMsg.content}»</p>
                 )}
 
                 {lastAssistantMsg?.content && (
                   <p className="va-call-transcript">{lastAssistantMsg.content}</p>
                 )}
+
+                {!lastUserMsg && capabilities?.starters?.length > 0 && (
+                  <div className="va-call-hints">
+                    {capabilities.starters.slice(0, 3).map((starter, idx) => (
+                      <button
+                        key={idx}
+                        type="button"
+                        className="va-chip"
+                        disabled={isBusy}
+                        onClick={() => {
+                          stopRecording(true);
+                          submitTextTurn(starter, { viaVoice: false, fromCallMode: true });
+                        }}
+                      >
+                        {starter}
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
 
-              {/* Latest action result card inside call view */}
               {lastAssistantMsg?.actions?.length > 0 && (
                 <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '8px' }}>
                   {lastAssistantMsg.actions.map((act, idx) => (
@@ -803,7 +868,7 @@ function VoiceAssistantInner() {
                             className="va-action-link"
                             onClick={() => navigate(act.action_url)}
                           >
-                            <span>{isAr ? 'فتح الصفحة' : 'Open Page'}</span>
+                            <span>{isAr ? 'عرض في المنصة' : 'Open in App'}</span>
                             <ArrowUpRight size={13} />
                           </button>
                         </div>
@@ -813,7 +878,6 @@ function VoiceAssistantInner() {
                 </div>
               )}
 
-              {/* Pending confirmation gate inside call view */}
               {pendingConfirmation && (
                 <div className="va-confirm-card" style={{ width: '100%' }}>
                   <div className="va-confirm-head">
@@ -848,8 +912,10 @@ function VoiceAssistantInner() {
               <div className="va-call-controls">
                 <button
                   type="button"
-                  className="va-call-pill-btn"
+                  className={`va-call-pill-btn ${!callActive && !isRecording ? 'is-primary' : ''}`}
                   onClick={() => {
+                    setErrorText('');
+                    setCallHint('');
                     if (isRecording) {
                       stopRecording(false);
                     } else if (callActive) {
@@ -875,7 +941,7 @@ function VoiceAssistantInner() {
                   ) : (
                     <>
                       <Mic size={14} />
-                      <span>{isAr ? 'استئناف المكالمة' : 'Resume'}</span>
+                      <span>{isAr ? 'ابدأ الاستماع' : 'Start Listening'}</span>
                     </>
                   )}
                 </button>
@@ -883,7 +949,7 @@ function VoiceAssistantInner() {
                 <button
                   type="button"
                   className="va-call-pill-btn is-danger"
-                  onClick={handleToggleCallMode}
+                  onClick={() => switchToMode('chat')}
                 >
                   <PhoneOff size={14} />
                   <span>{isAr ? 'إنهاء المكالمة' : 'End Call'}</span>
@@ -918,7 +984,6 @@ function VoiceAssistantInner() {
                     </button>
                   )}
 
-                  {/* Executed Action Result Cards */}
                   {Array.isArray(msg.actions) && msg.actions.length > 0 && (
                     <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '7px' }}>
                       {msg.actions.map((act, idx) => {
@@ -942,9 +1007,7 @@ function VoiceAssistantInner() {
                                   onClick={() => handleCopyCode(String(joinCode))}
                                   title={isAr ? 'نسخ كود المجموعة' : 'Copy join code'}
                                 >
-                                  <span className="va-code-badge" style={{ border: 'none', padding: 0, background: 'transparent' }}>
-                                    {joinCode}
-                                  </span>
+                                  <span className="va-code-badge">{joinCode}</span>
                                   {copiedCode === String(joinCode) ? <Check size={13} /> : <Copy size={13} />}
                                 </button>
                               )}
@@ -966,26 +1029,26 @@ function VoiceAssistantInner() {
                     </div>
                   )}
 
-                  {/* Starter / Follow-up Quick Command Chips */}
-                  {Array.isArray(msg.suggestions) && msg.suggestions.length > 0 && msg.id === messages[messages.length - 1]?.id && (
-                    <div className="va-chips">
-                      {msg.suggestions.map((chip, idx) => (
-                        <button
-                          key={idx}
-                          type="button"
-                          className="va-chip"
-                          disabled={isBusy}
-                          onClick={() => submitTextTurn(chip)}
-                        >
-                          {chip}
-                        </button>
-                      ))}
-                    </div>
-                  )}
+                  {Array.isArray(msg.suggestions) &&
+                    msg.suggestions.length > 0 &&
+                    msg.id === messages[messages.length - 1]?.id && (
+                      <div className="va-chips">
+                        {msg.suggestions.map((chip, idx) => (
+                          <button
+                            key={idx}
+                            type="button"
+                            className="va-chip"
+                            disabled={isBusy}
+                            onClick={() => submitTextTurn(chip)}
+                          >
+                            {chip}
+                          </button>
+                        ))}
+                      </div>
+                    )}
                 </div>
               ))}
 
-              {/* Server-gated Confirmation Card for Destructive / Financial Actions */}
               {pendingConfirmation && (
                 <div className="va-confirm-card">
                   <div className="va-confirm-head">
@@ -1031,14 +1094,14 @@ function VoiceAssistantInner() {
             </div>
           )}
 
-          {/* Error Strip */}
+          {/* Clean Inline Error Banner */}
           {(errorText || micErrorMessage) && (
             <div className="va-error-bar" role="alert">
               <span>{errorText || micErrorMessage}</span>
               <button
                 type="button"
                 className="va-icon-btn"
-                style={{ width: 24, height: 24 }}
+                style={{ width: 24, height: 24, color: 'inherit' }}
                 onClick={() => {
                   setErrorText('');
                   clearMicError();
@@ -1050,7 +1113,7 @@ function VoiceAssistantInner() {
             </div>
           )}
 
-          {/* Composer Footer (shown in Chat mode) */}
+          {/* Capsule Composer Footer (Chat mode) */}
           {viewMode === 'chat' && (
             <form
               className="va-composer"
@@ -1067,7 +1130,7 @@ function VoiceAssistantInner() {
                   </div>
                   <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
                     <div className="va-eq-bars" style={{ height: 18 }}>
-                      {BAR_WEIGHTS.slice(0, 5).map((w, idx) => (
+                      {BAR_WEIGHTS.slice(1, 6).map((w, idx) => (
                         <span
                           key={idx}
                           className="va-eq-bar"
@@ -1078,7 +1141,7 @@ function VoiceAssistantInner() {
                     <button
                       type="button"
                       className="va-icon-btn"
-                      style={{ width: 28, height: 28, color: 'var(--color-danger)' }}
+                      style={{ width: 26, height: 26, color: 'inherit' }}
                       onClick={() => stopRecording(true)}
                       title={isAr ? 'إلغاء التسجيل' : 'Cancel recording'}
                       aria-label={isAr ? 'إلغاء التسجيل' : 'Cancel recording'}
@@ -1098,7 +1161,7 @@ function VoiceAssistantInner() {
                   aria-label={isRecording ? (isAr ? 'إيقاف وإرسال الصوت' : 'Stop and send voice') : (isAr ? 'التحدث بالمايكروفون' : 'Speak with microphone')}
                   title={isRecording ? (isAr ? 'إرسال التسجيل' : 'Send voice') : (isAr ? 'اضغط واتكلم' : 'Click to speak')}
                 >
-                  {isRecording ? <Square size={16} /> : <Mic size={18} />}
+                  {isRecording ? <Square size={15} /> : <Mic size={18} />}
                 </button>
 
                 <input
@@ -1110,8 +1173,8 @@ function VoiceAssistantInner() {
                   onChange={(e) => setInputText(e.target.value)}
                   placeholder={
                     isAr
-                      ? 'قول أو اكتب أمرك... مثل: أنشئ لي مقرر أحياء'
-                      : 'Speak or type a command... e.g. Create a Biology course'
+                      ? 'قول أو اكتب أمرك... مثل: افتح صفحة الامتحانات'
+                      : 'Speak or type a command... e.g. Open Exams'
                   }
                 />
 
@@ -1121,7 +1184,7 @@ function VoiceAssistantInner() {
                   disabled={isBusy || isRecording || !inputText.trim()}
                   aria-label={isAr ? 'إرسال' : 'Send'}
                 >
-                  <Send size={17} />
+                  <Send size={16} />
                 </button>
               </div>
             </form>
