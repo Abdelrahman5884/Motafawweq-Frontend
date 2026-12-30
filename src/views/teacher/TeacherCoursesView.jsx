@@ -198,6 +198,20 @@ export const TeacherCoursesView = () => {
   }, [isAr]);
 
   useEffect(() => {
+    const onAssistantRefresh = (e) => {
+      const scope = e?.detail?.scope;
+      if (scope === 'teacher_courses' || scope === 'all') {
+        fetchCourses();
+        if (activeView === 'requests') {
+          fetchEnrollmentRequests();
+        }
+      }
+    };
+    window.addEventListener('motafawweq:assistant-refresh', onAssistantRefresh);
+    return () => window.removeEventListener('motafawweq:assistant-refresh', onAssistantRefresh);
+  }, [fetchCourses, fetchEnrollmentRequests, activeView]);
+
+  useEffect(() => {
     if (activeView !== 'requests') return undefined;
     let active = true;
     teacherApi.courses

@@ -1,0 +1,859 @@
+/* ═══════════════════════════════════════════════════════════════════════════════
+   Motafawweq Voice & Action AI Assistant — Brand-Native Styles
+   Uses canonical theme.css design tokens for full Light/Dark & RTL/LTR harmony.
+   ═══════════════════════════════════════════════════════════════════════════════ */
+
+.va-launcher {
+  position: fixed;
+  bottom: 24px;
+  inset-inline-end: 24px;
+  z-index: 1080;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 52px;
+  padding: 0 18px 0 14px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--border-active);
+  background: var(--color-brand-dark);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 10px 28px rgba(6, 37, 78, 0.28);
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 0.22s ease,
+              background-color 0.2s ease;
+}
+
+[data-theme="dark"] .va-launcher {
+  background: var(--color-primary);
+  color: var(--color-brand-dark);
+  border-color: rgba(255, 255, 255, 0.24);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.42);
+}
+
+.va-launcher:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 34px rgba(14, 107, 168, 0.34);
+}
+
+.va-launcher:focus-visible,
+.va-icon-btn:focus-visible,
+.va-chip:focus-visible,
+.va-mic-btn:focus-visible,
+.va-send-btn:focus-visible,
+.va-confirm-btn:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.va-launcher-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: var(--radius-full);
+  background: rgba(92, 182, 219, 0.22);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+[data-theme="dark"] .va-launcher-icon {
+  background: rgba(6, 37, 78, 0.16);
+}
+
+.va-launcher-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-full);
+  background: #22c55e;
+  flex-shrink: 0;
+  animation: va-pulse-dot 2.2s ease-in-out infinite;
+}
+
+@keyframes va-pulse-dot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(0.82); }
+}
+
+/* ── Main Assistant Panel ── */
+.va-panel {
+  position: fixed;
+  bottom: 24px;
+  inset-inline-end: 24px;
+  z-index: 1090;
+  width: 416px;
+  max-width: calc(100vw - 32px);
+  height: min(640px, calc(100vh - 96px));
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  border: 1px solid var(--border-medium);
+  border-radius: 20px;
+  box-shadow: 0 22px 56px rgba(6, 37, 78, 0.22);
+  overflow: hidden;
+  animation: va-panel-in 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-theme="dark"] .va-panel {
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.56);
+}
+
+@keyframes va-panel-in {
+  from { opacity: 0; transform: translateY(14px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* ── Header ── */
+.va-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  flex-shrink: 0;
+}
+
+.va-identity {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.va-avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: var(--primary-surface);
+  border: 1px solid var(--border-subtle);
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+[data-theme="dark"] .va-avatar {
+  background: var(--bg-subtle);
+}
+
+.va-title-wrap {
+  min-width: 0;
+}
+
+.va-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.25;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.va-status-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 2px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.va-status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: var(--radius-full);
+  background: var(--color-success);
+}
+
+.va-status-dot.is-listening {
+  background: var(--color-danger);
+  animation: va-pulse-dot 0.9s ease-in-out infinite;
+}
+
+.va-status-dot.is-thinking,
+.va-status-dot.is-speaking {
+  background: var(--color-primary);
+  animation: va-pulse-dot 1s ease-in-out infinite;
+}
+
+.va-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.va-icon-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.va-icon-btn:hover {
+  background: var(--bg-subtle);
+  color: var(--text-primary);
+}
+
+.va-icon-btn.is-active {
+  background: var(--primary-surface);
+  color: var(--primary);
+  border-color: var(--border-active);
+}
+
+[data-theme="dark"] .va-icon-btn.is-active {
+  background: var(--bg-subtle);
+}
+
+/* ── Voice Sub-Toolbar ── */
+.va-subbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--bg-subtle);
+  font-size: 12px;
+  flex-shrink: 0;
+}
+
+.va-voice-pills {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-full);
+  padding: 2px;
+}
+
+.va-voice-pill {
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.va-voice-pill.is-active {
+  background: var(--primary);
+  color: var(--text-inverse);
+}
+
+.va-mode-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--border-medium);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 5px 11px;
+  border-radius: var(--radius-full);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+
+.va-mode-switch:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.va-mode-switch.is-call {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--text-inverse);
+}
+
+/* ── Chat Feed ── */
+.va-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  scroll-behavior: smooth;
+}
+
+.va-messages::-webkit-scrollbar {
+  width: 6px;
+}
+
+.va-messages::-webkit-scrollbar-thumb {
+  background: var(--border-medium);
+  border-radius: 99px;
+}
+
+.va-msg-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: 90%;
+}
+
+.va-msg-row.is-user {
+  align-self: flex-end;
+  align-items: flex-end;
+}
+
+.va-msg-row.is-assistant {
+  align-self: flex-start;
+  align-items: flex-start;
+}
+
+.va-bubble {
+  padding: 11px 14px;
+  border-radius: 15px;
+  font-size: 13.75px;
+  line-height: 1.6;
+  word-break: break-word;
+}
+
+.va-msg-row.is-user .va-bubble {
+  background: var(--primary);
+  color: var(--text-inverse);
+  border-end-end-radius: 4px;
+}
+
+.va-msg-row.is-assistant .va-bubble {
+  background: var(--bg-subtle);
+  color: var(--text-primary);
+  border: 1px solid var(--border-subtle);
+  border-end-start-radius: 4px;
+}
+
+.va-bubble-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.va-replay-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 2px 6px;
+  border-radius: 6px;
+}
+
+.va-replay-btn:hover {
+  background: var(--bg-subtle);
+  color: var(--primary);
+}
+
+/* ── Executed Action Card ── */
+.va-action-card {
+  width: 100%;
+  border-radius: 13px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.va-action-card.is-ok {
+  border-color: rgba(21, 128, 61, 0.32);
+  background: rgba(21, 128, 61, 0.06);
+}
+
+.va-action-card.is-fail {
+  border-color: rgba(220, 38, 38, 0.32);
+  background: rgba(220, 38, 38, 0.06);
+}
+
+.va-action-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.va-action-card.is-ok .va-action-icon {
+  color: var(--color-success);
+}
+
+.va-action-card.is-fail .va-action-icon {
+  color: var(--color-danger);
+}
+
+.va-action-footer {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.va-action-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid var(--border-medium);
+  background: var(--bg-surface);
+  color: var(--primary);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 5px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.va-action-link:hover {
+  border-color: var(--primary);
+  background: var(--primary-surface);
+}
+
+[data-theme="dark"] .va-action-link:hover {
+  background: var(--bg-subtle);
+}
+
+.va-code-badge {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 4px 9px;
+  border-radius: 8px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-medium);
+  color: var(--text-primary);
+  direction: ltr;
+}
+
+/* ── Confirmation Gate Card ── */
+.va-confirm-card {
+  border-radius: 14px;
+  border: 1px solid rgba(180, 83, 9, 0.42);
+  background: rgba(180, 83, 9, 0.08);
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.va-confirm-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--color-warning);
+}
+
+[data-theme="dark"] .va-confirm-head {
+  color: #fbbf24;
+}
+
+.va-confirm-summary {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.va-confirm-hint {
+  margin: 0;
+  font-size: 11.5px;
+  color: var(--text-secondary);
+}
+
+.va-confirm-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.va-confirm-btn {
+  flex: 1;
+  height: 36px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+.va-confirm-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.va-confirm-btn.is-approve {
+  background: var(--color-danger);
+  color: #ffffff;
+}
+
+.va-confirm-btn.is-cancel {
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  border-color: var(--border-medium);
+}
+
+/* ── Starter / Follow-up Chips ── */
+.va-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 4px;
+}
+
+.va-chip {
+  border: 1px solid var(--border-medium);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 6px 11px;
+  border-radius: var(--radius-full);
+  cursor: pointer;
+  text-align: start;
+  transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+
+.va-chip:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+  background: var(--primary-surface);
+}
+
+[data-theme="dark"] .va-chip:hover {
+  background: var(--bg-subtle);
+}
+
+/* ── Thinking Indicator ── */
+.va-thinking {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 600;
+  align-self: flex-start;
+}
+
+/* ── Hands-Free Live Voice Call Stage ── */
+.va-call-stage {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 24px 20px 20px;
+  gap: 16px;
+  overflow-y: auto;
+}
+
+.va-orb-wrap {
+  position: relative;
+  width: 152px;
+  height: 152px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 6px;
+}
+
+.va-orb-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-full);
+  border: 1.5px solid var(--primary);
+  opacity: 0.28;
+  transition: transform 0.1s linear, opacity 0.2s ease;
+}
+
+.va-orb-ring.is-outer {
+  inset: -12px;
+  opacity: 0.14;
+}
+
+.va-orb-btn {
+  position: relative;
+  z-index: 2;
+  width: 112px;
+  height: 112px;
+  border-radius: var(--radius-full);
+  border: 2px solid var(--primary);
+  background: var(--color-brand-dark);
+  color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  box-shadow: 0 14px 36px rgba(14, 107, 168, 0.26);
+  transition: transform 0.18s ease, background-color 0.2s ease, border-color 0.2s ease;
+}
+
+[data-theme="dark"] .va-orb-btn {
+  background: var(--bg-subtle);
+  color: var(--color-primary);
+}
+
+.va-orb-btn.is-listening {
+  border-color: var(--color-danger);
+  background: var(--color-danger);
+  color: #ffffff;
+}
+
+.va-orb-btn.is-speaking {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: var(--text-inverse);
+}
+
+.va-eq-bars {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 28px;
+}
+
+.va-eq-bar {
+  width: 4px;
+  border-radius: 99px;
+  background: currentColor;
+  transition: height 0.08s linear;
+}
+
+.va-call-caption {
+  width: 100%;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.va-call-state-label {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.va-call-transcript {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+  min-height: 44px;
+}
+
+.va-call-controls {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.va-call-pill-btn {
+  height: 40px;
+  padding: 0 16px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--border-medium);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+}
+
+.va-call-pill-btn.is-danger {
+  background: var(--color-danger);
+  border-color: var(--color-danger);
+  color: #ffffff;
+}
+
+/* ── Error Alert Strip ── */
+.va-error-bar {
+  margin: 0 14px 8px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(220, 38, 38, 0.32);
+  background: rgba(220, 38, 38, 0.08);
+  color: var(--color-danger);
+  font-size: 12px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+/* ── Composer Footer ── */
+.va-composer {
+  padding: 12px 14px;
+  border-top: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.va-recording-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: rgba(220, 38, 38, 0.08);
+  border: 1px solid rgba(220, 38, 38, 0.28);
+  color: var(--color-danger);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.va-input-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.va-input {
+  flex: 1;
+  height: 44px;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 1px solid var(--border-medium);
+  background: var(--bg-subtle);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 13.5px;
+  outline: none;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.va-input:focus {
+  border-color: var(--primary);
+  background: var(--bg-surface);
+}
+
+.va-mic-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  border: 1px solid var(--border-medium);
+  background: var(--bg-subtle);
+  color: var(--text-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.va-mic-btn:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.va-mic-btn.is-recording {
+  background: var(--color-danger);
+  border-color: var(--color-danger);
+  color: #ffffff;
+}
+
+.va-send-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  border: none;
+  background: var(--primary);
+  color: var(--text-inverse);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: opacity 0.15s ease;
+}
+
+.va-send-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* ── Mobile Responsive (Clear of MobileBottomNav) ── */
+@media (max-width: 991px) {
+  .va-launcher {
+    bottom: 82px;
+    inset-inline-end: 14px;
+    height: 48px;
+    padding: 0 14px;
+  }
+
+  .va-launcher-label {
+    display: none;
+  }
+
+  .va-panel {
+    bottom: 0;
+    inset-inline-end: 0;
+    inset-inline-start: 0;
+    width: 100%;
+    max-width: 100vw;
+    height: min(86vh, 680px);
+    border-radius: 22px 22px 0 0;
+    border-bottom: none;
+  }
+}

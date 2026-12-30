@@ -21,6 +21,7 @@ import { LiveNotificationToasts } from './components/common/LiveNotificationToas
 import { AdminSubscriptionAlarmBar } from './components/admin/AdminSubscriptionAlarmBar';
 import { StudentOnboardingTour } from './components/student/StudentOnboardingTour';
 import { EmailVerificationBanner } from './features/auth/common';
+import { VoiceAssistantWidget } from './components/assistant/VoiceAssistantWidget';
 
 // Public Landing Page (eager for instant FCP/LCP on `/`)
 import { LandingPage } from './views/public/LandingPage';
@@ -404,6 +405,9 @@ function AppShell({ children }) {
 
       {/* Super Admin Continuous Subscription Request Alarm Bar */}
       <AdminSubscriptionAlarmBar />
+
+      {/* Platform-Wide Voice & Action AI Assistant (hidden during active student exams) */}
+      <VoiceAssistantWidget isExamFocusMode={isExamFocusMode} />
     </div>
   );
 }
