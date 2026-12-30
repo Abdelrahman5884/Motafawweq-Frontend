@@ -25,8 +25,10 @@ function hasAny(haystack, needles) {
 
 const WRITE_VERBS = [
   'انشئ', 'انشا', 'انشاء', 'اعمل', 'ضيف', 'اضف', 'سجل', 'كريت', 'امسح', 'احذف', 'حذف', 'شيل',
-  'عدل', 'غير اسم', 'حدث', 'ابعت', 'ارسل', 'انضم', 'ادخل بكود', 'غادر', 'اخرج من', 'اقبل', 'ارفض', 'انشر',
-  'create', 'add', 'new', 'make', 'delete', 'remove', 'update', 'edit', 'send', 'join', 'leave', 'publish',
+  'عدل', 'غير اسم', 'غير الصف', 'غير هدف', 'غير مادت', 'غير تليفون', 'غير رقم', 'خلي اسم', 'خلي الصف',
+  'حدث', 'ابعت', 'ارسل', 'انضم', 'ادخل بكود', 'غادر', 'اخرج من', 'اقبل', 'ارفض', 'انشر',
+  'اقرا كل الاشعارات', 'علم الاشعارات', 'صفر الاشعارات', 'تصفير الاشعارات',
+  'create', 'add', 'new', 'make', 'delete', 'remove', 'update', 'edit', 'change my', 'send', 'join', 'leave', 'publish', 'mark all',
 ];
 
 const ROLE_ROUTE_CATALOG = {
@@ -164,6 +166,19 @@ export function matchInstantCommand({
       spoken_reply: reply,
       actions: [{ ok: true, tool: 'switch_language', title_ar: reply, title_en: 'Switched to Arabic', data: { lang: 'ar' } }],
       ui_effects: [{ type: 'language', lang: 'ar' }],
+      suggestions: [],
+    };
+  }
+
+  // 2B. Global Search Modal (< 5ms)
+  if (hasAny(norm, ['افتح البحث', 'ابحث في المنصه', 'دور في المنصه', 'open search', 'search platform'])) {
+    const reply = isAr ? 'فتحتلك البحث الشامل.' : 'Opened global search.';
+    return {
+      instant: true,
+      reply,
+      spoken_reply: reply,
+      actions: [{ ok: true, tool: 'open_search', title_ar: 'فتح البحث الشامل', title_en: 'Open Search' }],
+      ui_effects: [{ type: 'open_search' }],
       suggestions: [],
     };
   }

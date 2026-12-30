@@ -39,7 +39,6 @@ function base64ToBlob(base64, mimeType = 'audio/mpeg') {
   return new Blob([bytes], { type: mimeType });
 }
 
-// Client-side LRU cache for synthesized neural TTS blobs (0ms instant replay on repeated phrases!)
 const ttsBlobCache = new Map();
 const MAX_TTS_CACHE = 64;
 
@@ -60,11 +59,55 @@ function putCachedTtsBlob(key, blob) {
 }
 
 /**
- * High-Speed Voice Engine:
- * 1. PRIMARY Listening: Browser Live Web Speech API (`ar-EG` / `en-US`) — 0ms upload latency, live streaming captions!
- * 2. FALLBACK Listening: `MediaRecorder` -> Groq Whisper LPU (~300ms) for browsers without SpeechRecognition.
- * 3. Non-Blocking Speech Output: Plays cached Neural MP3 instantly (0ms), or fetches Neural Egyptian TTS
- *    asynchronously with a tight timeout and automatic instant browser `speechSynthesis` fallback.
+ * Crisp 40ms Web Audio confirmation tone (0ms network latency — tactile instant execution feedback).
+ */
+export function playActionChime(kind = 'ok') {
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    const ctx = new AudioCtx();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+
+    const now = ctx.currentTime;
+    if (kind === 'ok') {
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(587.33, now);
+      osc.frequency.exponentialRampToValueAtTime(880, now + 0.08);
+      gain.gain.setValueAtTime(0.06, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+      osc.start(now);
+      osc.stop(now + 0.15);
+    } else if (kind === 'error') {
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(320, now);
+      osc.frequency.exponentialRampToValueAtTime(220, now + 0.12);
+      gain.gain.setValueAtTime(0.06, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+      osc.start(now);
+      osc.stop(now + 0.17);
+    } else {
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(520, now);
+      gain.gain.setValueAtTime(0.04, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+      osc.start(now);
+      osc.stop(now + 0.09);
+    }
+    setTimeout(() => ctx.close().catch(() => {}), 260);
+  } catch {
+    // Audio chime is non-critical
+  }
+}
+
+/**
+ * Continuous Multi-Turn Voice Engine:
+ * - In Call Mode (`continuous: true`): keeps ONE Web Speech Recognition session alive across unlimited commands
+ *   so command #1, #2, #3, #4 execute back-to-back with ZERO teardown races and ZERO lockups!
+ * - In Chat Mode (`continuous: false`): captures one phrase cleanly and submits immediately.
+ * - Falls back automatically to MediaRecorder + Groq Whisper LPU on browsers without Web Speech API.
  */
 export function useVoiceEngine() {
   const [isRecording, setIsRecording] = useState(false);
@@ -75,7 +118,11 @@ export function useVoiceEngine() {
 
   const recognitionRef = useRef(null);
   const recPulseIntervalRef = useRef(null);
-  const cancelRecognitionRef = useRef(false);
+  const manualStopRef = useRef(false);
+  const restartTimerRef = useRef(null);
+  const continuousConfigRef = useRef(null);
+  const launchRecognitionRef = useRef(null);
+  const lastEmittedRef = useRef({ text: '', ts: 0 });
 
   const mediaRecorderRef = useRef(null);
   const streamRef = useRef(null);
@@ -90,7 +137,11 @@ export function useVoiceEngine() {
   const speakEndCallbackRef = useRef(null);
   const speakRequestIdRef = useRef(0);
 
-  const cleanupRecordingResources = useCallback(() => {
+  const clearTimersAndMeters = useCallback(() => {
+    if (restartTimerRef.current) {
+      clearTimeout(restartTimerRef.current);
+      restartTimerRef.current = null;
+    }
     if (recPulseIntervalRef.current) {
       clearInterval(recPulseIntervalRef.current);
       recPulseIntervalRef.current = null;
@@ -109,9 +160,7 @@ export function useVoiceEngine() {
       streamRef.current = null;
     }
     mediaRecorderRef.current = null;
-    recognitionRef.current = null;
     setAudioLevel(0);
-    setIsRecording(false);
   }, []);
 
   const stopSpeaking = useCallback(() => {
@@ -155,7 +204,7 @@ export function useVoiceEngine() {
       const utterance = new SpeechSynthesisUtterance(text);
       const isArabic = /[\u0600-\u06FF]/.test(text) || lang !== 'en';
       utterance.lang = isArabic ? 'ar-EG' : 'en-US';
-      utterance.rate = 1.08;
+      utterance.rate = 1.1;
 
       const voices = window.speechSynthesis.getVoices?.() || [];
       const matched =
@@ -164,18 +213,14 @@ export function useVoiceEngine() {
       if (matched) utterance.voice = matched;
 
       setIsSpeaking(true);
-      utterance.onend = () => {
+      const finish = () => {
         setIsSpeaking(false);
         const cb = speakEndCallbackRef.current;
         speakEndCallbackRef.current = null;
         cb?.();
       };
-      utterance.onerror = () => {
-        setIsSpeaking(false);
-        const cb = speakEndCallbackRef.current;
-        speakEndCallbackRef.current = null;
-        cb?.();
-      };
+      utterance.onend = finish;
+      utterance.onerror = finish;
       speakEndCallbackRef.current = onEnded || null;
       window.speechSynthesis.speak(utterance);
     } catch {
@@ -241,10 +286,6 @@ export function useVoiceEngine() {
     [stopSpeaking, playAudioBlob, speakWithBrowserFallback]
   );
 
-  /**
-   * Non-blocking TTS: plays immediately from local cache (0ms) or fetches neural MP3 asynchronously
-   * with a tight timeout so it NEVER delays UI actions or freezes the conversation.
-   */
   const speakSmart = useCallback(
     async ({ text, language = 'ar', voiceGender = 'female', fetchTts, onEnded }) => {
       const clean = (text || '').trim();
@@ -269,7 +310,7 @@ export function useVoiceEngine() {
 
       try {
         const timeoutPromise = new Promise((_, reject) =>
-          setTimeout(() => reject(new Error('tts_timeout')), 2600)
+          setTimeout(() => reject(new Error('tts_timeout')), 2200)
         );
         const res = await Promise.race([fetchTts({ text: clean, language, voiceGender }), timeoutPromise]);
         if (speakRequestIdRef.current !== myReqId) return;
@@ -292,17 +333,27 @@ export function useVoiceEngine() {
 
   const stopRecording = useCallback(
     (cancel = false) => {
+      manualStopRef.current = true;
+      continuousConfigRef.current = null;
       cancelNextRecordingRef.current = Boolean(cancel);
-      cancelRecognitionRef.current = Boolean(cancel);
+
+      if (restartTimerRef.current) {
+        clearTimeout(restartTimerRef.current);
+        restartTimerRef.current = null;
+      }
 
       if (recognitionRef.current) {
         const rec = recognitionRef.current;
+        recognitionRef.current = null;
         try {
           if (cancel) rec.abort();
           else rec.stop();
         } catch {
-          cleanupRecordingResources();
+          // ignore
         }
+        clearTimersAndMeters();
+        setLiveTranscript('');
+        setIsRecording(false);
         return;
       }
 
@@ -311,22 +362,21 @@ export function useVoiceEngine() {
         try {
           recorder.stop();
         } catch {
-          cleanupRecordingResources();
+          clearTimersAndMeters();
+          setIsRecording(false);
         }
       } else {
-        cleanupRecordingResources();
+        clearTimersAndMeters();
+        setIsRecording(false);
       }
     },
-    [cleanupRecordingResources]
+    [clearTimersAndMeters]
   );
 
-  /**
-   * MediaRecorder fallback for browsers without native Web Speech API (e.g., Firefox).
-   */
   const startAudioBlobRecording = useCallback(
     async ({
       autoStopOnSilence = false,
-      silenceMs = 1100,
+      silenceMs = 1000,
       maxDurationMs = 14000,
       onAudioComplete,
       onNoSpeech,
@@ -369,7 +419,8 @@ export function useVoiceEngine() {
           const cancelled = cancelNextRecordingRef.current;
           const recordedChunks = chunksRef.current;
           const finalMime = recorder.mimeType || mime || 'audio/webm';
-          cleanupRecordingResources();
+          clearTimersAndMeters();
+          setIsRecording(false);
 
           if (cancelled) return;
           if (!recordedChunks.length || (autoStopOnSilence && !speechDetected)) {
@@ -421,15 +472,9 @@ export function useVoiceEngine() {
                 stopRecording(false);
                 return;
               }
-              if (autoStopOnSilence) {
-                if (speechDetected && now - lastVoiceAt >= silenceMs && elapsed >= 700) {
-                  stopRecording(false);
-                  return;
-                }
-                if (!speechDetected && elapsed >= 6500) {
-                  stopRecording(false);
-                  return;
-                }
+              if (autoStopOnSilence && speechDetected && now - lastVoiceAt >= silenceMs && elapsed >= 650) {
+                stopRecording(false);
+                return;
               }
 
               rafRef.current = requestAnimationFrame(tick);
@@ -437,14 +482,15 @@ export function useVoiceEngine() {
             rafRef.current = requestAnimationFrame(tick);
           }
         } catch {
-          // AudioContext meter optional
+          // optional meter
         }
 
         recorder.start(250);
         setIsRecording(true);
         return true;
       } catch (err) {
-        cleanupRecordingResources();
+        clearTimersAndMeters();
+        setIsRecording(false);
         const name = err?.name || '';
         if (name === 'NotAllowedError' || name === 'PermissionDeniedError') setMicError('permission_denied');
         else if (name === 'NotFoundError') setMicError('no_microphone');
@@ -452,16 +498,159 @@ export function useVoiceEngine() {
         return false;
       }
     },
-    [cleanupRecordingResources, stopRecording]
+    [clearTimersAndMeters, stopRecording]
   );
 
-  /**
-   * Primary startListening: uses Zero-Latency Browser Live SpeechRecognition (`ar-EG`/`en-US`) first,
-   * automatically falling back to MediaRecorder + Groq Whisper LPU if unsupported.
-   */
+  const launchRecognitionSession = useCallback(
+    (opts) => {
+      const SpeechRec = getSpeechRecognitionCtor();
+      if (!SpeechRec) return false;
+
+      // Ensure no stale recognition instance is still running
+      if (recognitionRef.current) {
+        try {
+          recognitionRef.current.onend = null;
+          recognitionRef.current.onerror = null;
+          recognitionRef.current.onresult = null;
+          recognitionRef.current.abort();
+        } catch {
+          // ignore
+        }
+        recognitionRef.current = null;
+      }
+
+      const { language = 'ar', continuous = false, onTranscript, onAudioComplete, onNoSpeech } = opts;
+
+      try {
+        const rec = new SpeechRec();
+        rec.lang = language === 'en' ? 'en-US' : 'ar-EG';
+        rec.continuous = Boolean(continuous);
+        rec.interimResults = true;
+        rec.maxAlternatives = 1;
+
+        recognitionRef.current = rec;
+        manualStopRef.current = false;
+
+        let singleShotEmitted = false;
+        let lastFinalResultIndex = -1;
+
+        rec.onstart = () => {
+          setIsRecording(true);
+          setAudioLevel(0.32);
+          if (recPulseIntervalRef.current) clearInterval(recPulseIntervalRef.current);
+          recPulseIntervalRef.current = setInterval(() => {
+            setAudioLevel((prev) => Math.max(0.2, Math.min(0.85, 0.3 + Math.random() * 0.45 + (prev > 0.6 ? -0.1 : 0.08))));
+          }, 150);
+        };
+
+        rec.onresult = (event) => {
+          let interim = '';
+          for (let i = Math.max(event.resultIndex, lastFinalResultIndex + 1); i < event.results.length; i += 1) {
+            const res = event.results[i];
+            const transcript = (res[0]?.transcript || '').trim();
+            if (!transcript) continue;
+
+            if (res.isFinal) {
+              lastFinalResultIndex = i;
+              setLiveTranscript('');
+              setAudioLevel(0.92);
+
+              const now = Date.now();
+              if (lastEmittedRef.current.text === transcript && now - lastEmittedRef.current.ts < 900) {
+                continue;
+              }
+              lastEmittedRef.current = { text: transcript, ts: now };
+
+              if (!continuous) {
+                singleShotEmitted = true;
+                try {
+                  rec.stop();
+                } catch {
+                  // ignore
+                }
+              }
+              onTranscript?.(transcript);
+            } else {
+              interim += (interim ? ' ' : '') + transcript;
+            }
+          }
+
+          if (interim) {
+            setLiveTranscript(interim);
+            setAudioLevel(0.82);
+          }
+        };
+
+        rec.onerror = (event) => {
+          const err = event?.error || '';
+          if (manualStopRef.current) return;
+          if (err === 'not-allowed' || err === 'service-not-allowed') {
+            continuousConfigRef.current = null;
+            clearTimersAndMeters();
+            setIsRecording(false);
+            setLiveTranscript('');
+            setMicError('permission_denied');
+            return;
+          }
+          if (err === 'audio-capture') {
+            continuousConfigRef.current = null;
+            clearTimersAndMeters();
+            setIsRecording(false);
+            setLiveTranscript('');
+            setMicError('no_microphone');
+            return;
+          }
+          if (err === 'network' && !continuous && typeof onAudioComplete === 'function') {
+            clearTimersAndMeters();
+            setIsRecording(false);
+            setLiveTranscript('');
+            startAudioBlobRecording({ autoStopOnSilence: true, onAudioComplete, onNoSpeech });
+          }
+          // For 'no-speech' or 'aborted' in continuous mode, let `onend` cleanly auto-restart!
+        };
+
+        rec.onend = () => {
+          if (recognitionRef.current === rec) {
+            recognitionRef.current = null;
+          }
+          clearTimersAndMeters();
+          setLiveTranscript('');
+
+          // If continuous mode is still active and NOT manually stopped, auto-restart cleanly after 260ms!
+          if (continuous && continuousConfigRef.current && !manualStopRef.current) {
+            restartTimerRef.current = setTimeout(() => {
+              if (continuousConfigRef.current && !manualStopRef.current) {
+                launchRecognitionRef.current?.(continuousConfigRef.current);
+              }
+            }, 260);
+            return;
+          }
+
+          setIsRecording(false);
+          if (!continuous && !singleShotEmitted && !manualStopRef.current) {
+            onNoSpeech?.();
+          }
+        };
+
+        rec.start();
+        return true;
+      } catch {
+        clearTimersAndMeters();
+        setIsRecording(false);
+        return false;
+      }
+    },
+    [clearTimersAndMeters, startAudioBlobRecording]
+  );
+
+  useEffect(() => {
+    launchRecognitionRef.current = launchRecognitionSession;
+  }, [launchRecognitionSession]);
+
   const startListening = useCallback(
     async ({
       language = 'ar',
+      continuous = false,
       autoStopOnSilence = true,
       onTranscript,
       onAudioComplete,
@@ -473,102 +662,11 @@ export function useVoiceEngine() {
 
       const SpeechRec = getSpeechRecognitionCtor();
       if (SpeechRec && typeof onTranscript === 'function') {
-        try {
-          const rec = new SpeechRec();
-          rec.lang = language === 'en' ? 'en-US' : 'ar-EG';
-          rec.continuous = false;
-          rec.interimResults = true;
-          rec.maxAlternatives = 1;
-
-          recognitionRef.current = rec;
-          cancelRecognitionRef.current = false;
-
-          let latestText = '';
-          let settled = false;
-
-          rec.onstart = () => {
-            setIsRecording(true);
-            setAudioLevel(0.35);
-            recPulseIntervalRef.current = setInterval(() => {
-              setAudioLevel((prev) => 0.25 + Math.random() * 0.55 + (prev > 0.6 ? -0.15 : 0.1));
-            }, 140);
-          };
-
-          rec.onresult = (event) => {
-            let combined = '';
-            let isFinal = false;
-            for (let i = event.resultIndex; i < event.results.length; i += 1) {
-              const res = event.results[i];
-              combined += res[0]?.transcript || '';
-              if (res.isFinal) isFinal = true;
-            }
-            const clean = combined.trim();
-            if (clean) {
-              latestText = clean;
-              setLiveTranscript(clean);
-              setAudioLevel(0.88);
-            }
-            if (isFinal && clean && !settled && !cancelRecognitionRef.current) {
-              settled = true;
-              try {
-                rec.stop();
-              } catch {
-                // ignore
-              }
-              cleanupRecordingResources();
-              setLiveTranscript('');
-              onTranscript(clean);
-            }
-          };
-
-          rec.onerror = (event) => {
-            const err = event?.error || '';
-            cleanupRecordingResources();
-            setLiveTranscript('');
-            if (cancelRecognitionRef.current || settled) return;
-            if (err === 'not-allowed' || err === 'service-not-allowed') {
-              setMicError('permission_denied');
-              return;
-            }
-            if (err === 'audio-capture') {
-              setMicError('no_microphone');
-              return;
-            }
-            if (err === 'no-speech' || err === 'aborted') {
-              onNoSpeech?.();
-              return;
-            }
-            // Network error on browser SpeechRecognition -> seamlessly fall back to MediaRecorder + Groq Whisper!
-            if (typeof onAudioComplete === 'function') {
-              startAudioBlobRecording({ autoStopOnSilence, onAudioComplete, onNoSpeech });
-            } else {
-              onNoSpeech?.();
-            }
-          };
-
-          rec.onend = () => {
-            const cancelled = cancelRecognitionRef.current;
-            cleanupRecordingResources();
-            if (settled || cancelled) {
-              setLiveTranscript('');
-              return;
-            }
-            settled = true;
-            const captured = latestText.trim();
-            setLiveTranscript('');
-            if (captured) {
-              onTranscript(captured);
-            } else {
-              onNoSpeech?.();
-            }
-          };
-
-          rec.start();
-          return true;
-        } catch {
-          cleanupRecordingResources();
-          // fall through to MediaRecorder
-        }
+        const opts = { language, continuous, onTranscript, onAudioComplete, onNoSpeech };
+        continuousConfigRef.current = continuous ? opts : null;
+        const ok = launchRecognitionSession(opts);
+        if (ok) return true;
+        continuousConfigRef.current = null;
       }
 
       return startAudioBlobRecording({
@@ -577,7 +675,7 @@ export function useVoiceEngine() {
         onNoSpeech,
       });
     },
-    [stopSpeaking, cleanupRecordingResources, startAudioBlobRecording]
+    [stopSpeaking, launchRecognitionSession, startAudioBlobRecording]
   );
 
   useEffect(() => {

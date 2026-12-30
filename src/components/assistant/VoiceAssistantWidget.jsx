@@ -28,22 +28,23 @@ import { useTheme } from '../../context/ThemeContext';
 import { useGroups } from '../../context/GroupsContext';
 import { assistantService } from '../../services/assistantService';
 import { matchInstantCommand } from '../../services/instantCommandRouter';
-import { useVoiceEngine } from '../../hooks/useVoiceEngine';
+import { playActionChime, useVoiceEngine } from '../../hooks/useVoiceEngine';
 import './VoiceAssistantWidget.css';
 
-const VOICE_PREF_KEY = 'motafawweq_va_prefs_v1';
+const VOICE_PREF_KEY = 'motafawweq_va_prefs_v2';
 
 function loadPrefs() {
   try {
     const raw = localStorage.getItem(VOICE_PREF_KEY);
-    if (!raw) return { autoSpeak: true, voiceGender: 'female' };
+    // Default autoSpeak = FALSE (Silent Instant Execution Mode — zero voice delay!)
+    if (!raw) return { autoSpeak: false, voiceGender: 'female' };
     const parsed = JSON.parse(raw);
     return {
-      autoSpeak: parsed.autoSpeak !== false,
+      autoSpeak: parsed.autoSpeak === true,
       voiceGender: parsed.voiceGender === 'male' ? 'male' : 'female',
     };
   } catch {
-    return { autoSpeak: true, voiceGender: 'female' };
+    return { autoSpeak: false, voiceGender: 'female' };
   }
 }
 
@@ -70,7 +71,7 @@ export function VoiceAssistantWidget({ isExamFocusMode = false }) {
 function VoiceAssistantInner() {
   const location = useLocation();
   const navigate = useNavigate();
-  const { currentRole, currentUser } = useAuth();
+  const { currentRole, currentUser, refreshUser, setSearchModalOpen } = useAuth();
   const { lang, setLang } = useLanguage();
   const { setTheme, toggleTheme } = useTheme();
   const { refreshGroups } = useGroups();
@@ -97,6 +98,7 @@ function VoiceAssistantInner() {
   const callActiveRef = useRef(false);
   const messagesRef = useRef([]);
   const pendingRef = useRef(null);
+  const requestChainRef = useRef(Promise.resolve());
 
   const {
     isRecording,
@@ -214,6 +216,10 @@ function VoiceAssistantInner() {
           }
         } else if (eff.type === 'language' && (eff.lang === 'ar' || eff.lang === 'en')) {
           setLang(eff.lang);
+        } else if (eff.type === 'refresh_user' && typeof refreshUser === 'function') {
+          refreshUser();
+        } else if (eff.type === 'open_search' && typeof setSearchModalOpen === 'function') {
+          setSearchModalOpen(true);
         } else if (eff.type === 'refresh') {
           if (eff.scope === 'teacher_groups' && typeof refreshGroups === 'function') {
             refreshGroups();
@@ -226,7 +232,7 @@ function VoiceAssistantInner() {
         }
       }
     },
-    [navigate, setTheme, toggleTheme, setLang, refreshGroups]
+    [navigate, setTheme, toggleTheme, setLang, refreshUser, setSearchModalOpen, refreshGroups]
   );
 
   const buildHistoryPayload = useCallback(() => {
@@ -278,41 +284,29 @@ function VoiceAssistantInner() {
       setPendingConfirmation(data.pending_confirmation || null);
       applyUiEffects(data.ui_effects);
 
-      const resumeCallAfterSpeech = () => {
-        if (callActiveRef.current) {
-          setTimeout(() => {
-            if (callActiveRef.current) {
-              triggerCallListenCycleRef.current?.();
-            }
-          }, 260);
-        }
-      };
+      // Instant tactile 40ms chime when an action executes silently (0ms wait!)
+      const hasFailedAction = assistantMsg.actions.some((a) => a.ok === false);
+      if (!autoSpeak) {
+        playActionChime(hasFailedAction ? 'error' : 'ok');
+        return;
+      }
 
-      const shouldSpeakNow = fromCallMode || autoSpeak;
-      if (shouldSpeakNow && (assistantMsg.spokenReply || assistantMsg.audio)) {
+      // Only speak out loud when user explicitly enabled Voice Replies toggle (`autoSpeak === true`)
+      if (assistantMsg.spokenReply || assistantMsg.audio) {
         if (assistantMsg.audio) {
           playSpeech({
             audio: assistantMsg.audio,
             fallbackText: assistantMsg.spokenReply,
             language: lang,
-            onEnded: resumeCallAfterSpeech,
           });
         } else {
-          // Non-blocking smart TTS: UI already updated in <100ms, voice plays right away without blocking!
           speakSmart({
             text: assistantMsg.spokenReply,
             language: lang,
             voiceGender,
             fetchTts: assistantService.synthesizeSpeech,
-            onEnded: resumeCallAfterSpeech,
           });
         }
-      } else if (fromCallMode && callActiveRef.current) {
-        setTimeout(() => {
-          if (callActiveRef.current) {
-            triggerCallListenCycleRef.current?.();
-          }
-        }, 350);
       }
     },
     [applyUiEffects, autoSpeak, isAr, lang, playSpeech, speakSmart, voiceGender]
@@ -321,7 +315,7 @@ function VoiceAssistantInner() {
   const submitTextTurn = useCallback(
     async (rawText, { viaVoice = false, fromCallMode = false } = {}) => {
       const text = (rawText || '').trim();
-      if (!text || isBusy) return;
+      if (!text) return;
 
       setErrorText('');
       setCallHint('');
@@ -330,14 +324,14 @@ function VoiceAssistantInner() {
       setInputText('');
 
       const userMsg = {
-        id: `usr-${Date.now()}`,
+        id: `usr-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
         role: 'user',
         content: text,
         viaVoice,
       };
       setMessages((prev) => [...prev, userMsg]);
 
-      // LAYER 1: ZERO-LATENCY INSTANT LOCAL ROUTER (< 10ms, 0 HTTP calls, 0 AI tokens!)
+      // LAYER 1: ZERO-LATENCY INSTANT LOCAL ROUTER (< 5ms, 0 HTTP calls, 0 AI tokens — never blocked!)
       const instant = matchInstantCommand({
         text,
         role: currentRole,
@@ -352,34 +346,35 @@ function VoiceAssistantInner() {
         return;
       }
 
-      // LAYER 2: FAST BACKEND ZERO-TOKEN ENGINE (speak: false so JSON returns in ~60-150ms, TTS plays async!)
-      const historySnapshot = buildHistoryPayload();
-      setIsBusy(true);
-
-      try {
-        const res = await assistantService.sendMessage({
-          message: text,
-          language: lang,
-          currentRoute: location.pathname,
-          history: historySnapshot,
-          speak: false,
-          voiceGender,
-          pendingToken: pendingRef.current?.token || '',
-        });
-        handleAssistantPayload(res?.data, { fromCallMode });
-      } catch (err) {
-        setErrorText(
-          err?.message ||
-            (isAr
-              ? 'تعذر الاتصال بالمساعد الذكي حالياً، حاول مرة أخرى.'
-              : 'Could not reach the assistant right now. Please try again.')
-        );
-      } finally {
-        setIsBusy(false);
-      }
+      // LAYER 2: SEQUENTIAL QUEUED FAST BACKEND EXECUTION (never drops a 2nd spoken command!)
+      requestChainRef.current = requestChainRef.current.then(async () => {
+        const historySnapshot = buildHistoryPayload();
+        setIsBusy(true);
+        try {
+          const res = await assistantService.sendMessage({
+            message: text,
+            language: lang,
+            currentRoute: location.pathname,
+            history: historySnapshot,
+            speak: false,
+            voiceGender,
+            pendingToken: pendingRef.current?.token || '',
+          });
+          handleAssistantPayload(res?.data, { fromCallMode });
+        } catch (err) {
+          playActionChime('error');
+          setErrorText(
+            err?.message ||
+              (isAr
+                ? 'تعذر تنفيذ الأمر حالياً، حاول مرة أخرى.'
+                : 'Could not execute that right now. Please try again.')
+          );
+        } finally {
+          setIsBusy(false);
+        }
+      });
     },
     [
-      isBusy,
       clearMicError,
       stopSpeaking,
       currentRole,
@@ -424,7 +419,16 @@ function VoiceAssistantInner() {
           ]);
         }
         handleAssistantPayload(data, { fromCallMode });
+        // MediaRecorder fallback (non-SpeechRecognition browsers) auto-resumes listening
+        if (fromCallMode && callActiveRef.current) {
+          setTimeout(() => {
+            if (callActiveRef.current) {
+              triggerCallListenCycleRef.current?.();
+            }
+          }, 250);
+        }
       } catch (err) {
+        playActionChime('error');
         setErrorText(
           err?.message ||
             (isAr
@@ -443,8 +447,10 @@ function VoiceAssistantInner() {
 
   const startCallListenCycle = useCallback(async () => {
     if (!callActiveRef.current) return;
+    playActionChime('listen');
     const ok = await startListening({
       language: lang,
+      continuous: true,
       autoStopOnSilence: true,
       onTranscript: (spokenText) => {
         submitTextTurn(spokenText, { viaVoice: true, fromCallMode: true });
@@ -458,7 +464,7 @@ function VoiceAssistantInner() {
             if (callActiveRef.current) {
               triggerCallListenCycleRef.current?.();
             }
-          }, 420);
+          }, 300);
         }
       },
     });
@@ -494,24 +500,22 @@ function VoiceAssistantInner() {
   );
 
   const handleCallOrbPress = useCallback(() => {
-    if (isBusy) return;
     setErrorText('');
     setCallHint('');
     if (isSpeaking) {
       stopSpeaking();
-      setCallActive(true);
-      callActiveRef.current = true;
-      startCallListenCycle();
       return;
     }
-    if (isRecording) {
-      stopRecording(false);
+    if (isRecording || callActive) {
+      setCallActive(false);
+      callActiveRef.current = false;
+      stopRecording(true);
       return;
     }
     setCallActive(true);
     callActiveRef.current = true;
     startCallListenCycle();
-  }, [isBusy, isSpeaking, isRecording, stopSpeaking, stopRecording, startCallListenCycle]);
+  }, [isSpeaking, isRecording, callActive, stopSpeaking, stopRecording, startCallListenCycle]);
 
   const handleChatMicToggle = useCallback(async () => {
     if (isBusy) return;
@@ -962,10 +966,10 @@ function VoiceAssistantInner() {
                   onClick={() => {
                     setErrorText('');
                     setCallHint('');
-                    if (isRecording) {
-                      stopRecording(false);
-                    } else if (callActive) {
+                    if (isRecording || callActive) {
                       setCallActive(false);
+                      callActiveRef.current = false;
+                      stopRecording(true);
                       stopSpeaking();
                     } else {
                       setCallActive(true);
@@ -974,20 +978,15 @@ function VoiceAssistantInner() {
                     }
                   }}
                 >
-                  {isRecording ? (
-                    <>
-                      <Send size={14} />
-                      <span>{isAr ? 'إرسال الآن' : 'Send Now'}</span>
-                    </>
-                  ) : callActive ? (
+                  {isRecording || callActive ? (
                     <>
                       <MicOff size={14} />
-                      <span>{isAr ? 'إيقاف مؤقت' : 'Pause'}</span>
+                      <span>{isAr ? 'إيقاف المايك' : 'Mute Mic'}</span>
                     </>
                   ) : (
                     <>
                       <Mic size={14} />
-                      <span>{isAr ? 'ابدأ الاستماع' : 'Start Listening'}</span>
+                      <span>{isAr ? 'تشغيل الأوامر المستمرة' : 'Start Continuous Voice'}</span>
                     </>
                   )}
                 </button>

@@ -75,6 +75,22 @@ export const StudentConvertedLecturesView = () => {
     };
   }, [syncUserProfile]);
 
+  useEffect(() => {
+    const onAssistantRefresh = (e) => {
+      const scope = e?.detail?.scope;
+      if (scope === 'student_ai_courses' || scope === 'all') {
+        studentApi.aiCourses
+          .list()
+          .then((res) => {
+            if (Array.isArray(res?.data)) setAiCourses(res.data);
+          })
+          .catch(() => {});
+      }
+    };
+    window.addEventListener('motafawweq:assistant-refresh', onAssistantRefresh);
+    return () => window.removeEventListener('motafawweq:assistant-refresh', onAssistantRefresh);
+  }, []);
+
   // Load latest saved quiz attempt per converted lecture from localStorage
   const latestQuizByLecture = useMemo(() => {
     const map = {};
