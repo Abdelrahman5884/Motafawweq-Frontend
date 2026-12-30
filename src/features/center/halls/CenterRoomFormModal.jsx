@@ -118,12 +118,8 @@ export const CenterRoomFormModal = ({
             <Building2 size={20} color="var(--primary)" />
             <h3 style={{ fontSize: '17px', fontWeight: '800', margin: 0, color: 'var(--text-primary)' }}>
               {editingRoom
-                ? isAr
-                  ? 'تعديل بيانات القاعة الدراسية'
-                  : 'Edit Classroom'
-                : isAr
-                  ? 'إضافة قاعة دراسية جديدة'
-                  : 'Add New Classroom'}
+                ? isAr ? 'تعديل القاعة' : 'Edit Hall'
+                : isAr ? 'قاعة جديدة' : 'New Hall'}
             </h3>
           </div>
           <button
@@ -138,7 +134,7 @@ export const CenterRoomFormModal = ({
         <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
           <div>
             <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', marginBottom: '6px' }}>
-              {isAr ? 'اسم القاعة الدراسية *' : 'Classroom Name *'}
+              {isAr ? 'اسم القاعة *' : 'Hall Name *'}
             </label>
             <input
               type="text"
@@ -163,7 +159,7 @@ export const CenterRoomFormModal = ({
           <div className="mobile-stack-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
             <div>
               <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', marginBottom: '6px' }}>
-                {isAr ? 'السعة الاستيعابية (مقعد) *' : 'Seating Capacity *'}
+                {isAr ? 'السعة (مقعد) *' : 'Capacity *'}
               </label>
               <input
                 type="number"
@@ -216,7 +212,7 @@ export const CenterRoomFormModal = ({
           <div className="mobile-stack-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
             <div>
               <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', marginBottom: '6px' }}>
-                {isAr ? 'الفرع التابع له القاعة' : 'Branch'}
+                {isAr ? 'الفرع' : 'Branch'}
               </label>
               <select
                 value={selectedBranchForRoom}
@@ -246,7 +242,7 @@ export const CenterRoomFormModal = ({
 
             <div>
               <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', marginBottom: '6px' }}>
-                {isAr ? 'حالة التشغيل' : 'Operational Status'}
+                {isAr ? 'الحالة' : 'Status'}
               </label>
               <select
                 value={isAvailable ? 'available' : 'maintenance'}
@@ -262,8 +258,8 @@ export const CenterRoomFormModal = ({
                   fontWeight: '700',
                 }}
               >
-                <option value="available">{isAr ? 'متاحة للتشغيل والحجز' : 'Available for Booking'}</option>
-                <option value="maintenance">{isAr ? 'خارج الخدمة / في الصيانة' : 'Under Maintenance'}</option>
+                <option value="available">{isAr ? 'متاحة' : 'Available'}</option>
+                <option value="maintenance">{isAr ? 'صيانة' : 'Maintenance'}</option>
               </select>
             </div>
           </div>
@@ -271,7 +267,7 @@ export const CenterRoomFormModal = ({
           {/* Equipment Picker */}
           <div>
             <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', marginBottom: '6px' }}>
-              {isAr ? 'التجهيزات التقنية بالقاعة' : 'Classroom Equipment'}
+              {isAr ? 'التجهيزات' : 'Equipment'}
             </label>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginBottom: '8px' }}>
               {allEquipmentChoices.map((eq) => {
@@ -372,12 +368,8 @@ export const CenterRoomFormModal = ({
                   ? 'جاري الحفظ...'
                   : 'Saving...'
                 : editingRoom
-                  ? isAr
-                    ? 'حفظ تعديلات القاعة'
-                    : 'Save Changes'
-                  : isAr
-                    ? 'حفظ وإضافة القاعة'
-                    : 'Save Classroom'}
+                  ? isAr ? 'حفظ' : 'Save'
+                  : isAr ? 'إضافة القاعة' : 'Add Hall'}
             </button>
             <button
               type="button"

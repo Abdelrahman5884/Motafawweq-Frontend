@@ -71,14 +71,16 @@ export const CenterLiveQueueSection = ({
             <ListOrdered size={22} />
           </div>
           <div>
-            <h2 style={{ margin: 0, fontSize: '16.5px', fontWeight: '900', color: 'var(--text-primary)' }}>
-              {isAr ? 'طابور مجموعات اليوم المتسلسل' : 'Today’s Cohorts Chronological Queue'}
+            <h2 style={{ margin: 0, fontSize: '16px', fontWeight: '900', color: 'var(--text-primary)' }}>
+              {isAr ? 'حصص اليوم' : 'Today’s Sessions'}
             </h2>
-            <p style={{ margin: '2px 0 0', fontSize: '12px', color: 'var(--text-secondary)' }}>
-              {isAr
-                ? `${activeCount} نشط • ${completedCount} مكتمل من أصل ${totalCount}`
-                : `${activeCount} active • ${completedCount} completed out of ${totalCount}`}
-            </p>
+            {totalCount > 0 && (
+              <p style={{ margin: '2px 0 0', fontSize: '12px', color: 'var(--text-secondary)' }}>
+                {isAr
+                  ? `${activeCount} متبقية · ${completedCount} مكتملة`
+                  : `${activeCount} left · ${completedCount} done`}
+              </p>
+            )}
           </div>
         </div>
 
@@ -103,7 +105,7 @@ export const CenterLiveQueueSection = ({
               }}
             >
               <RotateCcw size={13} />
-              <span>{isAr ? 'تصفير طابور اليوم' : 'Reset Day Queue'}</span>
+              <span>{isAr ? 'إعادة التهيئة' : 'Reset'}</span>
             </button>
           )}
 
@@ -125,7 +127,7 @@ export const CenterLiveQueueSection = ({
                 cursor: 'pointer',
               }}
             >
-              <span>{isAr ? `عرض الطابور الكامل (${totalCount})` : `View Full Queue (${totalCount})`}</span>
+              <span>{isAr ? `عرض الكل (${totalCount})` : `View All (${totalCount})`}</span>
             </button>
           )}
         </div>
@@ -165,29 +167,24 @@ export const CenterLiveQueueSection = ({
       {totalCount === 0 && (
         <div
           style={{
-            padding: '32px 20px',
+            padding: '28px 20px',
             borderRadius: 'var(--radius-lg)',
             backgroundColor: 'var(--bg-app)',
             border: '1px dashed var(--border-subtle)',
             textAlign: 'center',
           }}
         >
-          <Calendar size={34} style={{ color: themeAccent, marginBottom: '10px', opacity: 0.75 }} />
-          <div style={{ fontSize: '15px', fontWeight: '900', color: 'var(--text-primary)', marginBottom: '4px' }}>
-            {isAr ? 'لا توجد حصص مجدولة لهذا اليوم' : 'No cohorts scheduled for this day'}
+          <Calendar size={28} style={{ color: themeAccent, marginBottom: '8px', opacity: 0.7 }} />
+          <div style={{ fontSize: '14px', fontWeight: '800', color: 'var(--text-primary)', marginBottom: '12px' }}>
+            {isAr ? 'لا توجد حصص لهذا اليوم' : 'No sessions for this day'}
           </div>
-          <p style={{ margin: '0 0 14px', fontSize: '12.5px', color: 'var(--text-secondary)' }}>
-            {isAr
-              ? 'أضف مجموعات وحدد مواعيدها الأسبوعية ليظهر طابور التشغيل التلقائي هنا.'
-              : 'Create study groups with weekly slots to populate the operational queue.'}
-          </p>
           <Link
             to="/center/groups"
             style={{
               display: 'inline-flex',
               alignItems: 'center',
               gap: '6px',
-              padding: '9px 18px',
+              padding: '8px 16px',
               borderRadius: 'var(--radius-md)',
               backgroundColor: themeAccent,
               color: '#FFFFFF',
@@ -196,7 +193,7 @@ export const CenterLiveQueueSection = ({
               textDecoration: 'none',
             }}
           >
-            <span>{isAr ? 'إدارة وجدولة المجموعات' : 'Manage & Schedule Groups'}</span>
+            <span>{isAr ? 'إدارة المجموعات' : 'Manage Groups'}</span>
           </Link>
         </div>
       )}
@@ -205,30 +202,25 @@ export const CenterLiveQueueSection = ({
       {totalCount > 0 && activeCount === 0 && (
         <div
           style={{
-            padding: '26px 20px',
+            padding: '22px 20px',
             borderRadius: 'var(--radius-lg)',
             backgroundColor: 'rgba(16, 185, 129, 0.08)',
             border: '1px solid rgba(16, 185, 129, 0.28)',
             textAlign: 'center',
           }}
         >
-          <Sparkles size={28} style={{ color: '#10B981', marginBottom: '8px' }} />
-          <div style={{ fontSize: '15px', fontWeight: '900', color: 'var(--text-primary)', marginBottom: '4px' }}>
+          <Sparkles size={24} style={{ color: '#10B981', marginBottom: '6px' }} />
+          <div style={{ fontSize: '14.5px', fontWeight: '800', color: 'var(--text-primary)', marginBottom: '12px' }}>
             {isAr
-              ? `أحسنت! تم إتمام جميع حصص اليوم (${completedCount})`
-              : `All ${completedCount} sessions completed for this day!`}
+              ? `اكتملت حصص اليوم (${completedCount})`
+              : `All ${completedCount} sessions completed`}
           </div>
-          <p style={{ margin: '0 0 14px', fontSize: '12.5px', color: 'var(--text-secondary)' }}>
-            {isAr
-              ? 'يمكنك مراجعة السجل الكامل أو إعادة تهيئة طابور اليوم عند الحاجة.'
-              : 'Review completed cohorts or reset today’s queue whenever ready.'}
-          </p>
           <div style={{ display: 'inline-flex', gap: '8px', flexWrap: 'wrap', justifyContent: 'center' }}>
             <button
               type="button"
               onClick={onOpenFullQueue}
               style={{
-                padding: '8px 14px',
+                padding: '7px 14px',
                 borderRadius: 'var(--radius-md)',
                 border: '1px solid rgba(16, 185, 129, 0.35)',
                 backgroundColor: 'var(--bg-surface)',
@@ -238,7 +230,7 @@ export const CenterLiveQueueSection = ({
                 cursor: 'pointer',
               }}
             >
-              {isAr ? 'استعراض الطابور الكامل' : 'Inspect Full Queue'}
+              {isAr ? 'عرض الكل' : 'View All'}
             </button>
           </div>
         </div>
@@ -271,7 +263,7 @@ export const CenterLiveQueueSection = ({
                   fontWeight: '800',
                 }}
               >
-                {isAr ? 'قيد التشغيل الآن' : 'Up Next'}
+                {isAr ? 'الآن' : 'Now'}
               </span>
               <RenderQueueTimeRange
                 startTime={currentActiveItem.startTime}
@@ -337,7 +329,7 @@ export const CenterLiveQueueSection = ({
               }}
             >
               <ExternalLink size={13} />
-              <span>{isAr ? 'تفاصيل المجموعة' : 'Open Group'}</span>
+              <span>{isAr ? 'المجموعة' : 'Group'}</span>
             </button>
 
             <button
@@ -366,8 +358,8 @@ export const CenterLiveQueueSection = ({
                     ? 'جاري الحفظ...'
                     : 'Saving...'
                   : isAr
-                  ? 'إتمام الحصة'
-                  : 'Complete Session'}
+                  ? 'إتمام'
+                  : 'Done'}
               </span>
             </button>
           </div>
@@ -497,8 +489,8 @@ export const CenterLiveQueueSection = ({
             <CheckCircle2 size={15} style={{ color: '#10B981' }} />
             <span>
               {isAr
-                ? `تم إتمام ${completedCount} حصص في طابور اليوم`
-                : `${completedCount} session(s) completed today`}
+                ? `اكتملت ${completedCount} حصص`
+                : `${completedCount} completed`}
             </span>
           </span>
           <button
@@ -515,7 +507,7 @@ export const CenterLiveQueueSection = ({
               textDecoration: 'underline',
             }}
           >
-            {isAr ? 'مراجعة أو استعادة' : 'Review / Restore'}
+            {isAr ? 'مراجعة' : 'Review'}
           </button>
         </div>
       )}

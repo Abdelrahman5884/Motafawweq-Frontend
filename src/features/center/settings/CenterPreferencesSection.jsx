@@ -27,13 +27,9 @@ export const CenterPreferencesSection = ({ onSyncPreference, lang }) => {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-      {/* ── 1. المظهر ونمط الألوان ── */}
-      <SCard padding={24} style={{ border: '1px solid var(--border-subtle)', boxShadow: 'var(--shadow-xs)' }}>
+      <SCard padding={22} style={{ border: '1px solid var(--border-subtle)', boxShadow: 'var(--shadow-xs)' }}>
         <SSection
-          title={isAr ? 'المظهر ونمط الألوان' : 'Theme & Color Mode'}
-          info={isAr
-            ? 'اختر النمط المريح لعينيك أثناء إدارة السنتر — يُطبّق فوراً ويُحفظ تلقائياً في حسابك.'
-            : 'Choose your preferred visual mode — applied immediately and saved automatically.'}
+          title={isAr ? 'المظهر' : 'Theme'}
           style={{ marginBottom: 0 }}
         >
 
@@ -95,13 +91,8 @@ export const CenterPreferencesSection = ({ onSyncPreference, lang }) => {
                 <div style={{ width: '100%', height: '18px', borderRadius: '4px', backgroundColor: '#F1F5F9' }} />
               </div>
 
-              <div>
-                <div style={{ fontSize: '14px', fontWeight: '800', color: 'var(--text-primary)' }}>
-                  {isAr ? 'الوضع الفاتح النهاري' : 'Light Mode'}
-                </div>
-                <div style={{ fontSize: '11.5px', color: 'var(--text-secondary)', marginTop: '2px' }}>
-                  {isAr ? 'ألوان ساطعة ونقية لضوء النهار' : 'Crisp contrast for daytime'}
-                </div>
+              <div style={{ fontSize: '14px', fontWeight: '800', color: 'var(--text-primary)' }}>
+                {isAr ? 'فاتح' : 'Light'}
               </div>
             </button>
 
@@ -162,26 +153,17 @@ export const CenterPreferencesSection = ({ onSyncPreference, lang }) => {
                 <div style={{ width: '100%', height: '18px', borderRadius: '4px', backgroundColor: '#041427' }} />
               </div>
 
-              <div>
-                <div style={{ fontSize: '14px', fontWeight: '800', color: 'var(--text-primary)' }}>
-                  {isAr ? 'الوضع الليلي الهادئ' : 'Dark Mode'}
-                </div>
-                <div style={{ fontSize: '11.5px', color: 'var(--text-secondary)', marginTop: '2px' }}>
-                  {isAr ? 'كحلي عميق هادئ لتقليل إجهاد العين' : 'Deep navy for calm evening work'}
-                </div>
+              <div style={{ fontSize: '14px', fontWeight: '800', color: 'var(--text-primary)' }}>
+                {isAr ? 'داكن' : 'Dark'}
               </div>
             </button>
           </div>
         </SSection>
       </SCard>
 
-      {/* ── 2. لغة الواجهة ── */}
-      <SCard padding={24} style={{ border: '1px solid var(--border-subtle)', boxShadow: 'var(--shadow-xs)' }}>
+      <SCard padding={22} style={{ border: '1px solid var(--border-subtle)', boxShadow: 'var(--shadow-xs)' }}>
         <SSection
-          title={isAr ? 'لغة الواجهة' : 'Interface Language'}
-          info={isAr
-            ? 'اختر اللغة المناسبة لواجهة إدارة السنتر. يتم تطبيق اتجاه النصوص (RTL / LTR) وحفظ اختيارك تلقائياً.'
-            : 'Choose your preferred interface language. Text direction and preference update immediately.'}
+          title={isAr ? 'اللغة' : 'Language'}
           style={{ marginBottom: 0 }}
         >
 
@@ -221,10 +203,7 @@ export const CenterPreferencesSection = ({ onSyncPreference, lang }) => {
                 </div>
                 <div>
                   <div style={{ fontSize: '14px', fontWeight: '800', color: 'var(--text-primary)' }}>
-                    اللغة العربية
-                  </div>
-                  <div style={{ fontSize: '11.5px', color: 'var(--text-secondary)', marginTop: '2px' }}>
-                    واجهة عربية متكاملة (RTL)
+                    العربية
                   </div>
                 </div>
               </div>
@@ -266,10 +245,7 @@ export const CenterPreferencesSection = ({ onSyncPreference, lang }) => {
                 </div>
                 <div>
                   <div style={{ fontSize: '14px', fontWeight: '800', color: 'var(--text-primary)' }}>
-                    English (US)
-                  </div>
-                  <div style={{ fontSize: '11.5px', color: 'var(--text-secondary)', marginTop: '2px' }}>
-                    Left-to-right interface (LTR)
+                    English
                   </div>
                 </div>
               </div>

@@ -112,7 +112,7 @@ export const CenterExecutiveReportModal = ({
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <Sparkles size={20} color="var(--primary)" />
             <h3 style={{ fontSize: '17px', fontWeight: '900', margin: 0, color: 'var(--text-primary)' }}>
-              {isAr ? 'التقرير الإداري والتشغيلي للسنتر' : 'Executive Operational Report'}
+              {isAr ? 'تقرير السنتر' : 'Center Report'}
             </h3>
             {loading && <RefreshCw size={14} className="animate-spin" color="var(--primary)" />}
           </div>
@@ -152,7 +152,7 @@ export const CenterExecutiveReportModal = ({
               cursor: 'pointer',
             }}
           >
-            {isAr ? 'التقرير الأسبوعي (آخر 7 أيام)' : 'Weekly Report'}
+            {isAr ? 'أسبوعي (7 أيام)' : 'Weekly'}
           </button>
           <button
             type="button"
@@ -169,7 +169,7 @@ export const CenterExecutiveReportModal = ({
               cursor: 'pointer',
             }}
           >
-            {isAr ? 'التقرير الشهري التنفيذي (آخر 30 يوماً)' : 'Monthly Digest'}
+            {isAr ? 'شهري (30 يوماً)' : 'Monthly'}
           </button>
         </div>
 
@@ -190,17 +190,8 @@ export const CenterExecutiveReportModal = ({
             <div style={{ fontWeight: '900', color: 'var(--text-primary)', fontSize: '15.5px' }}>
               {resolvedCenterName} —{' '}
               {reportType === 'weekly'
-                ? isAr
-                  ? 'ملخص الأداء والتشغيل الأسبوعي'
-                  : 'Weekly Operational Summary'
-                : isAr
-                  ? 'الملخص الإداري والتشغيلي الشهري'
-                  : 'Monthly Operational Digest'}
-            </div>
-            <div style={{ fontSize: '11px', color: 'var(--text-secondary)', marginTop: '2px' }}>
-              {isAr
-                ? 'تم التوليد لحظياً من البيانات الفعلية للسنتر بدون أي بيانات مالية'
-                : 'Generated live from authoritative center operational metrics'}
+                ? isAr ? 'التقرير الأسبوعي' : 'Weekly Report'
+                : isAr ? 'التقرير الشهري' : 'Monthly Report'}
             </div>
           </div>
 
@@ -326,7 +317,7 @@ export const CenterExecutiveReportModal = ({
             }}
           >
             <Printer size={15} />
-            <span>{isAr ? 'طباعة التقرير الإداري (Print / PDF)' : 'Print / Save PDF'}</span>
+            <span>{isAr ? 'طباعة / PDF' : 'Print / PDF'}</span>
           </button>
           <button
             type="button"

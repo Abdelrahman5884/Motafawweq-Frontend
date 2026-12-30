@@ -1,5 +1,4 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { InfoTooltip } from '../../../components/common/InfoTooltip';
 import { Clock, Loader2, Mail, Search, Send, UserCheck, UserPlus, X } from 'lucide-react';
 import { Avatar } from '../../../components/common/Avatar';
 import { centerApi } from '../../../services/centerApi';
@@ -182,9 +181,7 @@ export const CenterAddStudentModal = ({
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <UserPlus size={20} color="var(--primary)" />
             <h3 style={{ fontSize: '16.5px', fontWeight: '800', color: 'var(--text-primary)', margin: 0 }}>
-              {isAr
-                ? `دعوة وإضافة طالب لمجموعة: ${activeGroup.nameAr}`
-                : `Invite or Add Student to: ${activeGroup.nameAr}`}
+              {isAr ? `إضافة طالب — ${activeGroup.nameAr}` : `Add Student — ${activeGroup.nameAr}`}
             </h3>
           </div>
           <button
@@ -222,7 +219,7 @@ export const CenterAddStudentModal = ({
               boxShadow: tab === 'search' ? 'var(--shadow-xs)' : 'none',
             }}
           >
-            {isAr ? '1. طالب مسجل بالمنصة (إرسال دعوة)' : '1. Platform Student (Send Invite)'}
+            {isAr ? 'طالب بالمنصة (دعوة)' : 'Platform Student'}
           </button>
           <button
             type="button"
@@ -240,35 +237,12 @@ export const CenterAddStudentModal = ({
               boxShadow: tab === 'manual' ? 'var(--shadow-xs)' : 'none',
             }}
           >
-            {isAr ? '2. طالب خارجي جديد (قيد مباشر وباركود)' : '2. Walk-in Student (Direct Enroll)'}
+            {isAr ? 'طالب جديد (مباشر)' : 'Walk-in Student'}
           </button>
         </div>
 
         {tab === 'search' ? (
           <div>
-            <div
-              style={{
-                padding: '9px 12px',
-                borderRadius: 'var(--radius-md)',
-                backgroundColor: 'rgba(21, 136, 199, 0.08)',
-                border: '1px solid rgba(21, 136, 199, 0.2)',
-                fontSize: '11.5px',
-                color: 'var(--text-secondary)',
-                marginBottom: '12px',
-                lineHeight: 1.55,
-              }}
-            >
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', fontWeight: '700' }}>
-                <span>{isAr ? 'طالب مسجل بالمنصة — يتم إرسال دعوة انضمام' : 'Platform student — invitation is sent'}</span>
-                <InfoTooltip
-                  size={13}
-                  text={isAr
-                    ? 'عند اختيار طالب مسجل في المنصة، يتم إرسال دعوة انضمام لحسابه؛ وبمجرد قبول الطالب للدعوة من عنده ينضم للمجموعة تلقائياً ويُصدر له باركود الحضور.'
-                    : 'Selecting a registered platform student sends an invitation to their account. Once accepted by the student, they join automatically.'}
-                />
-              </span>
-            </div>
-
             <div style={{ position: 'relative', marginBottom: '14px' }}>
               <input
                 type="text"
@@ -472,28 +446,6 @@ export const CenterAddStudentModal = ({
           </div>
         ) : (
           <form onSubmit={handleManualSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-            <div
-              style={{
-                padding: '9px 12px',
-                borderRadius: 'var(--radius-md)',
-                backgroundColor: 'rgba(16, 185, 129, 0.08)',
-                border: '1px solid rgba(16, 185, 129, 0.25)',
-                fontSize: '11.5px',
-                color: 'var(--text-secondary)',
-                lineHeight: 1.55,
-              }}
-            >
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', fontWeight: '700' }}>
-                <span>{isAr ? 'طالب خارجي — قيد مباشر وباركود فوري' : 'Walk-in student — instant enrollment & pass'}</span>
-                <InfoTooltip
-                  size={13}
-                  text={isAr
-                    ? 'تسجيل طالب عادي غير موجود بالمنصة: يتم قيد الطالب مباشرةً في المجموعة وإصدار بطاقة الباركود والكود السريع له فوراً.'
-                    : 'Walk-in non-platform student: directly enrolls the student and generates their barcode & PIN pass immediately.'}
-                />
-              </span>
-            </div>
-
             <div>
               <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', marginBottom: '4px' }}>
                 {isAr ? 'اسم الطالب بالكامل *' : 'Student Full Name *'}
@@ -698,12 +650,8 @@ export const CenterAddStudentModal = ({
               }}
             >
               {submitting
-                ? isAr
-                  ? 'جاري التسجيل...'
-                  : 'Enrolling...'
-                : isAr
-                  ? 'تسجيل الطالب وإصدار الباركود فوراً'
-                  : 'Enroll Student & Generate Barcode'}
+                ? isAr ? 'جاري التسجيل...' : 'Enrolling...'
+                : isAr ? 'إضافة الطالب' : 'Add Student'}
             </button>
           </form>
         )}

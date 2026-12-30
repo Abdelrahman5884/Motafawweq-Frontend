@@ -145,8 +145,8 @@ export const CenterGroupsView = () => {
     if (maxGroups !== null && maxGroups !== undefined && groups.length >= maxGroups) {
       showToast?.(
         isAr
-          ? `وصلت للحد الأقصى للمجموعات (${maxGroups}) في باقتك الحالية. قم بالترقية لإضافة مجموعات جديدة.`
-          : `You reached the maximum cohorts limit (${maxGroups}). Upgrade your plan to add more.`,
+          ? `وصلت للحد الأقصى للمجموعات (${maxGroups}). قم بترقية الباقة للمزيد.`
+          : `Cohort limit reached (${maxGroups}). Upgrade to add more.`,
         'warning'
       );
       navigate('/center/billing?plan=plus');
@@ -349,23 +349,18 @@ export const CenterGroupsView = () => {
             <SSkeleton height={320} radius={16} />
           </div>
         ) : !activeGroup ? (
-          <SCard padding={36}>
+          <SCard padding={32}>
             <div style={{ textAlign: 'center', padding: '12px 16px' }}>
-              <h2 style={{ fontSize: '18px', fontWeight: '900', color: 'var(--text-primary)', margin: '0 0 8px' }}>
-                {isAr ? 'المجموعة المطلوبة غير موجودة أو تم حذفها' : 'Cohort not found'}
+              <h2 style={{ fontSize: '17px', fontWeight: '900', color: 'var(--text-primary)', margin: '0 0 14px' }}>
+                {isAr ? 'المجموعة غير موجودة' : 'Group not found'}
               </h2>
-              <p style={{ fontSize: '13px', color: 'var(--text-secondary)', marginBottom: '18px' }}>
-                {isAr
-                  ? 'يمكنك العودة إلى دليل المجموعات لاختيار مجموعة أخرى أو إنشاء مجموعة جديدة.'
-                  : 'Return to the cohorts catalog to select or create a cohort.'}
-              </p>
               <SButton
                 variant="primary"
                 size="md"
                 icon={isRtl ? <ArrowRight size={15} /> : <ArrowLeft size={15} />}
                 onClick={handleBackToGroups}
               >
-                {isAr ? 'العودة إلى قائمة المجموعات' : 'Back to Cohorts'}
+                {isAr ? 'العودة للمجموعات' : 'Back to Groups'}
               </SButton>
             </div>
           </SCard>

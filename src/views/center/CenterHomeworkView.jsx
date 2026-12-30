@@ -494,21 +494,10 @@ export const CenterHomeworkView = () => {
           onOpenEdit={null}
           onOpenDetail={handleOpenDetail}
           onPromptDelete={null}
-          headerBadge={isAr ? 'مكتب الأسيستنت وتصحيح الواجبات' : 'Assistant & Center Homework Desk'}
-          headerTitle={isAr ? 'الواجبات والتصحيح لمجموعات السنتر' : 'Center Cohorts Homework & Grading'}
-          headerSubtitle={
-            isAr
-              ? 'جميع الواجبات التي ينشئها المعلمون لمجموعات السنتر تظهر هنا تلقائياً ليتولى الأسيستنت أو إدارة السنتر تصحيحها ورصد الدرجات.'
-              : 'All homeworks created by affiliated teachers for your cohorts sync here automatically for Assistant and Center grading.'
-          }
+          headerTitle={isAr ? 'الواجبات' : 'Homework'}
           extraFiltersNode={extraFiltersNode}
           showTeacherMeta
-          emptyTitle={isAr ? 'لا توجد واجبات لمجموعات السنتر حتى الآن' : 'No center cohort homeworks yet'}
-          emptySubtitle={
-            isAr
-              ? 'عندما يضيف المعلم واجباً لأي مجموعة تابعة للسنتر سيظهر هنا فوراً مع تسليمات الطلاب لتصحيحها.'
-              : 'When an assigned teacher adds a homework for a center cohort, it appears here automatically.'
-          }
+          emptyTitle={isAr ? 'لا توجد واجبات بعد' : 'No homework yet'}
         />
       )}
 

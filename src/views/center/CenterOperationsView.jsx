@@ -3,16 +3,12 @@ import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   Activity,
   Building2,
-  Clock,
-  DoorOpen,
   Download,
   FileText,
   GraduationCap,
   Lock,
-  RefreshCw,
   ShieldCheck,
   Sparkles,
-  Users,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useCenter } from '../../context/CenterContext';
@@ -52,7 +48,6 @@ export const CenterOperationsView = () => {
 
   const {
     isBackendCenter,
-    loadCoreCenterData,
     loadOperationsData,
     branches = [],
     setSelectedBranchId,
@@ -101,7 +96,6 @@ export const CenterOperationsView = () => {
   );
 
   const [isReportModalOpen, setIsReportModalOpen] = useState(false);
-  const [refreshing, setRefreshing] = useState(false);
   const [toastMessage, setToastMessage] = useState(null);
 
   const showToast = useCallback((msg) => {
@@ -113,17 +107,6 @@ export const CenterOperationsView = () => {
     if (!isBackendCenter) return;
     loadOperationsData();
   }, [isBackendCenter, loadOperationsData]);
-
-  const handleRefreshAll = useCallback(async () => {
-    if (!isBackendCenter || refreshing) return;
-    setRefreshing(true);
-    try {
-      await Promise.all([loadCoreCenterData(), loadOperationsData()]);
-      showToast(isAr ? 'تم تحديث بيانات الفروع والمعلمين بنجاح.' : 'Operations data refreshed.');
-    } finally {
-      setRefreshing(false);
-    }
-  }, [isBackendCenter, refreshing, loadCoreCenterData, loadOperationsData, showToast, isAr]);
 
   const handleAddBranch = useCallback(
     async (payload) => {
@@ -352,16 +335,16 @@ export const CenterOperationsView = () => {
       },
       {
         id: 'teachers',
-        labelAr: 'شبكة المعلمين',
-        labelEn: 'Teachers Network',
+        labelAr: 'المعلمون',
+        labelEn: 'Teachers',
         icon: GraduationCap,
         count: centerTeachers.length,
         pendingCount: metrics.pendingTeachers,
       },
       {
         id: 'staff',
-        labelAr: 'الموظفون والصلاحيات',
-        labelEn: 'Staff & Roles',
+        labelAr: 'الموظفون',
+        labelEn: 'Staff',
         icon: hasStaffAccess ? ShieldCheck : Lock,
         count: hasStaffAccess ? metrics.staffCount : 0,
         lockedTier: hasStaffAccess ? null : 'Plus',
@@ -435,14 +418,8 @@ export const CenterOperationsView = () => {
             : 'var(--font-heading), "Outfit", sans-serif',
         }}
       >
-        {/* ── 1. Unified Page Header ── */}
         <SPageHeader
-          title={isAr ? 'الفروع وشبكة المعلمين' : 'Branches & Teachers Network'}
-          info={
-            isAr
-              ? `إدارة فروع «${centerNameAr}»، دعوة واعتماد معلمي منصة متفوّق، وصلاحيات الفريق الإداري.`
-              : `Manage branches, invite & approve Motafawweq teachers, and control staff roles.`
-          }
+          title={isAr ? 'الفروع والمعلمون' : 'Branches & Teachers'}
           action={
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
               <SButton
@@ -458,12 +435,8 @@ export const CenterOperationsView = () => {
                 }}
               >
                 {hasExecutiveReportAccess
-                  ? isAr
-                    ? 'التقرير التنفيذي'
-                    : 'Executive Report'
-                  : isAr
-                    ? 'التقرير التنفيذي (Pro)'
-                    : 'Executive Report (Pro)'}
+                  ? isAr ? 'التقرير' : 'Report'
+                  : isAr ? 'التقرير (Pro)' : 'Report (Pro)'}
               </SButton>
 
               <SButton
@@ -472,109 +445,13 @@ export const CenterOperationsView = () => {
                 icon={<Download size={14} />}
                 onClick={handleExportBranchesCsv}
               >
-                {isAr ? 'تصدير CSV' : 'Export CSV'}
+                {isAr ? 'تصدير' : 'Export'}
               </SButton>
             </div>
           }
         />
 
-        {/* ── 2. Live Overview KPI Strip ── */}
-        <div className="co-kpi-grid">
-          <div className="co-kpi-card">
-            <div
-              className="co-kpi-icon"
-              style={{ backgroundColor: 'rgba(21, 136, 199, 0.12)', color: 'var(--primary)' }}
-            >
-              <Building2 size={21} />
-            </div>
-            <div style={{ minWidth: 0 }}>
-              <div style={{ fontSize: '12px', fontWeight: '700', color: 'var(--text-secondary)' }}>
-                {isAr ? 'الفروع النشطة' : 'Active Branches'}
-              </div>
-              <div style={{ fontSize: '21px', fontWeight: '900', color: 'var(--text-primary)', marginTop: '2px' }}>
-                {metrics.branchesCount}
-              </div>
-            </div>
-          </div>
-
-          <div className="co-kpi-card">
-            <div
-              className="co-kpi-icon"
-              style={{ backgroundColor: 'rgba(22, 163, 74, 0.12)', color: 'var(--success)' }}
-            >
-              <GraduationCap size={21} />
-            </div>
-            <div style={{ minWidth: 0, flex: 1 }}>
-              <div style={{ fontSize: '12px', fontWeight: '700', color: 'var(--text-secondary)' }}>
-                {isAr ? 'المعلمون المعتمدون' : 'Active Teachers'}
-              </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginTop: '2px' }}>
-                <span style={{ fontSize: '21px', fontWeight: '900', color: 'var(--text-primary)' }}>
-                  {metrics.activeTeachers}
-                </span>
-                {metrics.pendingTeachers > 0 && (
-                  <span
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '3px',
-                      fontSize: '11px',
-                      fontWeight: '800',
-                      padding: '2px 8px',
-                      borderRadius: '999px',
-                      backgroundColor: 'rgba(245, 158, 11, 0.14)',
-                      color: '#B45309',
-                    }}
-                  >
-                    <Clock size={11} />
-                    <span>
-                      +{metrics.pendingTeachers} {isAr ? 'بانتظار الموافقة' : 'pending'}
-                    </span>
-                  </span>
-                )}
-              </div>
-            </div>
-          </div>
-
-          <div className="co-kpi-card">
-            <div
-              className="co-kpi-icon"
-              style={{ backgroundColor: 'rgba(139, 92, 246, 0.12)', color: '#7C3AED' }}
-            >
-              <DoorOpen size={21} />
-            </div>
-            <div style={{ minWidth: 0 }}>
-              <div style={{ fontSize: '12px', fontWeight: '700', color: 'var(--text-secondary)' }}>
-                {isAr ? 'القاعات والسعة' : 'Rooms & Capacity'}
-              </div>
-              <div style={{ fontSize: '19px', fontWeight: '900', color: 'var(--text-primary)', marginTop: '2px' }}>
-                {metrics.roomsCount}{' '}
-                <span style={{ fontSize: '12px', fontWeight: '700', color: 'var(--text-secondary)' }}>
-                  {isAr ? `قاعة • ${metrics.totalCapacity} مقعد` : `rooms • ${metrics.totalCapacity} seats`}
-                </span>
-              </div>
-            </div>
-          </div>
-
-          <div className="co-kpi-card">
-            <div
-              className="co-kpi-icon"
-              style={{ backgroundColor: 'rgba(245, 158, 11, 0.12)', color: '#D97706' }}
-            >
-              <Users size={21} />
-            </div>
-            <div style={{ minWidth: 0 }}>
-              <div style={{ fontSize: '12px', fontWeight: '700', color: 'var(--text-secondary)' }}>
-                {isAr ? 'الفريق الإداري' : 'Administrative Staff'}
-              </div>
-              <div style={{ fontSize: '21px', fontWeight: '900', color: 'var(--text-primary)', marginTop: '2px' }}>
-                {metrics.staffCount}
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* ── 3. Clean Underline Tabs ── */}
+        {/* ── Clean Underline Tabs ── */}
         <div role="tablist" className="co-tabs">
           {tabs.map((tab) => {
             const Icon = tab.icon;

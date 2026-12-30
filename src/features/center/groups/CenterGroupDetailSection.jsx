@@ -1,6 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { InfoTooltip } from '../../../components/common/InfoTooltip';
 import { Html5Qrcode, Html5QrcodeSupportedFormats } from 'html5-qrcode';
 import {
   AlertCircle,
@@ -245,7 +244,7 @@ export const CenterGroupDetailSection = ({
             icon={isRtl ? <ArrowRight size={15} /> : <ArrowLeft size={15} />}
             onClick={onBackToGroups}
           >
-            {isAr ? 'قائمة المجموعات' : 'All Cohorts'}
+            {isAr ? 'المجموعات' : 'Groups'}
           </SButton>
 
           {groups.length > 1 && (
@@ -291,7 +290,7 @@ export const CenterGroupDetailSection = ({
             icon={<UserPlus size={15} />}
             onClick={onOpenAddStudent}
           >
-            {isAr ? 'إضافة طالب للمجموعة' : 'Add Student'}
+            {isAr ? 'إضافة طالب' : 'Add Student'}
           </SButton>
         </div>
       </div>
@@ -349,9 +348,7 @@ export const CenterGroupDetailSection = ({
                       cursor: 'pointer',
                     }}
                   >
-                    <span>
-                      {isAr ? 'كود الانضمام:' : 'Code:'} {activeGroup.joinCode}
-                    </span>
+                    <span>{activeGroup.joinCode}</span>
                     {copiedCodeId === 'hero-code' ? <Check size={12} /> : <Copy size={12} />}
                   </button>
 
@@ -384,13 +381,13 @@ export const CenterGroupDetailSection = ({
 
             <div style={{ fontSize: '13px', color: 'var(--text-secondary)', display: 'flex', gap: '16px', flexWrap: 'wrap' }}>
               <span>
-                {isAr ? 'المعلم المسؤول:' : 'Teacher:'}{' '}
+                {isAr ? 'المعلم:' : 'Teacher:'}{' '}
                 <strong style={{ color: 'var(--text-primary)' }}>
                   {activeGroup.teacherNameAr || (isAr ? 'غير محدد' : 'Unassigned')}
                 </strong>
               </span>
               <span>
-                {isAr ? 'قيمة الاشتراك:' : 'Tuition:'}{' '}
+                {isAr ? 'الاشتراك:' : 'Fee:'}{' '}
                 <strong style={{ color: 'var(--success, #10B981)' }}>
                   {Number(activeGroup.priceEgp ?? 0).toLocaleString()} {isAr ? 'ج.م' : 'EGP'}
                 </strong>
@@ -411,7 +408,7 @@ export const CenterGroupDetailSection = ({
             >
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '4px' }}>
                 <span style={{ fontSize: '11px', fontWeight: '700', color: 'var(--text-secondary)' }}>
-                  {isAr ? 'المقيدون' : 'Enrolled'}
+                  {isAr ? 'الطلاب' : 'Students'}
                 </span>
                 <Users size={13} color="var(--primary)" />
               </div>
@@ -434,7 +431,7 @@ export const CenterGroupDetailSection = ({
             >
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '4px' }}>
                 <span style={{ fontSize: '11px', fontWeight: '700', color: 'var(--text-secondary)' }}>
-                  {isAr ? 'حاضر اليوم' : 'Present'}
+                  {isAr ? 'حاضر' : 'Present'}
                 </span>
                 <UserCheck size={13} color="var(--success, #10B981)" />
               </div>
@@ -457,7 +454,7 @@ export const CenterGroupDetailSection = ({
             >
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '4px' }}>
                 <span style={{ fontSize: '11px', fontWeight: '700', color: 'var(--text-secondary)' }}>
-                  {isAr ? 'غائب اليوم' : 'Absent'}
+                  {isAr ? 'غائب' : 'Absent'}
                 </span>
                 <span
                   style={{
@@ -487,7 +484,7 @@ export const CenterGroupDetailSection = ({
           }}
         >
           <span style={{ fontSize: '12px', fontWeight: '800', color: 'var(--text-secondary)' }}>
-            {isAr ? 'المواعيد الأسبوعية:' : 'Weekly Schedule:'}
+            {isAr ? 'المواعيد:' : 'Schedule:'}
           </span>
           {(activeGroup.scheduleSlots || activeGroup.slots || []).map((slot, sIdx) => (
             <span
@@ -548,7 +545,7 @@ export const CenterGroupDetailSection = ({
           }}
         >
           <Users size={15} />
-          <span>{isAr ? `سجل الطلاب والحضور (${activeGroupStudents.length})` : `Students & Attendance (${activeGroupStudents.length})`}</span>
+          <span>{isAr ? `الطلاب (${activeGroupStudents.length})` : `Students (${activeGroupStudents.length})`}</span>
         </button>
 
         <button
@@ -571,7 +568,7 @@ export const CenterGroupDetailSection = ({
           }}
         >
           <ClipboardList size={15} />
-          <span>{isAr ? 'نتائج الامتحانات' : 'Exam Results'}</span>
+          <span>{isAr ? 'الامتحانات' : 'Exams'}</span>
         </button>
 
         <button
@@ -592,7 +589,7 @@ export const CenterGroupDetailSection = ({
           }}
         >
           <FileText size={15} />
-          <span>{isAr ? 'واجبات وتصحيح المجموعة' : 'Cohort Homeworks & Grading'}</span>
+          <span>{isAr ? 'الواجبات' : 'Homework'}</span>
         </button>
       </div>
 
@@ -620,9 +617,7 @@ export const CenterGroupDetailSection = ({
               {pendingStudentsList.length} {isAr ? 'معلق' : 'Pending'}
             </SBadge>
             <h3 style={{ margin: 0, fontSize: '15px', fontWeight: '900', color: 'var(--text-primary)' }}>
-              {isAr
-                ? 'طلبات الانضمام والدعوات المرسلة للطلاب'
-                : 'Pending Join Requests & Sent Invitations'}
+              {isAr ? 'طلبات معلقة' : 'Pending Requests'}
             </h3>
           </div>
 
@@ -677,12 +672,8 @@ export const CenterGroupDetailSection = ({
                         }}
                       >
                         {isSentInvite
-                          ? isAr
-                            ? 'دعوة مرسلة من السنتر — بانتظار قبول الطالب من حسابه'
-                            : 'Invite sent — Awaiting student acceptance'
-                          : isAr
-                            ? 'طلب انضمام عبر الكود — بانتظار موافقة السنتر'
-                            : 'Join code request — Awaiting approval'}
+                          ? isAr ? 'دعوة مرسلة' : 'Invite sent'
+                          : isAr ? 'طلب انضمام' : 'Join request'}
                       </div>
                     </div>
                   </div>
@@ -754,28 +745,10 @@ export const CenterGroupDetailSection = ({
             >
               <Scan size={20} />
             </div>
-            <div>
-              <h3 style={{ fontSize: '15px', fontWeight: '900', color: 'var(--text-primary)', margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <span>{isAr ? 'ماسح باركود الحضور الفوري' : 'Instant Barcode & QR Attendance'}</span>
-                <InfoTooltip
-                  size={13}
-                  text={isAr
-                    ? 'يدعم جهاز الباركود USB أو الكاميرا المباشرة أو إدخال كود الطالب / رقم الهاتف'
-                    : 'Supports USB scanner gun, live camera QR scan, or student code / phone'}
-                />
-              </h3>
-            </div>
+            <h3 style={{ fontSize: '15px', fontWeight: '900', color: 'var(--text-primary)', margin: 0 }}>
+              {isAr ? 'تسجيل الحضور بالباركود' : 'Barcode Check-In'}
+            </h3>
           </div>
-
-          <SBadge variant="success" size="sm">
-            {scannerMode === 'camera' && isCameraActive
-              ? isAr
-                ? 'الكاميرا نشطة'
-                : 'Camera Active'
-              : isAr
-                ? 'جاهز للمسح'
-                : 'Scanner Ready'}
-          </SBadge>
         </div>
 
         <input
@@ -804,7 +777,7 @@ export const CenterGroupDetailSection = ({
             }}
           >
             <Keyboard size={15} />
-            <span>{isAr ? 'قارئ الباركود اليدوي / USB' : 'USB Gun / Manual Code'}</span>
+            <span>{isAr ? 'كود / USB' : 'Code / USB'}</span>
           </button>
 
           <button
@@ -817,7 +790,7 @@ export const CenterGroupDetailSection = ({
             }}
           >
             <Camera size={15} />
-            <span>{isAr ? 'المسح عبر الكاميرا المباشرة' : 'Live Camera Scan'}</span>
+            <span>{isAr ? 'الكاميرا' : 'Camera'}</span>
           </button>
         </div>
 
@@ -833,17 +806,13 @@ export const CenterGroupDetailSection = ({
             ) : (
               <div
                 style={{
-                  padding: '24px 18px',
+                  padding: '20px 18px',
                   textAlign: 'center',
                   backgroundColor: 'var(--bg-app)',
                   borderRadius: '14px',
                   border: '1.5px dashed var(--border-medium)',
                 }}
               >
-                <Camera size={30} color="var(--primary)" style={{ margin: '0 auto 8px' }} />
-                <h4 style={{ fontSize: '14.5px', fontWeight: '900', color: 'var(--text-primary)', margin: '0 0 12px' }}>
-                  {isAr ? 'جاهز لتشغيل الكاميرا المباشرة' : 'Ready to Start Live Camera'}
-                </h4>
                 <div style={{ display: 'flex', gap: '8px', justifyContent: 'center', flexWrap: 'wrap' }}>
                   <SButton
                     variant="primary"
@@ -851,7 +820,7 @@ export const CenterGroupDetailSection = ({
                     icon={<Camera size={14} />}
                     onClick={() => setIsCameraActive(true)}
                   >
-                    {isAr ? 'تشغيل الكاميرا الآن' : 'Start Camera'}
+                    {isAr ? 'تشغيل الكاميرا' : 'Start Camera'}
                   </SButton>
 
                   <SButton
@@ -860,7 +829,7 @@ export const CenterGroupDetailSection = ({
                     icon={<Scan size={14} />}
                     onClick={() => fileSnapRef.current?.click()}
                   >
-                    {isAr ? 'رفع صورة للباركود' : 'Upload Barcode Image'}
+                    {isAr ? 'رفع صورة' : 'Upload Image'}
                   </SButton>
                 </div>
               </div>
@@ -876,9 +845,7 @@ export const CenterGroupDetailSection = ({
               type="text"
               className="cg-scanner-input"
               placeholder={
-                isAr
-                  ? 'امسح الباركود أو أدخل كود الطالب أو رقم الهاتف...'
-                  : 'Scan barcode or enter passcode / phone...'
+                isAr ? 'كود الطالب أو الهاتف...' : 'Barcode, code, or phone...'
               }
               value={scanCodeInput}
               onChange={(e) => setScanCodeInput(e.target.value)}
@@ -894,11 +861,11 @@ export const CenterGroupDetailSection = ({
           >
             {scanningBusy
               ? isAr
-                ? 'جاري التسجيل...'
+                ? 'جاري...'
                 : 'Scanning...'
               : isAr
-                ? 'تسجيل الحضور'
-                : 'Record Attendance'}
+                ? 'تسجيل'
+                : 'Check In'}
           </SButton>
         </form>
 
@@ -985,21 +952,11 @@ export const CenterGroupDetailSection = ({
             marginBottom: '16px',
           }}
         >
-          <div>
-            <h3 style={{ fontSize: '16px', fontWeight: '900', color: 'var(--text-primary)', margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <span>
-                {isAr
-                  ? `الطلاب المقيدون (${filteredStudents.length} من ${activeGroupStudents.length})`
-                  : `Enrolled Students (${filteredStudents.length} of ${activeGroupStudents.length})`}
-              </span>
-              <InfoTooltip
-                size={13}
-                text={isAr
-                  ? 'بحث سريع، تبديل الحضور والسداد، وطباعة بطاقة الباركود الذكية'
-                  : 'Search, toggle attendance & payment, and print smart barcode cards'}
-              />
-            </h3>
-          </div>
+          <h3 style={{ fontSize: '16px', fontWeight: '900', color: 'var(--text-primary)', margin: 0 }}>
+            {isAr
+              ? `الطلاب (${filteredStudents.length})`
+              : `Students (${filteredStudents.length})`}
+          </h3>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
             <div className="cg-search-wrap" style={{ flex: '0 1 210px', minWidth: '175px' }}>
@@ -1092,16 +1049,11 @@ export const CenterGroupDetailSection = ({
             >
               <Users size={24} />
             </div>
-            <h3 style={{ fontSize: '16px', fontWeight: '900', color: 'var(--text-primary)', margin: '0 0 6px' }}>
-              {isAr ? 'لا يوجد طلاب مقيدون في هذه المجموعة بعد' : 'No students enrolled yet'}
+            <h3 style={{ fontSize: '15.5px', fontWeight: '800', color: 'var(--text-primary)', margin: '0 0 14px' }}>
+              {isAr ? 'لا يوجد طلاب بعد' : 'No students yet'}
             </h3>
-            <p style={{ fontSize: '12.5px', color: 'var(--text-secondary)', maxWidth: '400px', margin: '0 auto 16px', lineHeight: 1.6 }}>
-              {isAr
-                ? 'أضف طلاب المنصة بدعوة فورية أو سجّل طلاب السنتر يدوياً لتوليد بطاقة الباركود لكل طالب.'
-                : 'Invite existing platform students or register walk-in students to issue barcode ID cards.'}
-            </p>
             <SButton variant="primary" size="sm" icon={<UserPlus size={14} />} onClick={onOpenAddStudent}>
-              {isAr ? 'إضافة أول طالب للمجموعة' : 'Enroll First Student'}
+              {isAr ? 'إضافة طالب' : 'Add Student'}
             </SButton>
           </div>
         ) : filteredStudents.length === 0 ? (
@@ -1119,12 +1071,12 @@ export const CenterGroupDetailSection = ({
             <table className="cg-table" style={{ textAlign: isRtl ? 'right' : 'left' }}>
               <thead>
                 <tr>
-                  <th>{isAr ? 'الطالب والكود' : 'Student & Code'}</th>
+                  <th>{isAr ? 'الطالب' : 'Student'}</th>
                   <th>{isAr ? 'ولي الأمر' : 'Guardian'}</th>
-                  <th>{isAr ? 'هاتف الطالب' : 'Phone'}</th>
-                  <th>{isAr ? 'حالة السداد' : 'Payment'}</th>
-                  <th>{isAr ? 'حضور اليوم' : 'Attendance'}</th>
-                  <th>{isAr ? 'بطاقة الباركود' : 'ID Card'}</th>
+                  <th>{isAr ? 'الهاتف' : 'Phone'}</th>
+                  <th>{isAr ? 'السداد' : 'Payment'}</th>
+                  <th>{isAr ? 'الحضور' : 'Attendance'}</th>
+                  <th>{isAr ? 'البطاقة' : 'Card'}</th>
                   <th>{isAr ? 'إجراء' : 'Action'}</th>
                 </tr>
               </thead>
@@ -1214,7 +1166,7 @@ export const CenterGroupDetailSection = ({
                           }}
                         >
                           <CreditCard size={12} />
-                          <span>{std.paymentStatusAr || (isPaid ? 'مسدد بالكامل' : 'مستحق السداد')}</span>
+                          <span>{isPaid ? (isAr ? 'مسدد' : 'Paid') : (isAr ? 'متأخر' : 'Due')}</span>
                         </button>
                       </td>
 
@@ -1455,7 +1407,7 @@ export const CenterGroupDetailSection = ({
                         cursor: 'pointer',
                       }}
                     >
-                      {std.paymentStatusAr || (isPaid ? 'مسدد بالكامل' : 'مستحق السداد')}
+                      {isPaid ? (isAr ? 'مسدد' : 'Paid') : (isAr ? 'متأخر' : 'Due')}
                     </button>
                   </div>
 
@@ -1485,12 +1437,8 @@ export const CenterGroupDetailSection = ({
                       {isPresent ? <CheckCircle2 size={14} /> : <X size={14} />}
                       <span>
                         {isPresent
-                          ? isAr
-                            ? 'حاضر اليوم (اضغط للإلغاء)'
-                            : 'Present Today'
-                          : isAr
-                            ? 'غائب اليوم (اضغط للتسجيل)'
-                            : 'Mark Present'}
+                          ? isAr ? 'حاضر' : 'Present'
+                          : isAr ? 'غائب' : 'Absent'}
                       </span>
                     </button>
 
@@ -1501,7 +1449,7 @@ export const CenterGroupDetailSection = ({
                       icon={<QrCode size={14} />}
                       onClick={() => onOpenStudentCard?.(std)}
                     >
-                      {isAr ? 'عرض بطاقة الباركود الذكية' : 'View Smart Barcode Card'}
+                      {isAr ? 'البطاقة' : 'ID Card'}
                     </SButton>
                   </div>
                 </div>

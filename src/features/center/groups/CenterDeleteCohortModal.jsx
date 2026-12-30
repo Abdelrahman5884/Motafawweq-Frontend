@@ -58,7 +58,7 @@ export const CenterDeleteCohortModal = ({
           </div>
           <div>
             <h3 style={{ fontSize: '17px', fontWeight: '800', margin: 0, color: 'var(--text-primary)' }}>
-              {isAr ? 'تأكيد حذف المجموعة' : 'Confirm Delete Cohort'}
+              {isAr ? 'حذف المجموعة' : 'Delete Group'}
             </h3>
             <span style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>
               {cohort.nameAr} • {cohort.subjectAr}
@@ -68,14 +68,14 @@ export const CenterDeleteCohortModal = ({
 
         <p style={{ fontSize: '13px', color: 'var(--text-secondary)', lineHeight: 1.6, marginBottom: '16px' }}>
           {isAr
-            ? `هل أنت متأكد من رغبتك في حذف المجموعة «${cohort.nameAr}» نهائياً من النظام؟`
-            : `Are you sure you want to permanently delete cohort "${cohort.nameAr}"?`}
+            ? `سيتم حذف «${cohort.nameAr}» نهائياً.`
+            : `This will permanently delete "${cohort.nameAr}".`}
         </p>
 
         {enrolledCount > 0 && (
           <div
             style={{
-              padding: '12px',
+              padding: '10px 12px',
               borderRadius: 'var(--radius-md)',
               backgroundColor: 'rgba(239, 68, 68, 0.08)',
               border: '1px solid rgba(239, 68, 68, 0.25)',
@@ -85,10 +85,9 @@ export const CenterDeleteCohortModal = ({
               lineHeight: 1.5,
             }}
           >
-            <strong>{isAr ? 'تحذير هام:' : 'Important Warning:'}</strong>{' '}
             {isAr
-              ? `يوجد ${enrolledCount} طالب مقيد في هذه المجموعة. حذفها سيؤدي لإلغاء قيود الطلاب وسجلات الحضور المرتبطة بها.`
-              : `There are ${enrolledCount} students currently enrolled in this cohort.`}
+              ? `تنبيه: يوجد ${enrolledCount} طالب مقيد في هذه المجموعة.`
+              : `Note: ${enrolledCount} students are enrolled in this group.`}
           </div>
         )}
 
@@ -108,7 +107,7 @@ export const CenterDeleteCohortModal = ({
               cursor: 'pointer',
             }}
           >
-            {isAr ? 'نعم، حذف المجموعة' : 'Yes, Delete Cohort'}
+            {isAr ? 'حذف المجموعة' : 'Delete Group'}
           </button>
           <button
             type="button"

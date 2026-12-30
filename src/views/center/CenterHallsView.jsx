@@ -1,6 +1,6 @@
 import React, { useCallback, useMemo, useState } from 'react';
 import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
-import { Building2, Calendar, Lock, Plus, RefreshCw } from 'lucide-react';
+import { Building2, Calendar, Lock, Plus } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useCenter } from '../../context/CenterContext';
 import { useGroups } from '../../context/GroupsContext';
@@ -44,7 +44,6 @@ export const CenterHallsView = () => {
     setSelectedBranchId,
     rooms = [],
     centerTeachers = [],
-    centerSettings,
     addRoom,
     updateRoom,
     deleteRoom,
@@ -56,7 +55,6 @@ export const CenterHallsView = () => {
     groups = [],
     enrolledStudents = {},
     addGroup,
-    refreshGroups,
     showToast,
   } = useGroups();
 
@@ -82,7 +80,6 @@ export const CenterHallsView = () => {
   const [editingRoom, setEditingRoom] = useState(null);
   const [deleteConfirmRoom, setDeleteConfirmRoom] = useState(null);
   const [bookingCohortDraft, setBookingCohortDraft] = useState(null);
-  const [refreshing, setRefreshing] = useState(false);
 
   const currentBranchRooms = useMemo(() => {
     if (!selectedBranchId || selectedBranchId === 'all') return rooms;
@@ -283,16 +280,6 @@ export const CenterHallsView = () => {
     [addGroup, loadCoreCenterData, showToast, isAr]
   );
 
-  const handleRefreshAll = useCallback(async () => {
-    if (refreshing) return;
-    setRefreshing(true);
-    try {
-      await Promise.all([loadCoreCenterData?.({ force: true }), refreshGroups?.()]);
-    } finally {
-      setRefreshing(false);
-    }
-  }, [refreshing, loadCoreCenterData, refreshGroups]);
-
   if (authLoading) {
     return (
       <SPage maxWidth={1240}>
@@ -313,12 +300,6 @@ export const CenterHallsView = () => {
     return <Navigate to="/login" replace />;
   }
 
-  const centerNameAr =
-    centerSettings?.nameAr ||
-    currentUser?.centerNameAr ||
-    currentUser?.center ||
-    (isAr ? 'السنتر التعليمي' : 'Educational Center');
-
   return (
     <SPage maxWidth={1240}>
       <div
@@ -326,26 +307,20 @@ export const CenterHallsView = () => {
         style={{
           display: 'flex',
           flexDirection: 'column',
-          gap: '20px',
+          gap: '16px',
           paddingBottom: '48px',
           fontFamily: isRtl
             ? 'var(--font-arabic), "Cairo", system-ui, sans-serif'
             : 'var(--font-heading), "Outfit", sans-serif',
         }}
       >
-        {/* ── 1. Unified Page Header ── */}
         <SPageHeader
-          title={isAr ? 'القاعات والجدول الأسبوعي' : 'Halls & Weekly Schedule'}
-          info={
-            isAr
-              ? `إدارة قاعات «${centerNameAr}» وسعاتها الاستيعابية والجدول الأسبوعي الشامل بدون تعارض.`
-              : `Manage classrooms, seating capacities, and the conflict-free weekly schedule.`
-          }
+          title={isAr ? 'القاعات والجدول' : 'Halls & Schedule'}
           action={
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-              {branches.length > 0 && (
+              {branches.length > 1 && (
                 <select
-                  aria-label={isAr ? 'تصفية حسب الفرع' : 'Filter by branch'}
+                  aria-label={isAr ? 'الفرع' : 'Branch'}
                   className="ch-select"
                   value={selectedBranchId}
                   onChange={(e) => {
@@ -353,9 +328,7 @@ export const CenterHallsView = () => {
                     setFocusedRoomId(null);
                   }}
                 >
-                  <option value="all">
-                    {isAr ? 'جميع الفروع' : 'All Branches'}
-                  </option>
+                  <option value="all">{isAr ? 'كل الفروع' : 'All Branches'}</option>
                   {branches.map((b) => (
                     <option key={b.id} value={b.id}>
                       {formatBranchLabel(b)}
@@ -381,18 +354,13 @@ export const CenterHallsView = () => {
                 }
               >
                 {activeTab === 'schedule'
-                  ? isAr
-                    ? 'حجز حصة جديدة'
-                    : 'Schedule Session'
-                  : isAr
-                    ? 'إضافة قاعة'
-                    : 'Add Room'}
+                  ? isAr ? 'حجز حصة' : 'Book Session'
+                  : isAr ? 'قاعة جديدة' : 'New Hall'}
               </SButton>
             </div>
           }
         />
 
-        {/* ── 2. Underline Navigation Tabs ── */}
         <div className="ch-tabs" role="tablist">
           <button
             type="button"
@@ -402,7 +370,7 @@ export const CenterHallsView = () => {
             onClick={() => setActiveTab('rooms')}
           >
             <Building2 size={16} />
-            <span>{isAr ? 'القاعات والسعات' : 'Classrooms & Capacities'}</span>
+            <span>{isAr ? 'القاعات' : 'Halls'}</span>
             <span className="ch-tab-count">{currentBranchRooms.length}</span>
           </button>
 
@@ -414,7 +382,7 @@ export const CenterHallsView = () => {
             onClick={() => setActiveTab('schedule')}
           >
             {hasMasterSchedule ? <Calendar size={16} /> : <Lock size={15} />}
-            <span>{isAr ? 'الجدول الأسبوعي' : 'Weekly Schedule'}</span>
+            <span>{isAr ? 'الجدول' : 'Schedule'}</span>
             {hasMasterSchedule ? (
               <span className="ch-tab-count">{weeklySessionsCount}</span>
             ) : (

@@ -1,5 +1,4 @@
 import React, { useRef, useState } from 'react';
-import { InfoTooltip } from '../../../components/common/InfoTooltip';
 import { Link } from 'react-router-dom';
 import {
   Camera,
@@ -161,10 +160,9 @@ export const CenterProfileSection = ({
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-      {/* ── 1. شعار / صورة السنتر ── */}
-      <SCard padding={24} style={{ border: '1px solid var(--border-subtle)', boxShadow: 'var(--shadow-xs)' }}>
+      <SCard padding={22} style={{ border: '1px solid var(--border-subtle)', boxShadow: 'var(--shadow-xs)' }}>
         <SSection
-          title={isAr ? 'شعار وصورة السنتر' : 'Center Logo & Picture'}
+          title={isAr ? 'شعار السنتر' : 'Center Logo'}
           style={{ marginBottom: 0 }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '24px', flexWrap: 'wrap' }}>
@@ -247,20 +245,10 @@ export const CenterProfileSection = ({
               </div>
 
               {formData.managerName && (
-                <div style={{ fontSize: '13px', color: 'var(--text-secondary)', marginBottom: '6px' }}>
-                  {isAr ? `الإدارة: ${formData.managerName}` : `Manager: ${formData.managerName}`}
+                <div style={{ fontSize: '13px', color: 'var(--text-secondary)', marginBottom: '12px' }}>
+                  {formData.managerName}
                 </div>
               )}
-
-              <div style={{ fontSize: '12.5px', color: 'var(--text-muted)', margin: '0 0 14px 0', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <span>{isAr ? 'JPG / PNG / WEBP — حتى 5MB' : 'JPG / PNG / WEBP — up to 5MB'}</span>
-                <InfoTooltip
-                  size={13}
-                  text={isAr
-                    ? 'يظهر الشعار في لوحة التحكم وبطاقات الطلاب المطبوعة (JPG أو PNG أو WEBP بحد أقصى 5 ميجابايت).'
-                    : 'Shown across your dashboard and printed student ID passes (JPG, PNG, or WEBP up to 5MB).'}
-                />
-              </div>
 
               <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
                 <input
@@ -279,12 +267,8 @@ export const CenterProfileSection = ({
                   disabled={isUploadingAvatar || isDeletingAvatar}
                 >
                   {hasAvatar
-                    ? isAr
-                      ? 'تغيير الشعار'
-                      : 'Change Logo'
-                    : isAr
-                      ? 'رفع شعار من جهازك'
-                      : 'Upload Logo'}
+                    ? isAr ? 'تغيير الشعار' : 'Change Logo'
+                    : isAr ? 'رفع شعار' : 'Upload Logo'}
                 </SButton>
 
                 {hasAvatar && (
@@ -331,21 +315,16 @@ export const CenterProfileSection = ({
         </SSection>
       </SCard>
 
-      {/* ── 2. بيانات السنتر والحساب ── */}
-      <SCard padding={24} style={{ border: '1px solid var(--border-subtle)', boxShadow: 'var(--shadow-xs)' }}>
+      <SCard padding={22} style={{ border: '1px solid var(--border-subtle)', boxShadow: 'var(--shadow-xs)' }}>
         <SSection
-          title={isAr ? 'بيانات السنتر والحساب' : 'Center & Account Information'}
-          info={isAr
-            ? 'البيانات الأساسية للسنتر التي تظهر في لوحة التحكم، المجموعات، وبطاقات الحضور.'
-            : 'Core center identity displayed across your dashboard, cohorts, and student passes.'}
+          title={isAr ? 'بيانات السنتر' : 'Center Information'}
           style={{ marginBottom: 0 }}
         >
 
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '16px' }}>
-            {/* اسم السنتر بالعربية */}
             <div>
               <label htmlFor="center-name-ar" style={labelStyle}>
-                {isAr ? 'اسم السنتر (بالعربية) *' : 'Center Name (Arabic) *'}
+                {isAr ? 'اسم السنتر *' : 'Center Name (Arabic) *'}
               </label>
               <input
                 id="center-name-ar"
@@ -366,7 +345,7 @@ export const CenterProfileSection = ({
             {/* اسم السنتر بالإنجليزية */}
             <div>
               <label htmlFor="center-name-en" style={labelStyle}>
-                {isAr ? 'اسم السنتر (بالإنجليزية)' : 'Center Name (English)'}
+                {isAr ? 'الاسم بالإنجليزية' : 'Center Name (English)'}
               </label>
               <input
                 id="center-name-en"
@@ -384,7 +363,7 @@ export const CenterProfileSection = ({
             {/* اسم مدير السنتر */}
             <div>
               <label htmlFor="center-manager-name" style={labelStyle}>
-                {isAr ? 'اسم مدير السنتر' : 'Center Manager Name'}
+                {isAr ? 'اسم المدير' : 'Manager Name'}
               </label>
               <input
                 id="center-manager-name"
@@ -406,7 +385,7 @@ export const CenterProfileSection = ({
             <div>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
                 <label htmlFor="center-email" style={{ ...labelStyle, marginBottom: 0 }}>
-                  {isAr ? 'البريد الإلكتروني للحساب' : 'Account Email'}
+                  {isAr ? 'البريد الإلكتروني' : 'Email'}
                 </label>
                 {String(formData.email || '').trim() ? (
                   <SBadge variant={formData.emailVerified ? 'success' : 'warning'} size="xs">
@@ -460,7 +439,7 @@ export const CenterProfileSection = ({
             {/* رقم الهاتف */}
             <div>
               <label htmlFor="center-phone" style={labelStyle}>
-                {isAr ? 'رقم الهاتف / الخط الساخن' : 'Phone / Hotline'}
+                {isAr ? 'رقم الهاتف' : 'Phone'}
               </label>
               <input
                 id="center-phone"
@@ -482,7 +461,7 @@ export const CenterProfileSection = ({
             {/* مواعيد العمل */}
             <div>
               <label htmlFor="center-working-hours" style={labelStyle}>
-                {isAr ? 'مواعيد العمل الرسمية' : 'Working Hours'}
+                {isAr ? 'مواعيد العمل' : 'Working Hours'}
               </label>
               <input
                 id="center-working-hours"
@@ -499,7 +478,7 @@ export const CenterProfileSection = ({
             {/* العنوان الرئيسي */}
             <div style={{ gridColumn: '1 / -1' }}>
               <label htmlFor="center-address-ar" style={labelStyle}>
-                {isAr ? 'العنوان الرئيسي للسنتر' : 'Headquarters Address'}
+                {isAr ? 'العنوان' : 'Address'}
               </label>
               <input
                 id="center-address-ar"

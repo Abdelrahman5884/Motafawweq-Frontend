@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { InfoTooltip } from '../../../components/common/InfoTooltip';
 import { Link } from 'react-router-dom';
 import { AlertCircle, Calendar, Check, Plus, Trash2, X } from 'lucide-react';
 import {
@@ -315,22 +314,10 @@ export const CenterCohortFormModal = ({
               <Plus size={20} />
             </div>
             <div>
-              <h3 style={{ fontSize: '17px', fontWeight: '900', color: 'var(--text-primary)', margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <span>
-                  {isEditMode
-                    ? isAr
-                      ? 'تعديل بيانات المجموعة والمواعيد'
-                      : 'Edit Cohort & Schedule'
-                    : isAr
-                    ? 'إنشاء مجموعة جديدة'
-                    : 'Create New Study Cohort'}
-                </span>
-                <InfoTooltip
-                  size={13}
-                  text={isAr
-                    ? 'ربط المجموعة بالفرع والقاعة والمعلم مع فحص التعارضات الزمنية تلقائياً'
-                    : 'Assign branch, hall, teacher, and conflict-checked weekly sessions'}
-                />
+              <h3 style={{ fontSize: '17px', fontWeight: '900', color: 'var(--text-primary)', margin: 0 }}>
+                {isEditMode
+                  ? isAr ? 'تعديل المجموعة' : 'Edit Group'
+                  : isAr ? 'مجموعة جديدة' : 'New Group'}
               </h3>
             </div>
           </div>
@@ -1127,11 +1114,11 @@ export const CenterCohortFormModal = ({
                   : 'Saving...'
                 : isEditMode
                 ? isAr
-                  ? 'حفظ التعديلات'
-                  : 'Save Changes'
+                  ? 'حفظ'
+                  : 'Save'
                 : isAr
-                ? 'تأكيد وإنشاء المجموعة'
-                : 'Create Cohort'}
+                ? 'إنشاء المجموعة'
+                : 'Create Group'}
             </button>
 
             <button

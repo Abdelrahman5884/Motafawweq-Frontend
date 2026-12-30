@@ -39,10 +39,12 @@ export const CenterStaffSection = ({
   }, [staff, searchTerm]);
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
-      <SCard padding={16} style={{ border: '1px solid var(--border-subtle)', boxShadow: 'var(--shadow-xs)' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+      <SCard padding={0} style={{ border: '1px solid var(--border-subtle)', boxShadow: 'var(--shadow-xs)', overflow: 'hidden' }}>
         <div
           style={{
+            padding: '16px 20px',
+            borderBottom: '1px solid var(--border-subtle)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
@@ -50,14 +52,9 @@ export const CenterStaffSection = ({
             gap: '12px',
           }}
         >
-          <div>
-            <h3 style={{ fontSize: '15.5px', fontWeight: '800', color: 'var(--text-primary)', margin: 0 }}>
-              {isAr ? 'الفريق الإداري وصلاحيات الاستقبال' : 'Administrative Staff & Permissions'}
-            </h3>
-            <span style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>
-              {staff.length} {isAr ? 'موظفين معينين بالفروع' : 'assigned staff members'}
-            </span>
-          </div>
+          <h3 style={{ fontSize: '15.5px', fontWeight: '800', color: 'var(--text-primary)', margin: 0 }}>
+            {isAr ? 'الموظفون' : 'Staff'}
+          </h3>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
             {staff.length > 0 && (
@@ -65,10 +62,10 @@ export const CenterStaffSection = ({
                 <input
                   type="text"
                   className="co-input"
-                  placeholder={isAr ? 'بحث في الموظفين...' : 'Search staff...'}
+                  placeholder={isAr ? 'بحث...' : 'Search...'}
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  style={{ height: '36px', paddingInlineStart: '34px', width: '210px', fontSize: '12.5px' }}
+                  style={{ height: '36px', paddingInlineStart: '34px', width: '200px', fontSize: '12.5px' }}
                 />
                 <Search
                   size={14}
@@ -94,31 +91,24 @@ export const CenterStaffSection = ({
             </SButton>
           </div>
         </div>
-      </SCard>
 
-      <SCard padding={0} style={{ border: '1px solid var(--border-subtle)', boxShadow: 'var(--shadow-xs)', overflow: 'hidden' }}>
         {staff.length === 0 ? (
-          <div style={{ padding: '48px 24px', textAlign: 'center' }}>
+          <div style={{ padding: '40px 24px', textAlign: 'center' }}>
             <ShieldCheck
-              size={34}
+              size={30}
               color="var(--primary)"
-              style={{ margin: '0 auto 12px', display: 'block', opacity: 0.85 }}
+              style={{ margin: '0 auto 10px', display: 'block', opacity: 0.8 }}
             />
-            <h4 style={{ fontSize: '15.5px', fontWeight: '800', color: 'var(--text-primary)', margin: '0 0 6px' }}>
-              {isAr ? 'لم يتم إضافة موظفين إداريين حتى الآن' : 'No administrative staff added yet'}
+            <h4 style={{ fontSize: '15px', fontWeight: '800', color: 'var(--text-primary)', margin: '0 0 14px' }}>
+              {isAr ? 'لا يوجد موظفون بعد' : 'No staff yet'}
             </h4>
-            <p style={{ fontSize: '12.5px', color: 'var(--text-secondary)', maxWidth: '420px', margin: '0 auto 16px' }}>
-              {isAr
-                ? 'أضف موظفين وحدد صلاحيات كل موظف.'
-                : 'Add staff with role-based permissions.'}
-            </p>
             <SButton
               variant="primary"
               size="sm"
               icon={<UserPlus size={14} />}
               onClick={() => setModalStaff({ mode: 'create', member: null })}
             >
-              {isAr ? 'تعيين أول موظف بالسنتر' : 'Add First Staff Member'}
+              {isAr ? 'إضافة موظف' : 'Add Staff'}
             </SButton>
           </div>
         ) : filteredStaff.length === 0 ? (
@@ -281,12 +271,10 @@ export const CenterStaffSection = ({
             }}
           >
             <h3 style={{ fontSize: '17px', fontWeight: '800', color: 'var(--text-primary)', margin: '0 0 8px' }}>
-              {isAr ? 'تأكيد إلغاء تعيين الموظف' : 'Remove Staff Member'}
+              {isAr ? 'حذف الموظف' : 'Remove Staff'}
             </h3>
             <p style={{ fontSize: '13px', color: 'var(--text-secondary)', margin: '0 0 18px', lineHeight: 1.55 }}>
-              {isAr
-                ? `هل أنت متأكد من حذف الموظف «${deleteTarget.nameAr}» (${deleteTarget.roleAr})؟`
-                : `Are you sure you want to remove "${deleteTarget.nameAr}"?`}
+              {isAr ? `سيتم حذف «${deleteTarget.nameAr}».` : `Remove "${deleteTarget.nameAr}"?`}
             </p>
             <div style={{ display: 'flex', gap: '10px', justifyContent: 'center' }}>
               <SButton
@@ -298,7 +286,7 @@ export const CenterStaffSection = ({
                   await onDeleteStaff(target);
                 }}
               >
-                {isAr ? 'نعم، حذف الموظف' : 'Yes, Remove'}
+                {isAr ? 'حذف' : 'Remove'}
               </SButton>
               <SButton variant="ghost" size="sm" onClick={() => setDeleteTarget(null)}>
                 {isAr ? 'إلغاء' : 'Cancel'}

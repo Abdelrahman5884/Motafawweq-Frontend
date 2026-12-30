@@ -123,12 +123,12 @@ export const CenterFullQueueModal = ({
             </div>
             <div>
               <h3 style={{ margin: 0, fontSize: '16px', fontWeight: '900', color: 'var(--text-primary)' }}>
-                {isAr ? 'الجدول المتسلسل الكامل لليوم' : 'Complete Chronological Day Queue'}
+                {isAr ? 'حصص اليوم' : 'Today’s Sessions'}
               </h3>
               <p style={{ margin: '2px 0 0', fontSize: '12px', color: 'var(--text-secondary)' }}>
                 {isAr
-                  ? `${activeCount} نشط • ${completedCount} مكتمل`
-                  : `${activeCount} active • ${completedCount} completed`}
+                  ? `${activeCount} متبقية · ${completedCount} مكتملة`
+                  : `${activeCount} left · ${completedCount} done`}
               </p>
             </div>
           </div>
@@ -216,7 +216,7 @@ export const CenterFullQueueModal = ({
               }}
             >
               <RotateCcw size={13} />
-              <span>{isAr ? 'إعادة تهيئة اليوم' : 'Reset Day'}</span>
+              <span>{isAr ? 'إعادة التهيئة' : 'Reset'}</span>
             </button>
           )}
         </div>
@@ -233,7 +233,7 @@ export const CenterFullQueueModal = ({
         >
           {filteredItems.length === 0 ? (
             <div style={{ padding: '28px', textAlign: 'center', fontSize: '13px', color: 'var(--text-secondary)' }}>
-              {isAr ? 'لا توجد مجموعات مطابقة لهذا التصنيف.' : 'No cohorts match this filter.'}
+              {isAr ? 'لا توجد حصص' : 'No sessions'}
             </div>
           ) : (
             filteredItems.map((item) => {
@@ -356,7 +356,7 @@ export const CenterFullQueueModal = ({
                         }}
                       >
                         <RotateCcw size={13} />
-                        <span>{isAr ? 'إعادة للطابور' : 'Restore'}</span>
+                        <span>{isAr ? 'استعادة' : 'Restore'}</span>
                       </button>
                     ) : (
                       <button
@@ -379,7 +379,7 @@ export const CenterFullQueueModal = ({
                         }}
                       >
                         <Check size={14} />
-                        <span>{isAr ? 'إتمام الحصة' : 'Finish'}</span>
+                        <span>{isAr ? 'إتمام' : 'Done'}</span>
                       </button>
                     )}
                   </div>

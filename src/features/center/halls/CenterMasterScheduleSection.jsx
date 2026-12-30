@@ -4,7 +4,6 @@ import {
   Calendar,
   CalendarDays,
   Check,
-  CheckCircle2,
   ChevronLeft,
   ChevronRight,
   Clock,
@@ -306,80 +305,32 @@ export const CenterMasterScheduleSection = ({
     focusedRoom || rooms.find((r) => r.isAvailable !== false) || rooms[0] || null;
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
-      {/* ── 1. Top Summary KPI Cards (Teacher Weekly Schedule Style) ── */}
-      <div className="ch-kpi-grid-3">
-        <div className="ch-kpi-card">
-          <div
-            className="ch-kpi-icon"
-            style={{ backgroundColor: 'var(--primary-surface)', color: 'var(--primary)' }}
-          >
-            <CalendarDays size={21} />
-          </div>
-          <div style={{ minWidth: 0 }}>
-            <div style={{ fontSize: '12px', fontWeight: '700', color: 'var(--text-secondary)' }}>
-              {isAr ? 'إجمالي الحصص الأسبوعية' : 'Weekly Sessions'}
-            </div>
-            <div style={{ fontSize: '21px', fontWeight: '900', color: 'var(--text-primary)', marginTop: '2px' }}>
-              {metrics.totalWeeklySessions}{' '}
-              <span style={{ fontSize: '12px', fontWeight: '700', color: 'var(--text-muted)' }}>
-                {isAr ? 'حصة / أسبوع' : 'sessions / wk'}
-              </span>
-            </div>
-          </div>
-        </div>
-
-        <div className="ch-kpi-card is-highlight">
-          <div
-            className="ch-kpi-icon"
-            style={{ backgroundColor: 'var(--primary)', color: '#ffffff' }}
-          >
-            <Flame size={21} />
-          </div>
-          <div style={{ minWidth: 0 }}>
-            <div style={{ fontSize: '12px', fontWeight: '800', color: 'var(--primary)' }}>
-              {isAr ? `حصص اليوم (${todayMeta.labelAr})` : `Today (${todayMeta.labelEn})`}
-            </div>
-            <div style={{ fontSize: '21px', fontWeight: '900', color: 'var(--text-primary)', marginTop: '2px' }}>
-              {metrics.todaySessionsCount}{' '}
-              <span style={{ fontSize: '12px', fontWeight: '700', color: 'var(--text-secondary)' }}>
-                {isAr ? 'حصة مجدولة' : 'scheduled'}
-              </span>
-            </div>
-          </div>
-        </div>
-
-        <div className="ch-kpi-card">
-          <div
-            className="ch-kpi-icon"
-            style={{ backgroundColor: 'rgba(16, 185, 129, 0.12)', color: 'var(--success, #10B981)' }}
-          >
-            <Building2 size={21} />
-          </div>
-          <div style={{ minWidth: 0 }}>
-            <div style={{ fontSize: '12px', fontWeight: '700', color: 'var(--text-secondary)' }}>
-              {isAr ? 'القاعات والمجموعات النشطة' : 'Active Rooms & Cohorts'}
-            </div>
-            <div style={{ fontSize: '21px', fontWeight: '900', color: 'var(--text-primary)', marginTop: '2px' }}>
-              {metrics.availableRoomsCount}{' '}
-              <span style={{ fontSize: '12px', fontWeight: '700', color: 'var(--text-muted)' }}>
-                {isAr
-                  ? `قاعة • ${metrics.activeCohortsCount} مجموعة`
-                  : `rooms • ${metrics.activeCohortsCount} cohorts`}
-              </span>
-            </div>
-          </div>
-        </div>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+      {/* Compact Summary Pills */}
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '6px 12px', borderRadius: '10px', backgroundColor: 'var(--bg-surface)', border: '1px solid var(--border-subtle)', fontSize: '12px', fontWeight: '800' }}>
+          <CalendarDays size={13} color="var(--primary)" />
+          <span style={{ color: 'var(--text-secondary)' }}>{isAr ? 'أسبوعياً:' : 'Weekly:'}</span>
+          <span>{metrics.totalWeeklySessions} {isAr ? 'حصة' : 'sessions'}</span>
+        </span>
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '6px 12px', borderRadius: '10px', backgroundColor: 'var(--primary-surface)', border: '1px solid rgba(21, 136, 199, 0.25)', fontSize: '12px', fontWeight: '800', color: 'var(--primary)' }}>
+          <Flame size={13} />
+          <span>{isAr ? `اليوم (${todayMeta.labelAr}):` : `Today:`}</span>
+          <span>{metrics.todaySessionsCount}</span>
+        </span>
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '6px 12px', borderRadius: '10px', backgroundColor: 'var(--bg-surface)', border: '1px solid var(--border-subtle)', fontSize: '12px', fontWeight: '800' }}>
+          <Building2 size={13} color="var(--success, #10B981)" />
+          <span>{metrics.availableRoomsCount} {isAr ? 'قاعة' : 'halls'} · {metrics.activeCohortsCount} {isAr ? 'مجموعة' : 'groups'}</span>
+        </span>
       </div>
 
-      {/* ── 2. Controls & View Mode Switcher Bar (Teacher Schedule Style) ── */}
+      {/* Controls & View Mode Switcher Bar */}
       <div className="ch-toolbar">
-        {/* View Mode Switcher */}
-        <div className="ch-seg-group" role="group" aria-label={isAr ? 'طريقة عرض الجدول' : 'Schedule view mode'}>
+        <div className="ch-seg-group" role="group" aria-label={isAr ? 'طريقة العرض' : 'View mode'}>
           {[
-            { id: 'grid', labelAr: 'الجدول الأسبوعي', labelEn: 'Weekly Grid', icon: LayoutGrid },
-            { id: 'focus', labelAr: 'اليوم', labelEn: 'Day View', icon: Calendar },
-            { id: 'agenda', labelAr: 'الأجندة', labelEn: 'Agenda', icon: List },
+            { id: 'grid', labelAr: 'أسبوعي', labelEn: 'Week', icon: LayoutGrid },
+            { id: 'focus', labelAr: 'يومي', labelEn: 'Day', icon: Calendar },
+            { id: 'agenda', labelAr: 'قائمة', labelEn: 'List', icon: List },
           ].map((mode) => {
             const Icon = mode.icon;
             const isActive = viewMode === mode.id;
@@ -397,62 +348,46 @@ export const CenterMasterScheduleSection = ({
           })}
         </div>
 
-        {/* Search + Room Filter + Conflict Shield */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', flex: '1 1 320px', justifyContent: 'flex-end' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', flex: '1 1 280px', justifyContent: 'flex-end' }}>
           <div className="ch-search-wrap">
             <Search size={15} className="ch-search-icon" />
             <input
               type="text"
               className="ch-search-input"
-              placeholder={
-                isAr
-                  ? 'ابحث بالمجموعة، المادة، المعلم، أو القاعة...'
-                  : 'Search cohort, subject, teacher, or room...'
-              }
+              placeholder={isAr ? 'بحث في الجدول...' : 'Search schedule...'}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
             />
           </div>
 
-          <select
-            aria-label={isAr ? 'تصفية حسب القاعة' : 'Filter by room'}
-            className="ch-select"
-            value={focusedRoomId || 'ALL'}
-            onChange={(e) => {
-              const val = e.target.value;
-              if (val === 'ALL') {
-                onClearFocusedRoom?.();
-              } else {
-                onSelectFocusedRoom?.(val);
-              }
-            }}
-          >
-            <option value="ALL">
-              {isAr ? `جميع القاعات (${rooms.length})` : `All Rooms (${rooms.length})`}
-            </option>
-            {rooms.map((r) => (
-              <option key={r.id} value={r.id}>
-                {r.nameAr} {r.isAvailable === false ? (isAr ? '(صيانة)' : '(Maint.)') : ''}
+          {rooms.length > 1 && (
+            <select
+              aria-label={isAr ? 'القاعة' : 'Hall'}
+              className="ch-select"
+              value={focusedRoomId || 'ALL'}
+              onChange={(e) => {
+                const val = e.target.value;
+                if (val === 'ALL') {
+                  onClearFocusedRoom?.();
+                } else {
+                  onSelectFocusedRoom?.(val);
+                }
+              }}
+            >
+              <option value="ALL">
+                {isAr ? `كل القاعات (${rooms.length})` : `All Halls (${rooms.length})`}
               </option>
-            ))}
-          </select>
+              {rooms.map((r) => (
+                <option key={r.id} value={r.id}>
+                  {r.nameAr} {r.isAvailable === false ? (isAr ? '(صيانة)' : '(Maint.)') : ''}
+                </option>
+              ))}
+            </select>
+          )}
 
-          <SBadge variant="success" size="sm">
-            {loadingSchedule ? (
-              <RefreshCw size={12} className="animate-spin" />
-            ) : (
-              <CheckCircle2 size={12} />
-            )}
-            <span>
-              {loadingSchedule
-                ? isAr
-                  ? 'جاري المزامنة...'
-                  : 'Syncing...'
-                : isAr
-                  ? 'خالٍ من التعارض'
-                  : 'Conflict-Free'}
-            </span>
-          </SBadge>
+          {loadingSchedule && (
+            <RefreshCw size={14} color="var(--primary)" className="animate-spin" />
+          )}
         </div>
       </div>
 
@@ -465,8 +400,8 @@ export const CenterMasterScheduleSection = ({
             justifyContent: 'space-between',
             flexWrap: 'wrap',
             gap: '10px',
-            padding: '10px 16px',
-            borderRadius: '12px',
+            padding: '9px 14px',
+            borderRadius: '11px',
             backgroundColor: 'var(--primary-surface)',
             border: '1px solid rgba(21, 136, 199, 0.28)',
             fontSize: '12.5px',
@@ -474,13 +409,9 @@ export const CenterMasterScheduleSection = ({
             color: 'var(--primary)',
           }}
         >
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
-            <Building2 size={15} />
-            <span>
-              {isAr
-                ? `عرض جدول القاعة المحددة فقط: ${focusedRoom.nameAr} (${focusedRoom.capacity} مقعد)`
-                : `Filtered to room: ${focusedRoom.nameAr} (${focusedRoom.capacity} seats)`}
-            </span>
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '7px' }}>
+            <Building2 size={14} />
+            <span>{focusedRoom.nameAr}</span>
           </span>
           <button
             type="button"
@@ -489,8 +420,8 @@ export const CenterMasterScheduleSection = ({
               display: 'inline-flex',
               alignItems: 'center',
               gap: '4px',
-              padding: '4px 10px',
-              borderRadius: '8px',
+              padding: '3px 9px',
+              borderRadius: '7px',
               border: '1px solid rgba(21, 136, 199, 0.35)',
               backgroundColor: 'var(--bg-surface)',
               color: 'var(--primary)',
@@ -500,8 +431,8 @@ export const CenterMasterScheduleSection = ({
               fontFamily: 'inherit',
             }}
           >
-            <X size={13} />
-            <span>{isAr ? 'إظهار جميع القاعات' : 'Show All Rooms'}</span>
+            <X size={12} />
+            <span>{isAr ? 'كل القاعات' : 'All'}</span>
           </button>
         </div>
       )}
@@ -962,21 +893,16 @@ export const CenterMasterScheduleSection = ({
               >
                 <Calendar size={24} />
               </div>
-              <h3 style={{ fontSize: '16px', fontWeight: '900', color: 'var(--text-primary)', margin: '0 0 6px' }}>
-                {isAr ? `لا توجد حصص مجدولة يوم ${selectedDayMeta.labelAr}` : 'No sessions scheduled for this day'}
+              <h3 style={{ fontSize: '15.5px', fontWeight: '800', color: 'var(--text-primary)', margin: '0 0 14px' }}>
+                {isAr ? `لا توجد حصص يوم ${selectedDayMeta.labelAr}` : 'No sessions on this day'}
               </h3>
-              <p style={{ fontSize: '13px', color: 'var(--text-secondary)', margin: '0 auto 18px', maxWidth: '400px', lineHeight: 1.6 }}>
-                {isAr
-                  ? 'يمكنك حجز أي فترة زمنية شاغرة من بطاقات القاعات أدناه أو إنشاء مجموعة جديدة مباشرة.'
-                  : 'Pick any open time slot from the rooms panel below or schedule a new cohort.'}
-              </p>
               <SButton
                 variant="primary"
                 size="sm"
                 icon={<Plus size={14} />}
                 onClick={() => onBookSlot?.(defaultBookRoom, normalizedDayKey, null)}
               >
-                {isAr ? 'حجز حصة في هذا اليوم' : 'Schedule Session'}
+                {isAr ? 'حجز حصة' : 'Book Session'}
               </SButton>
             </SCard>
           ) : (
@@ -1076,7 +1002,7 @@ export const CenterMasterScheduleSection = ({
                         onClick={() => onOpenGroupDetail?.(session.groupId)}
                         style={{ flex: 1 }}
                       >
-                        {isAr ? 'سجل الطلاب والباركود' : 'Student Roster'}
+                        {isAr ? 'الطلاب' : 'Students'}
                       </SButton>
 
                       {group.joinCode && (
@@ -1116,13 +1042,10 @@ export const CenterMasterScheduleSection = ({
                   <Building2 size={17} color="var(--primary)" />
                   <h3 style={{ fontSize: '15px', fontWeight: '900', color: 'var(--text-primary)', margin: 0 }}>
                     {isAr
-                      ? `المواعيد الشاغرة بالقاعات — يوم ${selectedDayMeta.labelAr}`
-                      : `Open Room Slots — ${selectedDayMeta.labelEn}`}
+                      ? `المواعيد المتاحة — ${selectedDayMeta.labelAr}`
+                      : `Open Slots — ${selectedDayMeta.labelEn}`}
                   </h3>
                 </div>
-                <span style={{ fontSize: '12px', color: 'var(--text-secondary)', fontWeight: '600' }}>
-                  {isAr ? 'اضغط على أي فترة شاغرة لحجزها فوراً' : 'Click any open slot to schedule immediately'}
-                </span>
               </div>
 
               <div className="ch-free-rooms-grid">
@@ -1211,21 +1134,16 @@ export const CenterMasterScheduleSection = ({
               >
                 <Calendar size={24} />
               </div>
-              <div style={{ fontSize: '15.5px', fontWeight: '900', color: 'var(--text-primary)', marginBottom: '6px' }}>
-                {isAr ? 'لا توجد حصص مجدولة مطابقة حالياً' : 'No matching scheduled sessions'}
+              <div style={{ fontSize: '15px', fontWeight: '800', color: 'var(--text-primary)', marginBottom: '14px' }}>
+                {isAr ? 'لا توجد حصص مجدولة' : 'No scheduled sessions'}
               </div>
-              <p style={{ fontSize: '13px', color: 'var(--text-secondary)', marginBottom: '18px' }}>
-                {isAr
-                  ? 'أنشئ مجموعة جديدة أو احجز موعداً شاغراً لتظهر الحصص في الأجندة الأسبوعية فوراً.'
-                  : 'Create a cohort or schedule an open slot to populate the weekly agenda.'}
-              </p>
               <SButton
                 variant="primary"
                 size="sm"
                 icon={<Plus size={14} />}
                 onClick={() => onBookSlot?.(defaultBookRoom, todayKey, null)}
               >
-                {isAr ? 'حجز حصة جديدة' : 'Schedule Session'}
+                {isAr ? 'حجز حصة' : 'Book Session'}
               </SButton>
             </div>
           ) : (
@@ -1348,7 +1266,7 @@ export const CenterMasterScheduleSection = ({
                               icon={<Users size={13} />}
                               onClick={() => onOpenGroupDetail?.(session.groupId)}
                             >
-                              {isAr ? 'سجل الطلاب' : 'Roster'}
+                              {isAr ? 'الطلاب' : 'Students'}
                             </SButton>
                           </div>
                         </div>

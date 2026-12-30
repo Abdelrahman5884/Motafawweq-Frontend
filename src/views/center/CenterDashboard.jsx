@@ -195,9 +195,7 @@ export const CenterDashboard = () => {
         if (mountedRef.current) {
           const title = isAr ? item.groupNameAr : item.groupNameEn || item.groupNameAr;
           showToastMessage(
-            isAr
-              ? `تم إتمام حصة «${title}» وتحديث طابور اليوم`
-              : `Completed "${title}" and updated daily queue`
+            isAr ? `تم إتمام «${title}»` : `Completed "${title}"`
           );
         }
       } catch (err) {
@@ -228,7 +226,7 @@ export const CenterDashboard = () => {
         if (mountedRef.current) {
           const title = isAr ? item.groupNameAr : item.groupNameEn || item.groupNameAr;
           showToastMessage(
-            isAr ? `تمت إعادة «${title}» إلى طابور اليوم` : `Restored "${title}" to queue`
+            isAr ? `تمت استعادة «${title}»` : `Restored "${title}"`
           );
         }
       } catch (err) {
@@ -254,7 +252,7 @@ export const CenterDashboard = () => {
       await fetchDashboard({ silent: true });
       if (mountedRef.current) {
         showToastMessage(
-          isAr ? 'تمت إعادة تهيئة طابور اليوم بنجاح' : 'Daily queue reset successfully'
+          isAr ? 'تمت إعادة تهيئة الحصص' : 'Sessions reset'
         );
       }
     } catch (err) {

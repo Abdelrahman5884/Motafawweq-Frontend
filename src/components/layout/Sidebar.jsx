@@ -227,20 +227,20 @@ export const Sidebar = ({ mobileSidebarOpen, onClose, isCollapsed, onToggleColla
       case 'center':
         return [
           {
-            group: lang === 'ar' ? 'التشغيل اليومي' : 'Operations',
+            group: lang === 'ar' ? 'التشغيل' : 'Operations',
             items: [
-              { id: 'center-portal', path: '/center/dashboard', label: lang === 'ar' ? 'لوحة التحكم' : 'Dashboard', icon: Building2 },
-              { id: 'center-groups', path: '/center/groups', label: lang === 'ar' ? 'المجموعات' : 'Cohorts', icon: Users },
-              { id: 'center-exams', path: '/center/exams', label: lang === 'ar' ? 'الامتحانات والنتائج' : 'Exams & Results', icon: ClipboardList },
-              { id: 'center-homework', path: '/center/homework', label: lang === 'ar' ? 'الواجبات والتصحيح' : 'Homework & Grading', icon: FileText },
+              { id: 'center-portal', path: '/center/dashboard', label: lang === 'ar' ? 'الرئيسية' : 'Home', icon: Building2 },
+              { id: 'center-groups', path: '/center/groups', label: lang === 'ar' ? 'المجموعات' : 'Groups', icon: Users },
+              { id: 'center-exams', path: '/center/exams', label: lang === 'ar' ? 'الامتحانات' : 'Exams', icon: ClipboardList },
+              { id: 'center-homework', path: '/center/homework', label: lang === 'ar' ? 'الواجبات' : 'Homework', icon: FileText },
               { id: 'center-halls', path: '/center/halls', label: lang === 'ar' ? 'القاعات والجدول' : 'Halls & Schedule', icon: Calendar },
             ]
           },
           {
             group: lang === 'ar' ? 'الإدارة' : 'Management',
             items: [
-              { id: 'center-operations', path: '/center/operations', label: lang === 'ar' ? 'الفروع والمعلمون' : 'Branches & Faculty', icon: Layers },
-              { id: 'center-billing', path: '/center/billing', label: lang === 'ar' ? 'الباقات والاشتراك' : 'Plans & Billing', icon: CreditCard, badge: lang === 'ar' ? activeCenterPlan.shortAr : activeCenterPlan.shortEn },
+              { id: 'center-operations', path: '/center/operations', label: lang === 'ar' ? 'الفروع والمعلمون' : 'Branches & Teachers', icon: Layers },
+              { id: 'center-billing', path: '/center/billing', label: lang === 'ar' ? 'الاشتراك' : 'Plan', icon: CreditCard, badge: lang === 'ar' ? activeCenterPlan.shortAr : activeCenterPlan.shortEn },
               {
                 id: 'center-notifications',
                 path: '/center/notifications',
@@ -526,7 +526,7 @@ export const Sidebar = ({ mobileSidebarOpen, onClose, isCollapsed, onToggleColla
                   {effectiveRole === 'student'
                     ? (lang === 'ar' ? 'منصة المتفوقين الذكية' : 'Smart Learning Hub')
                     : effectiveRole === 'center'
-                    ? (lang === 'ar' ? 'بوابة إدارة السنتر' : 'Center Management')
+                    ? (lang === 'ar' ? 'إدارة السنتر' : 'Center Portal')
                     : effectiveRole === 'parent'
                     ? (lang === 'ar' ? 'بوابة ولي الأمر' : 'Parent Portal')
                     : effectiveRole === 'admin'

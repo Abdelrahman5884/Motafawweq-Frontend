@@ -12,7 +12,6 @@ import {
   Pencil,
   Plus,
   QrCode,
-  RefreshCw,
   Search,
   Trash2,
   Users,
@@ -28,15 +27,12 @@ export const CenterGroupsListSection = ({
   pendingStudents = {},
   branches = [],
   rooms = [],
-  centerNameAr = '',
   loadingGroups = false,
-  onRefresh,
   onOpenSchedule,
   onOpenAddCohort,
   onOpenEditCohort,
   onDeleteCohort,
   onOpenGroupStudents,
-  onRegenerateJoinCode,
   lang = 'ar',
   isRtl = true,
 }) => {
@@ -47,7 +43,6 @@ export const CenterGroupsListSection = ({
   const [selectedSubject, setSelectedSubject] = useState('ALL');
   const [selectedTeacher, setSelectedTeacher] = useState('ALL');
   const [copiedCodeId, setCopiedCodeId] = useState(null);
-  const [regeneratingId, setRegeneratingId] = useState(null);
 
   const handleCopyCode = (code, id, e) => {
     if (e) e.stopPropagation();
@@ -55,17 +50,6 @@ export const CenterGroupsListSection = ({
     navigator.clipboard?.writeText(code);
     setCopiedCodeId(id);
     setTimeout(() => setCopiedCodeId(null), 1800);
-  };
-
-  const handleRegenCode = async (groupId, e) => {
-    if (e) e.stopPropagation();
-    if (!onRegenerateJoinCode || regeneratingId) return;
-    setRegeneratingId(groupId);
-    try {
-      await onRegenerateJoinCode(groupId);
-    } finally {
-      setRegeneratingId(null);
-    }
   };
 
   const metrics = useMemo(() => {
@@ -77,27 +61,9 @@ export const CenterGroupsListSection = ({
       (acc, g) => acc + (pendingStudents[g.id]?.length ?? g.pendingCount ?? 0),
       0
     );
-    const totalCapacity = rooms.reduce(
-      (acc, r) => acc + (Number.parseInt(r.capacity, 10) || 0),
-      0
-    );
-    const occupiedHallsCount =
-      rooms.length > 0
-        ? Math.min(
-            rooms.length,
-            new Set(groups.map((g) => g.roomId || g.hallName).filter(Boolean)).size
-          )
-        : new Set(groups.map((g) => g.hallName).filter(Boolean)).size;
     const avgAttendanceRate = Number(groupsMeta?.averageAttendanceRate ?? 0);
-
-    return {
-      totalEnrolled,
-      totalPending,
-      totalCapacity,
-      occupiedHallsCount,
-      avgAttendanceRate,
-    };
-  }, [groups, enrolledStudents, pendingStudents, rooms, groupsMeta]);
+    return { totalEnrolled, totalPending, avgAttendanceRate };
+  }, [groups, enrolledStudents, pendingStudents, groupsMeta]);
 
   const allSubjects = useMemo(
     () => Array.from(new Set(groups.map((g) => g.subjectAr).filter(Boolean))),
@@ -144,126 +110,60 @@ export const CenterGroupsListSection = ({
     setSelectedTeacher('ALL');
   };
 
+  const pillStyle = {
+    display: 'inline-flex',
+    alignItems: 'center',
+    gap: '6px',
+    padding: '6px 12px',
+    borderRadius: '10px',
+    backgroundColor: 'var(--bg-surface)',
+    border: '1px solid var(--border-subtle)',
+    fontSize: '12px',
+    fontWeight: '800',
+    color: 'var(--text-primary)',
+  };
+
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-      {/* ── 1. Unified Page Header ── */}
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
       <SPageHeader
-        title={isAr ? 'المجموعات والصفوف الدراسية' : 'Study Cohorts & Classes'}
-        info={
-          isAr
-            ? `إدارة مجموعات «${centerNameAr}»، سجل الطلاب، أكواد الانضمام، والحضور الفوري بالباركود.`
-            : `Manage cohorts, student rosters, join codes, and instant barcode attendance.`
-        }
+        title={isAr ? 'المجموعات' : 'Groups'}
         action={
           <div className="mobile-header-actions" style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
             {onOpenSchedule && (
-              <SButton
-                variant="ghost"
-                size="sm"
-                icon={<Calendar size={14} />}
-                onClick={onOpenSchedule}
-              >
-                {isAr ? 'الجدول الأسبوعي' : 'Weekly Schedule'}
+              <SButton variant="ghost" size="sm" icon={<Calendar size={14} />} onClick={onOpenSchedule}>
+                {isAr ? 'الجدول' : 'Schedule'}
               </SButton>
             )}
-
-            <SButton
-              variant="primary"
-              size="sm"
-              icon={<Plus size={15} />}
-              onClick={onOpenAddCohort}
-            >
-              {isAr ? 'إنشاء مجموعة جديدة' : 'Create Cohort'}
+            <SButton variant="primary" size="sm" icon={<Plus size={15} />} onClick={onOpenAddCohort}>
+              {isAr ? 'مجموعة جديدة' : 'New Group'}
             </SButton>
           </div>
         }
       />
 
-      {/* ── 2. 4 Live KPI Cards ── */}
-      <div className="cg-kpi-grid">
-        <div className="cg-kpi-card">
-          <div
-            className="cg-kpi-icon"
-            style={{ backgroundColor: 'var(--primary-surface)', color: 'var(--primary)' }}
-          >
-            <Layers size={21} />
-          </div>
-          <div>
-            <div style={{ fontSize: '12px', fontWeight: '700', color: 'var(--text-secondary)' }}>
-              {isAr ? 'المجموعات النشطة' : 'Active Cohorts'}
-            </div>
-            <div style={{ fontSize: '22px', fontWeight: '900', color: 'var(--text-primary)', marginTop: '2px' }}>
-              {groups.length}{' '}
-              <span style={{ fontSize: '12px', fontWeight: '700', color: 'var(--text-muted)' }}>
-                {isAr ? 'مجموعة' : 'cohorts'}
-              </span>
-            </div>
-          </div>
+      {groups.length > 0 && (
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+          <span style={pillStyle}>
+            <Layers size={13} color="var(--primary)" />
+            <span style={{ color: 'var(--text-secondary)' }}>{isAr ? 'المجموعات:' : 'Groups:'}</span>
+            <span>{groups.length}</span>
+          </span>
+          <span style={pillStyle}>
+            <Users size={13} color="var(--success, #10B981)" />
+            <span style={{ color: 'var(--text-secondary)' }}>{isAr ? 'الطلاب:' : 'Students:'}</span>
+            <span>{metrics.totalEnrolled.toLocaleString()}</span>
+            {metrics.totalPending > 0 && (
+              <SBadge variant="warning" size="xs">+{metrics.totalPending}</SBadge>
+            )}
+          </span>
+          <span style={pillStyle}>
+            <QrCode size={13} color="#D97706" />
+            <span style={{ color: 'var(--text-secondary)' }}>{isAr ? 'الحضور:' : 'Attendance:'}</span>
+            <span style={{ color: 'var(--primary)' }}>{metrics.avgAttendanceRate}%</span>
+          </span>
         </div>
+      )}
 
-        <div className="cg-kpi-card">
-          <div
-            className="cg-kpi-icon"
-            style={{ backgroundColor: 'rgba(16, 185, 129, 0.12)', color: 'var(--success, #10B981)' }}
-          >
-            <Users size={21} />
-          </div>
-          <div>
-            <div style={{ fontSize: '12px', fontWeight: '700', color: 'var(--text-secondary)' }}>
-              {isAr ? 'إجمالي الطلاب المقيدين' : 'Enrolled Students'}
-            </div>
-            <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px', marginTop: '2px', flexWrap: 'wrap' }}>
-              <span style={{ fontSize: '22px', fontWeight: '900', color: 'var(--text-primary)' }}>
-                {metrics.totalEnrolled.toLocaleString()}
-              </span>
-              {metrics.totalPending > 0 && (
-                <SBadge variant="warning" size="xs">
-                  +{metrics.totalPending} {isAr ? 'معلق' : 'pending'}
-                </SBadge>
-              )}
-            </div>
-          </div>
-        </div>
-
-        <div className="cg-kpi-card">
-          <div
-            className="cg-kpi-icon"
-            style={{ backgroundColor: 'rgba(139, 92, 246, 0.12)', color: '#8B5CF6' }}
-          >
-            <Building2 size={21} />
-          </div>
-          <div>
-            <div style={{ fontSize: '12px', fontWeight: '700', color: 'var(--text-secondary)' }}>
-              {isAr ? 'القاعات المشغولة' : 'Occupied Rooms'}
-            </div>
-            <div style={{ fontSize: '22px', fontWeight: '900', color: 'var(--text-primary)', marginTop: '2px' }}>
-              {metrics.occupiedHallsCount}{' '}
-              <span style={{ fontSize: '12px', fontWeight: '700', color: 'var(--text-muted)' }}>
-                / {rooms.length || metrics.occupiedHallsCount} ({metrics.totalCapacity} {isAr ? 'مقعد' : 'seats'})
-              </span>
-            </div>
-          </div>
-        </div>
-
-        <div className="cg-kpi-card">
-          <div
-            className="cg-kpi-icon"
-            style={{ backgroundColor: 'rgba(245, 158, 11, 0.12)', color: '#D97706' }}
-          >
-            <QrCode size={21} />
-          </div>
-          <div>
-            <div style={{ fontSize: '12px', fontWeight: '700', color: 'var(--text-secondary)' }}>
-              {isAr ? 'متوسط الحضور المسجل' : 'Avg. Attendance Rate'}
-            </div>
-            <div style={{ fontSize: '22px', fontWeight: '900', color: 'var(--primary)', marginTop: '2px' }}>
-              {metrics.avgAttendanceRate}%
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* ── 3. RTL-Safe Search & Filters Toolbar ── */}
       {groups.length > 0 && (
         <div className="cg-toolbar">
           <div className="cg-search-wrap">
@@ -271,52 +171,37 @@ export const CenterGroupsListSection = ({
             <input
               type="text"
               className="cg-search-input"
-              placeholder={
-                isAr
-                  ? 'ابحث باسم المجموعة أو المعلم أو المادة أو الكود...'
-                  : 'Search cohort, teacher, subject, or join code...'
-              }
+              placeholder={isAr ? 'بحث في المجموعات...' : 'Search groups...'}
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
             />
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-            {branches.length > 0 && (
+            {branches.length > 1 && (
               <select
                 aria-label={isAr ? 'الفرع' : 'Branch'}
                 className="cg-select"
                 value={selectedBranch}
                 onChange={(e) => setSelectedBranch(e.target.value)}
               >
-                <option value="ALL">{isAr ? 'جميع الفروع' : 'All Branches'}</option>
-                {branches.map((b) => {
-                  const base = isAr ? b.nameAr : b.nameEn || b.nameAr;
-                  const label =
-                    b.isMain &&
-                    !String(base).includes('رئيسي') &&
-                    !String(base).toLowerCase().includes('main')
-                      ? isAr
-                        ? `${base} (الرئيسي)`
-                        : `${base} (Main)`
-                      : base;
-                  return (
-                    <option key={b.id} value={b.id}>
-                      {label}
-                    </option>
-                  );
-                })}
+                <option value="ALL">{isAr ? 'كل الفروع' : 'All Branches'}</option>
+                {branches.map((b) => (
+                  <option key={b.id} value={b.id}>
+                    {isAr ? b.nameAr : b.nameEn || b.nameAr}
+                  </option>
+                ))}
               </select>
             )}
 
-            {allSubjects.length > 0 && (
+            {allSubjects.length > 1 && (
               <select
                 aria-label={isAr ? 'المادة' : 'Subject'}
                 className="cg-select"
                 value={selectedSubject}
                 onChange={(e) => setSelectedSubject(e.target.value)}
               >
-                <option value="ALL">{isAr ? 'جميع المواد' : 'All Subjects'}</option>
+                <option value="ALL">{isAr ? 'كل المواد' : 'All Subjects'}</option>
                 {allSubjects.map((sub) => (
                   <option key={sub} value={sub}>
                     {sub}
@@ -325,14 +210,14 @@ export const CenterGroupsListSection = ({
               </select>
             )}
 
-            {allTeachers.length > 0 && (
+            {allTeachers.length > 1 && (
               <select
                 aria-label={isAr ? 'المعلم' : 'Teacher'}
                 className="cg-select"
                 value={selectedTeacher}
                 onChange={(e) => setSelectedTeacher(e.target.value)}
               >
-                <option value="ALL">{isAr ? 'جميع المعلمين' : 'All Teachers'}</option>
+                <option value="ALL">{isAr ? 'كل المعلمين' : 'All Teachers'}</option>
                 {allTeachers.map((t) => (
                   <option key={t} value={t}>
                     {t}
@@ -343,70 +228,53 @@ export const CenterGroupsListSection = ({
 
             {hasActiveFilters && (
               <SButton variant="ghost" size="sm" icon={<X size={13} />} onClick={resetFilters}>
-                {isAr ? 'مسح الفلاتر' : 'Clear'}
+                {isAr ? 'مسح' : 'Clear'}
               </SButton>
             )}
           </div>
         </div>
       )}
 
-      {/* ── 4. Cohorts Catalog Grid (Teacher ClassCard Style) ── */}
       {loadingGroups && groups.length === 0 ? (
-        <SCard padding={32}>
-          <div style={{ textAlign: 'center', padding: '16px', color: 'var(--text-secondary)', fontSize: '13.5px', fontWeight: '700' }}>
-            {isAr ? 'جاري تحميل المجموعات الدراسية...' : 'Loading cohorts...'}
+        <SCard padding={28}>
+          <div style={{ textAlign: 'center', color: 'var(--text-secondary)', fontSize: '13px', fontWeight: '700' }}>
+            {isAr ? 'جاري التحميل...' : 'Loading...'}
           </div>
         </SCard>
       ) : groups.length === 0 ? (
         <SCard padding={36}>
-          <div style={{ textAlign: 'center', padding: '16px' }}>
+          <div style={{ textAlign: 'center' }}>
             <div
               style={{
-                width: '56px',
-                height: '56px',
-                borderRadius: '16px',
+                width: '48px',
+                height: '48px',
+                borderRadius: '14px',
                 backgroundColor: 'var(--primary-surface)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
                 color: 'var(--primary)',
-                margin: '0 auto 14px',
+                margin: '0 auto 12px',
               }}
             >
-              <Layers size={27} />
+              <Layers size={23} />
             </div>
-            <h3 style={{ fontSize: '17px', fontWeight: '900', color: 'var(--text-primary)', margin: '0 0 8px' }}>
-              {isAr ? 'لا توجد مجموعات دراسية مضافة بعد' : 'No study cohorts created yet'}
+            <h3 style={{ fontSize: '16px', fontWeight: '800', color: 'var(--text-primary)', margin: '0 0 14px' }}>
+              {isAr ? 'لا توجد مجموعات بعد' : 'No groups yet'}
             </h3>
-            <p
-              style={{
-                fontSize: '13px',
-                color: 'var(--text-secondary)',
-                maxWidth: '430px',
-                margin: '0 auto 18px',
-                lineHeight: 1.6,
-              }}
-            >
-              {isAr
-                ? 'ابدأ بإنشاء أول مجموعة دراسية واربطها بالقاعة والمعلم لتفعيل سجل الطلاب وماسح الباركود.'
-                : 'Create your first cohort and assign a classroom and teacher to manage students and barcode attendance.'}
-            </p>
             <SButton variant="primary" size="md" icon={<Plus size={15} />} onClick={onOpenAddCohort}>
-              {isAr ? 'إنشاء أول مجموعة' : 'Create First Cohort'}
+              {isAr ? 'مجموعة جديدة' : 'New Group'}
             </SButton>
           </div>
         </SCard>
       ) : filteredGroups.length === 0 ? (
-        <SCard padding={32}>
-          <div style={{ textAlign: 'center', padding: '16px' }}>
-            <div style={{ fontSize: '14.5px', fontWeight: '800', color: 'var(--text-primary)', marginBottom: '6px' }}>
-              {isAr ? 'لا توجد مجموعات تطابق معايير البحث الحالية' : 'No cohorts match your filters'}
+        <SCard padding={28}>
+          <div style={{ textAlign: 'center' }}>
+            <div style={{ fontSize: '14px', fontWeight: '700', color: 'var(--text-primary)', marginBottom: '12px' }}>
+              {isAr ? 'لا توجد نتائج مطابقة' : 'No matching groups'}
             </div>
-            <p style={{ fontSize: '12.5px', color: 'var(--text-secondary)', marginBottom: '14px' }}>
-              {isAr ? 'جرّب تعديل كلمات البحث أو إعادة تعيين الفلاتر.' : 'Try adjusting search terms or clearing active filters.'}
-            </p>
             <SButton variant="ghost" size="sm" onClick={resetFilters}>
-              {isAr ? 'إعادة عرض كل المجموعات' : 'Show All Cohorts'}
+              {isAr ? 'عرض الكل' : 'Show All'}
             </SButton>
           </div>
         </SCard>
@@ -443,28 +311,12 @@ export const CenterGroupsListSection = ({
                 className="cg-cohort-card"
                 onClick={() => onOpenGroupStudents?.(group.id)}
               >
-                <div>
-                  {/* Top Row: Subject/Grade Badges + Quick Actions */}
-                  <div
-                    style={{
-                      display: 'flex',
-                      alignItems: 'flex-start',
-                      justifyContent: 'space-between',
-                      gap: '8px',
-                      marginBottom: '10px',
-                    }}
-                  >
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                  {/* Top Badges + Actions */}
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
-                      {group.subjectAr && (
-                        <SBadge variant="primary" size="xs">
-                          {group.subjectAr}
-                        </SBadge>
-                      )}
-                      {group.gradeAr && (
-                        <SBadge variant="default" size="xs">
-                          {group.gradeAr}
-                        </SBadge>
-                      )}
+                      {group.subjectAr && <SBadge variant="primary" size="xs">{group.subjectAr}</SBadge>}
+                      {group.gradeAr && <SBadge variant="default" size="xs">{group.gradeAr}</SBadge>}
                     </div>
 
                     <div
@@ -475,152 +327,59 @@ export const CenterGroupsListSection = ({
                         type="button"
                         className="cg-icon-btn"
                         onClick={(e) => onOpenEditCohort?.(group, e)}
-                        title={isAr ? 'تعديل المجموعة' : 'Edit Cohort'}
+                        title={isAr ? 'تعديل' : 'Edit'}
+                        aria-label={isAr ? 'تعديل' : 'Edit'}
                       >
                         <Pencil size={13} />
                       </button>
-
                       <button
                         type="button"
                         className="cg-icon-btn danger"
                         onClick={() => onDeleteCohort?.(group)}
-                        title={isAr ? 'حذف المجموعة' : 'Delete Cohort'}
+                        title={isAr ? 'حذف' : 'Delete'}
+                        aria-label={isAr ? 'حذف' : 'Delete'}
                       >
                         <Trash2 size={13} />
                       </button>
                     </div>
                   </div>
 
-                  {/* Cohort Title */}
-                  <h3
-                    style={{
-                      fontSize: '16px',
-                      fontWeight: '900',
-                      color: 'var(--text-primary)',
-                      margin: '0 0 8px',
-                      lineHeight: 1.4,
-                    }}
-                  >
+                  {/* Title */}
+                  <h3 style={{ fontSize: '15.5px', fontWeight: '900', color: 'var(--text-primary)', margin: 0, lineHeight: 1.35 }}>
                     {isAr ? group.nameAr : group.nameEn || group.nameAr}
                   </h3>
 
-                  {/* Teacher + Tuition + Join Code */}
+                  {/* Compact Meta Row: Teacher · Hall · Price */}
                   <div
                     style={{
                       display: 'flex',
                       alignItems: 'center',
-                      justifyContent: 'space-between',
                       flexWrap: 'wrap',
-                      gap: '8px',
+                      gap: '10px',
                       fontSize: '12px',
                       color: 'var(--text-secondary)',
-                      marginBottom: '12px',
                     }}
                   >
-                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
-                      <GraduationCap size={14} color="var(--primary)" />
-                      <strong style={{ color: 'var(--text-primary)', fontWeight: '800' }}>
-                        {group.teacherNameAr || (isAr ? 'معلم السنتر' : 'Center Teacher')}
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                      <GraduationCap size={13} color="var(--primary)" />
+                      <strong style={{ color: 'var(--text-primary)', fontWeight: '700' }}>
+                        {group.teacherNameAr || (isAr ? 'معلم السنتر' : 'Teacher')}
                       </strong>
                     </span>
-
-                    <span
-                      style={{
-                        fontSize: '12px',
-                        fontWeight: '900',
-                        color: 'var(--success, #10B981)',
-                      }}
-                    >
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                      <Building2 size={13} color="var(--text-muted)" />
+                      <span>{room.nameAr}</span>
+                    </span>
+                    <span style={{ fontWeight: '800', color: 'var(--success, #10B981)', marginInlineStart: 'auto' }}>
                       {Number(group.priceEgp ?? 0).toLocaleString()} {isAr ? 'ج.م' : 'EGP'}
                     </span>
                   </div>
 
-                  {/* Hall + Join Code Compact Row */}
-                  <div
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      flexWrap: 'wrap',
-                      gap: '8px',
-                      padding: '9px 12px',
-                      borderRadius: '11px',
-                      backgroundColor: 'var(--bg-app)',
-                      border: '1px solid var(--border-subtle)',
-                      marginBottom: '12px',
-                      fontSize: '12px',
-                    }}
-                  >
-                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontWeight: '800', color: 'var(--text-primary)' }}>
-                      <Building2 size={14} color="var(--primary)" />
-                      <span>{room.nameAr}</span>
-                    </span>
-
-                    {group.joinCode && (
-                      <div
-                        style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}
-                        onClick={(e) => e.stopPropagation()}
-                      >
-                        <button
-                          type="button"
-                          onClick={(e) => handleCopyCode(group.joinCode, group.id, e)}
-                          title={isAr ? 'نسخ كود الانضمام' : 'Copy join code'}
-                          style={{
-                            display: 'inline-flex',
-                            alignItems: 'center',
-                            gap: '4px',
-                            padding: '3px 8px',
-                            borderRadius: '6px',
-                            border: '1px solid var(--border-subtle)',
-                            backgroundColor: 'var(--bg-surface)',
-                            color:
-                              copiedCodeId === group.id
-                                ? 'var(--success, #10B981)'
-                                : 'var(--text-secondary)',
-                            fontSize: '11px',
-                            fontFamily: 'monospace',
-                            fontWeight: '800',
-                            cursor: 'pointer',
-                          }}
-                        >
-                          {copiedCodeId === group.id ? <Check size={11} /> : <Copy size={11} />}
-                          <span>{group.joinCode}</span>
-                        </button>
-
-                        {onRegenerateJoinCode && (
-                          <button
-                            type="button"
-                            disabled={regeneratingId === group.id}
-                            onClick={(e) => handleRegenCode(group.id, e)}
-                            title={isAr ? 'توليد كود جديد' : 'Regenerate code'}
-                            style={{
-                              width: '24px',
-                              height: '24px',
-                              borderRadius: '6px',
-                              border: '1px solid var(--border-subtle)',
-                              backgroundColor: 'var(--bg-surface)',
-                              color: 'var(--primary)',
-                              display: 'inline-flex',
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                              cursor: regeneratingId === group.id ? 'wait' : 'pointer',
-                            }}
-                          >
-                            <RefreshCw
-                              size={11}
-                              className={regeneratingId === group.id ? 'animate-spin' : ''}
-                            />
-                          </button>
-                        )}
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Weekly Schedule Pills */}
-                  <div style={{ marginBottom: '12px' }}>
-                    {groupSlots.length > 0 ? (
-                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
-                        {groupSlots.map((slot, sIdx) => (
+                  {/* Schedule + Join Code */}
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '6px' }}>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '5px' }}>
+                      {groupSlots.length > 0 ? (
+                        groupSlots.map((slot, sIdx) => (
                           <span
                             key={slot.id || sIdx}
                             style={{
@@ -628,86 +387,74 @@ export const CenterGroupsListSection = ({
                               alignItems: 'center',
                               gap: '4px',
                               fontSize: '11px',
-                              fontWeight: '800',
-                              padding: '4px 8px',
-                              borderRadius: '7px',
+                              fontWeight: '700',
+                              padding: '3px 7px',
+                              borderRadius: '6px',
                               backgroundColor: 'var(--primary-surface)',
                               color: 'var(--primary)',
                             }}
                           >
-                            <Clock size={11} />
+                            <Clock size={10} />
                             <span>
-                              {slot.dayAr || slot.day}: {formatTimeTo12h(slot.startTime, isAr)}
+                              {slot.dayAr || slot.day} {formatTimeTo12h(slot.startTime, isAr)}
                             </span>
                           </span>
-                        ))}
-                      </div>
-                    ) : (
-                      <div style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', fontSize: '11.5px', color: 'var(--text-muted)' }}>
-                        <Clock size={12} />
-                        <span>{group.scheduleAr || (isAr ? 'المواعيد غير محددة' : 'Not scheduled')}</span>
-                      </div>
+                        ))
+                      ) : (
+                        <span style={{ fontSize: '11.5px', color: 'var(--text-muted)' }}>
+                          {group.scheduleAr || (isAr ? 'بدون مواعيد' : 'Unscheduled')}
+                        </span>
+                      )}
+                    </div>
+
+                    {group.joinCode && (
+                      <button
+                        type="button"
+                        onClick={(e) => handleCopyCode(group.joinCode, group.id, e)}
+                        title={isAr ? 'نسخ الكود' : 'Copy code'}
+                        style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '4px',
+                          padding: '3px 7px',
+                          borderRadius: '6px',
+                          border: '1px solid var(--border-subtle)',
+                          backgroundColor: 'var(--bg-app)',
+                          color: copiedCodeId === group.id ? 'var(--success, #10B981)' : 'var(--text-secondary)',
+                          fontSize: '11px',
+                          fontFamily: 'monospace',
+                          fontWeight: '800',
+                          cursor: 'pointer',
+                        }}
+                      >
+                        {copiedCodeId === group.id ? <Check size={11} /> : <Copy size={11} />}
+                        <span>{group.joinCode}</span>
+                      </button>
                     )}
                   </div>
 
-                  {/* Capacity & Enrollment Progress */}
-                  <div
-                    style={{
-                      padding: '10px 12px',
-                      borderRadius: '11px',
-                      backgroundColor: 'var(--bg-app)',
-                      border: '1px solid var(--border-subtle)',
-                    }}
-                  >
-                    <div
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        gap: '8px',
-                        marginBottom: '6px',
-                      }}
-                    >
-                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', fontSize: '11.5px', fontWeight: '800', color: 'var(--text-secondary)' }}>
-                        <Users size={13} color="var(--primary)" />
-                        <span>{isAr ? 'المقيدون:' : 'Enrolled:'}</span>
+                  {/* Flat Enrollment Progress */}
+                  <div style={{ paddingTop: '6px', borderTop: '1px solid var(--border-subtle)' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '5px', fontSize: '11.5px' }}>
+                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', color: 'var(--text-secondary)', fontWeight: '700' }}>
+                        <Users size={12} color="var(--primary)" />
+                        <span>{isAr ? 'الطلاب' : 'Students'}</span>
                       </span>
-
                       <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
                         {groupPendingCount > 0 && (
-                          <SBadge variant="warning" size="xs">
-                            +{groupPendingCount} {isAr ? 'معلق' : 'pending'}
-                          </SBadge>
+                          <SBadge variant="warning" size="xs">+{groupPendingCount}</SBadge>
                         )}
-                        <span style={{ fontSize: '12.5px', fontWeight: '900', color: fillColor }}>
-                          {groupEnrolledCount} / {maxCap}
+                        <span style={{ fontWeight: '800', color: fillColor }}>
+                          {groupEnrolledCount}/{maxCap}
                         </span>
                       </div>
                     </div>
-
-                    <div
-                      style={{
-                        height: '5px',
-                        width: '100%',
-                        borderRadius: '999px',
-                        backgroundColor: 'var(--bg-subtle)',
-                        overflow: 'hidden',
-                      }}
-                    >
-                      <div
-                        style={{
-                          height: '100%',
-                          width: `${fillPct}%`,
-                          backgroundColor: fillColor,
-                          borderRadius: '999px',
-                          transition: 'width 0.3s ease',
-                        }}
-                      />
+                    <div style={{ height: '4px', width: '100%', borderRadius: '999px', backgroundColor: 'var(--bg-subtle)', overflow: 'hidden' }}>
+                      <div style={{ height: '100%', width: `${fillPct}%`, backgroundColor: fillColor, borderRadius: '999px' }} />
                     </div>
                   </div>
                 </div>
 
-                {/* Primary Footer Action */}
                 <SButton
                   variant="primary"
                   size="sm"
@@ -718,7 +465,7 @@ export const CenterGroupsListSection = ({
                   }}
                 >
                   <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-                    <span>{isAr ? 'سجل الطلاب وإدارة الباركود' : 'Manage Roster & Barcode'}</span>
+                    <span>{isAr ? 'الطلاب والحضور' : 'Students & Attendance'}</span>
                     {isRtl ? <ArrowLeft size={14} /> : <ArrowRight size={14} />}
                   </span>
                 </SButton>

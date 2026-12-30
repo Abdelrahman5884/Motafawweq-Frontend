@@ -302,10 +302,10 @@ export const CenterSettingsView = () => {
 
   const tabs = useMemo(
     () => [
-      { id: 'profile', labelAr: 'بيانات السنتر والحساب', labelEn: 'Center & Account', icon: Building2 },
+      { id: 'profile', labelAr: 'بيانات السنتر', labelEn: 'Profile', icon: Building2 },
       { id: 'notifications', labelAr: 'الإشعارات', labelEn: 'Notifications', icon: Bell },
-      { id: 'preferences', labelAr: 'المظهر واللغة', labelEn: 'Theme & Language', icon: Palette },
-      { id: 'security', labelAr: 'الأمان والجلسات', labelEn: 'Security & Sessions', icon: Shield },
+      { id: 'preferences', labelAr: 'المظهر واللغة', labelEn: 'Appearance', icon: Palette },
+      { id: 'security', labelAr: 'الأمان', labelEn: 'Security', icon: Shield },
     ],
     []
   );
@@ -416,14 +416,8 @@ export const CenterSettingsView = () => {
             : 'var(--font-heading), "Outfit", sans-serif',
         }}
       >
-        {/* ── Page Header ── */}
         <SPageHeader
-          title={isAr ? 'إعدادات حساب السنتر' : 'Center Settings'}
-          info={
-            isAr
-              ? 'تحديث بيانات السنتر والمدير، الشعار، المظهر واللغة، وأمان الحساب وحذفه.'
-              : 'Manage your center profile, logo, appearance, security sessions, and account deletion.'
-          }
+          title={isAr ? 'الإعدادات' : 'Settings'}
           action={
             showSaveAction ? (
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>

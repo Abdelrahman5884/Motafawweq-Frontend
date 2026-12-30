@@ -238,7 +238,7 @@ export const CenterNotificationBell = () => {
                     fontFamily: 'var(--font-arabic)',
                   }}
                 >
-                  {isAr ? 'إشعارات السنتر' : 'Center Notifications'}
+                  {isAr ? 'الإشعارات' : 'Notifications'}
                 </span>
                 {isLiveConnected && (
                   <span
@@ -475,17 +475,8 @@ export const CenterNotificationBell = () => {
                 </div>
                 <span style={{ fontSize: '13.5px', fontWeight: '800', color: 'var(--text-primary)' }}>
                   {filterMode === 'unread'
-                    ? isAr
-                      ? 'لا توجد إشعارات غير مقروءة'
-                      : 'No unread notifications'
-                    : isAr
-                    ? 'صندوق الإشعارات فارغ حالياً'
-                    : 'No notifications yet'}
-                </span>
-                <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
-                  {isAr
-                    ? 'ستظهر هنا فوريّاً طلبات الطلاب، ردود المعلمين، استفسارات أولياء الأمور، والماليات.'
-                    : 'Student requests, teacher replies, parent inquiries, and financials appear here live.'}
+                    ? isAr ? 'لا توجد إشعارات غير مقروءة' : 'No unread notifications'
+                    : isAr ? 'لا توجد إشعارات حالياً' : 'No notifications yet'}
                 </span>
               </div>
             ) : (

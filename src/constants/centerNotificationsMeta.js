@@ -19,9 +19,13 @@ import {
   Megaphone,
   Shield,
 } from 'lucide-react';
-import { formatRelativeTime } from './studentNotificationsMeta';
+import {
+  formatRelativeTime,
+  cleanNotificationText,
+  groupNotificationsByDate,
+} from './studentNotificationsMeta';
 
-export { formatRelativeTime };
+export { formatRelativeTime, cleanNotificationText, groupNotificationsByDate };
 
 export const CENTER_SOUND_STORAGE_KEY = 'motafawweq_center_notif_sound';
 
@@ -48,9 +52,9 @@ export const CENTER_NOTIFICATION_CATEGORIES = [
   {
     key: 'students',
     labelAr: 'الطلاب والمجموعات',
-    labelEn: 'Students & Cohorts',
-    descAr: 'طلبات الانضمام بالكود، ردود دعوات الطلاب، المغادرة، وتنبيهات اكتمال سعة المجموعات.',
-    descEn: 'Join requests, invitation replies, student departures, and cohort capacity alerts.',
+    labelEn: 'Students & Groups',
+    descAr: 'طلبات الانضمام والردود وسعة المجموعات',
+    descEn: 'Join requests, replies & capacity',
     icon: Users,
     color: '#1588C7',
     softBg: 'rgba(21, 136, 199, 0.12)',
@@ -58,10 +62,10 @@ export const CENTER_NOTIFICATION_CATEGORIES = [
   },
   {
     key: 'teachers',
-    labelAr: 'المعلمون والدعوات',
-    labelEn: 'Faculty & Invites',
-    descAr: 'قبول أو اعتذار المعلمين عن دعوات الانضمام للسنتر والتذكير بالدعوات المعلّقة.',
-    descEn: 'Teacher responses to center invitations and reminders for pending invites.',
+    labelAr: 'المعلمون',
+    labelEn: 'Teachers',
+    descAr: 'ردود دعوات المعلمين والدعوات المعلّقة',
+    descEn: 'Teacher invite replies & reminders',
     icon: GraduationCap,
     color: '#2563EB',
     softBg: 'rgba(37, 99, 235, 0.12)',
@@ -69,10 +73,10 @@ export const CENTER_NOTIFICATION_CATEGORIES = [
   },
   {
     key: 'attendance',
-    labelAr: 'الحضور والمهام التشغيلية',
+    labelAr: 'الحضور والمهام',
     labelEn: 'Attendance & Tasks',
-    descAr: 'تنبيهات ارتفاع الغياب اليومي عبر مجموعات السنتر والمهام التشغيلية المتأخرة عن موعدها.',
-    descEn: 'Daily student absence spikes across cohorts and overdue operational tasks.',
+    descAr: 'تنبيهات الغياب اليومي والمهام المتأخرة',
+    descEn: 'Absence alerts & overdue tasks',
     icon: CalendarX2,
     color: '#D97706',
     softBg: 'rgba(217, 119, 6, 0.12)',
@@ -81,9 +85,9 @@ export const CENTER_NOTIFICATION_CATEGORIES = [
   {
     key: 'parents',
     labelAr: 'أولياء الأمور',
-    labelEn: 'Parents & Inquiries',
-    descAr: 'الاستفسارات والرسائل الواردة من أولياء الأمور لإدارة السنتر.',
-    descEn: 'Incoming parent inquiries and messages directed to center management.',
+    labelEn: 'Parents',
+    descAr: 'رسائل واستفسارات أولياء الأمور',
+    descEn: 'Parent messages & inquiries',
     icon: MessageSquare,
     color: '#7C3AED',
     softBg: 'rgba(124, 58, 237, 0.12)',
@@ -91,10 +95,10 @@ export const CENTER_NOTIFICATION_CATEGORIES = [
   },
   {
     key: 'financials',
-    labelAr: 'الماليات والمتأخرات',
-    labelEn: 'Financials & Dues',
-    descAr: 'إيصالات سداد الطلاب الجديدة، ملخص المتأخرات اليومي، وحالة طلبات سحب مستحقات السنتر.',
-    descEn: 'New student payment receipts, daily overdue tuition summaries, and payout status updates.',
+    labelAr: 'الماليات',
+    labelEn: 'Financials',
+    descAr: 'المدفوعات والمتأخرات والسحب',
+    descEn: 'Payments, dues & payouts',
     icon: Wallet,
     color: '#059669',
     softBg: 'rgba(5, 150, 105, 0.12)',
@@ -102,10 +106,10 @@ export const CENTER_NOTIFICATION_CATEGORIES = [
   },
   {
     key: 'billing',
-    labelAr: 'الباقة وحدود السعة',
-    labelEn: 'Plan & Quotas',
-    descAr: 'نتيجة طلبات ترقية الباقة، تنبيه قرب انتهاء الاشتراك، والاقتراب من حدود السعة (مستخدمين/فروع/قاعات).',
-    descEn: 'Subscription approvals/rejections, expiry reminders, and plan resource quota alerts.',
+    labelAr: 'الاشتراك والحدود',
+    labelEn: 'Plan & Limits',
+    descAr: 'حالة الاشتراك واقتراب حدود الباقة',
+    descEn: 'Subscription status & quota alerts',
     icon: CreditCard,
     color: '#0284C7',
     softBg: 'rgba(2, 132, 199, 0.12)',
@@ -113,10 +117,10 @@ export const CENTER_NOTIFICATION_CATEGORIES = [
   },
   {
     key: 'system',
-    labelAr: 'التوثيق والأمان والمنصة',
-    labelEn: 'Verification & Security',
-    descAr: 'توثيق السنتر رسمياً، إعلانات إدارة المنصة، وتنبيهات الأمان وتسجيل الدخول (مفعّلة دائماً).',
-    descEn: 'Official center verification, platform announcements, and account security alerts (always active).',
+    labelAr: 'الأمان والنظام',
+    labelEn: 'Security & System',
+    descAr: 'التوثيق وإعلانات المنصة والأمان',
+    descEn: 'Verification, updates & security',
     icon: Shield,
     color: '#0F172A',
     softBg: 'rgba(15, 23, 42, 0.10)',
@@ -156,11 +160,14 @@ export const CENTER_NOTIFICATION_TYPE_META = {
 };
 
 export function getCenterNotificationVisual(notification) {
+  const catMeta = CENTER_CATEGORY_MAP[notification?.category] || CENTER_CATEGORY_MAP.all;
   const typeMeta = CENTER_NOTIFICATION_TYPE_META[notification?.type];
-  if (typeMeta) return typeMeta;
-  const catMeta = CENTER_CATEGORY_MAP[notification?.category];
-  if (catMeta) {
-    return { icon: catMeta.icon, color: catMeta.color, softBg: catMeta.softBg };
-  }
-  return { icon: Bell, color: 'var(--primary)', softBg: 'var(--primary-surface)' };
+  const base = typeMeta || catMeta || { icon: Bell, color: 'var(--primary)', softBg: 'var(--primary-surface)' };
+  return {
+    icon: base.icon,
+    color: base.color,
+    softBg: base.softBg,
+    categoryLabelAr: catMeta?.labelAr || 'النظام',
+    categoryLabelEn: catMeta?.labelEn || 'System',
+  };
 }

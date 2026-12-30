@@ -120,66 +120,35 @@ export const CenterGroupExamResultsSection = ({
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-      {/* Summary KPIs */}
-      <div style={{
-        display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 175px), 1fr))',
-        gap: '10px',
-      }}>
+      {/* Compact Summary Pills */}
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
         {[
-          {
-            label: isAr ? 'امتحانات المجموعة' : 'Group Exams',
-            value: Number(summary.examsCount || 0).toLocaleString(),
-            icon: ClipboardList,
-            color: 'var(--primary)',
-          },
-          {
-            label: isAr ? 'إجمالي التسليمات' : 'Total Submissions',
-            value: Number(summary.totalSubmissions || 0).toLocaleString(),
-            icon: FileCheck,
-            color: 'var(--text-primary)',
-          },
-          {
-            label: isAr ? 'متوسط الدرجات' : 'Average Score',
-            value: `${Number(summary.averagePercentage || 0)}%`,
-            icon: TrendingUp,
-            color: 'var(--primary)',
-          },
-          {
-            label: isAr ? 'نسبة النجاح' : 'Pass Rate',
-            value: `${Number(summary.passRate || 0)}%`,
-            icon: Award,
-            color: 'var(--success, #10B981)',
-          },
-          {
-            label: isAr ? 'بانتظار التصحيح' : 'Pending Grading',
-            value: Number(summary.pendingGradingCount || 0).toLocaleString(),
-            icon: Clock,
-            color: Number(summary.pendingGradingCount || 0) > 0 ? '#D97706' : 'var(--success, #10B981)',
-          },
+          { label: isAr ? 'الامتحانات' : 'Exams', value: Number(summary.examsCount || 0).toLocaleString(), icon: ClipboardList, color: 'var(--primary)' },
+          { label: isAr ? 'التسليمات' : 'Submissions', value: Number(summary.totalSubmissions || 0).toLocaleString(), icon: FileCheck, color: 'var(--text-primary)' },
+          { label: isAr ? 'المتوسط' : 'Avg', value: `${Number(summary.averagePercentage || 0)}%`, icon: TrendingUp, color: 'var(--primary)' },
+          { label: isAr ? 'النجاح' : 'Pass', value: `${Number(summary.passRate || 0)}%`, icon: Award, color: 'var(--success, #10B981)' },
+          { label: isAr ? 'للتصحيح' : 'Pending', value: Number(summary.pendingGradingCount || 0).toLocaleString(), icon: Clock, color: Number(summary.pendingGradingCount || 0) > 0 ? '#D97706' : 'var(--success, #10B981)' },
         ].map((kpi, idx) => {
           const Icon = kpi.icon;
           return (
-            <div
+            <span
               key={idx}
               style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '6px',
+                padding: '6px 12px',
+                borderRadius: '10px',
                 backgroundColor: 'var(--bg-surface)',
                 border: '1px solid var(--border-subtle)',
-                borderRadius: '14px',
-                padding: '13px 15px',
-                boxShadow: 'var(--shadow-xs)',
+                fontSize: '12px',
+                fontWeight: '800',
               }}
             >
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '5px' }}>
-                <span style={{ fontSize: '11.5px', fontWeight: '700', color: 'var(--text-secondary)' }}>
-                  {kpi.label}
-                </span>
-                <Icon size={14} color={kpi.color} />
-              </div>
-              <div style={{ fontSize: '19px', fontWeight: '900', color: kpi.color, fontFamily: 'var(--font-heading)' }}>
-                {kpi.value}
-              </div>
-            </div>
+              <Icon size={13} color={kpi.color} />
+              <span style={{ color: 'var(--text-secondary)' }}>{kpi.label}:</span>
+              <span style={{ color: kpi.color }}>{kpi.value}</span>
+            </span>
           );
         })}
       </div>
@@ -195,16 +164,9 @@ export const CenterGroupExamResultsSection = ({
           gap: '12px',
           marginBottom: '14px',
         }}>
-          <div>
-            <h3 style={{ fontSize: '16px', fontWeight: '900', color: 'var(--text-primary)', margin: 0 }}>
-              {isAr ? 'سجل نتائج الطلاب في امتحانات المجموعة' : 'Cohort Student Exam Results Registry'}
-            </h3>
-            <p style={{ fontSize: '12px', color: 'var(--text-secondary)', margin: '3px 0 0' }}>
-              {isAr
-                ? 'متابعة فورية لدرجات كل طالب، الترتيب، حالة النجاح، ومراجعة أو تصحيح الأسئلة المقالية.'
-                : 'Live tracking of student scores, rankings, pass status, and essay answer grading.'}
-            </p>
-          </div>
+          <h3 style={{ fontSize: '16px', fontWeight: '900', color: 'var(--text-primary)', margin: 0 }}>
+            {isAr ? 'نتائج الامتحانات' : 'Exam Results'}
+          </h3>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
             <SButton
@@ -223,7 +185,7 @@ export const CenterGroupExamResultsSection = ({
               icon={<ExternalLink size={13} />}
               onClick={() => navigate(`/center/exams?groupId=${encodeURIComponent(groupId)}`)}
             >
-              {isAr ? 'إدارة كل امتحانات المجموعة' : 'Open Center Exams'}
+              {isAr ? 'كل الامتحانات' : 'All Exams'}
             </SButton>
           </div>
         </div>
@@ -363,21 +325,16 @@ export const CenterGroupExamResultsSection = ({
           </div>
         ) : data.exams.length === 0 ? (
           <div style={{
-            padding: '44px 20px',
+            padding: '36px 20px',
             textAlign: 'center',
             backgroundColor: 'var(--bg-app)',
             borderRadius: '14px',
             border: '1.5px dashed var(--border-medium)',
           }}>
-            <ClipboardList size={36} color="var(--primary)" style={{ opacity: 0.45, margin: '0 auto 10px', display: 'block' }} />
-            <h4 style={{ fontSize: '15.5px', fontWeight: '900', color: 'var(--text-primary)', margin: '0 0 6px' }}>
-              {isAr ? 'لا توجد امتحانات منشأة لهذه المجموعة بعد' : 'No exams created for this cohort yet'}
+            <ClipboardList size={30} color="var(--primary)" style={{ opacity: 0.45, margin: '0 auto 8px', display: 'block' }} />
+            <h4 style={{ fontSize: '15px', fontWeight: '800', color: 'var(--text-primary)', margin: 0 }}>
+              {isAr ? 'لا توجد امتحانات لهذه المجموعة بعد' : 'No exams for this group yet'}
             </h4>
-            <p style={{ fontSize: '12.5px', color: 'var(--text-secondary)', maxWidth: '460px', margin: '0 auto', lineHeight: 1.6 }}>
-              {isAr
-                ? 'بمجرد أن ينشئ معلم المجموعة امتحاناً من حسابه ويختار هذه المجموعة، ستظهر قائمة النتائج والدرجات لكل الطلاب هنا تلقائياً.'
-                : 'Once the assigned teacher creates an exam targeting this group, student grades and rankings will appear here automatically.'}
-            </p>
           </div>
         ) : filteredRows.length === 0 ? (
           <div style={{ padding: '32px 20px', textAlign: 'center', color: 'var(--text-secondary)', fontSize: '13px', fontWeight: '700' }}>
@@ -561,7 +518,7 @@ export const CenterGroupExamResultsSection = ({
                             }}
                           >
                             <FileCheck size={13} />
-                            <span>{isPending ? (isAr ? 'تصحيح واعتماد' : 'Grade') : (isAr ? 'مراجعة الإجابات' : 'Review')}</span>
+                            <span>{isPending ? (isAr ? 'تصحيح' : 'Grade') : (isAr ? 'مراجعة' : 'Review')}</span>
                           </button>
                         ) : (
                           <span style={{ fontSize: '11.5px', color: 'var(--text-muted)' }}>—</span>

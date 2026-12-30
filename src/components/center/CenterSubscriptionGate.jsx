@@ -104,9 +104,7 @@ export const CenterSubscriptionGate = ({ feature, inline = false, compact = fals
           iconEnd={<ArrowIcon size={14} />}
           onClick={() => navigate(`/center/billing?plan=${requiredPlan.tier}`)}
         >
-          {isAr
-            ? `ترقية إلى ${requiredPlan.shortAr} (${requiredPlan.monthlyPriceEgp} ج.م/شهر)`
-            : `Upgrade to ${requiredPlan.shortEn}`}
+          {isAr ? `ترقية إلى ${requiredPlan.shortAr}` : `Upgrade to ${requiredPlan.shortEn}`}
         </SButton>
       </div>
     );
@@ -188,11 +186,11 @@ export const CenterSubscriptionGate = ({ feature, inline = false, compact = fals
 
         <div
           style={{
-            padding: '16px 20px',
+            padding: '14px 18px',
             borderRadius: '14px',
             backgroundColor: 'var(--primary-surface)',
             border: '1.5px solid var(--primary-light)',
-            marginBottom: needsCancelFirst ? '14px' : '22px',
+            marginBottom: needsCancelFirst ? '12px' : '20px',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
@@ -201,12 +199,12 @@ export const CenterSubscriptionGate = ({ feature, inline = false, compact = fals
             textAlign: isRtl ? 'right' : 'left',
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
             <div
               style={{
-                width: '40px',
-                height: '40px',
-                borderRadius: '12px',
+                width: '36px',
+                height: '36px',
+                borderRadius: '10px',
                 backgroundColor: 'var(--primary)',
                 color: '#FFFFFF',
                 display: 'flex',
@@ -215,37 +213,27 @@ export const CenterSubscriptionGate = ({ feature, inline = false, compact = fals
                 flexShrink: 0,
               }}
             >
-              {isPro ? <Sparkles size={19} /> : <Crown size={19} />}
+              {isPro ? <Sparkles size={17} /> : <Crown size={17} />}
             </div>
             <div>
-              <div style={{ fontSize: '11.5px', fontWeight: '700', color: 'var(--text-secondary)' }}>
-                {isAr ? 'الباقة المطلوبة لفتح هذه الميزة:' : 'Required Plan to Unlock:'}
-              </div>
-              <div style={{ fontSize: '15.5px', fontWeight: '900', color: 'var(--primary)', marginTop: '2px' }}>
+              <div style={{ fontSize: '14.5px', fontWeight: '900', color: 'var(--primary)' }}>
                 {isAr ? requiredPlan.nameAr : requiredPlan.nameEn}
-                {!isPro && (
-                  <span style={{ fontSize: '12px', fontWeight: '700', color: 'var(--text-secondary)', marginInlineStart: '6px' }}>
-                    {isAr ? '(أو باقة برو Pro)' : '(or Center Pro)'}
-                  </span>
-                )}
               </div>
             </div>
           </div>
 
           <div
             style={{
-              fontSize: '13.5px',
+              fontSize: '13px',
               fontWeight: '900',
               color: 'var(--text-primary)',
               backgroundColor: 'var(--bg-surface)',
-              padding: '6px 12px',
-              borderRadius: '10px',
+              padding: '5px 11px',
+              borderRadius: '9px',
               border: '1px solid var(--border-subtle)',
             }}
           >
-            {isAr
-              ? `${requiredPlan.monthlyPriceEgp} ج.م / شهرياً`
-              : `${requiredPlan.monthlyPriceEgp} EGP / mo`}
+            {isAr ? `${requiredPlan.monthlyPriceEgp} ج.م/شهر` : `${requiredPlan.monthlyPriceEgp} EGP/mo`}
           </div>
         </div>
 
@@ -256,21 +244,21 @@ export const CenterSubscriptionGate = ({ feature, inline = false, compact = fals
               alignItems: 'center',
               justifyContent: 'center',
               gap: '8px',
-              padding: '10px 14px',
-              borderRadius: '12px',
+              padding: '9px 12px',
+              borderRadius: '10px',
               backgroundColor: 'rgba(245, 158, 11, 0.1)',
               border: '1px solid rgba(245, 158, 11, 0.3)',
               color: '#B45309',
               fontSize: '12px',
               fontWeight: '800',
-              marginBottom: '20px',
+              marginBottom: '18px',
             }}
           >
-            <Info size={15} style={{ flexShrink: 0 }} />
+            <Info size={14} style={{ flexShrink: 0 }} />
             <span>
               {isAr
-                ? `للانتقال من ${currentPlan.nameAr} إلى ${requiredPlan.nameAr}، ألغِ اشتراكك الحالي أولاً من صفحة الباقات ثم اشترك بالباقة الجديدة.`
-                : `To switch from ${currentPlan.nameEn} to ${requiredPlan.nameEn}, cancel your active subscription first on the Billing page.`}
+                ? 'لتغيير الباقة، ألغِ اشتراكك الحالي أولاً من صفحة الاشتراك.'
+                : 'Cancel your current plan first on the Billing page to switch.'}
             </span>
           </div>
         )}
@@ -348,8 +336,8 @@ export const CenterQuotaLimitBanner = ({
         <AlertTriangle size={17} color="#D97706" style={{ flexShrink: 0 }} />
         <span>
           {isAr
-            ? `وصلت للحد الأقصى المسموح به لـ «${resourceLabelAr}» (${used}/${limit}) في باقتك الحالية. قم بالترقية إلى ${nextPlan.nameAr} لرفع الحد الأقصى.`
-            : `You reached the maximum "${resourceLabelEn}" limit (${used}/${limit}) on your current plan. Upgrade to ${nextPlan.nameEn} to expand capacity.`}
+            ? `وصلت للحد الأقصى لـ ${resourceLabelAr} (${used}/${limit}).`
+            : `${resourceLabelEn} limit reached (${used}/${limit}).`}
         </span>
       </div>
 

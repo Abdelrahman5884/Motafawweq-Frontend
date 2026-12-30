@@ -311,7 +311,7 @@ export const CenterExamsView = () => {
             cursor: 'pointer',
           }}
         >
-          {isAr ? 'إعادة ضبط الفلاتر' : 'Reset Filters'}
+          {isAr ? 'مسح' : 'Reset'}
         </button>
       )}
     </div>
@@ -404,15 +404,8 @@ export const CenterExamsView = () => {
           allowCreate={false}
           allowDuplicate={false}
           allowDelete={false}
-          badgeText={isAr ? 'امتحانات ونتائج مجموعات السنتر' : 'Center Cohorts Exams & Results'}
-          titleText={isAr ? 'الامتحانات ومراجعة نتائج الطلاب' : 'Center Exams & Student Results'}
-          subtitleText={isAr
-            ? 'جميع الاختبارات التي ينشئها معلمو السنتر لمجموعاتهم تظهر هنا تلقائياً لمتابعة الإجابات والدرجات والطباعة'
-            : 'All exams created by affiliated teachers for your cohorts sync here automatically for grading, results, and printing'}
-          emptyTitleText={isAr ? 'لا توجد اختبارات مرتبطة بمجموعات السنتر بعد' : 'No cohort exams synced yet'}
-          emptySubtitleText={isAr
-            ? 'عندما يقوم أي معلم معتمد بالسنتر بإنشاء امتحان لمجموعته، سيظهر هنا تلقائياً مع نتائج جميع الطلاب.'
-            : 'When an affiliated teacher creates an exam for their assigned center group, it will appear here automatically.'}
+          titleText={isAr ? 'الامتحانات' : 'Exams'}
+          emptyTitleText={isAr ? 'لا توجد امتحانات بعد' : 'No exams yet'}
           extraFilters={extraFiltersNode}
           onOpenExam={(id) => handleOpenExam(id, 'questions')}
           onOpenSubmissions={(id) => handleOpenExam(id, 'submissions')}
@@ -445,7 +438,7 @@ export const CenterExamsView = () => {
                 }}
               >
                 <ArrowRight size={14} style={{ transform: isRtl ? 'none' : 'rotate(180deg)' }} />
-                <span>{isAr ? 'الرجوع للاختبارات' : 'Back'}</span>
+                <span>{isAr ? 'الامتحانات' : 'Exams'}</span>
               </button>
 
               {selectedExam.studyGroupNameAr && (
@@ -483,7 +476,7 @@ export const CenterExamsView = () => {
                 }}
               >
                 {selectedExam.status === 'active' ? <Unlock size={12} /> : <Lock size={12} />}
-                <span>{selectedExam.status === 'active' ? (isAr ? 'متاح للطلاب' : 'Open') : (isAr ? 'مغلق' : 'Closed')}</span>
+                <span>{selectedExam.status === 'active' ? (isAr ? 'متاح' : 'Open') : (isAr ? 'مغلق' : 'Closed')}</span>
               </button>
 
               <button
@@ -507,7 +500,7 @@ export const CenterExamsView = () => {
                 }}
               >
                 {selectedExam.showResults !== false ? <Eye size={12} /> : <EyeOff size={12} />}
-                <span>{selectedExam.showResults !== false ? (isAr ? 'النتيجة: معلنة' : 'Results: On') : (isAr ? 'النتيجة: محجوبة' : 'Results: Off')}</span>
+                <span>{selectedExam.showResults !== false ? (isAr ? 'النتائج ظاهرة' : 'Results On') : (isAr ? 'النتائج مخفية' : 'Results Off')}</span>
               </button>
 
               <button
@@ -528,7 +521,7 @@ export const CenterExamsView = () => {
                 }}
               >
                 <Printer size={13} color="var(--primary)" />
-                <span>{isAr ? 'طباعة PDF' : 'Print PDF'}</span>
+                <span>{isAr ? 'طباعة' : 'Print'}</span>
               </button>
             </div>
           </div>
@@ -591,7 +584,7 @@ export const CenterExamsView = () => {
               }}
             >
               <ClipboardList size={15} />
-              <span>{isAr ? 'الأسئلة ونموذج الإجابة' : 'Questions & Answer Key'}</span>
+              <span>{isAr ? 'الأسئلة' : 'Questions'}</span>
               <span style={{
                 fontSize: '11px',
                 padding: '1px 7px',
@@ -621,7 +614,7 @@ export const CenterExamsView = () => {
               }}
             >
               <FileCheck size={15} />
-              <span>{isAr ? 'إجابات الطلاب والدرجات' : 'Student Submissions & Scores'}</span>
+              <span>{isAr ? 'الإجابات والدرجات' : 'Submissions'}</span>
               <span style={{
                 fontSize: '11px',
                 padding: '1px 7px',

@@ -1,5 +1,4 @@
 import React, { useEffect, useMemo, useRef } from 'react';
-import { InfoTooltip } from '../../components/common/InfoTooltip';
 import { Navigate, useSearchParams } from 'react-router-dom';
 import {
   AlertCircle,
@@ -11,13 +10,13 @@ import {
   Layers,
   Lock,
   ShieldCheck,
-  Sparkles,
   Users,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
+import { useTheme } from '../../context/ThemeContext';
 import { useSetBreadcrumbs } from '../../context/BreadcrumbContext';
-import { SButton, SPage, SPageHeader, SSkeleton } from '../../components/student/ui';
+import { SButton, SPage, SSkeleton } from '../../components/student/ui';
 import { CENTER_PLANS, CENTER_PLAN_QUOTAS } from '../../constants/centerPlanFeatures';
 import {
   ActiveSubscriptionBanner,
@@ -30,26 +29,15 @@ import {
 import { useCenterBilling } from '../../features/center/billing/useCenterBilling';
 
 const PERIODS = [
-  { id: 'monthly', labelAr: 'شهرياً', labelEn: 'Monthly', badgeAr: null, badgeEn: null },
-  {
-    id: 'term',
-    labelAr: 'للترم (5 شهور)',
-    labelEn: 'Semester (5 Mo)',
-    badgeAr: null,
-    badgeEn: null,
-  },
-  {
-    id: 'annual',
-    labelAr: 'سنة دراسية (10 شهور)',
-    labelEn: 'Full Year (10 Mo)',
-    badgeAr: null,
-    badgeEn: null,
-  },
+  { id: 'monthly', labelAr: 'شهري', labelEn: 'Monthly' },
+  { id: 'term', labelAr: 'نصف سنة', labelEn: '5 Mo' },
+  { id: 'annual', labelAr: 'سنة', labelEn: '10 Mo' },
 ];
 
 export const CenterBillingView = () => {
   const { authLoading, isAuthenticated, hasActiveToken, currentUser } = useAuth();
   const { lang, isRtl } = useLanguage();
+  const { isDark } = useTheme();
   const isAr = lang === 'ar';
   const [searchParams] = useSearchParams();
   const plansGridRef = useRef(null);
@@ -74,111 +62,43 @@ export const CenterBillingView = () => {
 
   const centerBannerSubtitle = useMemo(() => {
     if (activeTier === 'pro') {
-      return isAr
-        ? 'باقة السنتر برو — سعة مفتوحة بالكامل وهوية مخصصة وإشعارات واتساب.'
-        : 'Center Pro — unlimited capacity, white-label branding & WhatsApp alerts.';
+      return isAr ? 'سعة مفتوحة · هوية مخصصة · واتساب' : 'Unlimited · White-label · WhatsApp';
     }
     if (activeTier === 'plus') {
-      return isAr
-        ? 'باقة السنتر بلس — حتى 500 مستخدم و12 معلماً وبوابة ولي الأمر.'
-        : 'Center Plus — up to 500 users, 12 teachers & Parent Portal.';
+      return isAr ? 'حتى 500 مستخدم · 12 معلماً · بوابة ولي الأمر' : 'Up to 500 users · 12 teachers · Parent Portal';
     }
-    return isAr
-      ? 'الباقة المجانية للسنتر — حتى 100 مستخدم و3 مدرسين بدون AI.'
-      : 'Center Free — up to 100 users & 3 teachers (No AI).';
+    return isAr ? 'حتى 100 مستخدم · 3 معلمين' : 'Up to 100 users · 3 teachers';
   }, [activeTier, isAr]);
 
-  const quotaCards = useMemo(() => {
-    const formatLimit = (used, max, lockedLabelAr = null, lockedLabelEn = null) => {
-      if (max === 0 && lockedLabelAr) {
-        return {
-          text: isAr ? lockedLabelAr : lockedLabelEn,
-          ratio: 0,
-          isFull: true,
-          isLocked: true,
-        };
-      }
-      if (max === null || max === undefined) {
-        return {
-          text: isAr ? `${used.toLocaleString()} / غير محدود` : `${used.toLocaleString()} / Unlimited`,
-          ratio: 0,
-          isFull: false,
-          isLocked: false,
-        };
-      }
-      return {
-        text: `${used.toLocaleString()} / ${max.toLocaleString()}`,
-        ratio: Math.min(100, Math.round((used / Math.max(1, max)) * 100)),
-        isFull: used >= max,
-        isLocked: false,
-      };
+  const quotaItems = useMemo(() => {
+    const fmt = (used, max) => {
+      if (max === 0) return { text: 'Plus', isFull: true };
+      if (max === null || max === undefined) return { text: `${used} / ∞`, isFull: false };
+      return { text: `${used}/${max}`, isFull: used >= max };
     };
 
     return [
-      {
-        key: 'users',
-        icon: Users,
-        label: isAr ? 'المستخدمون النشطون' : 'Active Users',
-        ...formatLimit(vm.usage.activeUsersCount, activeQuotas.maxUsers),
-      },
-      {
-        key: 'groups',
-        icon: Layers,
-        label: isAr ? 'المجموعات الدراسية' : 'Study Cohorts',
-        ...formatLimit(vm.usage.groupsCount, activeQuotas.maxGroups),
-      },
-      {
-        key: 'rooms',
-        icon: DoorOpen,
-        label: isAr ? 'القاعات الدراسية' : 'Classrooms',
-        ...formatLimit(vm.usage.roomsCount, activeQuotas.maxRooms),
-      },
-      {
-        key: 'branches',
-        icon: Building2,
-        label: isAr ? 'الفروع' : 'Branches',
-        ...formatLimit(vm.usage.branchesCount, activeQuotas.maxBranches),
-      },
-      {
-        key: 'teachers',
-        icon: GraduationCap,
-        label: isAr ? 'المعلمون' : 'Teachers',
-        ...formatLimit(vm.usage.teachersCount, activeQuotas.maxTeachers),
-      },
-      {
-        key: 'staff',
-        icon: activeQuotas.maxStaff === 0 ? Lock : ShieldCheck,
-        label: isAr ? 'الموظفون الإداريون' : 'Admin Staff',
-        ...formatLimit(
-          vm.usage.staffCount,
-          activeQuotas.maxStaff,
-          'مقفول — يتطلب Plus',
-          'Locked — Plus+'
-        ),
-      },
-      {
-        key: 'storage',
-        icon: Sparkles,
-        label: isAr ? 'تخزين الحصص (بدون AI)' : 'Session Storage (No AI)',
-        text: isAr
-          ? `${Number(vm.usage.storedLessonsCount || 0)} حصة (~${Number(vm.usage.estimatedStorageCostEgp || 0).toFixed(1)} ج.م)`
-          : `${Number(vm.usage.storedLessonsCount || 0)} sessions (~${Number(vm.usage.estimatedStorageCostEgp || 0).toFixed(1)} EGP)`,
-        ratio: 0,
-        isFull: false,
-        isLocked: false,
-      },
+      { key: 'users', icon: Users, label: isAr ? 'المستخدمون' : 'Users', ...fmt(vm.usage.activeUsersCount, activeQuotas.maxUsers) },
+      { key: 'groups', icon: Layers, label: isAr ? 'المجموعات' : 'Groups', ...fmt(vm.usage.groupsCount, activeQuotas.maxGroups) },
+      { key: 'rooms', icon: DoorOpen, label: isAr ? 'القاعات' : 'Halls', ...fmt(vm.usage.roomsCount, activeQuotas.maxRooms) },
+      { key: 'branches', icon: Building2, label: isAr ? 'الفروع' : 'Branches', ...fmt(vm.usage.branchesCount, activeQuotas.maxBranches) },
+      { key: 'teachers', icon: GraduationCap, label: isAr ? 'المعلمون' : 'Teachers', ...fmt(vm.usage.teachersCount, activeQuotas.maxTeachers) },
+      { key: 'staff', icon: activeQuotas.maxStaff === 0 ? Lock : ShieldCheck, label: isAr ? 'الموظفون' : 'Staff', ...fmt(vm.usage.staffCount, activeQuotas.maxStaff) },
     ];
   }, [activeQuotas, isAr, vm.usage]);
+
+  const cardBorder = isDark ? 'var(--border-subtle)' : '#C2DCF0';
+  const headingColor = isDark ? 'var(--text-primary)' : '#06254E';
 
   if (authLoading) {
     return (
       <SPage maxWidth={1180}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
-          <SSkeleton height={84} radius={16} />
-          <SSkeleton height={160} radius={20} />
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(290px, 1fr))', gap: '20px' }}>
+          <SSkeleton height={52} radius={12} />
+          <SSkeleton height={150} radius={20} />
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(290px, 1fr))', gap: '18px' }}>
             {[1, 2, 3].map((i) => (
-              <SSkeleton key={i} height={410} radius={22} />
+              <SSkeleton key={i} height={400} radius={22} />
             ))}
           </div>
         </div>
@@ -197,7 +117,7 @@ export const CenterBillingView = () => {
         style={{
           display: 'flex',
           flexDirection: 'column',
-          gap: '22px',
+          gap: '20px',
           paddingBottom: '48px',
           fontFamily: isRtl
             ? 'var(--font-arabic), "Cairo", system-ui, sans-serif'
@@ -205,17 +125,59 @@ export const CenterBillingView = () => {
           minWidth: 0,
         }}
       >
-        {/* ── 1. Unified Page Header ── */}
-        <SPageHeader
-          title={isAr ? 'الباقات والاشتراك للسنتر' : 'Center Plans & Subscriptions'}
-          info={
-            isAr
-              ? 'إدارة باقة السنتر ومتابعة حدود الاستخدام.'
-              : 'Manage your center plan and usage limits.'
-          }
-        />
+        {/* Header + Duration Toggle */}
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            flexWrap: 'wrap',
+            gap: '12px',
+          }}
+        >
+          <h1 style={{ fontSize: '22px', fontWeight: '900', color: headingColor, margin: 0 }}>
+            {isAr ? 'الاشتراك' : 'Subscription'}
+          </h1>
 
-        {/* ── Redirect Highlight Banner (when navigated from a locked Center feature) ── */}
+          <div
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              backgroundColor: isDark ? 'var(--bg-subtle)' : '#EAF4FC',
+              border: `1px solid ${cardBorder}`,
+              borderRadius: '11px',
+              padding: '3px',
+              gap: '3px',
+            }}
+          >
+            {PERIODS.map((dur) => {
+              const isSelected = vm.selectedPeriod === dur.id;
+              return (
+                <button
+                  key={dur.id}
+                  type="button"
+                  onClick={() => vm.setSelectedPeriod(dur.id)}
+                  style={{
+                    padding: '6px 13px',
+                    borderRadius: '8px',
+                    border: 'none',
+                    backgroundColor: isSelected ? (isDark ? 'var(--primary)' : '#06254E') : 'transparent',
+                    color: isSelected ? '#FFFFFF' : headingColor,
+                    fontWeight: '800',
+                    fontSize: '12px',
+                    fontFamily: 'inherit',
+                    cursor: 'pointer',
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  {isAr ? dur.labelAr : dur.labelEn}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Redirect Highlight Banner */}
         {requestedPlanInfo &&
           activeTier !== requestedPlanInfo.tier &&
           !(requestedPlanInfo.tier === 'plus' && activeTier === 'pro') && (
@@ -227,25 +189,25 @@ export const CenterBillingView = () => {
                 justifyContent: 'space-between',
                 flexWrap: 'wrap',
                 gap: '12px',
-                padding: '14px 18px',
+                padding: '12px 16px',
                 borderRadius: '14px',
                 backgroundColor: 'var(--primary-surface)',
                 border: '1.5px solid var(--primary)',
                 color: 'var(--primary)',
-                fontSize: '13.5px',
+                fontSize: '13px',
                 fontWeight: '800',
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <Crown size={18} />
+                <Crown size={17} />
                 <span>
                   {vm.mustCancelToSwitch
                     ? isAr
-                      ? `لفتح هذه الميزة، يرجى إلغاء اشتراكك الحالي أولاً ثم الاشتراك في ${requestedPlanInfo.nameAr}.`
-                      : `To unlock this feature, cancel your active plan first and then subscribe to ${requestedPlanInfo.nameEn}.`
+                      ? `ألغِ اشتراكك الحالي أولاً ثم اشترك في ${requestedPlanInfo.nameAr}.`
+                      : `Cancel your current plan first, then subscribe to ${requestedPlanInfo.nameEn}.`
                     : isAr
-                      ? `لفتح الميزة التي طلبتها، قم بالترقية الآن إلى ${requestedPlanInfo.nameAr}.`
-                      : `To unlock the requested feature, upgrade now to ${requestedPlanInfo.nameEn}.`}
+                      ? `هذه الميزة تتطلب الترقية إلى ${requestedPlanInfo.nameAr}.`
+                      : `This feature requires upgrading to ${requestedPlanInfo.nameEn}.`}
                 </span>
               </div>
 
@@ -259,13 +221,13 @@ export const CenterBillingView = () => {
                     )
                   }
                 >
-                  {isAr ? 'إلغاء الاشتراك الحالي للتبديل' : 'Cancel Active Plan to Switch'}
+                  {isAr ? 'إلغاء الاشتراك' : 'Cancel Plan'}
                 </SButton>
               )}
             </div>
           )}
 
-        {/* ── Notice Banner ── */}
+        {/* Notice Banner */}
         {vm.notice && (
           <div
             role="status"
@@ -274,8 +236,8 @@ export const CenterBillingView = () => {
               alignItems: 'center',
               justifyContent: 'space-between',
               gap: '12px',
-              padding: '13px 16px',
-              borderRadius: '14px',
+              padding: '12px 16px',
+              borderRadius: '12px',
               backgroundColor:
                 vm.notice.type === 'success'
                   ? 'rgba(16, 185, 129, 0.1)'
@@ -287,7 +249,7 @@ export const CenterBillingView = () => {
               }`,
               color: vm.notice.type === 'success' ? 'var(--success, #059669)' : 'var(--primary)',
               fontSize: '13px',
-              fontWeight: '800',
+              fontWeight: '700',
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -312,7 +274,7 @@ export const CenterBillingView = () => {
           </div>
         )}
 
-        {/* ── Error Banner ── */}
+        {/* Error Banner */}
         {vm.error && (
           <div
             role="alert"
@@ -322,8 +284,8 @@ export const CenterBillingView = () => {
               justifyContent: 'space-between',
               flexWrap: 'wrap',
               gap: '12px',
-              padding: '14px 16px',
-              borderRadius: '14px',
+              padding: '12px 16px',
+              borderRadius: '12px',
               backgroundColor: 'rgba(239, 68, 68, 0.08)',
               border: '1px solid rgba(239, 68, 68, 0.32)',
               color: '#DC2626',
@@ -342,33 +304,29 @@ export const CenterBillingView = () => {
         )}
 
         {vm.loading ? (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-            <SSkeleton height={165} radius={22} />
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '20px' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
+            <SSkeleton height={150} radius={20} />
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '18px' }}>
               {[1, 2, 3].map((i) => (
-                <SSkeleton key={i} height={420} radius={24} />
+                <SSkeleton key={i} height={400} radius={22} />
               ))}
             </div>
           </div>
         ) : (
           <>
-            {/* ── 2. Active Subscription Banner (with Cancel Subscription Button) ── */}
             <ActiveSubscriptionBanner
               activeSub={vm.activeSub}
               lang={lang}
               isRtl={isRtl}
               subtitleOverride={centerBannerSubtitle}
               hideUpgrade={vm.mustCancelToSwitch || vm.hasPendingRequest}
-              upgradeLabelOverride={
-                isAr ? 'الترقية إلى باقة بلس' : 'Upgrade to Center Plus'
-              }
+              upgradeLabelOverride={isAr ? 'الترقية إلى بلس' : 'Upgrade to Plus'}
               onUpgrade={vm.mustCancelToSwitch || vm.hasPendingRequest ? undefined : vm.handleUpgradeFromBanner}
               onCancel={vm.mustCancelToSwitch ? () => vm.openCancelModal(null) : null}
               isCancelling={vm.isCancelling}
-              cancelLabel={isAr ? 'إلغاء الاشتراك الحالي' : 'Cancel Subscription'}
+              cancelLabel={isAr ? 'إلغاء الاشتراك' : 'Cancel Plan'}
             />
 
-            {/* ── 2.5 Pending Super Admin Review / Rejection Banner ── */}
             <SubscriptionRequestStatusBanner
               pendingRequest={vm.pendingRequest}
               latestRejectedRequest={vm.latestRejectedRequest}
@@ -378,274 +336,107 @@ export const CenterBillingView = () => {
               isCancelling={vm.isCancelling}
             />
 
-            {/* ── 3. Live Quota Consumption Strip (Zero Static Numbers) ── */}
-            <div
-              style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 175px), 1fr))',
-                gap: '12px',
-              }}
-            >
-              {quotaCards.map((item) => {
+            {/* Compact Usage Pills */}
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+              {quotaItems.map((item) => {
                 const Icon = item.icon;
                 return (
                   <div
                     key={item.key}
                     style={{
-                      backgroundColor: 'var(--bg-surface)',
-                      border: `1px solid ${item.isFull ? 'rgba(245, 158, 11, 0.45)' : 'var(--border-subtle)'}`,
-                      borderRadius: '16px',
-                      padding: '14px 16px',
-                      display: 'flex',
-                      flexDirection: 'column',
-                      gap: '8px',
-                      boxShadow: 'var(--shadow-xs)',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '7px',
+                      padding: '7px 12px',
+                      borderRadius: '10px',
+                      backgroundColor: isDark ? 'var(--bg-surface)' : '#F5FAFE',
+                      border: `1px solid ${item.isFull ? 'rgba(245, 158, 11, 0.45)' : cardBorder}`,
+                      fontSize: '12px',
+                      fontWeight: '800',
                     }}
                   >
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
-                      <span style={{ fontSize: '12px', fontWeight: '700', color: 'var(--text-secondary)' }}>
-                        {item.label}
-                      </span>
-                      <Icon size={15} color={item.isFull ? '#D97706' : 'var(--primary)'} />
-                    </div>
-                    <div
-                      style={{
-                        fontSize: item.isLocked ? '12.5px' : '16.5px',
-                        fontWeight: '900',
-                        color: item.isFull ? '#D97706' : 'var(--text-primary)',
-                      }}
-                    >
-                      {item.text}
-                    </div>
-                    {!item.isLocked && item.ratio > 0 && (
-                      <div
-                        style={{
-                          height: '5px',
-                          borderRadius: '99px',
-                          backgroundColor: 'var(--bg-subtle)',
-                          overflow: 'hidden',
-                        }}
-                      >
-                        <div
-                          style={{
-                            width: `${item.ratio}%`,
-                            height: '100%',
-                            backgroundColor: item.isFull ? '#D97706' : 'var(--primary)',
-                            borderRadius: '99px',
-                            transition: 'width 0.3s ease',
-                          }}
-                        />
-                      </div>
-                    )}
+                    <Icon size={13} color={item.isFull ? '#D97706' : (isDark ? 'var(--primary)' : '#0E6BA8')} />
+                    <span style={{ color: 'var(--text-secondary)' }}>{item.label}:</span>
+                    <span style={{ color: item.isFull ? '#D97706' : headingColor }}>{item.text}</span>
                   </div>
                 );
               })}
             </div>
 
-            {/* ── 4. Cancel-Before-Switch Policy Banner (when currently on paid tier) ── */}
+            {/* Cancel-Before-Switch Policy Banner */}
             {vm.mustCancelToSwitch && (
               <div
                 style={{
                   backgroundColor: 'rgba(245, 158, 11, 0.08)',
                   border: '1px solid rgba(245, 158, 11, 0.35)',
-                  borderRadius: '16px',
-                  padding: '14px 18px',
+                  borderRadius: '12px',
+                  padding: '11px 16px',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
                   flexWrap: 'wrap',
-                  gap: '12px',
-                  fontSize: '13px',
+                  gap: '10px',
+                  fontSize: '12.5px',
                 }}
               >
-                <div style={{ display: 'flex', alignItems: 'center', gap: '10px', color: 'var(--text-primary)', fontWeight: '700' }}>
-                  <Lock size={17} color="#D97706" style={{ flexShrink: 0 }} />
-                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
-                    <span>{isAr ? 'تغيير الباقة يتطلب إلغاء الاشتراك الحالي أولاً' : 'Switching plans requires cancelling first'}</span>
-                    <InfoTooltip
-                      text={isAr
-                        ? 'للانتقال من اشتراكك الحالي إلى باقة أخرى (أو تغيير مدة الاشتراك)، يجب إلغاء الاشتراك الحالي أولاً ثم الاشتراك في الباقة الجديدة.'
-                        : 'To switch from your active plan to another tier (or change billing period), you must cancel your active subscription first.'}
-                    />
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: headingColor, fontWeight: '700' }}>
+                  <Lock size={15} color="#D97706" style={{ flexShrink: 0 }} />
+                  <span>
+                    {isAr
+                      ? 'لتغيير الباقة، ألغِ اشتراكك الحالي أولاً.'
+                      : 'Cancel your current plan first to switch.'}
                   </span>
                 </div>
-                <SButton
-                  variant="danger"
-                  size="sm"
-                  onClick={() => vm.openCancelModal(null)}
-                >
-                  {isAr ? 'إلغاء الاشتراك الحالي' : 'Cancel Current Plan'}
+                <SButton variant="danger" size="sm" onClick={() => vm.openCancelModal(null)}>
+                  {isAr ? 'إلغاء الاشتراك' : 'Cancel Plan'}
                 </SButton>
               </div>
             )}
 
-            {/* ── 5. Three Official Center Subscription Tiers ── */}
-            <div>
-              <div
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  marginBottom: '18px',
-                  flexWrap: 'wrap',
-                  gap: '14px',
-                }}
-              >
-                <div>
-                  <h3 style={{ fontSize: '19.5px', fontWeight: '900', color: 'var(--text-primary)', margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <span>{isAr ? 'باقات الاشتراك المعتمدة للسناتر' : 'Official Center Subscription Tiers'}</span>
-                    <InfoTooltip
-                      text={isAr
-                        ? 'مجاني (100 مستخدم • 3 مدرسين • بدون AI) • بلس (200 ج.م/شهر — 500 مستخدم و 12 مدرس وبوابة ولي الأمر) • برو (400 ج.م/شهر — مفتوح بالكامل وWhite-label وواتساب)'
-                        : 'Free (100 users • 3 teachers • No AI) • Plus (200 EGP/mo — 500 users, 12 teachers & Parent Portal) • Pro (400 EGP/mo — Unlimited, White-Label & WhatsApp)'}
-                    />
-                  </h3>
-                </div>
+            {/* 3 Plans Grid */}
+            <div
+              ref={plansGridRef}
+              style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))',
+                gap: '18px',
+                alignItems: 'stretch',
+              }}
+            >
+              {vm.plans.map((plan) => {
+                const isCurrent =
+                  activeTier === plan.tier &&
+                  (plan.tier === 'free' || vm.activeSub?.billingPeriod === vm.selectedPeriod);
+                const isSwitchBlocked = (vm.mustCancelToSwitch || vm.hasPendingRequest) && !isCurrent;
 
-                {/* Duration Toggle */}
-                <div
-                  style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    backgroundColor: 'var(--bg-app)',
-                    border: '1.5px solid var(--border-subtle)',
-                    borderRadius: '99px',
-                    padding: '4px',
-                    gap: '4px',
-                    maxWidth: '100%',
-                    overflowX: 'auto',
-                  }}
-                >
-                  {PERIODS.map((dur) => {
-                    const isSelected = vm.selectedPeriod === dur.id;
-                    return (
-                      <button
-                        key={dur.id}
-                        type="button"
-                        onClick={() => vm.setSelectedPeriod(dur.id)}
-                        style={{
-                          padding: '8px 14px',
-                          borderRadius: '99px',
-                          border: 'none',
-                          backgroundColor: isSelected ? 'var(--primary)' : 'transparent',
-                          color: isSelected ? '#FFFFFF' : 'var(--text-secondary)',
-                          fontWeight: isSelected ? '900' : '700',
-                          fontSize: '12.5px',
-                          fontFamily: 'inherit',
-                          cursor: 'pointer',
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          gap: '6px',
-                          whiteSpace: 'nowrap',
-                        }}
-                      >
-                        <span>{isAr ? dur.labelAr : dur.labelEn}</span>
-                        {dur.badgeAr && (
-                          <span
-                            style={{
-                              fontSize: '10px',
-                              fontWeight: '900',
-                              padding: '1px 6px',
-                              borderRadius: '6px',
-                              backgroundColor: isSelected
-                                ? 'rgba(255, 255, 255, 0.22)'
-                                : 'rgba(21, 136, 199, 0.12)',
-                              color: isSelected ? '#FFFFFF' : 'var(--primary)',
-                            }}
-                          >
-                            {isAr ? dur.badgeAr : dur.badgeEn}
-                          </span>
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Pro Highlight Strip */}
-              <div
-                style={{
-                  backgroundColor: 'rgba(21, 136, 199, 0.06)',
-                  border: '1px solid rgba(21, 136, 199, 0.18)',
-                  borderRadius: '14px',
-                  padding: '11px 16px',
-                  marginBottom: '22px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '8px',
-                  fontSize: '12.5px',
-                  color: 'var(--text-primary)',
-                  fontWeight: '700',
-                }}
-              >
-                <Sparkles size={15} color="var(--primary)" style={{ flexShrink: 0 }} />
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
-                  <span>{isAr ? 'كود الخصم CENTER2026 — خصم 20%' : 'Promo code CENTER2026 — 20% off'}</span>
-                  <InfoTooltip
-                    text={isAr
-                      ? 'يمكنك استخدام كود الخصم CENTER2026 عند الدفع للحصول على خصم فوري 20% على أي باقة مدفوعة.'
-                      : 'Use promo code CENTER2026 during checkout for an instant 20% discount on any paid tier.'}
+                return (
+                  <SubscriptionPlanCard
+                    key={plan.id || plan.tier}
+                    plan={plan}
+                    period={vm.selectedPeriod}
+                    lang={lang}
+                    isRtl={isRtl}
+                    isCurrentPlan={isCurrent}
+                    isHighlighted={Boolean(
+                      requestedPlanInfo && requestedPlanInfo.tier === plan.tier && !isCurrent
+                    )}
+                    switchBlocked={isSwitchBlocked}
+                    switchBlockedLabel={
+                      vm.hasPendingRequest
+                        ? isAr ? 'ألغِ الطلب المعلّق أولاً' : 'Cancel pending request first'
+                        : isAr ? 'ألغِ اشتراكك الحالي أولاً' : 'Cancel current plan first'
+                    }
+                    freeActionLabel={isAr ? 'مجانية' : 'Free'}
+                    onSelectPlan={vm.handleSelectPlan}
                   />
-                </span>
-              </div>
-
-              {/* 3 Plans Grid */}
-              <div
-                ref={plansGridRef}
-                style={{
-                  display: 'grid',
-                  gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 310px), 1fr))',
-                  gap: '22px',
-                  alignItems: 'stretch',
-                }}
-              >
-                {vm.plans.map((plan) => {
-                  const isCurrent =
-                    activeTier === plan.tier &&
-                    (plan.tier === 'free' || vm.activeSub?.billingPeriod === vm.selectedPeriod);
-                  const isSwitchBlocked = (vm.mustCancelToSwitch || vm.hasPendingRequest) && !isCurrent;
-
-                  return (
-                    <SubscriptionPlanCard
-                      key={plan.id || plan.tier}
-                      plan={plan}
-                      period={vm.selectedPeriod}
-                      lang={lang}
-                      isRtl={isRtl}
-                      isCurrentPlan={isCurrent}
-                      isHighlighted={Boolean(
-                        requestedPlanInfo && requestedPlanInfo.tier === plan.tier && !isCurrent
-                      )}
-                      switchBlocked={isSwitchBlocked}
-                      switchBlockedLabel={
-                        vm.hasPendingRequest
-                          ? isAr
-                            ? 'ألغِ الطلب المعلّق أولاً للتبديل'
-                            : 'Cancel pending request first'
-                          : plan.tier === 'free'
-                            ? isAr
-                              ? 'ألغِ اشتراكك للعودة للمجاني'
-                              : 'Cancel plan to return to Free'
-                            : isAr
-                              ? 'ألغِ اشتراكك الحالي أولاً للتبديل'
-                              : 'Cancel active plan first to switch'
-                      }
-                      freeActionLabel={
-                        isAr ? 'باقتك المجانية الافتراضية' : 'Default Free Tier'
-                      }
-                      onSelectPlan={vm.handleSelectPlan}
-                    />
-                  );
-                })}
-              </div>
+                );
+              })}
             </div>
 
-            {/* ── 6. Official Invoices List ── */}
             <BillingInvoicesList invoices={vm.invoices} lang={lang} isRtl={isRtl} />
           </>
         )}
 
-        {/* ── 7. Cancel Subscription / Pending Request Confirmation Modal ── */}
         <CancelSubscriptionModal
           open={vm.cancelModalOpen}
           isRtl={isRtl}
@@ -660,7 +451,6 @@ export const CenterBillingView = () => {
           onConfirm={vm.handleConfirmCancel}
         />
 
-        {/* ── 8. Electronic Checkout Modal ── */}
         <CheckoutModal
           selectedPlan={vm.selectedPlanForCheckout}
           isRtl={isRtl}

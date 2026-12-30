@@ -119,13 +119,8 @@ export const CenterNotificationsSection = ({ lang = 'ar' }) => {
                   fontFamily: 'var(--font-arabic)',
                 }}
               >
-                {isAr ? 'صوت التنبيهات اللحظية للسنتر' : 'Realtime Center Alert Sound'}
+                {isAr ? 'صوت الإشعارات' : 'Alert Sound'}
               </h3>
-              <p style={{ margin: '2px 0 0', fontSize: '12.5px', color: 'var(--text-secondary)' }}>
-                {isAr
-                  ? 'نغمة هادئة للإشعارات العادية ونغمة ثلاثية فورية للتنبيهات العاجلة (المدفوعات، الغياب، المعلمين، وأولياء الأمور).'
-                  : 'Soft chime for standard alerts and a distinct 3-tone chime for urgent center alerts.'}
-              </p>
             </div>
           </div>
 
@@ -136,16 +131,7 @@ export const CenterNotificationsSection = ({ lang = 'ar' }) => {
               icon={<Play size={13} />}
               onClick={() => playTestSound('normal')}
             >
-              {isAr ? 'تجربة العادي' : 'Test Normal'}
-            </SButton>
-
-            <SButton
-              variant="ghost"
-              size="sm"
-              icon={<Play size={13} />}
-              onClick={() => playTestSound('urgent')}
-            >
-              {isAr ? 'تجربة العاجل' : 'Test Urgent'}
+              {isAr ? 'تجربة' : 'Test'}
             </SButton>
 
             <button
@@ -212,13 +198,8 @@ export const CenterNotificationsSection = ({ lang = 'ar' }) => {
                 fontFamily: 'var(--font-arabic)',
               }}
             >
-              {isAr ? 'تخصيص تنبيهات إدارة السنتر' : 'Customize Center Notifications'}
+              {isAr ? 'أنواع الإشعارات' : 'Notification Categories'}
             </h3>
-            <p style={{ margin: '2px 0 0', fontSize: '12.5px', color: 'var(--text-secondary)' }}>
-              {isAr
-                ? 'تحكم في الأقسام التي ترغب باستلام إشعاراتها المباشرة — تُحفظ التعديلات تلقائياً.'
-                : 'Choose which notification categories your center receives live — changes save instantly.'}
-            </p>
           </div>
         </div>
 
@@ -292,7 +273,7 @@ export const CenterNotificationsSection = ({ lang = 'ar' }) => {
                           }}
                         >
                           <Lock size={10} />
-                          {isAr ? 'مفعّل دائماً للأمان' : 'Always On'}
+                          {isAr ? 'دائماً' : 'Always On'}
                         </span>
                       )}
                     </div>

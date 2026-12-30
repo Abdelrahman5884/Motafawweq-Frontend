@@ -89,11 +89,7 @@ export const CenterBranchesSection = ({
               <input
                 type="text"
                 className="co-input"
-                placeholder={
-                  isAr
-                    ? 'ابحث باسم الفرع أو العنوان أو المدير...'
-                    : 'Search by branch name, address, or manager...'
-                }
+                placeholder={isAr ? 'بحث في الفروع...' : 'Search branches...'}
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 style={{ paddingInlineStart: '36px' }}
@@ -117,7 +113,7 @@ export const CenterBranchesSection = ({
               icon={<Plus size={15} />}
               onClick={() => setModalBranch({ mode: 'create', branch: null })}
             >
-              {isAr ? 'إنشاء فرع جديد' : 'New Branch'}
+              {isAr ? 'فرع جديد' : 'New Branch'}
             </SButton>
           </div>
         </SCard>
@@ -148,21 +144,16 @@ export const CenterBranchesSection = ({
           >
             <Building2 size={26} />
           </div>
-          <h3 style={{ fontSize: '16.5px', fontWeight: '800', color: 'var(--text-primary)', margin: '0 0 6px' }}>
-            {isAr ? 'لم يتم تسجيل أي فروع للسنتر حتى الآن' : 'No center branches created yet'}
+          <h3 style={{ fontSize: '16px', fontWeight: '800', color: 'var(--text-primary)', margin: '0 0 14px' }}>
+            {isAr ? 'لا توجد فروع بعد' : 'No branches yet'}
           </h3>
-          <p style={{ fontSize: '13px', color: 'var(--text-secondary)', maxWidth: '420px', margin: '0 auto 18px', lineHeight: 1.6 }}>
-            {isAr
-              ? 'أنشئ الفرع الرئيسي لتنظيم القاعات والمعلمين والموظفين وتتبع نسب الإشغال.'
-              : 'Create your main branch to organize classrooms, teachers, staff, and utilization.'}
-          </p>
           <SButton
             variant="primary"
             size="sm"
             icon={<Plus size={15} />}
             onClick={() => setModalBranch({ mode: 'create', branch: null })}
           >
-            {isAr ? 'إنشاء الفرع الرئيسي' : 'Create Main Branch'}
+            {isAr ? 'إضافة فرع' : 'Add Branch'}
           </SButton>
         </SCard>
       ) : filteredBranches.length === 0 ? (
@@ -226,7 +217,7 @@ export const CenterBranchesSection = ({
                         fontFamily: 'inherit',
                       }}
                     >
-                      <span>{isAr ? 'قاعات الفرع' : 'Halls'}</span>
+                      <span>{isAr ? 'القاعات' : 'Halls'}</span>
                       <ExternalLink size={12} />
                     </button>
                   </div>
@@ -247,24 +238,30 @@ export const CenterBranchesSection = ({
                       marginBottom: '14px',
                     }}
                   >
-                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
-                      <MapPin size={13} color="var(--primary)" />
-                      <span>{branch.addressAr || (isAr ? 'لم يحدد العنوان بعد' : 'Address not set')}</span>
-                    </span>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
+                    {branch.addressAr && (
                       <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
-                        <UserCheck size={13} color="var(--primary)" />
-                        <span>{branch.managerNameAr || (isAr ? 'إدارة السنتر' : 'Center Admin')}</span>
+                        <MapPin size={13} color="var(--primary)" />
+                        <span>{branch.addressAr}</span>
                       </span>
-                      {branch.phone && (
-                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                          <Phone size={12} color="var(--primary)" />
-                          <span dir="ltr" style={{ fontFamily: 'monospace', fontWeight: '600' }}>
-                            {branch.phone}
+                    )}
+                    {(branch.managerNameAr || branch.phone) && (
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
+                        {branch.managerNameAr && (
+                          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+                            <UserCheck size={13} color="var(--primary)" />
+                            <span>{branch.managerNameAr}</span>
                           </span>
-                        </span>
-                      )}
-                    </div>
+                        )}
+                        {branch.phone && (
+                          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                            <Phone size={12} color="var(--primary)" />
+                            <span dir="ltr" style={{ fontFamily: 'monospace', fontWeight: '600' }}>
+                              {branch.phone}
+                            </span>
+                          </span>
+                        )}
+                      </div>
+                    )}
                   </div>
 
                   {/* Utilization Bar */}
@@ -293,12 +290,10 @@ export const CenterBranchesSection = ({
                   <div
                     style={{
                       display: 'grid',
-                      gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 85px), 1fr))',
+                      gridTemplateColumns: 'repeat(3, 1fr)',
                       gap: '8px',
-                      backgroundColor: 'var(--bg-app)',
-                      padding: '12px 8px',
-                      borderRadius: 'var(--radius-md)',
-                      border: '1px solid var(--border-subtle)',
+                      paddingTop: '10px',
+                      borderTop: '1px solid var(--border-subtle)',
                       textAlign: 'center',
                     }}
                   >
@@ -439,13 +434,13 @@ export const CenterBranchesSection = ({
             </div>
 
             <h3 style={{ fontSize: '17px', fontWeight: '800', color: 'var(--text-primary)', margin: '0 0 8px' }}>
-              {isAr ? 'تأكيد حذف الفرع' : 'Delete Branch'}
+              {isAr ? 'حذف الفرع' : 'Delete Branch'}
             </h3>
 
             <p style={{ fontSize: '13px', color: 'var(--text-secondary)', margin: '0 0 20px', lineHeight: 1.55 }}>
               {isAr
-                ? `هل أنت متأكد من حذف الفرع «${deleteTarget.nameAr}»؟ لن يتم حذف القاعات أو الحصص المسجلة.`
-                : `Are you sure you want to delete branch "${deleteTarget.nameAr}"?`}
+                ? `سيتم حذف فرع «${deleteTarget.nameAr}».`
+                : `Delete branch "${deleteTarget.nameAr}"?`}
             </p>
 
             <div style={{ display: 'flex', gap: '10px', justifyContent: 'center' }}>
@@ -458,7 +453,7 @@ export const CenterBranchesSection = ({
                   await onDeleteBranch(target);
                 }}
               >
-                {isAr ? 'نعم، احذف الفرع' : 'Yes, Delete'}
+                {isAr ? 'حذف الفرع' : 'Delete'}
               </SButton>
               <SButton variant="ghost" size="sm" onClick={() => setDeleteTarget(null)}>
                 {isAr ? 'إلغاء' : 'Cancel'}

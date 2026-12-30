@@ -1,6 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { InfoTooltip } from '../../../components/common/InfoTooltip';
-import { Calendar, Sparkles } from 'lucide-react';
+import { Calendar } from 'lucide-react';
 import { generateSplinePaths } from '../../../utils';
 
 const CHART_WIDTH = 680;
@@ -32,7 +31,6 @@ export const CenterAttendanceChart = ({
   const peakDay = weeklyAttendance.peakDay || null;
   const dailyAverage = Number(weeklyAttendance.dailyAverage ?? 0);
   const commitmentRate = Number(weeklyAttendance.commitmentRate ?? 0);
-  const totalWeeklyHours = Number(weeklyAttendance.totalWeeklyHours ?? 0);
 
   const maxObserved = useMemo(
     () => days.reduce((acc, d) => Math.max(acc, Number(d.students) || 0), 0),
@@ -103,59 +101,34 @@ export const CenterAttendanceChart = ({
           gap: '12px',
         }}
       >
-        <div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-            <h2
-              style={{
-                fontSize: '16px',
-                fontWeight: '800',
-                color: 'var(--text-primary)',
-                margin: 0,
-                fontFamily: 'var(--font-heading), var(--font-arabic)',
-              }}
-            >
-              {isAr ? 'مؤشر الحضور الأسبوعي المباشر' : 'Live Weekly Attendance Curve'}
-            </h2>
-            <span
-              style={{
-                fontSize: '11px',
-                fontWeight: '800',
-                color: themeAccent,
-                backgroundColor: isDark ? 'rgba(56, 189, 248, 0.12)' : 'rgba(0, 102, 204, 0.08)',
-                padding: '2px 8px',
-                borderRadius: '6px',
-                border: `1px solid ${
-                  isDark ? 'rgba(56, 189, 248, 0.25)' : 'rgba(0, 102, 204, 0.2)'
-                }`,
-              }}
-            >
-              {isAr ? 'حركة القاعات' : 'Daily Gate Activity'}
-            </span>
-            <InfoTooltip
-              size={13}
-              text={isAr
-                ? 'إجمالي الطلاب المسجل حضورهم وساعات التدريس الفعلية خلال آخر 7 أيام'
-                : 'Verified student check-ins & teaching hours over the last 7 days'}
-            />
-          </div>
-        </div>
+        <h2
+          style={{
+            fontSize: '15.5px',
+            fontWeight: '800',
+            color: 'var(--text-primary)',
+            margin: 0,
+            fontFamily: 'var(--font-heading), var(--font-arabic)',
+          }}
+        >
+          {isAr ? 'الحضور الأسبوعي' : 'Weekly Attendance'}
+        </h2>
 
         <div
           style={{
             display: 'inline-flex',
             alignItems: 'center',
-            gap: '6px',
+            gap: '5px',
             background: isDark ? 'rgba(255, 255, 255, 0.05)' : 'rgba(15, 23, 42, 0.04)',
             border: `1px solid ${isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(15, 23, 42, 0.08)'}`,
-            padding: '5px 10px',
+            padding: '4px 9px',
             borderRadius: '8px',
-            fontSize: '12px',
+            fontSize: '11.5px',
             color: 'var(--text-secondary)',
             fontWeight: '600',
           }}
         >
-          <Calendar size={13} style={{ color: themeAccent }} />
-          <span>{isAr ? 'آخر 7 أيام' : 'Last 7 Days'}</span>
+          <Calendar size={12} style={{ color: themeAccent }} />
+          <span>{isAr ? 'آخر 7 أيام' : 'Last 7 days'}</span>
         </div>
       </div>
 
@@ -174,9 +147,7 @@ export const CenterAttendanceChart = ({
               fontSize: '13px',
             }}
           >
-            {isAr
-              ? 'لا توجد سجلات حضور مسجلة خلال الأسبوع الحالي.'
-              : 'No attendance data recorded this week.'}
+            {isAr ? 'لا يوجد حضور هذا الأسبوع' : 'No attendance this week'}
           </div>
         ) : (
           <svg
@@ -454,40 +425,30 @@ export const CenterAttendanceChart = ({
           alignItems: 'center',
           justifyContent: 'space-between',
           gap: '10px',
-          paddingTop: '14px',
+          paddingTop: '12px',
           borderTop: '1px solid var(--border-subtle)',
           fontSize: '12px',
           color: 'var(--text-secondary)',
         }}
       >
-        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-          <Sparkles size={13} style={{ color: '#10B981' }} />
-          <span>{isAr ? 'الذروة:' : 'Peak:'}</span>
-          <strong style={{ color: '#10B981', fontWeight: '800' }}>
-            {peakDay && peakDay.students > 0
-              ? `${isAr ? peakDay.dayAr : peakDay.dayEn} (${peakDay.students})`
-              : isAr
-              ? 'لا يوجد نشاط مسجل'
-              : 'No data'}
-          </strong>
-        </span>
+        {peakDay && peakDay.students > 0 && (
+          <span>
+            {isAr ? 'الذروة: ' : 'Peak: '}
+            <strong style={{ color: '#10B981', fontWeight: '800' }}>
+              {isAr ? peakDay.dayAr : peakDay.dayEn} ({peakDay.students})
+            </strong>
+          </span>
+        )}
 
         <span>
-          {isAr ? 'المتوسط اليومي: ' : 'Daily Avg: '}
+          {isAr ? 'المتوسط: ' : 'Daily Avg: '}
           <strong style={{ color: themeAccent, fontWeight: '800' }}>
-            {dailyAverage.toLocaleString()} {isAr ? 'طالب/يوم' : 'students'}
+            {dailyAverage.toLocaleString()} {isAr ? 'طالب' : 'students'}
           </strong>
         </span>
 
         <span>
-          {isAr ? 'إجمالي الساعات: ' : 'Weekly Hours: '}
-          <strong style={{ color: 'var(--text-primary)', fontWeight: '800' }}>
-            {totalWeeklyHours} {isAr ? 'ساعة' : 'hrs'}
-          </strong>
-        </span>
-
-        <span>
-          {isAr ? 'نسبة الالتزام: ' : 'Commitment: '}
+          {isAr ? 'الالتزام: ' : 'Commitment: '}
           <strong style={{ color: '#10B981', fontWeight: '800' }}>{commitmentRate}%</strong>
         </span>
       </div>

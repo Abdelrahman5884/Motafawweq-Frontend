@@ -1,5 +1,4 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { InfoTooltip } from '../../../components/common/InfoTooltip';
 import { toPng } from 'html-to-image';
 import {
   Building2,
@@ -13,7 +12,6 @@ import {
   Printer,
   RefreshCw,
   ShieldCheck,
-  Sparkles,
   X,
 } from 'lucide-react';
 import { Avatar } from '../../../components/common/Avatar';
@@ -239,12 +237,8 @@ export const CenterStudentCardModal = ({
               <ShieldCheck size={18} />
             </div>
             <div>
-              <div style={{ fontSize: '15px', fontWeight: '900', color: 'var(--text-primary)', lineHeight: 1.2, display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <span>{isAr ? 'بطاقة الحضور الذكية للطالب' : 'Smart Student ID Card'}</span>
-                <InfoTooltip
-                  size={13}
-                  text={isAr ? 'مجهزة للطباعة عالية الدقة ومسح الليزر ورمز QR' : 'High-DPI printable card with QR & Code-128 barcode'}
-                />
+              <div style={{ fontSize: '15px', fontWeight: '900', color: 'var(--text-primary)', lineHeight: 1.2 }}>
+                {isAr ? 'بطاقة الطالب' : 'Student Card'}
               </div>
             </div>
           </div>
@@ -684,12 +678,8 @@ export const CenterStudentCardModal = ({
             <Printer size={16} />
             <span>
               {isPrinting
-                ? isAr
-                  ? 'جاري تجهيز الطباعة...'
-                  : 'Preparing...'
-                : isAr
-                  ? 'طباعة البطاقة (وجهين)'
-                  : 'Print ID Card'}
+                ? isAr ? 'جاري التجهيز...' : 'Preparing...'
+                : isAr ? 'طباعة' : 'Print'}
             </span>
           </button>
 
@@ -715,36 +705,10 @@ export const CenterStudentCardModal = ({
             <Download size={16} color="var(--primary)" />
             <span>
               {isDownloading
-                ? isAr
-                  ? 'جاري الحفظ...'
-                  : 'Saving...'
-                : isAr
-                  ? 'حفظ كصورة PNG'
-                  : 'Save as PNG'}
+                ? isAr ? 'جاري الحفظ...' : 'Saving...'
+                : isAr ? 'حفظ صورة' : 'Save PNG'}
             </span>
           </button>
-        </div>
-
-        <div
-          style={{
-            marginTop: '10px',
-            textAlign: 'center',
-            fontSize: '11px',
-            color: 'var(--text-secondary)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: '5px',
-          }}
-        >
-          <Sparkles size={12} color="var(--primary)" />
-          <span>{isAr ? 'طباعة الوجهين مع علامات القص' : 'Prints both sides with cut marks'}</span>
-          <InfoTooltip
-            size={12}
-            text={isAr
-              ? 'الطباعة تتم في صفحة مستقلة نظيفة تشمل الوجهين الأمامي والخلفي وعلامات القص جاهزة للتغليف'
-              : 'Prints in a dedicated clean sheet with front & back card sides and lamination cut marks'}
-          />
         </div>
       </div>
     </div>

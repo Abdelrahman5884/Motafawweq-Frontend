@@ -61,7 +61,7 @@ export const CenterDeleteRoomModal = ({
           </div>
           <div>
             <h3 style={{ fontSize: '17px', fontWeight: '800', margin: 0, color: 'var(--text-primary)' }}>
-              {isAr ? 'تأكيد حذف القاعة الدراسية' : 'Confirm Delete Room'}
+              {isAr ? 'حذف القاعة' : 'Delete Hall'}
             </h3>
             <span style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>
               {room.nameAr} • {room.branchNameAr || (isAr ? 'الفرع الرئيسي' : 'Main Branch')}
@@ -71,14 +71,14 @@ export const CenterDeleteRoomModal = ({
 
         <p style={{ fontSize: '13px', color: 'var(--text-secondary)', lineHeight: 1.6, marginBottom: '16px' }}>
           {isAr
-            ? `هل أنت متأكد من رغبتك في حذف القاعة «${room.nameAr}» نهائياً؟`
-            : `Are you sure you want to permanently delete room "${room.nameAr}"?`}
+            ? `سيتم حذف «${room.nameAr}» نهائياً.`
+            : `This will permanently delete "${room.nameAr}".`}
         </p>
 
         {activeCohorts.length > 0 && (
           <div
             style={{
-              padding: '12px',
+              padding: '10px 12px',
               borderRadius: 'var(--radius-md)',
               backgroundColor: 'rgba(245, 158, 11, 0.1)',
               border: '1px solid rgba(245, 158, 11, 0.3)',
@@ -88,10 +88,9 @@ export const CenterDeleteRoomModal = ({
               lineHeight: 1.5,
             }}
           >
-            <strong>{isAr ? 'تنبيه هام:' : 'Warning:'}</strong>{' '}
             {isAr
-              ? `هناك ${activeCohorts.length} مجموعة دراسية مرتبطة حالياً بهذه القاعة. حذفها سيؤدي لفك ارتباط تلك المجموعات من هذه القاعة.`
-              : `There are ${activeCohorts.length} cohorts currently assigned to this room.`}
+              ? `تنبيه: يوجد ${activeCohorts.length} مجموعة مرتبطة بهذه القاعة.`
+              : `Note: ${activeCohorts.length} groups are assigned to this hall.`}
           </div>
         )}
 
@@ -111,7 +110,7 @@ export const CenterDeleteRoomModal = ({
               cursor: 'pointer',
             }}
           >
-            {isAr ? 'نعم، حذف القاعة' : 'Yes, Delete Room'}
+            {isAr ? 'حذف القاعة' : 'Delete Hall'}
           </button>
           <button
             type="button"

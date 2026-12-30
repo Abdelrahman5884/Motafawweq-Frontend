@@ -1,5 +1,4 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { InfoTooltip } from '../../../components/common/InfoTooltip';
 import {
   AlertCircle,
   BadgeCheck,
@@ -43,7 +42,6 @@ export const CenterTeachersNetworkSection = ({
 
   // Motafawweq Connect State
   const [connectSearchQuery, setConnectSearchQuery] = useState('');
-  const [connectRoleFilter, setConnectRoleFilter] = useState('teacher'); // 'teacher' | 'all'
   const [selectedBranchForConnect, setSelectedBranchForConnect] = useState(
     () => branches[0]?.id || ''
   );
@@ -61,20 +59,16 @@ export const CenterTeachersNetworkSection = ({
   useEffect(() => {
     const q = connectSearchQuery.trim();
     if (!isBackendCenter || !searchGlobalUsersRemote || q.length < 2) return undefined;
-    const roleParam = connectRoleFilter === 'teacher' ? 'teacher' : null;
     const timer = setTimeout(() => {
-      searchGlobalUsersRemote(q, roleParam);
+      searchGlobalUsersRemote(q, 'teacher');
     }, 250);
     return () => clearTimeout(timer);
-  }, [isBackendCenter, searchGlobalUsersRemote, connectSearchQuery, connectRoleFilter]);
+  }, [isBackendCenter, searchGlobalUsersRemote, connectSearchQuery]);
 
   const searchResults = useMemo(() => {
     const list = searchGlobalUsers ? searchGlobalUsers(connectSearchQuery) : [];
-    if (connectRoleFilter === 'teacher') {
-      return list.filter((u) => u.role === 'teacher');
-    }
-    return list;
-  }, [searchGlobalUsers, connectSearchQuery, connectRoleFilter]);
+    return list.filter((u) => u.role === 'teacher');
+  }, [searchGlobalUsers, connectSearchQuery]);
 
   const statusCounts = useMemo(() => {
     let active = 0;
@@ -132,16 +126,7 @@ export const CenterTeachersNetworkSection = ({
       return (
         <SBadge variant="warning" size="xs">
           <Clock size={11} />
-          <span>
-            {tch.statusAr ||
-              (tch.isPlatformLinked
-                ? isAr
-                  ? 'بانتظار موافقة المعلم'
-                  : 'Awaiting Teacher'
-                : isAr
-                  ? 'بانتظار التفعيل'
-                  : 'Invited')}
-          </span>
+          <span>{isAr ? 'معلّق' : 'Pending'}</span>
         </SBadge>
       );
     }
@@ -150,7 +135,7 @@ export const CenterTeachersNetworkSection = ({
       return (
         <SBadge variant="danger" size="xs">
           <XCircle size={11} />
-          <span>{tch.statusAr || (isAr ? 'رفض المعلم الدعوة' : 'Declined')}</span>
+          <span>{isAr ? 'مرفوض' : 'Declined'}</span>
         </SBadge>
       );
     }
@@ -159,7 +144,7 @@ export const CenterTeachersNetworkSection = ({
       return (
         <SBadge variant="danger" size="xs">
           <AlertCircle size={11} />
-          <span>{tch.statusAr || (isAr ? 'موقوف مؤقتاً' : 'Suspended')}</span>
+          <span>{isAr ? 'موقوف' : 'Suspended'}</span>
         </SBadge>
       );
     }
@@ -167,7 +152,7 @@ export const CenterTeachersNetworkSection = ({
     return (
       <SBadge variant="success" size="xs">
         <CheckCircle2 size={11} />
-        <span>{tch.statusAr || (isAr ? 'معتمد ونشط' : 'Active')}</span>
+        <span>{isAr ? 'نشط' : 'Active'}</span>
       </SBadge>
     );
   };
@@ -175,22 +160,12 @@ export const CenterTeachersNetworkSection = ({
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
       {/* ── 1. Motafawweq Connect: Invite Existing Platform Teacher ── */}
-      <SCard padding={22} style={{ border: '1px solid var(--border-subtle)', boxShadow: 'var(--shadow-xs)' }}>
+      <SCard padding={18} style={{ border: '1px solid var(--border-subtle)', boxShadow: 'var(--shadow-xs)' }}>
         <SSection
           title={
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
-              <Link2 size={18} color="var(--primary)" />
-              <span>
-                {isAr
-                  ? 'دعوة معلم مسجل على منصة متفوّق'
-                  : 'Invite Existing Platform Teacher'}
-              </span>
-              <InfoTooltip
-                size={13}
-                text={isAr
-                  ? 'ابحث بالاسم أو الهاتف أو البريد عن معلم مسجل على المنصة لإرسال دعوة انضمام رسمية — يتم اعتماده تلقائياً فور موافقته من حسابه.'
-                  : 'Search registered platform teachers by name, phone, or email to send an invitation — activated automatically once approved by the teacher.'}
-              />
+              <Link2 size={17} color="var(--primary)" />
+              <span>{isAr ? 'دعوة معلم' : 'Invite Teacher'}</span>
             </span>
           }
           action={
@@ -200,21 +175,21 @@ export const CenterTeachersNetworkSection = ({
               icon={<Plus size={15} />}
               onClick={() => setModalTeacher({ mode: 'create', teacher: null })}
             >
-              {isAr ? 'إضافة معلم خارجي بالإيميل' : 'Add External Teacher'}
+              {isAr ? 'إضافة بالإيميل' : 'Add by Email'}
             </SButton>
           }
           style={{ marginBottom: 0 }}
         >
 
           <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
-            <div style={{ position: 'relative', flex: '1 1 280px' }}>
+            <div style={{ position: 'relative', flex: '1 1 260px' }}>
               <input
                 type="text"
                 className="co-input"
                 placeholder={
                   isAr
-                    ? 'ابحث باسم المعلم أو رقم الهاتف أو البريد الإلكتروني...'
-                    : 'Search teacher by name, phone, or email...'
+                    ? 'ابحث عن معلم بالاسم أو الهاتف...'
+                    : 'Search teacher by name or phone...'
                 }
                 value={connectSearchQuery}
                 onChange={(e) => setConnectSearchQuery(e.target.value)}
@@ -233,33 +208,16 @@ export const CenterTeachersNetworkSection = ({
               />
             </div>
 
-            <div style={{ display: 'inline-flex', gap: '6px' }}>
-              <button
-                type="button"
-                className={`co-pill-filter${connectRoleFilter === 'teacher' ? ' active' : ''}`}
-                onClick={() => setConnectRoleFilter('teacher')}
-              >
-                {isAr ? 'المعلمون فقط' : 'Teachers'}
-              </button>
-              <button
-                type="button"
-                className={`co-pill-filter${connectRoleFilter === 'all' ? ' active' : ''}`}
-                onClick={() => setConnectRoleFilter('all')}
-              >
-                {isAr ? 'الكل' : 'All'}
-              </button>
-            </div>
-
-            {branches.length > 0 && (
+            {branches.length > 1 && (
               <select
                 className="co-input"
                 value={selectedBranchForConnect}
                 onChange={(e) => setSelectedBranchForConnect(e.target.value)}
-                style={{ width: 'auto', minWidth: '170px', fontWeight: '700' }}
+                style={{ width: 'auto', minWidth: '160px', fontWeight: '700' }}
               >
                 {branches.map((b) => (
                   <option key={b.id} value={b.id}>
-                    {isAr ? `الفرع: ${b.nameAr}` : `Branch: ${b.nameEn || b.nameAr}`}
+                    {isAr ? b.nameAr : b.nameEn || b.nameAr}
                   </option>
                 ))}
               </select>
@@ -538,16 +496,9 @@ export const CenterTeachersNetworkSection = ({
               gap: '12px',
             }}
           >
-            <div>
-              <h3 style={{ fontSize: '15.5px', fontWeight: '800', color: 'var(--text-primary)', margin: 0 }}>
-                {isAr ? 'قائمة هيئة التدريس بالسنتر' : 'Center Teaching Faculty'}
-              </h3>
-              <span style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>
-                {isAr
-                  ? `${statusCounts.active} معتمد ونشط • ${statusCounts.invited} بانتظار الموافقة`
-                  : `${statusCounts.active} active • ${statusCounts.invited} awaiting approval`}
-              </span>
-            </div>
+            <h3 style={{ fontSize: '15.5px', fontWeight: '800', color: 'var(--text-primary)', margin: 0 }}>
+              {isAr ? 'المعلمون' : 'Teachers'}
+            </h3>
 
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
               <div style={{ position: 'relative' }}>
@@ -615,23 +566,18 @@ export const CenterTeachersNetworkSection = ({
         </div>
 
         {centerTeachers.length === 0 ? (
-          <div style={{ padding: '48px 24px', textAlign: 'center' }}>
-            <GraduationCap size={34} color="var(--primary)" style={{ margin: '0 auto 12px', display: 'block', opacity: 0.85 }} />
-            <h4 style={{ fontSize: '15.5px', fontWeight: '800', color: 'var(--text-primary)', margin: '0 0 6px' }}>
-              {isAr ? 'لم يتم إضافة معلمين لشبكة السنتر بعد' : 'No teachers added yet'}
+          <div style={{ padding: '40px 24px', textAlign: 'center' }}>
+            <GraduationCap size={30} color="var(--primary)" style={{ margin: '0 auto 10px', display: 'block', opacity: 0.8 }} />
+            <h4 style={{ fontSize: '15px', fontWeight: '800', color: 'var(--text-primary)', margin: '0 0 14px' }}>
+              {isAr ? 'لا يوجد معلمون بعد' : 'No teachers yet'}
             </h4>
-            <p style={{ fontSize: '12.5px', color: 'var(--text-secondary)', maxWidth: '420px', margin: '0 auto 16px' }}>
-              {isAr
-                ? 'ابحث عن معلم مسجل بمنصة متفوّق أعلاه لإرسال دعوة انضمام، أو أضف معلماً خارجياً بالبريد الإلكتروني.'
-                : 'Invite an existing platform teacher above or add an external teacher by email.'}
-            </p>
             <SButton
               variant="primary"
               size="sm"
               icon={<Plus size={15} />}
               onClick={() => setModalTeacher({ mode: 'create', teacher: null })}
             >
-              {isAr ? 'إضافة أول معلم للسنتر' : 'Add First Teacher'}
+              {isAr ? 'إضافة معلم' : 'Add Teacher'}
             </SButton>
           </div>
         ) : filteredTeachers.length === 0 ? (
@@ -1173,32 +1119,6 @@ const TeacherFormModal = ({
             )}
           </div>
 
-          <div
-            style={{
-              padding: '11px 13px',
-              borderRadius: 'var(--radius-md)',
-              backgroundColor: 'var(--primary-surface)',
-              border: '1px solid var(--primary-light)',
-              fontSize: '12px',
-              color: 'var(--text-secondary)',
-              lineHeight: 1.55,
-              display: 'flex',
-              alignItems: 'flex-start',
-              gap: '8px',
-            }}
-          >
-            <Clock size={15} style={{ color: 'var(--primary)', flexShrink: 0, marginTop: '2px' }} />
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
-              <span>{isAr ? 'سيتم إرسال دعوة إن كان الحساب مسجلاً بالمنصة' : 'An invitation is sent if the account exists'}</span>
-              <InfoTooltip
-                size={13}
-                text={isAr
-                  ? 'إذا كان البريد الإلكتروني أو الهاتف مسجلاً بالفعل لمعلم على منصة متفوّق، سيتم إرسال دعوة انضمام رسمية لحسابه ولن يُفعّل إلا بعد موافقته.'
-                  : 'If this email or phone belongs to an existing Motafawweq teacher, an official invitation will be sent and requires their approval before activation.'}
-              />
-            </span>
-          </div>
-
           <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '6px' }}>
             <SButton type="button" variant="ghost" size="sm" onClick={onClose}>
               {isAr ? 'إلغاء' : 'Cancel'}
@@ -1210,16 +1130,10 @@ const TeacherFormModal = ({
               disabled={submitting || !nameAr.trim() || !email.trim()}
             >
               {submitting
-                ? isAr
-                  ? 'جاري الحفظ...'
-                  : 'Saving...'
+                ? isAr ? 'جاري الحفظ...' : 'Saving...'
                 : mode === 'edit'
-                  ? isAr
-                    ? 'حفظ التعديلات'
-                    : 'Save Changes'
-                  : isAr
-                    ? 'إضافة وإرسال الدعوة'
-                    : 'Add & Send Invite'}
+                  ? isAr ? 'حفظ' : 'Save'
+                  : isAr ? 'إضافة' : 'Add'}
             </SButton>
           </div>
         </form>

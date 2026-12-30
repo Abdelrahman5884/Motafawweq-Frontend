@@ -54,7 +54,7 @@ export const CenterHallOccupancyCard = ({
               fontFamily: 'var(--font-heading), var(--font-arabic)',
             }}
           >
-            {isAr ? 'معدل استغلال القاعات' : 'Hall Occupancy Rate'}
+            {isAr ? 'إشغال القاعات' : 'Hall Occupancy'}
           </h2>
         </div>
 
@@ -70,7 +70,7 @@ export const CenterHallOccupancyCard = ({
             textDecoration: 'none',
           }}
         >
-          <span>{isAr ? 'عرض الكل' : 'View all'}</span>
+          <span>{isAr ? 'القاعات' : 'Halls'}</span>
           <ArrowIcon size={13} />
         </Link>
       </div>
@@ -127,7 +127,7 @@ export const CenterHallOccupancyCard = ({
               {rawPct}%
             </span>
             <span style={{ fontSize: '11px', fontWeight: '700', color: 'var(--text-secondary)', marginTop: '3px' }}>
-              {isAr ? 'نسبة الإشغال' : 'Occupancy'}
+              {isAr ? 'الإشغال' : 'Occupancy'}
             </span>
           </div>
         </div>
@@ -148,7 +148,7 @@ export const CenterHallOccupancyCard = ({
       >
         <div>
           <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: '600' }}>
-            {isAr ? 'المشغول' : 'Occupied'}
+            {isAr ? 'مشغول' : 'Occupied'}
           </div>
           <div style={{ fontSize: '14.5px', fontWeight: '900', color: themeAccent, marginTop: '2px' }}>
             {totalOccupied.toLocaleString()}
@@ -161,7 +161,7 @@ export const CenterHallOccupancyCard = ({
           }}
         >
           <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: '600' }}>
-            {isAr ? 'السعة الكلية' : 'Capacity'}
+            {isAr ? 'السعة' : 'Capacity'}
           </div>
           <div style={{ fontSize: '14.5px', fontWeight: '900', color: 'var(--text-primary)', marginTop: '2px' }}>
             {totalCapacity.toLocaleString()}
@@ -169,7 +169,7 @@ export const CenterHallOccupancyCard = ({
         </div>
         <div>
           <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: '600' }}>
-            {isAr ? 'المتاح' : 'Available'}
+            {isAr ? 'متاح' : 'Available'}
           </div>
           <div style={{ fontSize: '14.5px', fontWeight: '900', color: '#10B981', marginTop: '2px' }}>
             {availableSeats.toLocaleString()}
@@ -194,9 +194,7 @@ export const CenterHallOccupancyCard = ({
             }}
           >
             <div style={{ fontSize: '12px', color: 'var(--text-secondary)', fontWeight: '600' }}>
-              {isAr
-                ? 'لم يتم تسجيل قاعات دراسية حتى الآن'
-                : 'No classrooms have been added yet'}
+              {isAr ? 'لا توجد قاعات بعد' : 'No halls yet'}
             </div>
             <Link
               to="/center/halls"
@@ -214,7 +212,7 @@ export const CenterHallOccupancyCard = ({
               }}
             >
               <Plus size={14} />
-              <span>{isAr ? 'إضافة أول قاعة' : 'Add First Hall'}</span>
+              <span>{isAr ? 'إضافة قاعة' : 'Add Hall'}</span>
             </Link>
           </div>
         ) : (

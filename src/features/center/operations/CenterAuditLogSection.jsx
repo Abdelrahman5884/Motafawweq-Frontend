@@ -1,39 +1,9 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { InfoTooltip } from '../../../components/common/InfoTooltip';
-import {
-  Activity,
-  ChevronLeft,
-  ChevronRight,
-  ChevronsLeft,
-  ChevronsRight,
-  RefreshCw,
-  Search,
-  ShieldCheck,
-  X,
-} from 'lucide-react';
-import { SBadge, SButton, SCard } from '../../../components/student/ui';
+import { Activity, Search, X } from 'lucide-react';
+import { SBadge, SCard } from '../../../components/student/ui';
+import { Pagination } from '../../../components/common';
 
 const PAGE_SIZE_OPTIONS = [10, 15, 25, 50];
-
-/**
- * Generates a compact page number list with ellipsis (e.g. [1, '...', 4, 5, 6, '...', 12]).
- */
-function buildPageWindow(currentPage, lastPage) {
-  if (lastPage <= 7) {
-    return Array.from({ length: lastPage }, (_, i) => i + 1);
-  }
-  const pages = [1];
-  const start = Math.max(2, currentPage - 1);
-  const end = Math.min(lastPage - 1, currentPage + 1);
-
-  if (start > 2) pages.push('ellipsis-start');
-  for (let p = start; p <= end; p += 1) {
-    pages.push(p);
-  }
-  if (end < lastPage - 1) pages.push('ellipsis-end');
-  pages.push(lastPage);
-  return pages;
-}
 
 export const CenterAuditLogSection = ({
   auditLogs = [],
@@ -60,7 +30,6 @@ export const CenterAuditLogSection = ({
     };
   }, []);
 
-  // Debounce server-side search input
   useEffect(() => {
     const timer = setTimeout(() => {
       setDebouncedSearch(searchTerm.trim());
@@ -88,7 +57,6 @@ export const CenterAuditLogSection = ({
     [onRefreshAuditLogs]
   );
 
-  // Fetch paginated logs on mount and whenever pagination or server filters change
   useEffect(() => {
     let active = true;
     Promise.resolve().then(() => {
@@ -104,14 +72,7 @@ export const CenterAuditLogSection = ({
   const currentPage = Number(auditLogsMeta?.currentPage || page || 1);
   const totalItems = Number(auditLogsMeta?.total ?? auditLogs.length);
   const lastPage = Math.max(1, Number(auditLogsMeta?.lastPage || Math.ceil(totalItems / perPage) || 1));
-  const rangeFrom = Number(
-    auditLogsMeta?.from ?? (totalItems > 0 ? (currentPage - 1) * perPage + 1 : 0)
-  );
-  const rangeTo = Number(
-    auditLogsMeta?.to ?? (totalItems > 0 ? Math.min(totalItems, rangeFrom + auditLogs.length - 1) : 0)
-  );
 
-  // Keep local client filter as instant visual feedback while debounce catches up
   const visibleLogs = useMemo(() => {
     const q = searchTerm.trim().toLowerCase();
     if (!q || q === debouncedSearch.toLowerCase()) return auditLogs;
@@ -123,11 +84,6 @@ export const CenterAuditLogSection = ({
         (log.event || '').toLowerCase().includes(q)
     );
   }, [auditLogs, searchTerm, debouncedSearch]);
-
-  const pageNumbers = useMemo(
-    () => buildPageWindow(currentPage, lastPage),
-    [currentPage, lastPage]
-  );
 
   const isBusy = loading || refreshing;
 
@@ -153,10 +109,6 @@ export const CenterAuditLogSection = ({
     setPage(1);
   };
 
-  const handleManualRefresh = () => {
-    fetchPage(currentPage, perPage, levelFilter, debouncedSearch);
-  };
-
   return (
     <SCard
       padding={0}
@@ -166,10 +118,9 @@ export const CenterAuditLogSection = ({
         overflow: 'hidden',
       }}
     >
-      {/* ── Top Header & Filter Controls ── */}
       <div
         style={{
-          padding: '18px 20px',
+          padding: '16px 20px',
           borderBottom: '1px solid var(--border-subtle)',
           display: 'flex',
           alignItems: 'center',
@@ -178,38 +129,13 @@ export const CenterAuditLogSection = ({
           gap: '12px',
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-          <div
-            style={{
-              width: '38px',
-              height: '38px',
-              borderRadius: '11px',
-              backgroundColor: 'var(--primary-surface)',
-              color: 'var(--primary)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              flexShrink: 0,
-            }}
-          >
-            <ShieldCheck size={19} />
-          </div>
-          <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-              <h3 style={{ fontSize: '15.5px', fontWeight: '800', color: 'var(--text-primary)', margin: 0 }}>
-                {isAr ? 'سجل العمليات والرقابة والأمان' : 'Security Audit Trail'}
-              </h3>
-              <SBadge variant="default" size="xs">
-                {totalItems.toLocaleString()} {isAr ? 'عملية' : 'logs'}
-              </SBadge>
-              <InfoTooltip
-                size={13}
-                text={isAr
-                  ? 'توثيق غير قابل للتعديل لكافة عمليات الإدارة والفروع والقاعات والمعلمين'
-                  : 'Immutable tenant-isolated audit trail of center operations'}
-              />
-            </div>
-          </div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <h3 style={{ fontSize: '15.5px', fontWeight: '800', color: 'var(--text-primary)', margin: 0 }}>
+            {isAr ? 'سجل العمليات' : 'Audit Log'}
+          </h3>
+          <SBadge variant="default" size="xs">
+            {totalItems.toLocaleString()}
+          </SBadge>
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
@@ -217,7 +143,7 @@ export const CenterAuditLogSection = ({
             <input
               type="text"
               className="co-input"
-              placeholder={isAr ? 'بحث في السجل...' : 'Search audit logs...'}
+              placeholder={isAr ? 'بحث...' : 'Search...'}
               value={searchTerm}
               onChange={(e) => {
                 setSearchTerm(e.target.value);
@@ -227,7 +153,7 @@ export const CenterAuditLogSection = ({
                 height: '36px',
                 paddingInlineStart: '34px',
                 paddingInlineEnd: searchTerm ? '30px' : '12px',
-                width: '215px',
+                width: '200px',
                 fontSize: '12.5px',
               }}
             />
@@ -246,7 +172,7 @@ export const CenterAuditLogSection = ({
               <button
                 type="button"
                 onClick={handleClearSearch}
-                aria-label={isAr ? 'مسح البحث' : 'Clear search'}
+                aria-label={isAr ? 'مسح' : 'Clear'}
                 style={{
                   position: 'absolute',
                   insetInlineEnd: '8px',
@@ -267,26 +193,25 @@ export const CenterAuditLogSection = ({
           </div>
 
           <select
-            aria-label={isAr ? 'تصفية حسب المستوى' : 'Filter by severity'}
+            aria-label={isAr ? 'المستوى' : 'Severity'}
             className="co-input"
             value={levelFilter}
             onChange={(e) => handleLevelChange(e.target.value)}
             style={{ height: '36px', width: 'auto', paddingBlock: 0, fontSize: '12.5px', fontWeight: '700' }}
           >
-            <option value="all">{isAr ? 'كل المستويات' : 'All Levels'}</option>
-            <option value="info">{isAr ? 'عمليات اعتيادية' : 'Info'}</option>
-            <option value="warning">{isAr ? 'عمليات حساسة / حذف' : 'Warning'}</option>
-            <option value="critical">{isAr ? 'تنبيهات حرجة' : 'Critical'}</option>
+            <option value="all">{isAr ? 'الكل' : 'All'}</option>
+            <option value="info">{isAr ? 'عادي' : 'Info'}</option>
+            <option value="warning">{isAr ? 'تنبيه' : 'Warning'}</option>
+            <option value="critical">{isAr ? 'حرج' : 'Critical'}</option>
           </select>
         </div>
       </div>
 
-      {/* ── Table Body ── */}
       {visibleLogs.length === 0 && !isBusy ? (
-        <div style={{ padding: '48px 24px', textAlign: 'center', color: 'var(--text-secondary)', fontSize: '13px' }}>
-          <Activity size={30} color="var(--primary)" style={{ margin: '0 auto 10px', display: 'block', opacity: 0.7 }} />
-          <div style={{ fontWeight: '700', color: 'var(--text-primary)', marginBottom: '4px' }}>
-            {isAr ? 'لا توجد سجلات عمليات مطابقة حالياً.' : 'No matching audit log entries found.'}
+        <div style={{ padding: '40px 24px', textAlign: 'center', color: 'var(--text-secondary)', fontSize: '13px' }}>
+          <Activity size={26} color="var(--primary)" style={{ margin: '0 auto 8px', display: 'block', opacity: 0.65 }} />
+          <div style={{ fontWeight: '700', color: 'var(--text-primary)' }}>
+            {isAr ? 'لا توجد عمليات مسجلة' : 'No audit logs found'}
           </div>
           {(searchTerm || levelFilter !== 'all') && (
             <button
@@ -308,16 +233,16 @@ export const CenterAuditLogSection = ({
                 fontFamily: 'inherit',
               }}
             >
-              {isAr ? 'إعادة تعيين الفلاتر' : 'Reset filters'}
+              {isAr ? 'عرض الكل' : 'Show all'}
             </button>
           )}
         </div>
       ) : (
         <div style={{ overflowX: 'auto', opacity: isBusy ? 0.6 : 1, transition: 'opacity 0.15s ease' }}>
-          <table className="co-table" style={{ minWidth: '680px', textAlign: isRtl ? 'right' : 'left' }}>
+          <table className="co-table" style={{ minWidth: '640px', textAlign: isRtl ? 'right' : 'left' }}>
             <thead>
               <tr>
-                <th>{isAr ? 'التوقيت' : 'Timestamp'}</th>
+                <th>{isAr ? 'الوقت' : 'Time'}</th>
                 <th>{isAr ? 'العملية' : 'Action'}</th>
                 <th>{isAr ? 'المنفذ' : 'Actor'}</th>
                 <th>{isAr ? 'التفاصيل' : 'Details'}</th>
@@ -351,114 +276,17 @@ export const CenterAuditLogSection = ({
         </div>
       )}
 
-      {/* ── Server-Side Pagination Footer ── */}
       {totalItems > 0 && (
-        <div className="co-pagination-bar">
-          {/* Range summary + per-page picker */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap', fontSize: '12.5px', color: 'var(--text-secondary)', fontWeight: '600' }}>
-            <span>
-              {isAr
-                ? `عرض ${rangeFrom.toLocaleString()} – ${rangeTo.toLocaleString()} من أصل ${totalItems.toLocaleString()} عملية`
-                : `Showing ${rangeFrom.toLocaleString()}–${rangeTo.toLocaleString()} of ${totalItems.toLocaleString()} logs`}
-            </span>
-
-            <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-              <label htmlFor="audit-per-page" style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
-                {isAr ? 'لكل صفحة:' : 'Per page:'}
-              </label>
-              <select
-                id="audit-per-page"
-                className="co-input"
-                value={perPage}
-                disabled={isBusy}
-                onChange={(e) => handlePerPageChange(e.target.value)}
-                style={{
-                  height: '32px',
-                  width: 'auto',
-                  padding: '0 10px',
-                  fontSize: '12px',
-                  fontWeight: '700',
-                }}
-              >
-                {PAGE_SIZE_OPTIONS.map((size) => (
-                  <option key={size} value={size}>
-                    {size}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-
-          {/* Numbered Page Navigation */}
-          <nav
-            aria-label={isAr ? 'ترقيم صفحات سجل العمليات' : 'Audit log pagination'}
-            className="co-page-controls"
-          >
-            <button
-              type="button"
-              className="co-page-btn"
-              disabled={currentPage <= 1 || isBusy}
-              onClick={() => handleGoToPage(1)}
-              title={isAr ? 'الصفحة الأولى' : 'First page'}
-              aria-label={isAr ? 'الصفحة الأولى' : 'First page'}
-            >
-              {isRtl ? <ChevronsRight size={14} /> : <ChevronsLeft size={14} />}
-            </button>
-
-            <button
-              type="button"
-              className="co-page-btn"
-              disabled={currentPage <= 1 || isBusy}
-              onClick={() => handleGoToPage(currentPage - 1)}
-              title={isAr ? 'السابق' : 'Previous'}
-              aria-label={isAr ? 'السابق' : 'Previous'}
-            >
-              {isRtl ? <ChevronRight size={14} /> : <ChevronLeft size={14} />}
-              <span>{isAr ? 'السابق' : 'Prev'}</span>
-            </button>
-
-            {pageNumbers.map((item) =>
-              typeof item === 'string' ? (
-                <span key={item} className="co-page-ellipsis" aria-hidden="true">
-                  …
-                </span>
-              ) : (
-                <button
-                  key={item}
-                  type="button"
-                  className={`co-page-btn${item === currentPage ? ' active' : ''}`}
-                  disabled={isBusy}
-                  aria-current={item === currentPage ? 'page' : undefined}
-                  onClick={() => handleGoToPage(item)}
-                >
-                  {item}
-                </button>
-              )
-            )}
-
-            <button
-              type="button"
-              className="co-page-btn"
-              disabled={currentPage >= lastPage || isBusy}
-              onClick={() => handleGoToPage(currentPage + 1)}
-              title={isAr ? 'التالي' : 'Next'}
-              aria-label={isAr ? 'التالي' : 'Next'}
-            >
-              <span>{isAr ? 'التالي' : 'Next'}</span>
-              {isRtl ? <ChevronLeft size={14} /> : <ChevronRight size={14} />}
-            </button>
-
-            <button
-              type="button"
-              className="co-page-btn"
-              disabled={currentPage >= lastPage || isBusy}
-              onClick={() => handleGoToPage(lastPage)}
-              title={isAr ? 'الصفحة الأخيرة' : 'Last page'}
-              aria-label={isAr ? 'الصفحة الأخيرة' : 'Last page'}
-            >
-              {isRtl ? <ChevronsLeft size={14} /> : <ChevronsRight size={14} />}
-            </button>
-          </nav>
+        <div style={{ padding: '0 20px 14px' }}>
+          <Pagination
+            currentPage={currentPage}
+            totalItems={totalItems}
+            pageSize={perPage}
+            onPageChange={handleGoToPage}
+            onPageSizeChange={handlePerPageChange}
+            pageSizeOptions={PAGE_SIZE_OPTIONS}
+            lang={lang}
+          />
         </div>
       )}
     </SCard>
