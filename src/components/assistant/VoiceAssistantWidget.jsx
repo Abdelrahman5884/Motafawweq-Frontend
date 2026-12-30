@@ -27,6 +27,7 @@ import { useLanguage } from '../../context/LanguageContext';
 import { useTheme } from '../../context/ThemeContext';
 import { useGroups } from '../../context/GroupsContext';
 import { assistantService } from '../../services/assistantService';
+import { matchInstantCommand } from '../../services/instantCommandRouter';
 import { useVoiceEngine } from '../../hooks/useVoiceEngine';
 import './VoiceAssistantWidget.css';
 
@@ -69,7 +70,7 @@ export function VoiceAssistantWidget({ isExamFocusMode = false }) {
 function VoiceAssistantInner() {
   const location = useLocation();
   const navigate = useNavigate();
-  const { currentRole } = useAuth();
+  const { currentRole, currentUser } = useAuth();
   const { lang, setLang } = useLanguage();
   const { setTheme, toggleTheme } = useTheme();
   const { refreshGroups } = useGroups();
@@ -101,11 +102,13 @@ function VoiceAssistantInner() {
     isRecording,
     isSpeaking,
     audioLevel,
+    liveTranscript,
     micError,
     clearMicError,
-    startRecording,
+    startListening,
     stopRecording,
     playSpeech,
+    speakSmart,
     stopSpeaking,
   } = useVoiceEngine();
 
@@ -257,6 +260,10 @@ function VoiceAssistantInner() {
       }
 
       setCallHint('');
+      if (data.snapshot && typeof data.snapshot === 'object') {
+        setCapabilities((prev) => (prev ? { ...prev, snapshot: data.snapshot } : prev));
+      }
+
       const assistantMsg = {
         id: `asst-${Date.now()}`,
         role: 'assistant',
@@ -271,31 +278,44 @@ function VoiceAssistantInner() {
       setPendingConfirmation(data.pending_confirmation || null);
       applyUiEffects(data.ui_effects);
 
+      const resumeCallAfterSpeech = () => {
+        if (callActiveRef.current) {
+          setTimeout(() => {
+            if (callActiveRef.current) {
+              triggerCallListenCycleRef.current?.();
+            }
+          }, 260);
+        }
+      };
+
       const shouldSpeakNow = fromCallMode || autoSpeak;
       if (shouldSpeakNow && (assistantMsg.spokenReply || assistantMsg.audio)) {
-        playSpeech({
-          audio: assistantMsg.audio,
-          fallbackText: assistantMsg.spokenReply,
-          language: lang,
-          onEnded: () => {
-            if (callActiveRef.current) {
-              setTimeout(() => {
-                if (callActiveRef.current) {
-                  triggerCallListenCycleRef.current?.();
-                }
-              }, 350);
-            }
-          },
-        });
+        if (assistantMsg.audio) {
+          playSpeech({
+            audio: assistantMsg.audio,
+            fallbackText: assistantMsg.spokenReply,
+            language: lang,
+            onEnded: resumeCallAfterSpeech,
+          });
+        } else {
+          // Non-blocking smart TTS: UI already updated in <100ms, voice plays right away without blocking!
+          speakSmart({
+            text: assistantMsg.spokenReply,
+            language: lang,
+            voiceGender,
+            fetchTts: assistantService.synthesizeSpeech,
+            onEnded: resumeCallAfterSpeech,
+          });
+        }
       } else if (fromCallMode && callActiveRef.current) {
         setTimeout(() => {
           if (callActiveRef.current) {
             triggerCallListenCycleRef.current?.();
           }
-        }, 450);
+        }, 350);
       }
     },
-    [applyUiEffects, autoSpeak, isAr, lang, playSpeech]
+    [applyUiEffects, autoSpeak, isAr, lang, playSpeech, speakSmart, voiceGender]
   );
 
   const submitTextTurn = useCallback(
@@ -309,7 +329,6 @@ function VoiceAssistantInner() {
       stopSpeaking();
       setInputText('');
 
-      const historySnapshot = buildHistoryPayload();
       const userMsg = {
         id: `usr-${Date.now()}`,
         role: 'user',
@@ -317,6 +336,24 @@ function VoiceAssistantInner() {
         viaVoice,
       };
       setMessages((prev) => [...prev, userMsg]);
+
+      // LAYER 1: ZERO-LATENCY INSTANT LOCAL ROUTER (< 10ms, 0 HTTP calls, 0 AI tokens!)
+      const instant = matchInstantCommand({
+        text,
+        role: currentRole,
+        lang,
+        snapshot: capabilities?.snapshot || null,
+        hasPendingConfirmation: Boolean(pendingRef.current?.token),
+        userName: currentUser?.name || '',
+        starters: capabilities?.starters || [],
+      });
+      if (instant) {
+        handleAssistantPayload(instant, { fromCallMode });
+        return;
+      }
+
+      // LAYER 2: FAST BACKEND ZERO-TOKEN ENGINE (speak: false so JSON returns in ~60-150ms, TTS plays async!)
+      const historySnapshot = buildHistoryPayload();
       setIsBusy(true);
 
       try {
@@ -325,7 +362,7 @@ function VoiceAssistantInner() {
           language: lang,
           currentRoute: location.pathname,
           history: historySnapshot,
-          speak: fromCallMode || autoSpeak,
+          speak: false,
           voiceGender,
           pendingToken: pendingRef.current?.token || '',
         });
@@ -345,10 +382,12 @@ function VoiceAssistantInner() {
       isBusy,
       clearMicError,
       stopSpeaking,
-      buildHistoryPayload,
+      currentRole,
       lang,
+      capabilities,
+      currentUser,
+      buildHistoryPayload,
       location.pathname,
-      autoSpeak,
       voiceGender,
       handleAssistantPayload,
       isAr,
@@ -368,7 +407,7 @@ function VoiceAssistantInner() {
           language: lang,
           currentRoute: location.pathname,
           history: historySnapshot,
-          speak: fromCallMode || autoSpeak,
+          speak: false,
           voiceGender,
           pendingToken: pendingRef.current?.token || '',
         });
@@ -399,16 +438,18 @@ function VoiceAssistantInner() {
         setIsBusy(false);
       }
     },
-    [buildHistoryPayload, lang, location.pathname, autoSpeak, voiceGender, handleAssistantPayload, isAr]
+    [buildHistoryPayload, lang, location.pathname, voiceGender, handleAssistantPayload, isAr]
   );
 
   const startCallListenCycle = useCallback(async () => {
     if (!callActiveRef.current) return;
-    const ok = await startRecording({
+    const ok = await startListening({
+      language: lang,
       autoStopOnSilence: true,
-      silenceMs: 1450,
-      maxDurationMs: 16000,
-      onComplete: (blob, filename) => {
+      onTranscript: (spokenText) => {
+        submitTextTurn(spokenText, { viaVoice: true, fromCallMode: true });
+      },
+      onAudioComplete: (blob, filename) => {
         submitVoiceClip(blob, filename, { fromCallMode: true });
       },
       onNoSpeech: () => {
@@ -417,14 +458,14 @@ function VoiceAssistantInner() {
             if (callActiveRef.current) {
               triggerCallListenCycleRef.current?.();
             }
-          }, 500);
+          }, 420);
         }
       },
     });
     if (!ok) {
       setCallActive(false);
     }
-  }, [startRecording, submitVoiceClip]);
+  }, [startListening, lang, submitTextTurn, submitVoiceClip]);
 
   useEffect(() => {
     triggerCallListenCycleRef.current = startCallListenCycle;
@@ -480,17 +521,20 @@ function VoiceAssistantInner() {
     }
     setErrorText('');
     clearMicError();
-    await startRecording({
-      autoStopOnSilence: false,
-      maxDurationMs: 25000,
-      onComplete: (blob, filename) => {
+    await startListening({
+      language: lang,
+      autoStopOnSilence: true,
+      onTranscript: (spokenText) => {
+        submitTextTurn(spokenText, { viaVoice: true, fromCallMode: false });
+      },
+      onAudioComplete: (blob, filename) => {
         submitVoiceClip(blob, filename, { fromCallMode: false });
       },
       onNoSpeech: () => {
         setErrorText(isAr ? 'مسمعتش صوت واضح، جرب تتكلم قريب من المايك.' : 'No clear audio detected.');
       },
     });
-  }, [isBusy, isRecording, stopRecording, clearMicError, startRecording, submitVoiceClip, isAr]);
+  }, [isBusy, isRecording, stopRecording, clearMicError, startListening, lang, submitTextTurn, submitVoiceClip, isAr]);
 
   const handleConfirmationDecision = useCallback(
     async (decision) => {
@@ -507,7 +551,7 @@ function VoiceAssistantInner() {
           token,
           decision,
           language: lang,
-          speak: viewMode === 'call' || autoSpeak,
+          speak: false,
           voiceGender,
         });
         handleAssistantPayload(res?.data, { fromCallMode: viewMode === 'call' });
@@ -519,7 +563,7 @@ function VoiceAssistantInner() {
         setIsBusy(false);
       }
     },
-    [pendingConfirmation, isBusy, stopSpeaking, lang, viewMode, autoSpeak, voiceGender, handleAssistantPayload, isAr]
+    [pendingConfirmation, isBusy, stopSpeaking, lang, viewMode, voiceGender, handleAssistantPayload, isAr]
   );
 
   const handleReplayMessage = useCallback(
@@ -821,9 +865,11 @@ function VoiceAssistantInner() {
               </div>
 
               <div className="va-call-caption">
-                {lastUserMsg?.content && (
+                {liveTranscript ? (
+                  <p className="va-call-user-quote">«{liveTranscript}...»</p>
+                ) : lastUserMsg?.content ? (
                   <p className="va-call-user-quote">«{lastUserMsg.content}»</p>
-                )}
+                ) : null}
 
                 {lastAssistantMsg?.content && (
                   <p className="va-call-transcript">{lastAssistantMsg.content}</p>
@@ -1124,9 +1170,11 @@ function VoiceAssistantInner() {
             >
               {isRecording && (
                 <div className="va-recording-strip">
-                  <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+                  <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', minWidth: 0 }}>
                     <span className="va-status-dot is-listening" />
-                    <span>{isAr ? 'جاري التسجيل... اضغط إرسال عند الانتهاء' : 'Recording... tap stop to send'}</span>
+                    <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                      {liveTranscript || (isAr ? 'سامعك دلوقتي... اتكلم وهنفذ فوراً' : 'Listening live... speak now')}
+                    </span>
                   </div>
                   <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
                     <div className="va-eq-bars" style={{ height: 18 }}>
