@@ -151,6 +151,8 @@ export const useExam = (lang = 'ar') => {
           gradeAr: e.gradeAr || '',
           curriculumCode: e.curriculumCode || null,
           isLessonExam: Boolean(e.isLessonExam),
+          examCategory: e.examCategory || null,
+          examYear: e.examYear || null,
           term: e.term || null,
           unitTitleAr: e.unitTitleAr || null,
           titleAr: e.titleAr || '',

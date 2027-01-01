@@ -926,6 +926,111 @@ export const CurriculumDetailModal = ({
           </div>
         )}
 
+        {/* Official Past-Year Thanaweya Amma Exams & Expected Exam Showcase */}
+        {Array.isArray(item.officialExams) && item.officialExams.length > 1 && (
+          <div
+            style={{
+              padding: '14px 16px',
+              borderRadius: '16px',
+              backgroundColor: 'var(--bg-subtle)',
+              border: '1.5px solid var(--primary-light)',
+              marginBottom: '14px',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '10px',
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '7px', fontSize: '13px', fontWeight: '900', color: 'var(--text-primary)' }}>
+                <ClipboardCheck size={16} color="var(--primary)" />
+                <span>
+                  {isAr
+                    ? `امتحانات الثانوية العامة الرسمية والامتحان المتوقع (${item.officialExams.length} نماذج كاملة)`
+                    : `Official Past & Expected Exams (${item.officialExams.length} Full Models)`}
+                </span>
+              </div>
+              <span style={{ fontSize: '11px', fontWeight: '800', color: 'var(--primary)' }}>
+                {isAr ? 'مواصفات الوزارة: 55 سؤالاً • 80 درجة • 51 MCQ + 4 مقالي' : 'MOE Spec: 55 Qs • 80 Marks'}
+              </span>
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: '9px' }}>
+              {item.officialExams.map((ex) => {
+                const isExpected = ex.examCategory === 'expected';
+                const isPast = ex.examCategory === 'past_official';
+                return (
+                  <button
+                    key={ex.code}
+                    type="button"
+                    onClick={() => handleLaunchExam(ex.code)}
+                    style={{
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: '6px',
+                      padding: '11px 12px',
+                      borderRadius: '12px',
+                      border: isExpected
+                        ? '1.5px solid rgba(245, 158, 11, 0.5)'
+                        : '1px solid var(--border-subtle)',
+                      backgroundColor: isExpected
+                        ? 'rgba(245, 158, 11, 0.07)'
+                        : 'var(--bg-surface)',
+                      cursor: 'pointer',
+                      textAlign: 'inherit',
+                      fontFamily: 'inherit',
+                    }}
+                  >
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '6px', width: '100%' }}>
+                      <span
+                        style={{
+                          fontSize: '10.5px',
+                          fontWeight: '800',
+                          padding: '2px 8px',
+                          borderRadius: '999px',
+                          backgroundColor: isExpected
+                            ? 'rgba(245, 158, 11, 0.16)'
+                            : isPast
+                              ? 'rgba(5, 150, 105, 0.12)'
+                              : 'var(--primary-surface)',
+                          color: isExpected ? '#B45309' : isPast ? '#047857' : 'var(--primary)',
+                        }}
+                      >
+                        {isExpected
+                          ? isAr ? `امتحان متوقع ${ex.examYear || ''}` : `Expected ${ex.examYear || ''}`
+                          : isPast
+                            ? isAr ? `ثانوية عامة رسمي ${ex.examYear || ''}` : `Official ${ex.examYear || ''}`
+                            : isAr ? 'بنك شامل مجمع' : 'Master Bank'}
+                      </span>
+
+                      {ex.bestPercentage !== null && ex.bestPercentage !== undefined ? (
+                        <span style={{ fontSize: '11px', fontWeight: '900', color: ex.isPassed ? 'var(--success)' : 'var(--primary)' }}>
+                          {Math.round(ex.bestPercentage)}%
+                        </span>
+                      ) : (
+                        <span style={{ fontSize: '10.5px', fontWeight: '800', color: 'var(--primary)' }}>
+                          {isAr ? 'ابدأ الآن ←' : 'Start →'}
+                        </span>
+                      )}
+                    </div>
+
+                    <div style={{ fontSize: '12.5px', fontWeight: '800', color: 'var(--text-primary)', lineHeight: 1.4 }}>
+                      {isAr ? ex.titleAr : ex.titleEn || ex.titleAr}
+                    </div>
+
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', fontSize: '11px', color: 'var(--text-secondary)' }}>
+                      <span>{ex.questionsCount} {isAr ? 'سؤال' : 'Qs'}</span>
+                      <span>•</span>
+                      <span>{ex.fullMark} {isAr ? 'درجة' : 'pts'}</span>
+                      <span>•</span>
+                      <span>{ex.durationMinutes} {isAr ? 'د' : 'm'}</span>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
         {/* Footer Actions + Official MOE & External Companion Books */}
         {Array.isArray(item.externalBooks) && item.externalBooks.length > 0 && (
           <div

@@ -590,16 +590,41 @@ export const ExamCatalog = ({
                             fontWeight: '800',
                             padding: '3px 8px',
                             borderRadius: '999px',
-                            backgroundColor: 'var(--primary-surface)',
-                            color: 'var(--primary)',
-                            border: '1px solid var(--primary-light)',
+                            backgroundColor:
+                              exam.examCategory === 'expected'
+                                ? 'rgba(245, 158, 11, 0.14)'
+                                : exam.examCategory === 'past_official'
+                                  ? 'rgba(5, 150, 105, 0.12)'
+                                  : 'var(--primary-surface)',
+                            color:
+                              exam.examCategory === 'expected'
+                                ? '#B45309'
+                                : exam.examCategory === 'past_official'
+                                  ? '#047857'
+                                  : 'var(--primary)',
+                            border:
+                              exam.examCategory === 'expected'
+                                ? '1px solid rgba(245, 158, 11, 0.35)'
+                                : exam.examCategory === 'past_official'
+                                  ? '1px solid rgba(5, 150, 105, 0.32)'
+                                  : '1px solid var(--primary-light)',
                           }}
                         >
                           <Landmark size={10} />
                           <span>
-                            {exam.isLessonExam
-                              ? isAr ? 'اختبار حصة' : 'Lesson Quiz'
-                              : isAr ? 'شامل' : 'MOE'}
+                            {exam.examCategory === 'expected'
+                              ? isAr
+                                ? `متوقع ${exam.examYear || ''}`.trim()
+                                : `Expected ${exam.examYear || ''}`.trim()
+                              : exam.examCategory === 'past_official'
+                                ? isAr
+                                  ? `ثانوية عامة ${exam.examYear || ''}`.trim()
+                                  : `Official ${exam.examYear || ''}`.trim()
+                                : exam.examCategory === 'comprehensive'
+                                  ? isAr ? 'بنك شامل' : 'Master Bank'
+                                  : exam.isLessonExam
+                                    ? isAr ? 'اختبار حصة' : 'Lesson Quiz'
+                                    : isAr ? 'شامل' : 'MOE'}
                           </span>
                         </span>
                       )}
