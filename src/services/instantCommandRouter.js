@@ -328,8 +328,8 @@ export function matchInstantCommand({
     }
   }
 
-  // 4B. Zero-Token Full Platform Knowledge Base (< 3ms, 0 HTTP calls, 0 AI tokens!)
-  const knowledgeHit = matchPlatformKnowledgeQuery(text, lang);
+  // 4B. Zero-Token Full Platform Knowledge Base — Role-Aware (< 3ms, 0 HTTP calls, 0 AI tokens!)
+  const knowledgeHit = matchPlatformKnowledgeQuery(text, lang, role || 'guest');
   if (knowledgeHit) {
     return knowledgeHit;
   }

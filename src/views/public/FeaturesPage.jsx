@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext';
 import {
@@ -22,6 +22,13 @@ export const FeaturesPage = () => {
   const { lang, isRtl } = useLanguage();
   const isAr = lang === 'ar';
   const [activeRole, setActiveRole] = useState('student');
+
+  useEffect(() => {
+    window.dispatchEvent(new CustomEvent('motafawweq:page-role', { detail: { role: activeRole } }));
+    return () => {
+      window.dispatchEvent(new CustomEvent('motafawweq:page-role', { detail: { role: null } }));
+    };
+  }, [activeRole]);
 
   const ArrowIcon = isRtl ? ArrowLeft : ArrowRight;
 

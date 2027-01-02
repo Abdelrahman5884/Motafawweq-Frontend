@@ -149,16 +149,24 @@ const TOOL_LABELS = {
 
 const ROLE_STARTERS = {
   guest: {
-    ar: ['اشرحلي المنصة', 'الباقات والأسعار', 'مميزات الطالب', 'سجّل حساب جديد'],
-    en: ['Explain Motafawweq', 'Plans & pricing', 'Student features', 'Create an account'],
+    ar: ['اشرحلي المنصة', 'الباقات والأسعار', 'جولة الطالب', 'سجّل حساب جديد'],
+    en: ['Explain Motafawweq', 'Plans & pricing', 'Student tour', 'Create an account'],
   },
   teacher: {
-    ar: ['اعملي مقرر أحياء تالتة ثانوي بـ 5 حصص', 'اعملي امتحان فيزياء 5 أسئلة اختياري', 'قولي ملخص إحصائياتي دلوقتي', 'اشرحلي المنصة'],
-    en: ['Create a Biology course with 5 lessons', 'Create a 5-question Physics MCQ exam', 'Give me my dashboard summary', 'Explain Motafawweq'],
+    ar: ['اشرحلي بوابة المعلم', 'اعملي مقرر أحياء تالتة ثانوي بـ 5 حصص', 'اعملي امتحان فيزياء 5 أسئلة اختياري', 'قولي ملخص إحصائياتي دلوقتي'],
+    en: ['Explain Teacher tools', 'Create a Biology course with 5 lessons', 'Create a 5-question Physics MCQ exam', 'Give me my dashboard summary'],
   },
   student: {
-    ar: ['اشرحلي قانون أوم واختبرني فيه', 'ضيفلي جلسة مذاكرة فيزياء بكرة الساعة 6', 'إيه ملخص تقدمي وجدولي؟', 'اشرحلي المنصة'],
-    en: ['Explain Ohm’s Law and quiz me', 'Add a Physics study session tomorrow at 6 PM', 'Show my progress and schedule', 'Explain Motafawweq'],
+    ar: ['اشرحلي بوابة الطالب', 'اشرحلي قانون أوم واختبرني فيه', 'ضيفلي جلسة مذاكرة فيزياء بكرة الساعة 6', 'إيه ملخص تقدمي وجدولي؟'],
+    en: ['Explain Student tools', 'Explain Ohm’s Law and quiz me', 'Add a Physics study session tomorrow at 6 PM', 'Show my progress and schedule'],
+  },
+  center: {
+    ar: ['اشرحلي بوابة السنتر', 'قولي ملخص إحصائيات السنتر', 'أنشئ قاعة جديدة بسعة 50 طالب', 'افتح الفروع والقاعات'],
+    en: ['Explain Center tools', 'Center dashboard summary', 'Create a 50-seat hall', 'Open Branches & Halls'],
+  },
+  parent: {
+    ar: ['اشرحلي بوابة ولي الأمر', 'اعرضلي ملخص أبنائي', 'إيه تقرير الحضور والامتحانات؟', 'ابعت استفسار للمعلم'],
+    en: ['Explain Parent portal', 'Show my children overview', 'Attendance & exam report', 'Send inquiry to teacher'],
   },
 };
 
@@ -300,6 +308,26 @@ function PlatformCompanionInner() {
   // Speech bubble shown right beside the floating character (zero-token welcome & quick replies!)
   const [speechBubble, setSpeechBubble] = useState(null); // { text, chips?: [], clipKey?, isWelcome?: boolean }
   const [registerState, setRegisterState] = useState(() => getLatestRegisterState());
+  const [pageRoleTab, setPageRoleTab] = useState(null);
+
+  // Determine the exact role context the user is currently standing on (portal role > register role > features/pricing tab > guest)
+  const effectiveRole = useMemo(() => {
+    if (isAuthenticated && currentRole) return currentRole;
+    if (isRegisterPage && registerState?.role) return registerState.role;
+    if (pageRoleTab) return pageRoleTab;
+    return 'guest';
+  }, [isAuthenticated, currentRole, isRegisterPage, registerState?.role, pageRoleTab]);
+  const effectiveRoleRef = useRef(effectiveRole);
+
+  useEffect(() => {
+    effectiveRoleRef.current = effectiveRole;
+  }, [effectiveRole]);
+
+  useEffect(() => {
+    const onPageRole = (e) => setPageRoleTab(e?.detail?.role || null);
+    window.addEventListener('motafawweq:page-role', onPageRole);
+    return () => window.removeEventListener('motafawweq:page-role', onPageRole);
+  }, []);
 
   const [capabilities, setCapabilities] = useState(null);
   const [messages, setMessages] = useState([]);
@@ -438,17 +466,39 @@ function PlatformCompanionInner() {
 
       const ar = isArRef.current;
       const firstName = (currentUser?.name || '').trim().split(' ')[0] || '';
-      const welcomeText = isAuthenticatedRef.current && firstName
+      const activeRole = effectiveRoleRef.current;
+
+      const roleWelcomeClip =
+        isAuthenticatedRef.current && ['student', 'teacher', 'center', 'parent'].includes(activeRole)
+          ? `welcome_${activeRole}`
+          : 'welcome';
+
+      const roleWelcomeTextAr = {
+        student: `أهلاً بيك يا ${firstName || 'بطل'} في بوابتك على متفوّق! حصصك وجدولك وامتحاناتك كلها جاهزة قدامك.`,
+        teacher: `أهلاً بحضرتك يا ${firstName || 'أستاذنا'} في بوابة المعلم على متفوّق! أقدر أشرحلك أدواتك أو أنشئلك مقرر أو امتحان في لحظة.`,
+        center: `أهلاً بحضرتك في بوابة السنتر التعليمي على متفوّق! قاعاتك وحضور الباركود والحسابات كلها تحت إيدك.`,
+        parent: `أهلاً بحضرتك في بوابة ولي الأمر على متفوّق! هنا تقدر تطمئن على حضور ابنك ودرجاته أول بأول.`,
+      };
+
+      const roleExplainChipAr = {
+        student: 'اشرحلي بوابة الطالب',
+        teacher: 'اشرحلي بوابة المعلم',
+        center: 'اشرحلي بوابة السنتر',
+        parent: 'اشرحلي بوابة ولي الأمر',
+      };
+
+      const welcomeText = isAuthenticatedRef.current
         ? ar
-          ? `أهلاً يا ${firstName}! أنا رفيقك في منصة متفوّق — اضغط عليا في أي وقت أساعدك أو أنفذلك أوامرك.`
-          : `Welcome back, ${firstName}! I'm your Motafawweq guide—tap me anytime you need help.`
+          ? roleWelcomeTextAr[activeRole] ||
+            `أهلاً يا ${firstName || 'بطل'}! أنا رفيقك في منصة متفوّق — اضغط عليا في أي وقت أساعدك.`
+          : `Welcome back${firstName ? `, ${firstName}` : ''}! I'm your Motafawweq guide—tap me anytime for a tour or quick action.`
         : ar
-          ? 'أهلاً بيك في منصة متفوّق! أنا رفيقك الذكي هنا — حافظ كل حاجة في المنصة وأقدر أشرحهالك أو أساعدك تسجّل في ثواني.'
-          : "Welcome to Motafawweq! I'm your smart platform guide—I can explain everything here or help you sign up in seconds.";
+          ? 'أهلاً بيك ومنوّر منصة متفوّق! أنا رفيقك الذكي هنا — تحب أشرحلك المنصة ولا نبدأ نسجّل حسابك سوا في ثواني؟'
+          : "Welcome to Motafawweq! I'm your smart platform guide—want a quick tour or shall we set up your account together?";
 
       const welcomeChips = isAuthenticatedRef.current
         ? ar
-          ? ['اشرحلي المنصة', 'قولي ملخص حسابي']
+          ? [roleExplainChipAr[activeRole] || 'اشرحلي المنصة', 'قولي ملخص حسابي']
           : ['Explain Motafawweq', 'My summary']
         : ar
           ? ['اشرحلي المنصة', 'سجّل حساب جديد', 'الباقات والأسعار']
@@ -457,14 +507,14 @@ function PlatformCompanionInner() {
       setSpeechBubble({
         text: welcomeText,
         chips: welcomeChips,
-        clipKey: 'welcome',
+        clipKey: roleWelcomeClip,
         isWelcome: true,
       });
       flashMood('waving', 3600);
 
-      // Zero-token static pre-recorded voice welcome!
+      // Zero-token studio Gemini pre-recorded voice welcome!
       playStaticClip({
-        clipKey: 'welcome',
+        clipKey: roleWelcomeClip,
         lang: langRef.current,
         voiceGender: voiceGenderRef.current,
         fallbackText: welcomeText,
@@ -724,9 +774,14 @@ function PlatformCompanionInner() {
           };
         }
 
-        // 2. Zero-latency client-side Platform Knowledge Base Lookup!
+        // 2. Zero-latency client-side Platform Knowledge Base Lookup (Role-Aware!)
         if (toolName === 'get_platform_info') {
-          const info = getPlatformKnowledgeTopic(args.topic, langRef.current);
+          const requestedTopic = String(args.topic || 'overview').toLowerCase();
+          const topic =
+            requestedTopic === 'overview' && effectiveRoleRef.current !== 'guest'
+              ? effectiveRoleRef.current
+              : requestedTopic;
+          const info = getPlatformKnowledgeTopic(topic, langRef.current);
           playActionChime('ok');
           return {
             ok: true,
@@ -1253,10 +1308,10 @@ function PlatformCompanionInner() {
         }
       }
 
-      // LAYER 1 (0 Tokens, <5ms): Instant Command Router + Complete Platform Knowledge Base!
+      // LAYER 1 (0 Tokens, <5ms): Instant Command Router + Role-Aware Platform Knowledge Base!
       const instant = matchInstantCommand({
         text,
-        role: isAuthenticatedRef.current ? currentRole : 'guest',
+        role: effectiveRoleRef.current,
         lang: langRef.current,
         snapshot: capabilities?.snapshot || sessionRef.current?.snapshot || null,
         hasPendingConfirmation: Boolean(pendingRef.current?.token),
@@ -1355,7 +1410,6 @@ function PlatformCompanionInner() {
       voiceChannel,
       flushUserDraft,
       flushModelDraft,
-      currentRole,
       capabilities,
       currentUser,
       applyUiEffects,

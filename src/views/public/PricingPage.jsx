@@ -25,6 +25,13 @@ export const PricingPage = () => {
   const [livePlans, setLivePlans] = useState([]);
 
   useEffect(() => {
+    window.dispatchEvent(new CustomEvent('motafawweq:page-role', { detail: { role: selectedRole } }));
+    return () => {
+      window.dispatchEvent(new CustomEvent('motafawweq:page-role', { detail: { role: null } }));
+    };
+  }, [selectedRole]);
+
+  useEffect(() => {
     let active = true;
     const fetchPlans = async () => {
       try {

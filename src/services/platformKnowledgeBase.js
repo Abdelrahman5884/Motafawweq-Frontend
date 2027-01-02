@@ -26,38 +26,100 @@ function hasAny(haystack, needles) {
   return needles.some((n) => n && haystack.includes(n));
 }
 
+const AUDIO_VER = '?v=2';
+
 export const STATIC_AUDIO_MANIFEST = {
   welcome: {
-    ar: { female: '/audio/companion/welcome-ar-female.mp3', male: '/audio/companion/welcome-ar-male.mp3' },
-    en: { female: '/audio/companion/welcome-en-female.mp3', male: '/audio/companion/welcome-en-male.mp3' },
+    ar: {
+      female: `/audio/companion/welcome-ar-female.mp3${AUDIO_VER}`,
+      male: `/audio/companion/welcome-ar-male.mp3${AUDIO_VER}`,
+    },
+    en: {
+      female: `/audio/companion/welcome-en-female.mp3${AUDIO_VER}`,
+      male: `/audio/companion/welcome-en-male.mp3${AUDIO_VER}`,
+    },
+  },
+  welcome_student: {
+    ar: {
+      female: `/audio/companion/welcome-student-ar-female.mp3${AUDIO_VER}`,
+      male: `/audio/companion/welcome-student-ar-male.mp3${AUDIO_VER}`,
+    },
+  },
+  welcome_teacher: {
+    ar: {
+      female: `/audio/companion/welcome-teacher-ar-female.mp3${AUDIO_VER}`,
+      male: `/audio/companion/welcome-teacher-ar-male.mp3${AUDIO_VER}`,
+    },
+  },
+  welcome_center: {
+    ar: {
+      female: `/audio/companion/welcome-center-ar-female.mp3${AUDIO_VER}`,
+      male: `/audio/companion/welcome-center-ar-male.mp3${AUDIO_VER}`,
+    },
+  },
+  welcome_parent: {
+    ar: {
+      female: `/audio/companion/welcome-parent-ar-female.mp3${AUDIO_VER}`,
+      male: `/audio/companion/welcome-parent-ar-male.mp3${AUDIO_VER}`,
+    },
   },
   register_step1: {
-    ar: { female: '/audio/companion/register-step1-ar-female.mp3', male: '/audio/companion/register-step1-ar-male.mp3' },
-    en: { female: '/audio/companion/register-step1-en-female.mp3', male: '/audio/companion/register-step1-en-male.mp3' },
+    ar: {
+      female: `/audio/companion/register-step1-ar-female.mp3${AUDIO_VER}`,
+      male: `/audio/companion/register-step1-ar-male.mp3${AUDIO_VER}`,
+    },
+    en: {
+      female: `/audio/companion/register-step1-en-female.mp3${AUDIO_VER}`,
+      male: `/audio/companion/register-step1-en-male.mp3${AUDIO_VER}`,
+    },
   },
   register_step2: {
-    ar: { female: '/audio/companion/register-step2-ar-female.mp3', male: '/audio/companion/register-step2-ar-male.mp3' },
+    ar: {
+      female: `/audio/companion/register-step2-ar-female.mp3${AUDIO_VER}`,
+      male: `/audio/companion/register-step2-ar-male.mp3${AUDIO_VER}`,
+    },
   },
   register_step3: {
-    ar: { female: '/audio/companion/register-step3-ar-female.mp3', male: '/audio/companion/register-step3-ar-male.mp3' },
+    ar: {
+      female: `/audio/companion/register-step3-ar-female.mp3${AUDIO_VER}`,
+      male: `/audio/companion/register-step3-ar-male.mp3${AUDIO_VER}`,
+    },
   },
   overview: {
-    ar: { female: '/audio/companion/overview-ar-female.mp3', male: '/audio/companion/overview-ar-female.mp3' },
+    ar: {
+      female: `/audio/companion/overview-ar-female.mp3${AUDIO_VER}`,
+      male: `/audio/companion/overview-ar-male.mp3${AUDIO_VER}`,
+    },
   },
   pricing: {
-    ar: { female: '/audio/companion/pricing-ar-female.mp3', male: '/audio/companion/pricing-ar-female.mp3' },
+    ar: {
+      female: `/audio/companion/pricing-ar-female.mp3${AUDIO_VER}`,
+      male: `/audio/companion/pricing-ar-male.mp3${AUDIO_VER}`,
+    },
   },
   student: {
-    ar: { female: '/audio/companion/student-ar-female.mp3', male: '/audio/companion/student-ar-female.mp3' },
+    ar: {
+      female: `/audio/companion/student-ar-female.mp3${AUDIO_VER}`,
+      male: `/audio/companion/student-ar-male.mp3${AUDIO_VER}`,
+    },
   },
   teacher: {
-    ar: { female: '/audio/companion/teacher-ar-female.mp3', male: '/audio/companion/teacher-ar-female.mp3' },
+    ar: {
+      female: `/audio/companion/teacher-ar-female.mp3${AUDIO_VER}`,
+      male: `/audio/companion/teacher-ar-male.mp3${AUDIO_VER}`,
+    },
   },
   parent: {
-    ar: { female: '/audio/companion/parent-ar-female.mp3', male: '/audio/companion/parent-ar-female.mp3' },
+    ar: {
+      female: `/audio/companion/parent-ar-female.mp3${AUDIO_VER}`,
+      male: `/audio/companion/parent-ar-male.mp3${AUDIO_VER}`,
+    },
   },
   center: {
-    ar: { female: '/audio/companion/center-ar-female.mp3', male: '/audio/companion/center-ar-female.mp3' },
+    ar: {
+      female: `/audio/companion/center-ar-female.mp3${AUDIO_VER}`,
+      male: `/audio/companion/center-ar-male.mp3${AUDIO_VER}`,
+    },
   },
 };
 
@@ -82,8 +144,23 @@ export const PLATFORM_KNOWLEDGE = {
     actionUrl: '/features',
     actionLabelAr: 'استكشف المميزات',
     actionLabelEn: 'Explore Features',
-    suggestionsAr: ['إيه مميزات الطالب؟', 'الباقات والأسعار', 'سجّل حساب جديد'],
-    suggestionsEn: ['Student features', 'Plans & pricing', 'Create an account'],
+    suggestionsAr: ['جولة الطالب', 'جولة المعلم', 'جولة السنتر', 'جولة ولي الأمر'],
+    suggestionsEn: ['Student tour', 'Teacher tour', 'Center tour', 'Parent tour'],
+  },
+  admin: {
+    id: 'admin',
+    audioKey: 'overview',
+    titleAr: 'بوابة إدارة المنصة (السوبر أدمن)',
+    titleEn: 'Admin Executive Portal',
+    replyAr:
+      'لوحة السوبر أدمن بتديك إدارة شاملة لمنصة متفوّق: متابعة المستخدمين وطلبات التوثيق المعلقة، مراجعة المقررات، إدارة مناهج وزارة التربية والتعليم، الباقات والماليات والاشتراكات، أبطال ودوري الجمهورية، نشر الإعلانات العامة، وحضور البوابات وسجلات الأمان.',
+    replyEn:
+      'The Admin Executive Portal gives complete oversight of Motafawweq: user management and verification approvals, course moderation, official Ministry curricula, plans & financials, Republic League champions, platform announcements, gate attendance, and security logs.',
+    actionUrl: '/admin/dashboard',
+    actionLabelAr: 'لوحة الإدارة',
+    actionLabelEn: 'Admin Dashboard',
+    suggestionsAr: ['قولي ملخص إحصائيات المنصة', 'افتح الإشعارات'],
+    suggestionsEn: ['Platform summary', 'Open notifications'],
   },
   student: {
     id: 'student',
@@ -351,10 +428,12 @@ export function getPlatformKnowledgeTopic(topic, lang = 'ar') {
 }
 
 /**
- * Zero-Token Instant Knowledge Matcher (<3ms, 0 HTTP calls, 0 AI tokens).
- * Matches user questions about Motafawweq in Egyptian Arabic, MSA, and English.
+ * Zero-Token Instant Knowledge Matcher — Role-Aware (<3ms, 0 HTTP calls, 0 AI tokens).
+ * When the user asks "اشرحلي المنصة" (Explain the platform), automatically tailors the
+ * explanation and studio voice clip to the role they are currently in (student, teacher,
+ * center, parent, admin), while still honoring any explicit request about another role!
  */
-export function matchPlatformKnowledgeQuery(rawText, lang = 'ar') {
+export function matchPlatformKnowledgeQuery(rawText, lang = 'ar', activeRole = 'guest') {
   const norm = normalizeQuery(rawText);
   if (!norm) return null;
 
@@ -369,6 +448,9 @@ export function matchPlatformKnowledgeQuery(rawText, lang = 'ar') {
   }
 
   let matchedTopic = null;
+  const roleNormalized = ['student', 'teacher', 'parent', 'center', 'admin'].includes(activeRole)
+    ? activeRole
+    : 'guest';
 
   // 1. Student code for parents
   if (hasAny(norm, ['كود الطالب', 'كود ابني', 'اجيب الكود', 'student code', 'link code'])) {
@@ -406,30 +488,30 @@ export function matchPlatformKnowledgeQuery(rawText, lang = 'ar') {
   else if (hasAny(norm, ['تواصل', 'دعم فني', 'واتساب', 'رقم المنصه', 'خدمه العملاء', 'contact', 'support', 'whatsapp'])) {
     matchedTopic = 'contact';
   }
-  // 10. Role-specific explanations
-  else if (hasAny(norm, ['ولي امر', 'ولي الامر', 'الاهل', 'الاباء', 'ابني', 'بنتي', 'parent', 'parents'])) {
+  // 10. Explicit role-specific tour/explanation requests (always override activeRole)
+  else if (hasAny(norm, ['ولي امر', 'ولي الامر', 'الاهل', 'الاباء', 'ابني', 'بنتي', 'جوله ولي الامر', 'parent tour', 'parent', 'parents'])) {
     matchedTopic = 'parent';
-  } else if (hasAny(norm, ['سنتر', 'السنتر', 'السناتر', 'قاعات', 'مركز تعليمي', 'center', 'centers', 'halls'])) {
+  } else if (hasAny(norm, ['جوله السنتر', 'بوابه السنتر', 'سنتر', 'السنتر', 'السناتر', 'قاعات', 'مركز تعليمي', 'center tour', 'center', 'centers', 'halls'])) {
     matchedTopic = 'center';
-  } else if (hasAny(norm, ['معلم', 'المعلم', 'المدرس', 'مدرسين', 'استاذ', 'teacher', 'teachers']) && hasAny(norm, ['مميزات', 'بيعمل', 'ايه', 'شرح', 'فائده', 'بوابه', 'features', 'for teacher', 'about'])) {
+  } else if (hasAny(norm, ['جوله المعلم', 'بوابه المعلم', 'teacher tour']) || (hasAny(norm, ['معلم', 'المعلم', 'المدرس', 'مدرسين', 'استاذ', 'teacher', 'teachers']) && hasAny(norm, ['مميزات', 'بيعمل', 'ايه', 'شرح', 'فائده', 'بوابه', 'جوله', 'features', 'for teacher', 'about']))) {
     matchedTopic = 'teacher';
-  } else if (hasAny(norm, ['طالب', 'الطالب', 'الطلاب', 'مذاكره', 'دوري المتفوقين', 'student', 'students']) && hasAny(norm, ['مميزات', 'بيعمل', 'ايه', 'شرح', 'فائده', 'بوابه', 'دوري', 'features', 'for student', 'about'])) {
+  } else if (hasAny(norm, ['جوله الطالب', 'بوابه الطالب', 'student tour']) || (hasAny(norm, ['طالب', 'الطالب', 'الطلاب', 'مذاكره', 'دوري المتفوقين', 'student', 'students']) && hasAny(norm, ['مميزات', 'بيعمل', 'ايه', 'شرح', 'فائده', 'بوابه', 'جوله', 'دوري', 'features', 'for student', 'about']))) {
     matchedTopic = 'student';
   }
   // 11. What can this assistant do?
   else if (hasAny(norm, ['بتعمل ايه', 'انت مين', 'تقدر تساعدني', 'تعمل ايه', 'who are you', 'what can you do', 'help me'])) {
     matchedTopic = 'assistant_help';
   }
-  // 12. Full platform overview
+  // 12. General "Explain the Platform" -> Role-Aware! Tailors automatically to student/teacher/center/parent/admin!
   else if (
     hasAny(norm, [
       'اشرحلي المنصه', 'اشرح المنصه', 'عن المنصه', 'ايه هي متفوق', 'ايه هي المنصه', 'ايه متفوق',
       'مميزات المنصه', 'المنصه بتعمل ايه', 'معلومات عن متفوق', 'تعريف بالمنصه', 'جوله في المنصه',
-      'شرح المنصه', 'كلمني عن المنصه', 'المميزات',
+      'شرح المنصه', 'كلمني عن المنصه', 'المميزات', 'اشرحلي هنا', 'اشرحلي البوابه', 'اشرحلي ادواتي',
       'explain the platform', 'explain motafawweq', 'what is motafawweq', 'about motafawweq', 'platform features', 'platform overview', 'tour',
     ])
   ) {
-    matchedTopic = 'overview';
+    matchedTopic = roleNormalized !== 'guest' ? roleNormalized : 'overview';
   }
 
   if (!matchedTopic) return null;
