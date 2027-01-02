@@ -587,6 +587,46 @@ function PlatformCompanionInner() {
     }
   }, [isRegisterPage, registerState, voiceChannel, flashMood, playStaticClip]);
 
+  // Keep open welcome speech bubble synced if user switches interface language live
+  useEffect(() => {
+    setSpeechBubble((prev) => {
+      if (!prev?.isWelcome) return prev;
+      const ar = lang !== 'en';
+      const first = (currentUser?.name || '').trim().split(' ')[0] || '';
+      const activeRole = effectiveRoleRef.current;
+      const roleWelcomeTextAr = {
+        student: `أهلاً بيك يا ${first || 'بطل'} في بوابتك على متفوّق! حصصك وجدولك وامتحاناتك كلها جاهزة قدامك.`,
+        teacher: `أهلاً بحضرتك يا ${first || 'أستاذنا'} في بوابة المعلم على متفوّق! أقدر أشرحلك أدواتك أو أنشئلك مقرر أو امتحان في لحظة.`,
+        center: `أهلاً بحضرتك في بوابة السنتر التعليمي على متفوّق! قاعاتك وحضور الباركود والحسابات كلها تحت إيدك.`,
+        parent: `أهلاً بحضرتك في بوابة ولي الأمر على متفوّق! هنا تقدر تطمئن على حضور ابنك ودرجاته أول بأول.`,
+      };
+      const roleExplainChipAr = {
+        student: 'اشرحلي بوابة الطالب',
+        teacher: 'اشرحلي بوابة المعلم',
+        center: 'اشرحلي بوابة السنتر',
+        parent: 'اشرحلي بوابة ولي الأمر',
+      };
+      return {
+        ...prev,
+        text: isAuthenticatedRef.current
+          ? ar
+            ? roleWelcomeTextAr[activeRole] ||
+              `أهلاً يا ${first || 'بطل'}! أنا رفيقك في منصة متفوّق — اضغط عليا في أي وقت أساعدك.`
+            : `Welcome back${first ? `, ${first}` : ''}! I'm your Motafawweq guide—tap me anytime for a tour or quick action.`
+          : ar
+            ? 'أهلاً بيك ومنوّر منصة متفوّق! أنا رفيقك الذكي هنا — تحب أشرحلك المنصة ولا نبدأ نسجّل حسابك سوا في ثواني؟'
+            : "Welcome to Motafawweq! I'm your smart platform guide—want a quick tour or shall we set up your account together?",
+        chips: isAuthenticatedRef.current
+          ? ar
+            ? [roleExplainChipAr[activeRole] || 'اشرحلي المنصة', 'قولي ملخص حسابي']
+            : ['Explain Motafawweq', 'My summary']
+          : ar
+            ? ['اشرحلي المنصة', 'سجّل حساب جديد', 'الباقات والأسعار']
+            : ['Explain Motafawweq', 'Create account', 'Plans & pricing'],
+      };
+    });
+  }, [lang, currentUser?.name]);
+
   // Keyboard shortcuts: Alt+M toggles companion; Escape minimizes cleanly without killing active voice
   useEffect(() => {
     const onKeyDown = (e) => {
@@ -1550,6 +1590,11 @@ function PlatformCompanionInner() {
     if (isRegisterPage) {
       const step = registerState?.step || 1;
       if (step === 1) {
+        if (registerState?.hasName && registerState?.hasContact) {
+          return isAr
+            ? ['التالي', 'أنا طالب', 'أنا معلم', 'أنا ولي أمر', 'أنا سنتر تعليمي']
+            : ['Continue', 'I am a Student', 'I am a Teacher', 'I am a Parent'];
+        }
         return isAr
           ? ['أنا طالب', 'أنا معلم', 'أنا ولي أمر', 'أنا سنتر تعليمي']
           : ['I am a Student', 'I am a Teacher', 'I am a Parent', 'Learning Center'];
@@ -1557,11 +1602,11 @@ function PlatformCompanionInner() {
       if (step === 2) {
         if ((registerState?.role || 'student') === 'student') {
           return isAr
-            ? ['ثالثة ثانوي علمي علوم', 'ثالثة ثانوي علمي رياضة', 'ثانية ثانوي علمي', 'التالي']
-            : ['3rd Secondary Biology', '3rd Secondary Math', '2nd Secondary', 'Continue'];
+            ? ['التالي', 'ثالثة ثانوي علمي علوم', 'ثالثة ثانوي علمي رياضة', 'ثانية ثانوي علمي']
+            : ['Continue', '3rd Secondary Biology', '3rd Secondary Math', '2nd Secondary'];
         }
         if (registerState?.role === 'teacher') {
-          return isAr ? ['مادة الفيزياء', 'مادة الأحياء', 'مادة الكيمياء', 'التالي'] : ['Physics', 'Biology', 'Chemistry', 'Continue'];
+          return isAr ? ['التالي', 'مادة الفيزياء', 'مادة الأحياء', 'مادة الكيمياء'] : ['Continue', 'Physics', 'Biology', 'Chemistry'];
         }
         return isAr ? ['التالي', 'رجوع'] : ['Continue', 'Back'];
       }
@@ -1829,16 +1874,19 @@ function PlatformCompanionInner() {
 
           {/* Quick-Fill Chips for the current registration step (0 tokens!) */}
           <div className="mfc-reg-chips">
-            {starters.map((chip) => (
-              <button
-                key={chip}
-                type="button"
-                className="mfc-reg-chip"
-                onClick={() => submitTypedCommand(chip, { speakLocalReply: false, fromChip: true })}
-              >
-                {chip}
-              </button>
-            ))}
+            {starters.map((chip) => {
+              const isContinueChip = chip === 'التالي' || chip === 'Continue';
+              return (
+                <button
+                  key={chip}
+                  type="button"
+                  className={`mfc-reg-chip ${isContinueChip ? 'is-primary' : ''}`}
+                  onClick={() => submitTypedCommand(chip, { speakLocalReply: false, fromChip: true })}
+                >
+                  {chip}
+                </button>
+              );
+            })}
           </div>
 
           {/* Compact Voice + Type Bar right inside the Registration Helper */}
@@ -1913,14 +1961,24 @@ function PlatformCompanionInner() {
             )}
 
             <input
+              id="mfc-reg-input"
+              name="mfcRegCommand"
               type="text"
               className="mfc-reg-input"
               value={inputText}
               onChange={(e) => setInputText(e.target.value)}
               placeholder={
-                isAr
-                  ? 'أو اكتب: اسمي أحمد ورقمي 010...'
-                  : 'Or type: My name is Ahmed, 010...'
+                (registerState?.step || 1) === 1
+                  ? isAr
+                    ? 'اسمي أحمد ورقمي 010...'
+                    : 'Name & phone or email...'
+                  : registerState?.step === 2
+                    ? isAr
+                      ? 'مثلاً: ثالثة ثانوي علمي علوم'
+                      : 'e.g. 3rd Secondary Biology'
+                    : isAr
+                      ? 'اسألني عن كلمة المرور...'
+                      : 'Ask about password rules...'
               }
             />
 
@@ -2326,6 +2384,8 @@ function PlatformCompanionInner() {
 
               <input
                 ref={inputRef}
+                id="mfc-chat-input"
+                name="mfcChatCommand"
                 type="text"
                 className="mfc-input"
                 value={inputText}

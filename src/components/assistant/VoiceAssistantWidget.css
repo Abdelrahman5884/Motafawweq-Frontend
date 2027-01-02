@@ -9,11 +9,15 @@
 .mfc-root {
   --mfc-bottom: 18px;
   --mfc-end: 18px;
+  --mfc-cta-bg: #0e6ba8;
+  --mfc-cta-fg: #ffffff;
   --mfc-shadow: 0 18px 44px rgba(6, 37, 78, 0.18), 0 4px 12px rgba(6, 37, 78, 0.08);
   --mfc-shadow-sm: 0 10px 26px rgba(6, 37, 78, 0.15);
 }
 
 [data-theme="dark"] .mfc-root {
+  --mfc-cta-bg: #0e6ba8;
+  --mfc-cta-fg: #ffffff;
   --mfc-shadow: 0 22px 52px rgba(0, 0, 0, 0.56);
   --mfc-shadow-sm: 0 12px 30px rgba(0, 0, 0, 0.45);
 }
@@ -163,9 +167,9 @@
 }
 
 .mfc-bubble-chip.is-accent {
-  background: var(--color-primary);
-  border-color: var(--color-primary);
-  color: #ffffff;
+  background: var(--mfc-cta-bg);
+  border-color: var(--mfc-cta-bg);
+  color: var(--mfc-cta-fg);
 }
 
 .mfc-bubble-chip.is-accent:hover {
@@ -269,9 +273,9 @@
 }
 
 .mfc-dock-icon.is-primary {
-  background: var(--color-primary);
-  border-color: var(--color-primary);
-  color: #ffffff;
+  background: var(--mfc-cta-bg);
+  border-color: var(--mfc-cta-bg);
+  color: var(--mfc-cta-fg);
 }
 
 .mfc-dock-icon.is-listening {
@@ -407,6 +411,17 @@
   color: var(--primary);
 }
 
+.mfc-reg-chip.is-primary {
+  background: var(--mfc-cta-bg);
+  border-color: var(--mfc-cta-bg);
+  color: var(--mfc-cta-fg);
+}
+
+.mfc-reg-chip.is-primary:hover {
+  color: var(--mfc-cta-fg);
+  filter: brightness(1.08);
+}
+
 .mfc-reg-composer {
   display: flex;
   align-items: center;
@@ -418,8 +433,8 @@
   padding: 0 11px;
   border-radius: 11px;
   border: none;
-  background: var(--color-primary);
-  color: #ffffff;
+  background: var(--mfc-cta-bg);
+  color: var(--mfc-cta-fg);
   font-family: inherit;
   font-size: 12px;
   font-weight: 800;
@@ -533,10 +548,12 @@
 }
 
 .mfc-header-id {
+  flex: 1;
   display: flex;
   align-items: center;
   gap: 8px;
   min-width: 0;
+  overflow: hidden;
 }
 
 .mfc-header-char {
@@ -545,6 +562,7 @@
 }
 
 .mfc-header-text {
+  flex: 1;
   min-width: 0;
 }
 
@@ -565,6 +583,11 @@
   font-size: 11px;
   font-weight: 600;
   color: var(--text-secondary);
+  min-width: 0;
+}
+
+.mfc-status > span:last-child {
+  min-width: 0;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -628,8 +651,8 @@
 }
 
 .mfc-voice-opt.is-active {
-  background: var(--color-primary);
-  color: #ffffff;
+  background: var(--mfc-cta-bg);
+  color: var(--mfc-cta-fg);
 }
 
 .mfc-icon-btn,
@@ -669,11 +692,16 @@
   flex: 1;
   flex-direction: column;
   justify-content: center;
-  padding: 16px 16px 14px;
-  gap: 10px;
+  padding: 14px 16px 12px;
+  gap: 8px;
   overflow-y: auto;
+  scrollbar-width: none;
   text-align: center;
   background: radial-gradient(circle at 50% 18%, rgba(92, 182, 219, 0.14) 0%, transparent 62%);
+}
+
+.mfc-stage.is-hero::-webkit-scrollbar {
+  display: none;
 }
 
 .mfc-stage.is-compact {
@@ -763,9 +791,9 @@
 }
 
 .mfc-pill-btn.is-primary {
-  background: var(--color-primary);
-  border-color: var(--color-primary);
-  color: #ffffff;
+  background: var(--mfc-cta-bg);
+  border-color: var(--mfc-cta-bg);
+  color: var(--mfc-cta-fg);
 }
 
 .mfc-pill-btn.is-primary:hover:not(:disabled) {
@@ -882,8 +910,8 @@
 }
 
 .mfc-msg-row.is-user .mfc-bubble {
-  background: var(--color-primary);
-  color: #ffffff;
+  background: var(--mfc-cta-bg);
+  color: var(--mfc-cta-fg);
   border-end-end-radius: 4px;
 }
 
@@ -1144,8 +1172,8 @@
 }
 
 .mfc-send-btn {
-  background: var(--color-primary);
-  color: #ffffff;
+  background: var(--mfc-cta-bg);
+  color: var(--mfc-cta-fg);
 }
 
 .mfc-send-btn:disabled {
