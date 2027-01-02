@@ -42,10 +42,10 @@ export const STATIC_AUDIO_MANIFEST = {
     ar: { female: '/audio/companion/register-step3-ar-female.mp3', male: '/audio/companion/register-step3-ar-male.mp3' },
   },
   overview: {
-    ar: { female: '/audio/companion/overview-ar-female.mp3', male: '/audio/companion/overview-ar-male.mp3' },
+    ar: { female: '/audio/companion/overview-ar-female.mp3', male: '/audio/companion/overview-ar-female.mp3' },
   },
   pricing: {
-    ar: { female: '/audio/companion/pricing-ar-female.mp3', male: '/audio/companion/pricing-ar-male.mp3' },
+    ar: { female: '/audio/companion/pricing-ar-female.mp3', male: '/audio/companion/pricing-ar-female.mp3' },
   },
   student: {
     ar: { female: '/audio/companion/student-ar-female.mp3', male: '/audio/companion/student-ar-female.mp3' },
