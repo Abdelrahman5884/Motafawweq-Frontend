@@ -620,6 +620,13 @@ img[src*="logo-dark"] {
   border-color: var(--error);
 }
 
+.reg-input.is-ai-filled {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(14, 107, 168, 0.22);
+  background-color: var(--primary-surface);
+  transition: border-color 0.25s ease, box-shadow 0.25s ease, background-color 0.4s ease;
+}
+
 .reg-input-icon {
   position: absolute;
   top: 50%;

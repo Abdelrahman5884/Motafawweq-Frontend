@@ -6,6 +6,8 @@
  * Any write/mutation or complex command falls through immediately to Laravel's fast engine.
  */
 
+import { matchPlatformKnowledgeQuery } from './platformKnowledgeBase';
+
 function normalizeArabic(text) {
   return String(text || '')
     .replace(/[\u064B-\u065F\u0670\u0640]/g, '')
@@ -32,6 +34,15 @@ const WRITE_VERBS = [
 ];
 
 const ROLE_ROUTE_CATALOG = {
+  guest: [
+    { path: '/register', labelAr: 'إنشاء حساب جديد', labelEn: 'Create Account', keys: ['تسجيل', 'سجل', 'حساب جديد', 'انشاء حساب', 'ريجيستر', 'register', 'sign up', 'signup'] },
+    { path: '/login', labelAr: 'تسجيل الدخول', labelEn: 'Sign In', keys: ['دخول', 'تسجيل الدخول', 'لوجن', 'login', 'sign in'] },
+    { path: '/pricing', labelAr: 'الباقات والأسعار', labelEn: 'Plans & Pricing', keys: ['اسعار', 'باقات', 'pricing', 'plans'] },
+    { path: '/features', labelAr: 'مميزات المنصة', labelEn: 'Platform Features', keys: ['مميزات', 'features'] },
+    { path: '/marketplace', labelAr: 'سوق المعلمين والمقررات', labelEn: 'Marketplace', keys: ['سوق', 'معلمين', 'كورسات', 'مقررات', 'marketplace', 'teachers'] },
+    { path: '/verify', labelAr: 'التحقق من الشهادات', labelEn: 'Verify Certificate', keys: ['تحقق', 'شهاده', 'شهادات', 'verify', 'certificate'] },
+    { path: '/', labelAr: 'الصفحة الرئيسية', labelEn: 'Home', keys: ['رئيسيه', 'الرئيسيه', 'home'] },
+  ],
   teacher: [
     { path: '/teacher/courses', labelAr: 'المقررات والمناهج', labelEn: 'Courses', keys: ['مقررات', 'كورسات', 'مناهج', 'courses'] },
     { path: '/teacher/studio', labelAr: 'استوديو التسجيل والحصص', labelEn: 'Recording Studio', keys: ['استوديو', 'تسجيل', 'حصص', 'فيديوهات', 'studio', 'lessons'] },
@@ -296,10 +307,12 @@ export function matchInstantCommand({
   }
 
   // 4. Instant Direct Page Navigation (< 5ms, 0 HTTP calls, 0 tokens!)
-  const isNavVerb = hasAny(norm, ['افتح', 'وديني', 'ودني', 'روح', 'انتقل', 'اذهب', 'هات', 'اعرض', 'وريني', 'صفحه', 'شاشه', 'قسم', 'open', 'go to', 'navigate', 'show me', 'take me']);
+  const isNavVerb = hasAny(norm, ['افتح', 'وديني', 'ودني', 'روح', 'انتقل', 'اذهب', 'هات', 'اعرض', 'وريني', 'صفحه', 'شاشه', 'قسم', 'سجلني', 'سجل حساب', 'open', 'go to', 'navigate', 'show me', 'take me']);
   const wordCount = norm.split(' ').filter(Boolean).length;
-  if (isNavVerb || wordCount <= 3) {
-    const routes = ROLE_ROUTE_CATALOG[role] || [];
+  const isQuestionAboutPlatform = hasAny(norm, ['اشرح', 'ايه هي', 'ايه هو', 'ازاي', 'بكام', 'طرق الدفع', 'مميزات', 'explain', 'what is', 'how to', 'how much', 'cost', 'price']);
+
+  if (!isQuestionAboutPlatform && (isNavVerb || wordCount <= 3)) {
+    const routes = ROLE_ROUTE_CATALOG[role || 'guest'] || ROLE_ROUTE_CATALOG.guest;
     for (const r of routes) {
       if (hasAny(norm, r.keys)) {
         const reply = isAr ? `فتحتلك صفحة ${r.labelAr}.` : `Opened ${r.labelEn}.`;
@@ -315,12 +328,18 @@ export function matchInstantCommand({
     }
   }
 
+  // 4B. Zero-Token Full Platform Knowledge Base (< 3ms, 0 HTTP calls, 0 AI tokens!)
+  const knowledgeHit = matchPlatformKnowledgeQuery(text, lang);
+  if (knowledgeHit) {
+    return knowledgeHit;
+  }
+
   // 5. Instant Greetings (< 2ms)
   if (/^(السلام عليكم|اهلا|مرحبا|ازيك|عامل ايه|صباح الخير|مساء الخير|هلو|هاي|hello|hi|hey)$/.test(norm)) {
     const first = String(userName || '').trim().split(' ')[0] || (isAr ? 'بطل' : 'there');
     const reply = isAr
-      ? `أهلاً يا ${first}! قولي عايز أعملك إيه في المنصة وهنفذهولك في ثانية.`
-      : `Hi ${first}! Tell me what you want to do and I'll handle it right away.`;
+      ? `أهلاً يا ${first}! أنا رفيقك الذكي في متفوّق، قولي تحب أشرحلك إيه أو نبدأ بإيه؟`
+      : `Hi ${first}! I'm your Motafawweq companion—what would you like to explore or do?`;
     return {
       instant: true,
       reply,

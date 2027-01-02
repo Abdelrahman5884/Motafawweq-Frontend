@@ -1,0 +1,152 @@
+/* ═══════════════════════════════════════════════════════════════════════════════
+   Motafawweq Character ("متفوّق") — Crisp GPU-Composited Mascot Animations
+   ═══════════════════════════════════════════════════════════════════════════════ */
+
+.mf-char {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  line-height: 0;
+  user-select: none;
+  pointer-events: none;
+}
+
+.mf-char-svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  display: block;
+}
+
+.mf-char--xs {
+  width: 42px;
+  height: 44px;
+}
+
+.mf-char--dock {
+  width: 56px;
+  height: 58px;
+}
+
+.mf-char--stage {
+  width: 82px;
+  height: 85px;
+}
+
+/* Smooth idle floating bob */
+.mf-char-float {
+  animation: mf-bob 3.6s ease-in-out infinite;
+  transform-origin: 60px 72px;
+}
+
+.mf-mood--speaking .mf-char-float {
+  animation: mf-bob-talk 1.4s ease-in-out infinite;
+}
+
+.mf-mood--celebrating .mf-char-float {
+  animation: mf-celebrate-hop 0.65s cubic-bezier(0.22, 1, 0.36, 1) 2;
+}
+
+.mf-char-shadow {
+  animation: mf-shadow-pulse 3.6s ease-in-out infinite;
+  transform-origin: 60px 117px;
+}
+
+.mf-char-head {
+  transition: transform 0.1s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Natural randomized-feel blinking */
+.mf-char-eyes {
+  transform-origin: 60px 56.5px;
+  animation: mf-blink 4.4s ease-in-out infinite;
+}
+
+/* Friendly waving arm */
+.mf-char-arm-right.is-waving {
+  animation: mf-wave 0.68s ease-in-out infinite;
+}
+
+.mf-char-arm-left,
+.mf-char-arm-right {
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Tassel gentle pendulum sway */
+.mf-char-tassel {
+  animation: mf-tassel-sway 3.2s ease-in-out infinite;
+}
+
+.mf-mood--speaking .mf-char-tassel,
+.mf-mood--waving .mf-char-tassel {
+  animation-duration: 1.3s;
+}
+
+/* Thinking pulse dot */
+.mf-char-think-dot {
+  animation: mf-think-orbit 1.1s ease-in-out infinite;
+}
+
+/* Sparkle pop */
+.mf-char-sparkles {
+  animation: mf-sparkle-pop 0.9s ease-in-out infinite alternate;
+  transform-origin: 60px 30px;
+}
+
+@keyframes mf-bob {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-3.5px); }
+}
+
+@keyframes mf-bob-talk {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-2.4px); }
+}
+
+@keyframes mf-celebrate-hop {
+  0%, 100% { transform: translateY(0px) scale(1); }
+  45% { transform: translateY(-7px) scale(1.04); }
+}
+
+@keyframes mf-shadow-pulse {
+  0%, 100% { transform: scaleX(1); opacity: 0.16; }
+  50% { transform: scaleX(0.88); opacity: 0.11; }
+}
+
+@keyframes mf-blink {
+  0%, 44%, 49%, 94%, 100% { transform: scaleY(1); }
+  46.5%, 96.5% { transform: scaleY(0.08); }
+}
+
+@keyframes mf-wave {
+  0%, 100% { transform: rotate(-118deg) translateY(-4px); }
+  50% { transform: rotate(-146deg) translateY(-6px); }
+}
+
+@keyframes mf-tassel-sway {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(7deg); }
+}
+
+@keyframes mf-think-orbit {
+  0%, 100% { opacity: 0.35; transform: translateX(-8px); }
+  50% { opacity: 1; transform: translateX(8px); }
+}
+
+@keyframes mf-sparkle-pop {
+  from { opacity: 0.55; transform: scale(0.92); }
+  to { opacity: 1; transform: scale(1.08); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mf-char-float,
+  .mf-char-shadow,
+  .mf-char-eyes,
+  .mf-char-arm-right.is-waving,
+  .mf-char-tassel,
+  .mf-char-think-dot,
+  .mf-char-sparkles {
+    animation: none !important;
+  }
+}

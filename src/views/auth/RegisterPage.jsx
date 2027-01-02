@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
@@ -13,6 +13,11 @@ import {
   Check,
 } from 'lucide-react';
 import { RegisterForm } from '../../features/auth/register';
+import {
+  clearRegisterState,
+  emitRegisterState,
+  subscribeRegisterFill,
+} from '../../services/registerAssistantBridge';
 
 export const RegisterPage = () => {
   const navigate = useNavigate();
@@ -41,6 +46,176 @@ export const RegisterPage = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [fieldErrors, setFieldErrors] = useState({});
+  const [aiFilledFields, setAiFilledFields] = useState({});
+  const highlightTimerRef = useRef(null);
+
+  const formRef = useRef(null);
+  const latestRef = useRef({});
+
+  // Keep latestRef synced and publish live non-secret registration state to the Platform Companion
+  useEffect(() => {
+    latestRef.current = {
+      step,
+      role,
+      fullName,
+      phone,
+      email,
+      contactMode,
+      grade,
+      track,
+      governorate,
+      parentPhone,
+      subject,
+      centerName,
+      studentCode,
+      agreedTerms,
+    };
+    emitRegisterState({
+      step,
+      role,
+      contactMode,
+      fullName,
+      phone,
+      email,
+      grade,
+      track,
+      governorate,
+      parentPhone,
+      subject,
+      centerName,
+      studentCode,
+      hasName: fullName.trim().length >= 3,
+      hasContact: Boolean(phone.trim() || email.trim()),
+      hasPassword: password.length > 0,
+      errorMsg,
+    });
+  }, [
+    step,
+    role,
+    contactMode,
+    fullName,
+    phone,
+    email,
+    grade,
+    track,
+    governorate,
+    parentPhone,
+    subject,
+    centerName,
+    studentCode,
+    agreedTerms,
+    password.length,
+    errorMsg,
+  ]);
+
+  useEffect(() => {
+    return () => {
+      clearRegisterState();
+      if (highlightTimerRef.current) clearTimeout(highlightTimerRef.current);
+    };
+  }, []);
+
+  // Listen for live form-fill instructions from the Platform Companion
+  useEffect(() => {
+    return subscribeRegisterFill(({ fields = {}, action = null } = {}) => {
+      const touched = {};
+      if (fields.role && ['student', 'teacher', 'parent', 'center'].includes(fields.role)) {
+        setRole(fields.role);
+        touched.role = true;
+      }
+      if (typeof fields.fullName === 'string' && fields.fullName.trim()) {
+        setFullName(fields.fullName.trim());
+        touched.name = true;
+      }
+      if (fields.contactMode === 'phone' || fields.contactMode === 'email') {
+        setContactMode(fields.contactMode);
+      }
+      if (typeof fields.phone === 'string' && fields.phone.trim()) {
+        setPhone(fields.phone.trim());
+        if (!fields.contactMode && latestRef.current.contactMode === 'email') {
+          if (latestRef.current.email.trim()) setShowExtraContact(true);
+          else setContactMode('phone');
+        }
+        touched.phone = true;
+      }
+      if (typeof fields.email === 'string' && fields.email.trim()) {
+        setEmail(fields.email.trim());
+        if (!fields.contactMode && latestRef.current.contactMode === 'phone') {
+          if (latestRef.current.phone.trim()) setShowExtraContact(true);
+          else setContactMode('email');
+        }
+        touched.email = true;
+      }
+      if (typeof fields.grade === 'string' && fields.grade.trim()) {
+        const g = fields.grade.trim();
+        setGrade(g);
+        if (!fields.track) {
+          if (g.includes('Primary') || g.includes('Preparatory') || g === '1st Secondary') setTrack('عام');
+          else if (g === '2nd Secondary') setTrack('علمي');
+          else if (g.includes('3rd Secondary')) setTrack('علمي علوم');
+        }
+        touched.grade = true;
+      }
+      if (typeof fields.track === 'string' && fields.track.trim()) {
+        setTrack(fields.track.trim());
+        touched.track = true;
+      }
+      if (typeof fields.governorate === 'string' && fields.governorate.trim()) {
+        setGovernorate(fields.governorate.trim());
+        touched.governorate = true;
+      }
+      if (typeof fields.parentPhone === 'string' && fields.parentPhone.trim()) {
+        setParentPhone(fields.parentPhone.trim());
+        touched.parent_phone = true;
+      }
+      if (typeof fields.subject === 'string' && fields.subject.trim()) {
+        setSubject(fields.subject.trim());
+        touched.subject = true;
+      }
+      if (typeof fields.centerName === 'string' && fields.centerName.trim()) {
+        setCenterName(fields.centerName.trim());
+        touched.center_name = true;
+      }
+      if (typeof fields.studentCode === 'string' && fields.studentCode.trim()) {
+        setStudentCode(fields.studentCode.trim().toUpperCase());
+        touched.student_code = true;
+      }
+
+      if (Object.keys(touched).length > 0) {
+        setErrorMsg('');
+        setFieldErrors((prev) => {
+          const next = { ...prev };
+          Object.keys(touched).forEach((k) => delete next[k]);
+          return next;
+        });
+        setAiFilledFields(touched);
+        if (highlightTimerRef.current) clearTimeout(highlightTimerRef.current);
+        highlightTimerRef.current = setTimeout(() => setAiFilledFields({}), 1800);
+      }
+
+      if (action === 'next_step') {
+        setTimeout(() => {
+          formRef.current?.requestSubmit?.();
+        }, 120);
+      } else if (action === 'prev_step') {
+        setErrorMsg('');
+        setStep((s) => Math.max(1, s - 1));
+      } else if (action === 'go_step_1') {
+        setErrorMsg('');
+        setStep(1);
+      } else if (action === 'go_step_2') {
+        setErrorMsg('');
+        setStep(2);
+      } else if (action === 'go_step_3') {
+        setErrorMsg('');
+        setStep(3);
+      } else if (action === 'focus_password') {
+        setTimeout(() => {
+          document.getElementById('register-password')?.focus();
+        }, 100);
+      }
+    });
+  }, []);
 
   const handleRegisterSubmit = async (e) => {
     e.preventDefault();
@@ -212,6 +387,8 @@ export const RegisterPage = () => {
           </nav>
 
           <RegisterForm
+            formRef={formRef}
+            aiFilledFields={aiFilledFields}
             step={step}
             setStep={setStep}
             contactMode={contactMode}

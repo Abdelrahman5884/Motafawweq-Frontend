@@ -24,6 +24,20 @@ export const assistantService = {
     });
   },
 
+  createPublicLiveSession({ language = 'ar', currentRoute = '/', registerContext = null } = {}) {
+    return apiRequest('/public/assistant/live-session', {
+      method: 'POST',
+      timeoutMs: 25000,
+      tokenOverride: null,
+      skipAuthRefresh: true,
+      body: {
+        language: language === 'en' ? 'en' : 'ar',
+        current_route: currentRoute || '/',
+        ...(registerContext ? { register_context: registerContext } : {}),
+      },
+    });
+  },
+
   executeTool({ tool, arguments: toolArgs = {} }) {
     return apiRequest('/assistant/execute-tool', {
       method: 'POST',

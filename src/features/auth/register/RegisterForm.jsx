@@ -30,6 +30,8 @@ function normalizePhoneDigits(val) {
 }
 
 export const RegisterForm = ({
+  formRef,
+  aiFilledFields = {},
   step,
   setStep,
   contactMode,
@@ -225,7 +227,7 @@ export const RegisterForm = ({
   };
 
   return (
-    <form onSubmit={handleFormSubmit} noValidate style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
+    <form ref={formRef} onSubmit={handleFormSubmit} noValidate style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
       {errorMsg && (
         <div role="alert" className="reg-alert-error">
           <AlertCircle size={16} style={{ flexShrink: 0 }} />
@@ -262,7 +264,7 @@ export const RegisterForm = ({
                     clearErrorFor('name');
                   }}
                   placeholder={isAr ? 'مثال: أحمد محمد مصطفى' : 'e.g. Ahmed Mostafa'}
-                  className={`reg-input ${fieldErrors.name ? 'is-error' : ''}`}
+                  className={`reg-input ${fieldErrors.name ? 'is-error' : ''} ${aiFilledFields.name ? 'is-ai-filled' : ''}`}
                   style={iconSidePadding}
                 />
                 <User size={16} className="reg-input-icon" style={{ [isRtl ? 'right' : 'left']: '13px' }} />
@@ -331,7 +333,7 @@ export const RegisterForm = ({
                         clearErrorFor('phone');
                       }}
                       placeholder="010 1234 5678"
-                      className={`reg-input ${fieldErrors.phone ? 'is-error' : ''}`}
+                      className={`reg-input ${fieldErrors.phone ? 'is-error' : ''} ${aiFilledFields.phone ? 'is-ai-filled' : ''}`}
                       style={ltrIconInputStyle}
                     />
                     <Phone size={16} className="reg-input-icon" style={{ [isRtl ? 'right' : 'left']: '13px' }} />
@@ -353,7 +355,7 @@ export const RegisterForm = ({
                         clearErrorFor('email');
                       }}
                       placeholder="name@gmail.com"
-                      className={`reg-input ${fieldErrors.email ? 'is-error' : ''}`}
+                      className={`reg-input ${fieldErrors.email ? 'is-error' : ''} ${aiFilledFields.email ? 'is-ai-filled' : ''}`}
                       style={ltrIconInputStyle}
                     />
                     <Mail size={16} className="reg-input-icon" style={{ [isRtl ? 'right' : 'left']: '13px' }} />
